@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>coercion(7)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>coercion(7)</h1><span>Miscellaneous Information Manual</span><span>coercion(7)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>coercion - shape a dictionary to a schema of types, converting what
+can be converted</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<pre><code>from coercion import coerce
+
+coerce(schema, record, defaults=None)</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p><code>coerce</code> returns a new dictionary in the shape of
+<code>schema</code>, a dictionary whose values are Python types, or
+lists and dictionaries of them. A key the record lacks gets the default
+of its type, a key the schema lacks is dropped, and a value of another
+type is converted to the type the schema names. It fails fast: a value
+that cannot be converted raises the error of the conversion,
+<code>ValueError</code> for a string that is no float, with the path to
+the value in its message, and no report is made. coercion is a fork of
+an upstream package of the same name, version 0.1.1: the code is
+upstream's but for the annotation <code>schema_val: type</code> of
+<code>_on_mismatch</code> and line breaks. It is not a schema
+validator.</p>
+<h2 id="usage">USAGE</h2>
+<p>Conform a record to a schema, and change the default of a type:</p>
+<pre><code>schema = {&quot;foo&quot;: int, &quot;bar&quot;: float}
+record = {&quot;foo&quot;: &quot;1&quot;, &quot;baz&quot;: &quot;remove-me&quot;}
+
+coerce(schema, record)                # {&quot;foo&quot;: 1, &quot;bar&quot;: None}
+coerce(schema, record, {float: 0.0})  # {&quot;foo&quot;: 1, &quot;bar&quot;: 0.0}</code></pre>
+<p>A schema list holds one schema, applied to every element of the
+record's list:</p>
+<pre><code>coerce({&quot;foo&quot;: [{&quot;bar&quot;: str}]},
+       {&quot;foo&quot;: [{&quot;bar&quot;: 1}, {&quot;baz&quot;: &quot;remove-me&quot;}, {&quot;bar&quot;: &quot;hi&quot;}]})
+# {&quot;foo&quot;: [{&quot;bar&quot;: &quot;1&quot;}, {&quot;bar&quot;: None}, {&quot;bar&quot;: &quot;hi&quot;}]}</code></pre>
+<p>A list or a dictionary the record holds as a string is read from
+it:</p>
+<pre><code>coerce({&quot;foo&quot;: [float]}, {&quot;foo&quot;: &quot;[1, 2, 3]&quot;})           # {&quot;foo&quot;: [1.0, 2.0, 3.0]}
+coerce({&quot;foo&quot;: {&quot;bar&quot;: str}}, {&quot;foo&quot;: &#39;{&quot;bar&quot;: 1}&#39;})     # {&quot;foo&quot;: {&quot;bar&quot;: &quot;1&quot;}}</code></pre>
+<p>The path to the value that failed is in the error:</p>
+<pre><code>coerce({&quot;foo&quot;: {&quot;bar&quot;: {&quot;baz&quot;: float}}}, {&quot;foo&quot;: {&quot;bar&quot;: {&quot;baz&quot;: &quot;hi&quot;}}})
+# ValueError: foo -&gt; bar -&gt; baz: could not convert string to float: &#39;hi&#39;</code></pre>
+<h2 id="defaults">DEFAULTS</h2>
+<p>A default is a value per primitive type. Without the
+<code>defaults</code> argument <code>int</code>, <code>float</code>,
+<code>str</code> and <code>bytes</code> default to <code>None</code>.
+The argument maps a type to the value that replaces
+<code>None</code>.</p>
+<h2 id="installation">INSTALLATION</h2>
+<pre><code>python -m pip install .</code></pre>
+<p>from a checkout of the repository. The one dependency,
+<code>map_ops</code>, is a git dependency named in
+<code>requirements.txt</code>.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>coercion has no command, so it has no exit status.
+<code>coerce</code> raises the error of a conversion that fails, with
+the path to the value in its message.</p>
+<h2 id="development">DEVELOPMENT</h2>
+<pre><code>make test       # pytest on the tests and on the page test
+make docs       # write man/coercion.7 and site/coercion/index.html from docs/coercion.rst
+make install    # man/coercion.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given
+make check      # the unit tests, doctests, coverage, mypy, black and flake8</code></pre>
+<p>docs/coercion.rst is the one source of the documentation; pandoc
+makes the man page and the site page from it with docs/man.lua and
+docs/template.html. A test fails when a committed page differs from what
+<code>make docs</code> would write. coercion is a library, so it has no
+binary and no completions.</p>
+</main>
+<footer><span>coercion
+0.1.1</span><span></span><span>coercion(7)</span></footer>
+</body>
+</html>

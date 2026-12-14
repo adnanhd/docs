@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>drive-sync(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>DRIVE-SYNC(1)</h1><span>User Commands</span><span>DRIVE-SYNC(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>drive-sync - keep a local directory in two-way sync with an rclone
+remote</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<p><strong>drive-sync</strong> [<strong>-h</strong>]
+<em>PROFILE</em></p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>Print the help text and exit.</p>
+</dd>
+</dl>
+<p>Any other argument that starts with <strong>-</strong> is refused
+before anything runs.</p>
+<h2 id="description">DESCRIPTION</h2>
+<p><strong>drive-sync</strong> is a long-running daemon for one rclone
+remote, the <em>profile</em>. It reads <em>&lt;config
+directory&gt;/&lt;profile&gt;.conf</em>, see
+<strong>drive-sync.conf</strong>(5), and runs a round of <strong>rclone
+bisync</strong> between <strong>REMOTE</strong> and
+<strong>LOCAL</strong> at start, then <strong>INTERVAL</strong> seconds
+after each round, and sooner on a local or a remote change (see
+<strong>Local changes</strong> and <strong>Remote changes</strong>
+below), with <strong>--max-delete</strong>,
+<strong>--conflict-resolve</strong>, <strong>--transfers</strong>,
+<strong>--checkers</strong> and the filter file from the profile, and
+<strong>--recover --resilient --create-empty-src-dirs</strong> always. A
+round is skipped while the remote cannot be listed.</p>
+<p>It is meant to run as the systemd user service
+<strong>drive-sync@&lt;profile&gt;.service</strong>, which runs it as
+<em>~/.local/libexec/drive-sync &lt;profile&gt;</em>.</p>
+<h3 id="local-changes">Local changes</h3>
+<p>With <strong>WATCH=1</strong>, <strong>inotifywait</strong>(1)
+watches <strong>LOCAL</strong> and its subdirectories for files written,
+created, deleted, moved or touched, and writes each change to the
+control FIFO as <strong>changed</strong> <em>TIME PATH</em>. A round
+runs <strong>DEBOUNCE</strong> seconds after the last change, so that a
+burst of changes makes one round.</p>
+<p>A change made while a round ran counts only if it left a file written
+since that round began; the files a round fetches carry the remote's
+times, so its own changes start no further round. A change of that
+window that leaves no newer file, such as a delete, waits for the next
+change or round.</p>
+<p>Paths that the leading <strong>-</strong> rules of
+<strong>FILTER</strong> exclude, up to its first <strong>+</strong> or
+<strong>!</strong> rule, are passed to inotifywait as one
+<strong>--exclude</strong> regular expression; a rule with
+<strong>[</strong> or <strong>{</strong> is left out, so its paths can
+start a round that finds nothing to do. inotifywait needs one watch per
+directory, and the daemon leaves the watch off when
+<strong>LOCAL</strong> has more directories than
+<em>/proc/sys/fs/inotify/max_user_watches</em> allows; the log says so,
+as it does when inotifywait is missing.</p>
+<h3 id="remote-changes">Remote changes</h3>
+<p>With <strong>REMOTE_POLL</strong> set, every
+<strong>REMOTE_POLL</strong> seconds the daemon lists
+<strong>REMOTE</strong> with <strong>rclone lsf -R --fast-list --format
+pst</strong> under <strong>FILTER</strong> and
+<strong>EXTRA_ARGS</strong>, and runs a round only when the listing
+differs from the one the last round started from (the daemon keeps its
+md5). The listing holds the path, size and modification time of every
+file and directory, what bisync compares on the remote side, so a check
+sees a file added, changed, renamed, moved or deleted, whatever time the
+file carries; a query on modification times would cost less but misses
+deletions and files that keep an older time. Each check costs one
+recursive listing of <strong>REMOTE</strong>.</p>
+<p>A round that changes the remote, for instance by uploading local
+changes, is followed by one more round at the next check. A failed check
+runs nothing and is logged once until a check succeeds.</p>
+<h3 id="signals">Signals</h3>
+<dl>
+<dt><strong>SIGUSR1</strong></dt>
+<dd>
+<p>Run a round now, unless paused.</p>
+</dd>
+<dt><strong>SIGUSR2</strong></dt>
+<dd>
+<p>Pause the scheduled rounds, or resume them.</p>
+</dd>
+<dt><strong>SIGHUP</strong></dt>
+<dd>
+<p>Read the profile again.</p>
+</dd>
+<dt><strong>SIGTERM</strong>, <strong>SIGINT</strong></dt>
+<dd>
+<p>Shut down.</p>
+</dd>
+</dl>
+<h3 id="control-fifo">Control FIFO</h3>
+<p>Each line written to the FIFO
+<em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em> is one of the
+commands <strong>drive-sync --help</strong> lists:</p>
+<dl>
+<dt><strong>sync</strong>, <strong>bisync</strong></dt>
+<dd>
+<p>Run a round now.</p>
+</dd>
+<dt><strong>pull</strong></dt>
+<dd>
+<p>Copy the remote to the local directory.</p>
+</dd>
+<dt><strong>push</strong></dt>
+<dd>
+<p>Copy the local directory to the remote.</p>
+</dd>
+<dt><strong>pause</strong></dt>
+<dd>
+<p>Stop the rounds.</p>
+</dd>
+<dt><strong>resume</strong></dt>
+<dd>
+<p>Restart the rounds.</p>
+</dd>
+<dt><strong>every</strong> <em>DUR</em></dt>
+<dd>
+<p>Set INTERVAL to DUR seconds, or N followed by s, m or h.</p>
+</dd>
+<dt><strong>reload</strong></dt>
+<dd>
+<p>Read the profile again.</p>
+</dd>
+<dt><strong>changed</strong> <em>TIME PATH</em></dt>
+<dd>
+<p>Note a local change, as WATCH does.</p>
+</dd>
+<dt><strong>quit</strong></dt>
+<dd>
+<p>Shut down.</p>
+</dd>
+</dl>
+<p><strong>pull</strong> and <strong>push</strong> use <strong>rclone
+copy</strong> and delete nothing. Every command but
+<strong>pause</strong>, <strong>changed</strong> and
+<strong>quit</strong> is followed by a round, unless paused;
+<strong>changed</strong> starts the <strong>DEBOUNCE</strong> wait.</p>
+<p>Any other line is logged and ignored. When the FIFO cannot be
+created, only the signals work, and the watch is off.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>Shut down by <strong>quit</strong>, <strong>SIGTERM</strong> or
+<strong>SIGINT</strong>. Also after <strong>-h</strong>,
+<strong>--help</strong>, which print the help.</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>No <em>profile</em>, or an unknown option, was given; the help is
+printed on stderr and nothing runs.</p>
+</dd>
+<dt><strong>3</strong></dt>
+<dd>
+<p>The profile does not set <strong>LOCAL</strong>, or sets a key to a
+value it cannot use.</p>
+</dd>
+</dl>
+<h2 id="environment">ENVIRONMENT</h2>
+<dl>
+<dt><strong>DRIVE_SYNC_CONFIG_DIR</strong></dt>
+<dd>
+<p>The config directory; default <em>$XDG_CONFIG_HOME/drive-sync</em>,
+else <em>~/.config/drive-sync</em>.</p>
+</dd>
+<dt><strong>DRIVE_SYNC_STATE_DIR</strong></dt>
+<dd>
+<p>The state directory, where the logs go; default
+<em>$XDG_STATE_HOME/drive-sync</em>, else
+<em>~/.local/state/drive-sync</em>. The daemon logs both at start with
+their source: env, xdg or default.</p>
+</dd>
+<dt><strong>XDG_RUNTIME_DIR</strong></dt>
+<dd>
+<p>Where the control FIFO is made; default
+<em>/run/user/&lt;uid&gt;</em>.</p>
+</dd>
+</dl>
+<h2 id="files">FILES</h2>
+<dl>
+<dt><em>&lt;config directory&gt;/&lt;profile&gt;.conf</em></dt>
+<dd>
+<p>The profile; see <strong>drive-sync.conf</strong>(5).</p>
+</dd>
+<dt><em>&lt;state directory&gt;/&lt;profile&gt;.log</em></dt>
+<dd>
+<p>The daemon's log.</p>
+</dd>
+<dt><em>&lt;state
+directory&gt;/&lt;profile&gt;-{bisync,pull,push,poll}.log</em></dt>
+<dd>
+<p>The rclone logs of each kind of run.</p>
+</dd>
+<dt><em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em></dt>
+<dd>
+<p>The control FIFO.</p>
+</dd>
+</dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>systemctl --user enable --now drive-sync@&lt;profile&gt;.service
+echo sync &gt; &quot;$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl&quot;
+echo &quot;every 6h&quot; &gt; &quot;$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl&quot;
+systemctl --user kill -s USR1 drive-sync@&lt;profile&gt;.service</code></pre>
+<h2 id="see-also">SEE ALSO</h2>
+<p><strong>drive-sync.conf</strong>(5), <strong>rclone</strong>(1),
+<strong>systemctl</strong>(1), <strong>systemd.service</strong>(5)</p>
+</main>
+<footer><span>drive-sync</span><span>2026-12-14</span><span>DRIVE-SYNC(1)</span></footer>
+</body>
+</html>

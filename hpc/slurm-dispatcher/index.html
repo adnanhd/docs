@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>slurm-dispatcher(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>SLURM-DISPATCHER(1)</h1><span>User Commands</span><span>SLURM-DISPATCHER(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>slurm-dispatcher - submit an experiment grid as one slurm job per
+cell, in chains</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<dl>
+<dt><strong>slurm-dispatcher</strong> <em>MANIFEST</em>
+[<strong>--k</strong> <em>K</em>] [<strong>--submit</strong>]
+[<strong>--state</strong> <em>FILE</em>] [<strong>--partition</strong>
+<em>NAME</em></dt>
+<dd>
+<p>The cluster used when a cell names none and for a manifest with no
+cells. A cell without <code>cluster</code> is refused when the manifest
+is read, so the value matters only for an empty manifest. The default is
+the first cluster of the table CLUSTER_K in the script.</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>Print the usage and exit.</p>
+</dd>
+</dl>
+<h2 id="manifest">MANIFEST</h2>
+<p>A JSON list of cells, each an object:</p>
+<pre><code>[
+  {
+    &quot;name&quot;: &quot;knapsack_mnist_fashion_ebr_seed0&quot;,
+    &quot;dataset&quot;: &quot;knapsack&quot;,
+    &quot;cluster&quot;: &quot;gpu-queue&quot;,
+    &quot;time&quot;: &quot;18:00:00&quot;,
+    &quot;out&quot;: &quot;/srv/data/results/knapsack/seed0/results.json&quot;,
+    &quot;command&quot;: &quot;apptainer exec image.sif python train.py --problem knapsack --seed 0&quot;
+  }
+]</code></pre>
+<p><code>name</code>, <code>cluster</code>, <code>out</code> and
+<code>command</code> are required, and a cell without one ends the run
+with an error that names the cell. <code>time</code> is the walltime of
+the cell. Without it the time comes from <code>dataset</code>: 2 hours
+for <code>gm_mnist</code>, <code>gm_spair</code>,
+<code>sp_vertex</code>, <code>tsp</code>, <code>warcraft</code> and
+<code>pokemon</code>, 4 hours for <code>sp_edge</code>, 18 hours for
+<code>knapsack</code>, and 4 hours for any other. <code>gres</code>,
+<code>cpus</code> and <code>mem</code> are optional, and the defaults
+are <code>gpu:1</code>, <code>16</code> and <code>32G</code>. A cell is
+one GPU unless <code>gres</code> says otherwise, and the GPU partitions
+refuse a job with no GPU, so <code>--gres</code> is always sent.</p>
+<h2 id="concurrency">CONCURRENCY</h2>
+<p>K is the number of chains, and a cell is one GPU by default, so K
+chains run at most K GPUs at once. It is a budget of GPUs and not the
+slurm limit <code>MaxSubmitJobs</code>. K is the first of these:</p>
+<ol type="1">
+<li><strong>--k</strong> on the command line.</li>
+<li>The default of the cluster of the grid, the cluster named by most
+cells, else <strong>--partition</strong>. The table CLUSTER_K at the top
+of the script holds these defaults, 30, 2 and 8 chains for the three
+clusters it names; edit it for another site.</li>
+<li>8.</li>
+</ol>
+<p>The header of the output names the K and where it came from:
+<code>cli</code>, <code>cluster-default:NAME</code> or
+<code>fallback</code>.</p>
+<h2 id="submit-limit">SUBMIT LIMIT</h2>
+<p>Before it submits, the command reads <code>MaxSubmitJobs</code> from
+sacctmgr, from the associations of the user and else from
+<code>MaxSubmitJobsPU</code> of the QOS list, and counts the pending
+jobs in the output of <code>slurmctl jobs --state=pending</code> that
+are marked PD. When the grid is larger than the headroom, only the first
+cells that fit are submitted, and the output says how many were
+deferred; running the command again later tops up. When no limit is
+found the header says <code>unknown</code> and nothing is capped.</p>
+<h2 id="output">OUTPUT</h2>
+<p>The header names the manifest, the cluster, the counts of cells,
+skipped cells and cells to submit, the chains and their K, the submit
+limit and the mode, <code>DRY-RUN</code> or <code>SUBMIT</code>. Then
+comes one line for each cell, <code>plan</code> in a dry run,
+<code>OK</code> with the job id after a submission, and
+<code>FAIL</code> with the last line of the error when slurmctl gave no
+job id; a failed cell is left out of the chain, and the next cell waits
+for the one before it. The last line counts the cells and chains.</p>
+<p>With <strong>--submit</strong> one JSON line is appended to the state
+file for each submitted cell, holding <code>name</code>,
+<code>jobid</code>, <code>chain</code>, <code>time</code> and the submit
+argument list under <code>dep</code>.</p>
+<h2 id="files">FILES</h2>
+<dl>
+<dt><code>dispatch_state.jsonl</code></dt>
+<dd>
+<p>The default state file, in the current directory.</p>
+</dd>
+<dt><code>combopt_manifest.py</code></dt>
+<dd>
+<p>A second script, installed in the same folder as the command, which
+writes a manifest from the jobs of a combopt-vision run that are stuck
+on a dependency. It is not a command of its own, and it is run as
+<code>python3 combopt_manifest.py</code> from the root of that
+repository. See below.</p>
+</dd>
+</dl>
+<h2 id="combopt_manifest.py">COMBOPT_MANIFEST.PY</h2>
+<p><strong>python3 combopt_manifest.py</strong> [<strong>--root</strong>
+<em>DIR</em>] [<strong>--exp</strong> <em>DIR</em>]
+[<strong>--out</strong> <em>FILE</em>] [<strong>--cancel-out</strong>
+<em>FILE</em>] [<strong>--dataset</strong> <em>NAME</em>]</p>
+<p>It needs <code>infra/canonical_path.py</code> of the combopt-vision
+checkout <em>DIR</em> to be importable, and squeue on the PATH. It reads
+the pending jobs of the user from squeue, keeps those that are held for
+a <code>Dependency</code> or a <code>DependencyNeverSatisfied</code>,
+maps each job name to its torchfile, and writes to
+<strong>--out</strong>, <code>combopt_manifest.json</code> by default,
+one cell for each seed and learning rate whose <code>results.json</code>
+under <strong>--exp</strong> is missing. The command of a cell reruns
+<code>infra/run.slurm</code> with <code>TORCHFILE</code> and
+<code>SLURM_ARRAY_TASK_ID</code> set. The jobs that no other pending job
+depends on go to <strong>--cancel-out</strong>,
+<code>combopt_cancel.txt</code> by default, as safe to cancel. The arms
+omega and mu are skipped. <strong>--dataset</strong> keeps the cells of
+one canonical dataset. The defaults of <strong>--root</strong> and
+<strong>--exp</strong> are fixed paths of the machine the script was
+written for, so give both.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>0 when the command ran, also when a cell failed to submit, for that
+is printed as <code>FAIL</code> and does not end the run.</p>
+<p>1 when the manifest is not a JSON list or a cell lacks a required
+key.</p>
+<p>2 for a wrong command line.</p>
+<h2 id="examples">EXAMPLES</h2>
+<p>Print the plan for a grid with 30 chains, and submit it:</p>
+<pre><code>slurm-dispatcher grid.json --k 30
+slurm-dispatcher grid.json --k 30 --submit --state run1.jsonl</code></pre>
+<h2 id="environment">ENVIRONMENT</h2>
+<dl>
+<dt><strong>USER</strong></dt>
+<dd>
+<p>The user whose associations are asked for the submit limit, and whose
+pending jobs <code>combopt_manifest.py</code> reads.</p>
+</dd>
+</dl>
+<h2 id="installation">INSTALLATION</h2>
+<pre><code>make install                 # into PREFIX, ~/.local unless given</code></pre>
+<p><code>make install</code> puts both scripts in
+<code>PREFIX/share/slurm-dispatcher</code>, links
+<code>PREFIX/bin/slurm-dispatcher</code> to the first, and installs this
+page and the completions of bash, zsh and fish. The scripts need Python
+3 and nothing else.</p>
+<h2 id="development">DEVELOPMENT</h2>
+<pre><code>make build      # check that both scripts compile
+make test       # pytest on tests/
+make docs       # write man/slurm-dispatcher.1 and site/slurm-dispatcher/index.html from docs/slurm-dispatcher.rst</code></pre>
+<p>docs/slurm-dispatcher.rst is the one source of the man page and the
+site page; pandoc renders both with docs/man.lua and docs/template.html.
+A test fails when a committed page differs from what
+<code>make docs</code> would write, or when a completion offers an
+option that the command does not take. The tests run the command with
+stand-ins for slurmctl and sacctmgr.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p>slurmctl(1)</p>
+</main>
+<footer><span>slurm-dispatcher</span><span></span><span>SLURM-DISPATCHER(1)</span></footer>
+</body>
+</html>

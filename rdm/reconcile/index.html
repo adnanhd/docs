@@ -127,6 +127,15 @@ given</p>
 every source, when none</p>
 </dd>
 </dl>
+<h3 id="reconcile-list-claims">reconcile list claims</h3>
+<p><strong>reconcile list claims</strong> [<em>FILE</em>]</p>
+<p>Claims of files and the values observed</p>
+<dl>
+<dt>[<em>FILE</em>]</dt>
+<dd>
+<p>Files; every file a claim names when none is given</p>
+</dd>
+</dl>
 <h3 id="reconcile-list-failures">reconcile list failures</h3>
 <p><strong>reconcile list failures</strong> [<em>DIR</em>]</p>
 <p>Failed or stuck jobs of the live runs</p>
@@ -333,7 +342,7 @@ them</p>
 <h3 id="reconcile-apply">reconcile apply</h3>
 <p><strong>reconcile apply</strong> [<strong>-n</strong>]
 [<em>ARG</em>]</p>
-<p>Write the agreed values into disagreeing sources</p>
+<p>Write observed or agreed values into files</p>
 <dl>
 <dt><strong>-n</strong></dt>
 <dd>
@@ -341,8 +350,8 @@ them</p>
 </dd>
 <dt>[<em>ARG</em>]</dt>
 <dd>
-<p>A domain, then the file sources to write; - reads conflict keys on
-stdin</p>
+<p>Claim ids, or a domain then the file sources to write; - reads claims
+or conflict keys on stdin</p>
 </dd>
 </dl>
 <h3 id="reconcile-commit">reconcile commit</h3>
@@ -472,20 +481,58 @@ with fewer rows holding a result (<strong>goal-tick</strong>), a full
 cell without a tick (<strong>goal-untick</strong>), a cell with no item
 (<strong>goal-item</strong>), an item no cell names
 (<strong>goal-cell</strong>) and a missing L3
-(<strong>goal-l3</strong>). A write that would give the files it writes
-a <strong>list problems</strong> line they did not give before, a
-problem or a grammar error of a domain source that reads them, is
-refused with <strong>reconcile: &lt;file&gt;:&lt;line&gt;: refused:
-&lt;check&gt;: &lt;detail&gt;</strong>, and nothing is written. A line
-keeps its problems through lines put in or taken out above it and an
-edited line has those of the line it replaced, so a problem a file
-already has stops no other write. A file over
-<strong>record_limit</strong> takes no record from <strong>add</strong>,
-while <strong>update</strong> and <strong>move</strong> still change the
-rows it holds. <strong>apply</strong> writes what its truth source says
-into the rows it edits: it is held to the grammars and to the lines it
-does not edit, and what an edited row then lacks, such as the result of
-a run that ended, and the file's size are left to <strong>list
+(<strong>goal-l3</strong>).</p>
+<p>A claim, <strong>[claims.&lt;name&gt;]</strong>, is a file, a regex
+and a command: <strong>file</strong>, a glob, names a file of each
+session folder when it is relative and the files it finds when it starts
+with <strong>/</strong> or <strong>~</strong>; <strong>regex</strong>,
+matched against each line, states on each line it matches the value of
+its group <strong>value</strong>, and when empty the claim is one of the
+file as a whole, on line 0; <strong>command</strong> runs in
+<strong>sh</strong> in the folder of the file, with the variables
+<strong>file</strong>, <strong>line</strong> and each group of the
+regex, and its output, the newlines that end it taken off, is the value
+observed. A claim without a value states that its command prints
+nothing. <strong>list claims</strong> prints each with its state:
+<strong>agrees</strong>, <strong>differs</strong>, or
+<strong>failed</strong> when the command exits other than 0, with its
+last error line on stderr. <strong>list problems</strong> names each
+claim that differs, with the claim's name as the check: one problem per
+line its command prints for a claim without a value, one that names both
+values for one with a value; they come first among the problems of their
+line. <strong>apply</strong> writes the observed value in place of the
+stated one, one way only; a claim without a value is fixed by hand.
+<strong>commit</strong> commits what it wrote, one commit per claim and
+repository with the message <strong>&lt;name&gt;: write the observed
+value</strong>, built on HEAD with only the new value put in. An empty
+<strong>file</strong> or <strong>command</strong> turns a claim off. The
+shipped settings hold the claim <strong>plan-behind</strong>: a plan
+last written more than 60 seconds before the newest end of an ended run
+of the runs file, an end less than an hour after now. The shipped claims
+<strong>stray-file</strong>, <strong>prereg</strong> and
+<strong>roadmap</strong>, of the file <strong>.</strong>, the session
+folder, give the problems <strong>stray-file</strong>,
+<strong>prereg-form</strong>, <strong>prereg-heading</strong>,
+<strong>prereg-verdict</strong>, <strong>plan-row</strong> and
+<strong>plan-due</strong>, and read the settings they need with
+<strong>reconcile list config</strong>. A line a claim without a value
+prints as <strong>PATH:LINE&lt;TAB&gt;CHECK&lt;TAB&gt;DETAIL</strong> is
+a problem at that place under that check. A claim's command finds this
+<strong>reconcile</strong> first on its PATH.</p>
+<p>A write that would give the files it writes a <strong>list
+problems</strong> line they did not give before, a problem or a grammar
+error of a domain source that reads them, is refused with
+<strong>reconcile: &lt;file&gt;:&lt;line&gt;: refused: &lt;check&gt;:
+&lt;detail&gt;</strong>, and nothing is written. A line keeps its
+problems through lines put in or taken out above it and an edited line
+has those of the line it replaced, so a problem a file already has stops
+no other write. A file over <strong>record_limit</strong> takes no
+record from <strong>add</strong>, while <strong>update</strong> and
+<strong>move</strong> still change the rows it holds.
+<strong>apply</strong> writes what its truth source says into the rows
+it edits: it is held to the grammars and to the lines it does not edit,
+and what an edited row then lacks, such as the result of a run that
+ended, and the file's size are left to <strong>list
 problems</strong>.</p>
 <p>Every line of the records files is read or reported: a line of a
 table whose header does not start with the id column
@@ -853,6 +900,7 @@ reconcile list runs $D | awk -F&#39;\t&#39; &#39;$8==&quot;COMPLETED&quot; {prin
 reconcile list runs --history $D | awk -F&#39;\t&#39; -v OFS=&#39;\t&#39; &#39;$1==&quot;r7&quot; {$5=&quot;2026-11-19 21:54&quot;; print}&#39; | reconcile update -n run $D
 reconcile list bugs $D | awk -F&#39;\t&#39; -v OFS=&#39;\t&#39; &#39;$1==&quot;b7&quot; {$6=&quot;fixed&quot;; $7=&quot;id:fix-7&quot;; print}&#39; | reconcile update -n bug $D
 reconcile list conflicts runs $D | reconcile apply -n runs -
+reconcile list claims $D/PLAN.md | awk -F&#39;\t&#39; &#39;$6==&quot;differs&quot;&#39; | reconcile apply -n -
 { reconcile list runs $D; reconcile list runs --history $D; } |
   gawk -v folder=&quot;${D##*/}&quot; -f examples/backfill.awk &lt;(tierctl list hosts) &lt;(reconcile list records backfill) - |
   reconcile fill -n run $D

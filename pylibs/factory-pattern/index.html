@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>factory-pattern(7)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>factory-pattern(7)</h1><span>Miscellaneous Information Manual</span><span>factory-pattern(7)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>factory-pattern - prototypes of a factory that builds an object or
+calls a function from a registry key and keyword arguments validated by
+pydantic</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<p>The demo that runs as it is, with only pydantic installed:</p>
+<pre><code>pip install &#39;pydantic&gt;=2.8&#39;
+cd new-test
+python main.py</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p>factory-pattern builds on registry-pattern: an object, or a function
+call, comes from a registry key plus keyword arguments, and pydantic
+validates the arguments. The maintained form of the idea is
+<code>registry.build</code> and <code>registry.serialize</code> of
+registry-pattern; this repository keeps the earlier prototypes and does
+not track the current registry API. It has no command and reads no file
+or environment variable of its own.</p>
+<h2 id="layout">LAYOUT</h2>
+<dl>
+<dt><code>factory/typ_factory.py</code> and
+<code>factory/fnc_factory.py</code></dt>
+<dd>
+<p><code>TypeFactory</code> and <code>FunctionalFactory</code>,
+dataclasses that wrap a <code>TypeRegistry</code> or a
+<code>FunctionalRegistry</code> and plug into pydantic through
+<code>__get_pydantic_core_schema__</code>. They import
+<code>ObjectConfigMap</code>, which registry-pattern dropped after
+v0.1.1, so they fail to import against current registry-pattern.</p>
+</dd>
+<dt><code>factory/first_example.py</code> and
+<code>factory/second_example.py</code></dt>
+<dd>
+<p><code>TypeFactory.instantiate_artifact</code> and
+<code>FunctionFactory.execute_artifact</code>, which build a pydantic
+model from the target's signature and validate the keyword arguments
+against it. Their <code>__main__</code> demos call
+<code>add_registry_item</code>, <code>register_function</code> and
+<code>get_registry_item</code>, which the current registry no longer
+has; <code>second_example.py</code> also needs
+<code>typing_compat</code> and <code>torch</code>.</p>
+</dd>
+<dt><code>new-test/</code></dt>
+<dd>
+<p>A self-contained prototype with its own <code>TypeRegistry</code>
+(<code>registry_pattern.py</code>) and <code>Factory</code>
+(<code>factory.py</code>). A <code>Factory</code>-annotated argument of
+a <code>validate_call</code> function takes
+<code>{"type": ..., **kwargs}</code>, validates the kwargs against a
+model built from the type's <code>__init__</code>, and serializes the
+config back.</p>
+</dd>
+<dt><code>procrastination/</code> and
+<code>new-procrastination/</code></dt>
+<dd>
+<p>Scratch experiments: validators, model graphs and a serializer
+demo.</p>
+</dd>
+</dl>
+<h2 id="usage">USAGE</h2>
+<p>The demo of <code>new-test/</code> registers a mock ResNet-18 under
+<code>resnet18</code>, builds it from
+<code>{"type": "resnet18", "pretrained": True, "layers": 18}</code>,
+validates it and prints the serialized config. It prints three lines,
+each after a symbol:</p>
+<pre><code>Model: MockModel(pretrained=True, layers=18)
+Validation passed
+Serialized config: {&#39;type&#39;: &#39;resnet18&#39;, &#39;pretrained&#39;: True, &#39;layers&#39;: 18}</code></pre>
+<h2 id="installation">INSTALLATION</h2>
+<p><code>setup.py</code> installs the <code>factory</code> package with
+the dependencies of <code>requirements.txt</code>:
+<code>pydantic&gt;=2.8</code>, <code>typing_extensions</code> and
+<code>registry</code> from the registry-pattern repository. That last
+line fails, because registry-pattern now builds a distribution named
+<code>registry-pattern</code> and pip rejects the name mismatch. The
+<code>new-test/</code> demo needs only pydantic.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>factory-pattern has no command, so it has no exit status.</p>
+<h2 id="development">DEVELOPMENT</h2>
+<pre><code>make test       # the page test; the prototypes have no tests of their own
+make docs       # write man/factory-pattern.7 and site/factory-pattern/index.html from docs/factory-pattern.rst
+make install    # man/factory-pattern.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given</code></pre>
+<p><code>deploy.sh</code> installs pytest, pytest-cov, black, flake8 and
+pyright and runs pytest, pyright, <code>black --check</code> and flake8.
+docs/factory-pattern.rst is the one source of the man page and the site
+page; pandoc renders both with docs/man.lua and docs/template.html, and
+a test fails when a committed page differs from what
+<code>make docs</code> would write. factory-pattern is a library, so it
+has no binary and no completions.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p>registry-pattern(7)</p>
+</main>
+<footer><span>factory-pattern
+0.0.1</span><span></span><span>factory-pattern(7)</span></footer>
+</body>
+</html>

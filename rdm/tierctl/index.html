@@ -341,7 +341,7 @@ of every host that holds one</p>
 </dd>
 </dl>
 <h3 id="tierctl-list-unsynced">tierctl list unsynced</h3>
-<p>Tiers not synced or archived in time</p>
+<p>Tiers not synced or backed up in time</p>
 <h3 id="tierctl-list-remotes">tierctl list remotes</h3>
 <p>The remote entries of the tree</p>
 <h3 id="tierctl-list-hooks">tierctl list hooks</h3>
@@ -683,12 +683,11 @@ none</p>
 <p>The entry's name and values; see man tierctl</p>
 </dd>
 </dl>
-<h3 id="tierctl-archive">tierctl archive</h3>
-<p><strong>tierctl archive</strong>
+<h3 id="tierctl-backup">tierctl backup</h3>
+<p><strong>tierctl backup</strong>
 [<strong>-n</strong>|<strong>--dry-run</strong>]
-[<strong>-m</strong>|<strong>--message</strong>]
-&lt;<em>TIER</em>&gt;</p>
-<p>Store a tier as a new archive</p>
+[<strong>-m</strong>|<strong>--message</strong>] [<em>ID</em>]</p>
+<p>Store the objects of ids through archivectl, each once</p>
 <dl>
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
 <dd>
@@ -699,16 +698,16 @@ none</p>
 <dd>
 <p>A line for the archive's comment</p>
 </dd>
-<dt>&lt;<em>TIER</em>&gt;</dt>
+<dt>[<em>ID</em>]</dt>
 <dd>
-<p>The tier to store</p>
+<p>Ids; records with the id first on stdin when none</p>
 </dd>
 </dl>
 <h3 id="tierctl-restore">tierctl restore</h3>
 <p><strong>tierctl restore</strong>
 [<strong>-n</strong>|<strong>--dry-run</strong>] [<strong>--at</strong>]
-[<em>ADDRESS</em>]</p>
-<p>Put addresses back from the archive</p>
+[<em>ID</em>]</p>
+<p>Put the objects of ids back from the archive</p>
 <dl>
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
 <dd>
@@ -718,9 +717,9 @@ none</p>
 <dd>
 <p>The archive date; the newest by default</p>
 </dd>
-<dt>[<em>ADDRESS</em>]</dt>
+<dt>[<em>ID</em>]</dt>
 <dd>
-<p>Addresses to restore; damaged records on stdin when none</p>
+<p>Ids; records with the id first on stdin when none</p>
 </dd>
 </dl>
 <h3 id="tierctl-log">tierctl log</h3>
@@ -1258,7 +1257,7 @@ tools and with the hashing tierctl runs on other hosts. With hash_lock,
 one tierctl at a time reads file contents on each disk. The others wait
 and print “waiting for DISK”. io_class and nice set tierctl's IO class
 and nice value for bulk work: promote, demote, pull, push, drop, pack,
-unpack, sync, remove, archive, restore, convert, diff, watch, and the
+unpack, sync, remove, backup, restore, convert, diff, watch, and the
 lists copies, damaged, demoted, levels, misplaced, old, unowed and
 projects, which read whole tiers. io_class is idle, be, be:0 to be:7,
 none or off; nice is -20 to 19 or off; off keeps the value tierctl was
@@ -1662,11 +1661,27 @@ count: record files, passing files and the folders a restore stages in.
 It writes nothing and runs until it is stopped. A tier with no root on
 this host exits 2; a root that is not there exits 1.</p>
 </dd>
-<dt>archive, restore, log, diff</dt>
+<dt>backup, restore, log, diff</dt>
 <dd>
-<p>archive stores a tier with archivectl, its config in the config
-folder under archivectl/<em>TIER</em>. restore puts addresses back; log
-and diff read the archives.</p>
+<p>backup and restore take ids, or the first field of the records on
+stdin, such as list items or schlenk list live prints. backup stores
+each object of the ids once through archivectl, its config in the config
+folder under archivectl/<em>TIER</em>: archivectl store of each tier
+that holds an object not yet stored. The copy here must have the sha256
+its record holds. The tier's backup manifest records each object stored;
+an object it records at its sha256 is left out, and a tier with nothing
+left is not stored. It prints id, address, sha256 and the archivectl
+command, one record per object stored. backup_after of a tier, else of
+the tree, is how long after its last backup list unsynced names the
+tier. restore puts back each object of the ids whose copy here is not
+its recorded one, from the newest archive that holds the recorded
+version; with --at DATE, every object of the ids as the archive of that
+date holds it. A list damaged record of a copy that a label or a bundle
+judges names the items that hold its address, or, when none does, that
+address with the sha256 the record holds; its id field prints -. It
+prints id, address, archive, the files fingerprint and the archivectl
+command, which reads the paths of the object's files on stdin, as
+archivectl list entries prints them. log and diff read the archives.</p>
 </dd>
 <dt>check</dt>
 <dd>
@@ -1823,6 +1838,11 @@ of KEY=VALUE, which is named with the closest valid spelling.</p>
 <p>One row per checked bundle copy: id, tier, at, form, sha256, bytes,
 checked.</p>
 </dd>
+<dt>~/.local/share/tierctl/backup/<em>TIER</em>.manifest</dt>
+<dd>
+<p>The objects backup stored: id, address, sha256, archive and time,
+with a header.</p>
+</dd>
 <dt>~/.local/share/tierctl/bundles/<em>KIND</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>TIER</em>.manifest</dt>
 <dd>
 <p>The tree an image holds, one entry per line: path, kind, mode, size,
@@ -1838,7 +1858,7 @@ bundles/<em>KIND</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>COMMIT</em>/.</p>
 <dt>~/.local/state/tierctl/log.jsonl,
 ~/.local/state/tierctl/last.tsv</dt>
 <dd>
-<p>One line per transfer or removal; the last sync and archive of each
+<p>One line per transfer or removal; the last sync and backup of each
 tier.</p>
 </dd>
 <dt>$XDG_RUNTIME_DIR/tierctl/locks/<em>DISK</em></dt>
@@ -1898,7 +1918,7 @@ tierctl list old scratch | tierctl remove -n
 tierctl list damaged | tierctl restore -n
 tierctl list damaged --at server1 | tierctl push -n --to server1
 tierctl list items results/uni__lab__alice/sandbox-alpha | awk -F&#39;\t&#39; &#39;$6 ~ /log_test\.csv$/&#39; | tierctl unrecord -n
-tierctl archive -n -m &quot;before the cleanup&quot; results
+tierctl backup -n -m &quot;before the cleanup&quot; tab-main
 tierctl list projects uni__lab__alice | tierctl pack -n closed
 tierctl list bundles closed/uni__lab__alice | tierctl unpack -n --to server1
 tierctl watch reports</code></pre>
