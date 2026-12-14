@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>tierctl(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>tierctl(1)</h1><span>General Commands Manual</span><span>tierctl(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>tierctl - keep files in tiers across hosts, with records</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<p><strong>tierctl</strong> [OPTION...] COMMAND ...</p>
+<h2 id="description">DESCRIPTION</h2>
+<p>keep files in tiers across hosts, with records</p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>--tree</strong> <em>&lt;NAME&gt;</em> [default:
+research]</dt>
+<dd>
+<p>The tree file NAME.toml in the config folder</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>Print help</p>
+</dd>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>Print version</p>
+</dd>
+</dl>
+<h2 id="commands">COMMANDS</h2>
+<h3 id="tierctl-list-hosts">tierctl list hosts</h3>
+<p>The hosts of hosts.toml</p>
+<h3 id="tierctl-list-tiers">tierctl list tiers</h3>
+<p>The tiers of a host record, in the order of its root fields</p>
+<h3 id="tierctl-list-items">tierctl list items</h3>
+<p><strong>tierctl list items</strong> [<strong>--here</strong>]
+[<strong>--missing</strong>] [<em>PREFIX</em>]</p>
+<p>The items of the record files</p>
+<dl>
+<dt><strong>--here</strong></dt>
+<dd>
+<p>Keep items with a copy on this host</p>
+</dd>
+<dt><strong>--missing</strong></dt>
+<dd>
+<p>Keep items without a copy on this host</p>
+</dd>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Keep items at or below these addresses</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-unowed">tierctl list unowed</h3>
+<p>Items no deliverable on stdin owns</p>
+<h3 id="tierctl-list-archived">tierctl list archived</h3>
+<p>Items a library tree's archive saved</p>
+<h3 id="tierctl-list-undue">tierctl list undue</h3>
+<p><strong>tierctl list undue</strong> [<strong>--before</strong>]
+[<strong>--after</strong>] [<strong>--today</strong>]</p>
+<p>Items on stdin outside their due window</p>
+<dl>
+<dt><strong>--before</strong> <em>&lt;DAYS&gt;</em></dt>
+<dd>
+<p>Days before the due date</p>
+</dd>
+<dt><strong>--after</strong> <em>&lt;DAYS&gt;</em></dt>
+<dd>
+<p>Days after the due date</p>
+</dd>
+<dt><strong>--today</strong> <em>&lt;DATE&gt;</em></dt>
+<dd>
+<p>The day to judge; today by default</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-copies">tierctl list copies</h3>
+<p><strong>tierctl list copies</strong> [<strong>--at</strong>]
+[<strong>--here</strong>] [<strong>--missing</strong>]
+[<strong>--older</strong>] &lt;<em>TIER</em>&gt; [<em>PREFIX</em>]</p>
+<p>The copies of each item of a tier</p>
+<dl>
+<dt><strong>--at</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>Keep items at this location</p>
+</dd>
+<dt><strong>--here</strong></dt>
+<dd>
+<p>Keep items with a copy on this host</p>
+</dd>
+<dt><strong>--missing</strong></dt>
+<dd>
+<p>Keep items without a copy on this host</p>
+</dd>
+<dt><strong>--older</strong> <em>&lt;AGE&gt;</em></dt>
+<dd>
+<p>Only copies checked longer ago than AGE; check_after without one</p>
+</dd>
+<dt>&lt;<em>TIER</em>&gt;</dt>
+<dd>
+<p>The tier whose items to list</p>
+</dd>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Keep items at or below these addresses</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-room">tierctl list room</h3>
+<p><strong>tierctl list room</strong> [<strong>--at</strong>]
+[<strong>--sizes</strong>] [<em>TIER</em>]</p>
+<p>The room each host gives each tier, what is used of it and what is
+free</p>
+<dl>
+<dt><strong>--at</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>Read this host; by default each host whose hosts.toml entry sets a
+room or cap</p>
+</dd>
+<dt><strong>--sizes</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>Read the size records of this file, or - for stdin; by default what
+sizes_command prints</p>
+</dd>
+<dt>[<em>TIER</em>]</dt>
+<dd>
+<p>Keep this tier's row</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-paths">tierctl list paths</h3>
+<p><strong>tierctl list paths</strong> [<strong>--at</strong>]
+&lt;<em>ADDRESSES</em>&gt;</p>
+<p>Where each address lies on each host, and whether a copy is there</p>
+<dl>
+<dt><strong>--at</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>List this host only</p>
+</dd>
+</dl>
+<p>&lt;<em>ADDRESSES</em>&gt;</p>
+<h3 id="tierctl-list-violations">tierctl list violations</h3>
+<p><strong>tierctl list violations</strong> [<strong>--sizes</strong>]
+[<em>TIER</em>] [<em>PREFIX</em>]</p>
+<p>Items with fewer disks of a class than their tier wants, and rooms
+past their margin</p>
+<dl>
+<dt><strong>--sizes</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>Read the size records of this file, or - for stdin; by default what
+sizes_command prints</p>
+</dd>
+<dt>[<em>TIER</em>]</dt>
+<dd>
+<p>Check this tier, else every tier, or the tiers the prefixes start
+with</p>
+</dd>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Check items at or below these addresses</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-plan">tierctl list plan</h3>
+<p><strong>tierctl list plan</strong> [<strong>--at</strong>]
+[<strong>--free</strong>] [<strong>--keep</strong>]
+[<strong>--sizes</strong>] [<em>TIER</em>] [<em>PREFIX</em>]</p>
+<p>The pushes and drops that mend the violations, for push and drop to
+read</p>
+<dl>
+<dt><strong>--at</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>Plan for this host only: the rooms it is over</p>
+</dd>
+<dt><strong>--free</strong> <em>&lt;SIZE&gt;</em></dt>
+<dd>
+<p>With --at, free this much (K, M, G, T) on the host, the oldest items
+first</p>
+</dd>
+<dt><strong>--keep</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>A file of paths and addresses to keep; - reads them from stdin</p>
+</dd>
+<dt><strong>--sizes</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>Read the size records of this file, or - for stdin; by default what
+sizes_command prints</p>
+</dd>
+<dt>[<em>TIER</em>]</dt>
+<dd>
+<p>Plan this tier, else every tier, or the tiers the prefixes start
+with</p>
+</dd>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Plan items at or below these addresses</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-projects">tierctl list projects</h3>
+<p><strong>tierctl list projects</strong> [<em>PREFIX</em>]</p>
+<p>Each project with the tiers, hosts and bundles that hold it</p>
+<dl>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Keep projects at or below these PLACE or PLACE/PROJECT prefixes</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-bundles">tierctl list bundles</h3>
+<p><strong>tierctl list bundles</strong> [<em>PREFIX</em>]</p>
+<p>Each checked bundle copy</p>
+<dl>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Keep bundles at or below these KIND/PLACE/PROJECT prefixes</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-files">tierctl list files</h3>
+<p><strong>tierctl list files</strong> [<strong>--from</strong>]
+[<em>BUNDLE</em>]</p>
+<p>Each file the records of a bundle name, inside it or where it lives,
+read from its image</p>
+<dl>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>The location whose copy to read; the nearest by default</p>
+</dd>
+<dt>[<em>BUNDLE</em>]</dt>
+<dd>
+<p>Bundles as KIND/PLACE/PROJECT; list bundles records on stdin when
+none</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-owed">tierctl list owed</h3>
+<p>Deliverables on stdin that only tiers below the records tier hold</p>
+<h3 id="tierctl-list-unpushed">tierctl list unpushed</h3>
+<p>Deliverables on stdin whose commit is unpushed or found in no
+repo</p>
+<h3 id="tierctl-list-demoted">tierctl list demoted</h3>
+<p><strong>tierctl list demoted</strong> [<strong>--keep</strong>]
+[<strong>--older</strong>] [<strong>--today</strong>]
+[<em>TIER|PREFIX</em>]</p>
+<p>Paths a demote labelled, without those a keep list names</p>
+<dl>
+<dt><strong>--keep</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>A file of paths and addresses to keep; - reads them from stdin</p>
+</dd>
+<dt><strong>--older</strong> <em>&lt;AGE&gt;</em></dt>
+<dd>
+<p>Keep those demoted at least this long ago</p>
+</dd>
+<dt><strong>--today</strong> <em>&lt;DATE&gt;</em></dt>
+<dd>
+<p>The day to judge; today by default</p>
+</dd>
+<dt>[<em>TIER|PREFIX</em>]</dt>
+<dd>
+<p>A tier, then addresses to keep paths at or below</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-levels">tierctl list levels</h3>
+<p><strong>tierctl list levels</strong> [<em>PREFIX</em>]</p>
+<p>The labels of tiers that share a root</p>
+<dl>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Keep labels at or below these addresses</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-addresses">tierctl list addresses</h3>
+<p>Records on stdin with their first field, a path, as the address of
+its item</p>
+<h3 id="tierctl-list-old">tierctl list old</h3>
+<p><strong>tierctl list old</strong> [<strong>--keep</strong>]
+[<strong>--host</strong>] [<em>TIER</em>]</p>
+<p>Entries older than their tier's expire</p>
+<dl>
+<dt><strong>--keep</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>A file of paths and addresses to keep; - reads them from stdin</p>
+</dd>
+<dt><strong>--host</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>The host to look at; this host by default</p>
+</dd>
+<dt>[<em>TIER</em>]</dt>
+<dd>
+<p>The tier to look at; every tier with expire by default</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-misplaced">tierctl list misplaced</h3>
+<p><strong>tierctl list misplaced</strong> [<strong>--host</strong>]
+[<em>TIER</em>]</p>
+<p>Paths that break the tree's layout</p>
+<dl>
+<dt><strong>--host</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>The host to look at; this host by default</p>
+</dd>
+<dt>[<em>TIER</em>]</dt>
+<dd>
+<p>The tier to look at; every tier by default</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-damaged">tierctl list damaged</h3>
+<p><strong>tierctl list damaged</strong> [<strong>--at</strong>]
+[<strong>--deep</strong>] [<em>PREFIX</em>]</p>
+<p>Items whose files are missing or changed</p>
+<dl>
+<dt><strong>--at</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>Judge only the copies at this host or rclone remote; by default those
+of every host that holds one</p>
+</dd>
+<dt><strong>--deep</strong></dt>
+<dd>
+<p>Read every file, also those the hash cache knows</p>
+</dd>
+<dt>[<em>PREFIX</em>]</dt>
+<dd>
+<p>Judge only copies at or below these addresses</p>
+</dd>
+</dl>
+<h3 id="tierctl-list-unsynced">tierctl list unsynced</h3>
+<p>Tiers not synced or archived in time</p>
+<h3 id="tierctl-list-remotes">tierctl list remotes</h3>
+<p>The remote entries of the tree</p>
+<h3 id="tierctl-list-hooks">tierctl list hooks</h3>
+<p>The hooks of the tree</p>
+<h3 id="tierctl-list-config">tierctl list config</h3>
+<p>Every setting and folder, with its source</p>
+<h3 id="tierctl-init">tierctl init</h3>
+<p><strong>tierctl init</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] [<em>ROOT</em>]</p>
+<p>Make the folders of a root of the tree on this host</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>[<em>ROOT</em>]</dt>
+<dd>
+<p>Root folders of the tree here; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-deinit">tierctl deinit</h3>
+<p><strong>tierctl deinit</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] [<em>ROOT</em>]</p>
+<p>Remove the empty folders of a root of the tree on this host</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>[<em>ROOT</em>]</dt>
+<dd>
+<p>Root folders of the tree here; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-promote">tierctl promote</h3>
+<p><strong>tierctl promote</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] [<strong>--to</strong>]
+[<strong>-m</strong>|<strong>--message</strong>] [<em>SOURCE</em>]</p>
+<p>Set the tier of sources up one step; no byte moves</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--to</strong> <em>&lt;COLLECTION&gt;</em></dt>
+<dd>
+<p>The collection of a library tree</p>
+</dd>
+<dt><strong>-m</strong>, <strong>--message</strong>
+<em>&lt;TEXT&gt;</em></dt>
+<dd>
+<p>The reason a label keeps</p>
+</dd>
+<dt>[<em>SOURCE</em>]</dt>
+<dd>
+<p>Paths, HOST:PATHs or addresses; deliverables on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-demote">tierctl demote</h3>
+<p><strong>tierctl demote</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--expire</strong>]
+[<strong>-m</strong>|<strong>--message</strong>] [<em>ADDRESS</em>]</p>
+<p>Set the tier of items down one step; no byte moves</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--expire</strong> <em>&lt;DURATION&gt;</em></dt>
+<dd>
+<p>How long until list old names it; the tier's expire_after_demote by
+default</p>
+</dd>
+<dt><strong>-m</strong>, <strong>--message</strong>
+<em>&lt;TEXT&gt;</em></dt>
+<dd>
+<p>The reason a label keeps</p>
+</dd>
+<dt>[<em>ADDRESS</em>]</dt>
+<dd>
+<p>Addresses, paths or HOST:PATHs; item records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-pull">tierctl pull</h3>
+<p><strong>tierctl pull</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--from</strong>] [<em>SOURCE</em>]</p>
+<p>Copy addresses here, into the same tier</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>The location to copy from; the origin by default</p>
+</dd>
+<dt>[<em>SOURCE</em>]</dt>
+<dd>
+<p>Addresses or HOST:PATHs; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-push">tierctl push</h3>
+<p><strong>tierctl push</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--from</strong>] [<strong>--to</strong>] [<em>SOURCE</em>]</p>
+<p>Send a copy to another location</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>The copy to send; this host's by default</p>
+</dd>
+<dt><strong>--to</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>Where to send it; the tier's origin by default</p>
+</dd>
+<dt>[<em>SOURCE</em>]</dt>
+<dd>
+<p>Addresses or HOST:PATHs; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-drop">tierctl drop</h3>
+<p><strong>tierctl drop</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--from</strong>] [<strong>--keep</strong>]
+[<em>ADDRESS</em>]</p>
+<p>Remove a copy another checked copy covers</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>The location whose copy to remove; this host by default</p>
+</dd>
+<dt><strong>--keep</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>A file of paths and addresses to keep; - reads them from stdin</p>
+</dd>
+<dt>[<em>ADDRESS</em>]</dt>
+<dd>
+<p>Addresses whose copy to remove; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-pack">tierctl pack</h3>
+<p><strong>tierctl pack</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--tier</strong>] [<strong>--add</strong>]
+[<strong>--sums</strong>] &lt;<em>KIND</em>&gt; [<em>PROJECT</em>]</p>
+<p>Pack every tier of projects into bundles</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--tier</strong> <em>&lt;TIER&gt;</em></dt>
+<dd>
+<p>A tier to take, repeated for several; every tier by default</p>
+</dd>
+<dt><strong>--add</strong> <em>&lt;FILE&gt;</em></dt>
+<dd>
+<p>Put the files and folders of the records NAME and SOURCE in FILE (-
+reads stdin) into the one tier's image</p>
+</dd>
+<dt><strong>--sums</strong> <em>&lt;NAME&gt;</em></dt>
+<dd>
+<p>Put a sha256sum list of every file of the one tier's image into it as
+NAME</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>The bundle kind, whose tiers go in and whose locations get the
+image</p>
+</dd>
+<dt>[<em>PROJECT</em>]</dt>
+<dd>
+<p>Projects as PLACE/PROJECT; records on stdin when none, item records
+packing each commit's part</p>
+</dd>
+</dl>
+<h3 id="tierctl-cat">tierctl cat</h3>
+<p><strong>tierctl cat</strong> [<strong>--from</strong>]
+&lt;<em>BUNDLE</em>&gt; &lt;<em>ADDRESS</em>&gt;</p>
+<p>Write a file out of a bundle's image without unpacking it</p>
+<dl>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>The location whose copy to read; the nearest by default</p>
+</dd>
+<dt>&lt;<em>BUNDLE</em>&gt;</dt>
+<dd>
+<p>The bundle, KIND/PLACE/PROJECT or KIND/PLACE/PROJECT/COMMIT</p>
+</dd>
+<dt>&lt;<em>ADDRESS</em>&gt;</dt>
+<dd>
+<p>Addresses of files the bundle holds, written one after another</p>
+</dd>
+</dl>
+<h3 id="tierctl-repack">tierctl repack</h3>
+<p><strong>tierctl repack</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--from</strong>] [<em>BUNDLE</em>]</p>
+<p>Pack bundle images again in the form their location holds now</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>Only the copies at this location</p>
+</dd>
+<dt>[<em>BUNDLE</em>]</dt>
+<dd>
+<p>Bundles as KIND/PLACE/PROJECT; list bundles records on stdin when
+none</p>
+</dd>
+</dl>
+<h3 id="tierctl-unpack">tierctl unpack</h3>
+<p><strong>tierctl unpack</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--from</strong>] [<strong>--to</strong>]
+[<strong>--tier</strong>] [<em>BUNDLE</em>]</p>
+<p>Put bundles back into their tiers</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--from</strong> <em>&lt;LOCATION&gt;</em></dt>
+<dd>
+<p>The location whose copy to read; the nearest by default</p>
+</dd>
+<dt><strong>--to</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>The host whose tiers get the project; this host by default</p>
+</dd>
+<dt><strong>--tier</strong> <em>&lt;TIER&gt;</em></dt>
+<dd>
+<p>A tier to take, repeated for several; every tier by default</p>
+</dd>
+<dt>[<em>BUNDLE</em>]</dt>
+<dd>
+<p>Bundles as KIND/PLACE/PROJECT; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-sync">tierctl sync</h3>
+<p><strong>tierctl sync</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+&lt;<em>TIER</em>&gt;</p>
+<p>Send a tier to its rclone remotes</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>&lt;<em>TIER</em>&gt;</dt>
+<dd>
+<p>The tier to send, one of the tree's tiers</p>
+</dd>
+</dl>
+<h3 id="tierctl-watch">tierctl watch</h3>
+<p><strong>tierctl watch</strong> &lt;<em>TIER</em>&gt;</p>
+<p>Print a record after each burst of changes in a tier</p>
+<dl>
+<dt>&lt;<em>TIER</em>&gt;</dt>
+<dd>
+<p>The tier whose root on this host to watch</p>
+</dd>
+</dl>
+<h3 id="tierctl-remove">tierctl remove</h3>
+<p><strong>tierctl remove</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] [<em>ARG</em>]</p>
+<p>Delete entries on stdin, or a config entry</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>host NAME, remote PATTERN or hook NAME; entries on stdin when
+none</p>
+</dd>
+</dl>
+<h3 id="tierctl-add">tierctl add</h3>
+<p><strong>tierctl add</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] &lt;<em>ENTRY</em>&gt;
+[<em>ARG</em>]</p>
+<p>Add a host, remote or hook entry</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>&lt;<em>ENTRY</em>&gt;</dt>
+<dd>
+<p>The kind of entry</p>
+<p><em>Possible values:</em></p>
+<ul>
+<li>host</li>
+<li>remote</li>
+<li>hook</li>
+</ul>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>The entry's name and values; see man tierctl</p>
+</dd>
+</dl>
+<h3 id="tierctl-update">tierctl update</h3>
+<p><strong>tierctl update</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] &lt;<em>ENTRY</em>&gt;
+[<em>ARG</em>]</p>
+<p>Change a host, remote or hook entry</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>&lt;<em>ENTRY</em>&gt;</dt>
+<dd>
+<p>The kind of entry</p>
+<p><em>Possible values:</em></p>
+<ul>
+<li>host</li>
+<li>remote</li>
+<li>hook</li>
+</ul>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>The entry's name and values; see man tierctl</p>
+</dd>
+</dl>
+<h3 id="tierctl-archive">tierctl archive</h3>
+<p><strong>tierctl archive</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>-m</strong>|<strong>--message</strong>]
+&lt;<em>TIER</em>&gt;</p>
+<p>Store a tier as a new archive</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>-m</strong>, <strong>--message</strong>
+<em>&lt;TEXT&gt;</em></dt>
+<dd>
+<p>A line for the archive's comment</p>
+</dd>
+<dt>&lt;<em>TIER</em>&gt;</dt>
+<dd>
+<p>The tier to store</p>
+</dd>
+</dl>
+<h3 id="tierctl-restore">tierctl restore</h3>
+<p><strong>tierctl restore</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>] [<strong>--at</strong>]
+[<em>ADDRESS</em>]</p>
+<p>Put addresses back from the archive</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--at</strong> <em>&lt;DATE&gt;</em></dt>
+<dd>
+<p>The archive date; the newest by default</p>
+</dd>
+<dt>[<em>ADDRESS</em>]</dt>
+<dd>
+<p>Addresses to restore; damaged records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-log">tierctl log</h3>
+<p><strong>tierctl log</strong> [<em>ADDRESS</em>]</p>
+<p>Print the archived versions of an address</p>
+<dl>
+<dt>[<em>ADDRESS</em>]</dt>
+<dd>
+<p>The address; every archived tier when not given</p>
+</dd>
+</dl>
+<h3 id="tierctl-diff">tierctl diff</h3>
+<p><strong>tierctl diff</strong> &lt;<em>ADDRESS</em>&gt;
+[<em>DATE</em>]</p>
+<p>Print changes at an address between archives</p>
+<dl>
+<dt>&lt;<em>ADDRESS</em>&gt;</dt>
+<dd>
+<p>The address, a file or a folder</p>
+</dd>
+<dt>[<em>DATE</em>]</dt>
+<dd>
+<p>Two archive dates, or one and now</p>
+</dd>
+</dl>
+<h3 id="tierctl-convert">tierctl convert</h3>
+<p><strong>tierctl convert</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+&lt;<em>DIR</em>&gt;</p>
+<p>Write record files from SOURCES.tsv files</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt>&lt;<em>DIR</em>&gt;</dt>
+<dd>
+<p>Project folders of the records tier</p>
+</dd>
+</dl>
+<h3 id="tierctl-check">tierctl check</h3>
+<p><strong>tierctl check</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]
+[<strong>--older</strong>] [<em>ADDRESS</em>]</p>
+<p>Read copies again and record when each was found as recorded</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+<dt><strong>--older</strong> <em>&lt;AGE&gt;</em></dt>
+<dd>
+<p>Only copies checked longer ago than AGE; check_after without one</p>
+</dd>
+<dt>[<em>ADDRESS</em>]</dt>
+<dd>
+<p>Addresses whose copies to read; records on stdin when none</p>
+</dd>
+</dl>
+<h3 id="tierctl-unrecord">tierctl unrecord</h3>
+<p><strong>tierctl unrecord</strong>
+[<strong>-n</strong>|<strong>--dry-run</strong>]</p>
+<p>Take the sources of item records out of the records</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would happen and change nothing</p>
+</dd>
+</dl>
+<h3 id="tierctl-serve">tierctl serve</h3>
+<p>Run the call in SSH_ORIGINAL_COMMAND if tierctl makes it, for a
+forced command in authorized_keys</p>
+<h2 id="trees">TREES</h2>
+<p>A tree is one TOML file, <em>NAME</em>.toml in the config folder,
+with drop-ins in <em>NAME</em>.d/*.toml. <strong>--tree</strong> picks
+it; the default name is research. The tree defines everything about the
+files tierctl keeps. It names the tiers and their locations, the ladder,
+the layout patterns and the provenance roles. It also holds the remotes
+and the hooks. tierctl's built-in defaults name no tier, host, location,
+path, pattern or role. place_pattern, project_pattern and tag_pattern
+belong to the tree or to one of its tiers, not to tierctl. A tree
+without them has no layout check. A file holds only the keys that differ
+from the defaults. <strong>tierctl list config</strong> prints every
+key, its value and the file that set it. The names of the files tierctl
+keeps are keys too: record_file (.results.json), label_file
+(.tierctl.json), files_list (.tierctl-files), bundles_file
+(bundles.tsv), image_record (.tierctl-record) and manifest_file
+({tier}.manifest, which must hold {tier}), each a plain file name and
+all apart; a file written under one name is not read under another, and
+every node of a tree keeps the same names.</p>
+<p>Three example trees come with tierctl. examples/research.toml keeps
+results, scratch and their archive across servers and Google Drive.
+examples/backup.toml keeps three tables of disks per class.
+examples/zotero.toml is a library tree: its records tier is a Zotero
+library.</p>
+<h2 id="layers">LAYERS</h2>
+<p>Things that move together share one id and are layers of one item. A
+tree's [layer.<em>NAME</em>] table gives a layer its path below a tier
+root: {id} the whole id, {N} its Nth part from 1, and a name of
+grain_levels the part at that place. A misspelt placeholder is refused
+with the closest. When a tree has layers, an argument or stdin line that
+is no path, no HOST:PATH and no address of a tier is an id:
+<strong>promote</strong> takes the address of each of its layers in the
+tier below the records tier, <strong>demote</strong> and <strong>list
+items</strong> in the records tier. An id with fewer parts than a layer
+path takes is refused. A tier's [tier.<em>TIER</em>.layer.<em>NAME</em>]
+table gives a layer its own root there, at (an absolute path or
+HOST:/path of this host), and its form, tree by default. Each such root
+keeps a content store, store_dir (.store) below it, with an entry for
+each revision, <em>ROOT</em>/.store/*REVISION*: the commit of a git
+checkout, else the hex digits of the tree digest. The layer's path of an
+id below the root is a view, a relative symbolic link to the entry of
+its revision; ids that share a revision share one entry. promote and
+demote of an id move the view from the layer's root in one tier to its
+root in the other, and say so on stderr; no byte moves. A folder found
+at the path in place of a view first becomes the entry of its revision
+in its root's store; when a store of the layer holds that revision
+already, the folder goes and a view takes its place, but only when it
+holds nothing the entry lacks: the same tree digest, or for a git
+checkout no change, untracked or ignored file and every ref in the
+entry. -n only says so. A layer already at its target is left; one at
+neither root, or at both, is refused, and so is a folder whose revision
+the store holds with other bytes, or a view whose entry is not there. An
+entry lives while a view reaches it; promote and demote of ids name on
+stderr each entry of a layer that no view in its roots reaches, and keep
+it. Only tree moves; a layer's roots differ between tiers, since a
+shared root is a level.</p>
+<h2 id="tiers-and-locations">TIERS AND LOCATIONS</h2>
+<p>A tier is a named kind of storage, such as results or scratch. Each
+[tier.<em>NAME</em>] table lists its locations, the origin first. A
+location is a host of hosts.toml, a HOST:/path, an rclone REMOTE:path, a
+Hugging Face HOST:NAMESPACE/NAME, an oci:// URL or a git remote. A
+location's form says how it holds items: tree, tar.bz2, sqfs, oci, git,
+wandb or any. A file at a tree location is a plain file whatever its
+first bytes; only a location of an image form or any reads a file as an
+image. A location that names a host is that host's root of the tier in
+the location's form, so one host may keep a tier as sqfs images while
+another keeps trees. A path below a host's hosts.toml root of a tier
+with no location on that host has its address by that root; promote
+records it where it lies, and push copies it to the tier's origin. No
+location holds such a path: pull and convert record no copy of it, and
+demote records no move into it. push and pull convert between forms; a
+copy between two locations of one image form goes as it is. Each image
+form has a gpg twin: tar.gz.gpg, tar.bz2.gpg, tar.xz.gpg, tar.zst.gpg
+and sqfs.gpg, the image piped through gpg --encrypt --recipient to a
+public key, for a location that is not encrypted. A gpg location names
+the key in recipient, or the tree does in gpg_recipient; with neither, a
+write is refused naming the key to set. Writing, <strong>list
+damaged</strong> and <strong>drop</strong> need no secret key: a gpg
+copy is checked by the sha256 of its .gpg file, which .results.json
+records beside the file's size. <strong>pull</strong>,
+<strong>unpack</strong>, <strong>convert</strong> and <strong>list
+damaged --deep</strong> decrypt with the user's gpg-agent and check the
+tree digest. min_copies is how many copies drop and remove keep, each on
+its own disk. copies = { drive = 1, server = 1 } says how many disks of
+each class a tier wants; it replaces min_copies, and its count is their
+sum. A class is one of drive, server, cloud, remote and portable. A host
+sets its class in hosts.toml and a location sets its own, which wins;
+see PLACEMENT. expire is the age after which <strong>list old</strong>
+names an entry. kinds lists the folder names a project root of the tier
+may hold. Without kinds there is no kind check. A tier may set its own
+place_pattern, project_pattern, tag_pattern and misplaced_depth. Unset,
+the tree's apply; an empty pattern checks nothing. A top folder that
+place_pattern matches through a group named item is one item. Nothing
+below such a folder is checked. root_files = true says files at a
+project root are normal in the tier. archives names the tier whose items
+a tier holds under its own name, as an old archive does; drop counts
+that tier's copies and its bundle copies of the same item.</p>
+<p>[ladder] order lists the tiers promote and demote set, top first. The
+top tier is the records tier. landing is the tier a bare HOST:PATH lands
+in. A tree without a ladder has no records tier, so promote, demote and
+the item lists refuse. A tier that [ladder] order does not list and no
+below names, such as a datasets tier, is outside the ladder: promote and
+demote never take an item into it or out of it. tierctl records
+provenance only for what promote puts into the records tier; see
+PROVENANCE.</p>
+<h2 id="levels">LEVELS</h2>
+<p>Tiers whose roots are one folder on a host are levels of that folder:
+a path's tier there is its label. A tier with root = “<em>TIER</em>” is
+such a level of <em>TIER</em> on every host; it has no locations of its
+own, and its addresses are those of <em>TIER</em>. below names the tier
+a demote goes to, in place of the next tier of the ladder. The labels
+are in .tierctl.json in the project folder, or in the root's own for a
+path above a project: path, tier, verb, expires, set_at, reason and
+sha256. The deepest label at or above a path gives its tier; an
+unlabelled path is in the lowest tier of its folder.</p>
+<p>promote and demote relabel a copy in place when both tiers are levels
+of one folder on its host, and move no byte otherwise. A demote from the
+lowest tier of the ladder keeps the tier and sets the expiry. The expiry
+is <strong>--expire</strong>, or else the expire_after_demote of the
+tier demoted into; promote clears it. <strong>-m</strong> keeps a reason
+in the label. When no host the record of a source names holds it any
+more, and moves.tsv shows a move that took each of those copies into
+another tier, where the file has the recorded sha256, demote records
+that move as the demote it was, printing record the move, and copies or
+removes nothing; any other move of a recorded copy is refused, naming
+it. push and pull carry an item's labels to the copy they make or find:
+each label at or below it, and the label above it that decides it,
+written at the item without its sha256. Where the source labels none of
+the item, a copy that was there keeps its labels. promote, demote and
+pull read records whose first field is an address or a HOST:/PATH, the
+other fields unread, and <strong>list items</strong> and <strong>list
+damaged</strong> records by their address; promote keeps the deliverable
+such a record names. remove and drop keep the min_copies of the level of
+an address, and count only copies at that level. remove keeps a path
+while a label below it names a higher tier. <strong>list old</strong>
+names the labels past their expiry.</p>
+<h2 id="bundles">BUNDLES</h2>
+<p>A bundle moves a whole project in and out of cold storage, each tier
+at once. [bundle.<em>KIND</em>] tiers lists the tiers a kind takes; form
+is the image form, sqfs (zstd) when unset.
+[bundle.<em>KIND</em>.tier.<em>TIER</em>] gives a tier its locations,
+HOST:/path or REMOTE:path, and min_copies, 1 when unset. A location may
+carry a form of its own, which replaces the kind's there: sqfs, sif,
+tar.gz, tar.bz2, tar.xz, tar.zst or zip, or the gpg twin of an image
+form other than sif and zip, with its recipient. Any other form, or a
+misspelt one, is refused when the configuration loads, with the closest
+valid spelling.</p>
+<p>pack gathers each tier's project folder from every tree location of
+the tier, origin first, and from every host of hosts.toml. A bundle
+holds what the copies hold together: the record files and every other
+file, a stray backup included. It never holds tierctl's passing files: a
+record's lock, the temp file of an unfinished write, a work folder.
+Where tiers share a root on a host, the copy there gives only the paths
+at the packed tier's level and the folders above them, so that each
+tier's image holds what <strong>list levels</strong> shows at that tier;
+a copy that holds nothing at that level but folders above other levels
+is no copy of the tier. A folder whose mode differs between copies takes
+the mode of the first. A path that is a file on one host and a folder on
+another, or a file or link that differs, refuses the project. The label
+files of the copies are merged into one, so that unpack gives each item
+its level and expiry back: every label of a copy in a root of its own
+goes in, a copy in a shared root gives its labels of the packed tier and
+the label above its project folder that puts the folder in that tier,
+and two labels of one path that differ in tier, verb or expiry refuse
+the project. Each tier becomes one image,
+<em>PLACE</em>/<em>PROJECT</em>.<em>suffix</em> at each location of that
+tier. The copies, a single one too, are linked into one tree, which is
+checked against them before it is packed. The image is read in place and
+checked against that tree: a squashfs image by unsquashfs's listing and
+the sha256 of each file through unsquashfs -cat, with nothing written,
+an image of another form by unpacking it into a work folder that is
+removed after; then it is checked by sha256 at each location. A tier
+whose locations differ in form gets one image of each form. A tier whose
+tree holds no file, only folders, gets no image at any location: pack
+says so on stderr, and unpack leaves that tier as it is. pack --tier
+TIER, repeated for several, packs only those tiers of the kind, so that
+a tier that holds another pack does not hold the rest back. A location
+whose form was changed keeps the image of the old form, tracked and
+droppable, beside the new one: drop --from that location removes the old
+image and keeps the one in the form the location holds.
+<strong>repack</strong> puts the image of the old form into the new one
+where no pack can, as when the tree is gone. unpack reads, at a
+location, the image in the form the location holds. A location
+HOST:NAMESPACE/NAME on an hf host is one Hugging Face dataset repo; each
+image is a file in it at its
+<em>PLACE</em>/<em>PROJECT</em>.<em>suffix</em>, sent and fetched by the
+hf program with its own login, staged in TMPDIR. A repo that does not
+exist is created by the first pack, private unless the host has private
+= false. The hub takes bundle images only: a tier location at an hf
+host, a root there, or a location that is not NAMESPACE/NAME is refused
+when the configuration loads. drop --from such a location deletes the
+file in a new commit, and the repo's history keeps it. A public repo is
+published, so private = false is set for a project the owner has agreed
+to publish only. pack_bwlimit caps the rate of a pack's rsync copies
+(rsync's --bwlimit form, such as 20M) and pack_processors the processors
+mksquashfs uses; unset, neither has a limit. unpack into a project
+folder that holds only passing files removes them first. tierctl records
+each checked copy in bundles.tsv and each image's tree in its manifest.
+Every image also holds .tierctl-record at its top, naming the bundle and
+the tier and listing the tree and the extras of the image; unpack leaves
+it out of the folders it restores. unpack --from <em>LOCATION</em> finds
+the copy of a bundle that bundles.tsv does not name from that file,
+reads the image there and checks its tree against the record, so a
+machine that never packed the bundle, and has only the config of its
+hosts (hosts.toml, the tree's file and machine.toml), can restore it. An
+ID that LOCATION holds no image of, an image that names another bundle
+or tier, and an image with no record are refused. The extras stay in the
+image, and bundles.tsv, the manifests and the registry of the stores of
+other tools stay on the machine that made them. bundles.tsv is one file
+for every tree: a tree reads and rewrites only the rows whose kind is
+one of its bundle kinds and takes the row's tier, and leaves the others
+as they are.</p>
+<p>Beside the record, each image holds .tierctl-files and
+ro-crate-metadata.json at its top. .tierctl-files is a header line and
+one record for each place of each file the item records of the bundle
+name: the fields of <strong>list items</strong>, then where. where is
+inside when the image of the file's tier in this bundle holds the file
+as its record has it; else each live copy of it, HOST:PATH, a tree copy
+whose digest is the record's (on a remote, a file whose sha256 the
+remote keeps), and each checked copy of another bundle that holds it,
+<em>BUNDLE</em>@<em>AT</em>. The records are those of the project's
+record file here, or the item records on stdin. pack refuses a bundle
+when a file its records name is in no image of the bundle and at no live
+location, and prints a record for each: the bundle, the address, - and
+the reason. ro-crate-metadata.json is an RO-Crate 1.3 of the image: its
+root lists each entry at the image's top and each file the records name
+in it, a file with its size and sha256. crate_command, when set, writes
+it instead: each word given the bundle for {id}, the project for
+{project}, the commit of a part for {name} and the tier for {tier}, and
+what it prints must be JSON. crate_rows_command, when set, runs first,
+its words given the same; what it prints, such as the rows of the
+project, is crate_command's stdin, byte for byte. Unset, crate_command
+reads nothing; set without crate_command, it is refused. A tree that
+holds a ro-crate-metadata.json of its own at its top keeps it in place
+of tierctl's. A bundle covers bundle_grain parts of an address below its
+tier: 1 a place, 2 a project (the default), 3 a folder of a project; its
+id is <em>KIND</em> and those parts. grain_levels names the parts, top
+first, and bundle_grain may then be one of the names: with grain_levels
+= ["program", "course", "term", "deliverable"], bundle_grain = "term" is
+3, and an id reads PROGRAM/COURSE/TERM. A misspelt name is refused with
+the closest. The image of a part, the id and a <em>NAME</em>, goes below
+each location's root where part_image puts it, then the form's suffix:
+{rest} the covered parts, {place} those before the last, {project} the
+last and {name} the name. By default {rest}/{name}, the path of the
+folder it packs; {place}/{project}__{name} puts it beside the folder.
+pack keeps the files list of each image here too, in
+bundles/<em>ID</em>/<em>TIER</em>.files; unpack leaves both files out of
+the folders it restores, unless the tree holds them.</p>
+<p><strong>list files</strong> <em>BUNDLE</em> prints the files list of
+the bundle, read from the nearest image of the records tier, or of
+another tier when the bundle has none of it, or from the image at --from
+<em>LOCATION</em>; <strong>list bundles</strong> records on stdin name
+the bundles. An image packed before files lists has none, which stderr
+says. <strong>cat</strong> <em>BUNDLE</em> <em>ADDRESS</em> ... writes
+each file out of the image of its tier, one after another. A squashfs,
+tar or zip image on a host that runs programs is read in place; one on a
+remote, or a gpg image, is brought here, and a form that reads no single
+file is unpacked in a work folder that is removed after. Each file is
+checked against the sha256 of the bundle's manifest as it is written; an
+address the bundle does not hold, a folder, and a file not as recorded
+are named on stderr, and the run fails once the others are written.</p>
+<p>Item records on stdin, as <strong>list items</strong> prints them,
+pack for each project and commit the part of the project that the
+records of that commit name: the bundle
+<em>KIND</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>COMMIT</em>, whose
+images are
+<em>PLACE</em>/<em>PROJECT</em>/<em>COMMIT</em>.<em>suffix</em> at each
+location. Each tier the records name gets an image of the files they
+name, with what is below a named folder and the folders above, and no
+label file; a copy that holds none of them is no copy of the part. A
+record with no commit is refused, naming its address: pack the whole
+project for it. unpack of a part moves each of its paths that the
+project folder lacks into it, beside what is there; a part the folder
+holds already is left as it is, and a folder that holds a path of the
+part otherwise refuses it.</p>
+<p>zip is a form for a location that a person browses, such as Google
+Drive, which lists the files of a zip. Info-ZIP zip and unzip pack and
+unpack it, with modes, symlinks and empty folders; a tree with a name
+that holds a control character or bytes that are not UTF-8 is refused,
+since such a name does not come back as it went in.
+<strong>repack</strong> [-n] [--from <em>AT</em>] [<em>BUNDLE</em> ...],
+or <strong>list bundles</strong> records on stdin, packs each copy whose
+form is not the one its location holds now in that form. The image is
+read from a checked copy of the same tier of the bundle: the copy itself
+first, then another file with its sha256, then a copy of another form
+that holds what the manifest here records, here before a host that runs
+programs before a remote, so that a remote that refuses to give a file
+back is read elsewhere. The new image must hold every member of the one
+read, each path with its kind, mode, size and sha256; it is sent to the
+location and checked there by sha256, its row takes the old row's place
+in bundles.tsv, and the old image is removed. A gpg form is not
+repacked, and a location that holds a file in the new form that
+bundles.tsv does not name refuses.</p>
+<p><strong>check</strong> <em>BUNDLE</em> reads each image of the bundle
+that bundles.tsv names by its sha256 at its location and records it
+checked. An image not at its location but at another location of its
+tier with the same sha256, as after a move outside tierctl, is recorded
+there and printed as moved from the old location; one found nowhere
+fails the bundle. A row whose location is no longer a location of its
+kind is printed by <strong>list bundles</strong> with - and named on
+stderr, until check records the image where it is or drop takes it, from
+where its at names. A row recorded under an earlier, coarser
+bundle_grain keeps its id, such as KIND/PROGRAM/COURSE once bundle_grain
+is term: <strong>list bundles</strong> prints it as recorded, and check
+and drop take it; any other id of fewer parts is refused.</p>
+<p>unpack puts each tier back into the host's tree location of that tier
+and checks the digests. --tier TIER, repeated for several, puts back
+only those tiers: the others are neither read nor compared, so a tier
+that holds another version does not hold the rest back, and a selected
+one that does still refuses. Into a project folder that another tier
+sharing the root holds, it moves each path of the image the folder
+lacks, gives a folder it has the recorded mode and adds the image's
+labels to the folder's .tierctl.json; the check then reads the paths at
+the tier's level. A path at that level other than a folder of the image,
+a path of the image there as something other than a folder, or a label
+there that differs from the image's refuses the tier before anything of
+it moves. A checked bundle copy whose item has the digest of a copy
+counts toward min_copies in drop and remove. When only bundle copies are
+left, one kind must hold as many as its tier's min_copies there. drop
+--from <em>AT</em> <em>KIND/PLACE/PROJECT</em>, or <strong>list
+bundles</strong> records on stdin, each naming its one copy, removes a
+bundle image when every item it holds keeps its tier's min_copies, one
+at the least, in its tier or in another bundle, one of another grain
+too: the images of a term count for that term of its course's. An image
+of an earlier grain goes only once the images of its kind's bundles of
+bundle_grain hold each of its items on as many disks as the kind's
+min_copies. --from may name a location that bundles.tsv alone still
+records. Copies on one disk of a host count once, and so do the copies
+on a host whose disks tierctl cannot tell apart, such as an rclone
+remote. <strong>list copies</strong> and <strong>list bundles</strong>
+show copies that share a disk; a refusal of drop gives the number of
+disks.</p>
+<p>A paused kind keeps every tier, scratch included, so that unpack
+gives the project back as it was. A closed kind keeps results, reports
+and datasets. A paused bundle unpacked and packed again as closed may
+then be dropped while the closed copies hold.</p>
+<h2 id="addresses">ADDRESSES</h2>
+<p>An address is
+<em>TIER</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>REST</em>. It names
+the same item on every host that holds a copy. In the research tree,
+results/uni__lab__alice/sandbox-alpha/reports/deck is one. A location is
+named by its host or by its <strong>at</strong> value, such as
+cloud1:scratch-archive.</p>
+<h2 id="records">RECORDS</h2>
+<p>Every list prints one tab-separated record per line, its id first.
+Logs and summaries go to stderr. An empty answer prints nothing. On a
+terminal, with align on, the default, a list prints its records aligned
+under a header of their field names, each field escaped; in a pipe, or
+with align off, it prints the records as they are, the same bytes either
+way. The table prints the bytes field in IEC units, as du -h does, 822G
+for 881567010501, unless human_readable is false.
+<strong>--human-readable</strong> prints the units in a pipe too, where
+sort -h orders them; it goes with the lists whose records have bytes:
+items, unowed, undue, damaged, archived, copies and bundles. A field
+escapes backslash, tab, newline and carriage return as \\, \t, \n and
+\r. Other control bytes and bytes that are not UTF-8 are written as
+\xNN. A writing verb acts only on its arguments or on the records piped
+on stdin. It does nothing without input, and with <strong>-n</strong>
+only prints what it would do. A verb reads stdin only when it needs
+records there, and exits 2 when stdin is a terminal. A keep list is
+optional and comes from <strong>--keep</strong> <em>FILE</em>, - for
+stdin.</p>
+<p>A deliverable record is: id, kind, role, value, tex, source, commit,
+job. An item record adds address, bytes, sha256, promoted and copies;
+the sha256 of an item, a source or a label is its tree digest, as under
+TREE DIGEST. A damaged record of an item that a label or a bundle judges
+is: address, host, sha256, by, reason. A watch record is: time, count,
+address.</p>
+<p>The records tier keeps one record file per project, .results.json in
+<em>PLACE</em>/<em>PROJECT</em>. tierctl owns that file; nobody edits it
+by hand. It records each item with its sources, their sha256 and the
+hosts holding a checked copy, each with the UTC date-time of its last
+check, 2026-12-12T02:57:31Z; a date that an older record holds is read
+as the start of that day. Records leave out a .git folder and every path
+inside one. It also records sources in other tiers, and a copy of a
+folder that comes or goes changes the record of each source below it.
+<strong>list damaged</strong> reads this host first and then each other
+host that holds a recorded copy, so that a copy a host lost after unpack
+is found: it judges a source on a host when the record has a checked
+copy there, or here when it has a copy on no host and no checked bundle
+copy that holds it, and prints its item record with the reason added:
+missing, moved, unrecorded, edited, sha256 or symlink. A bundle image
+gone from a location it was packed to is missing, with or without --at,
+and pack of the project writes it again. check refuses a lost copy and
+keeps its time, so with copy_ttl set the copy counts as not found in
+list violations once that time is older than copy_ttl. The host of a
+record row that is not this one goes to stderr, so that stdout stays the
+records. On a host other than this one that does not allow deep, the
+files are read by the keys of the host's hash cache, and stderr says so;
+a host ssh does not reach is told of and the others are still read.
+moved is a missing copy that moves.tsv shows a move took away: the
+record lags that move. unrecorded is a source recorded without a sha256.
+edited is a copy with another sha256 whose file, or an entry of whose
+folder, has an mtime on a day after the day its copy there was checked,
+or for a source with no copy there, the day it was promoted; sha256 is a
+copy with another sha256 and no such mtime. It then judges each label
+here with a sha256, the tree digest promote recorded for its path, and
+each item of a recorded bundle of a tier other than the records tier by
+the bundle's manifest. A bundle's item is a path at the top of its
+project folder, and where tiers share the root, the part of it at the
+tier's level; it is judged where a copy of it is here, and is damaged
+when it matches the manifest of no bundle that holds it. These print a
+damaged record: by is label or the bundle's id, sha256 the digest
+recorded. An address is judged once: by its record, else by its label,
+else by its bundles. With <strong>--at</strong> <em>LOCATION</em>, a
+host, rclone remote or Hugging Face host of hosts.toml, it judges the
+copies there alone, and reads no other host: each source whose record
+has a checked copy there, the labels and bundle items there as above,
+and each bundle copy bundles.tsv records there, by its sha256, printed
+with its tier's project as the address and its id as by. On an ssh or
+posix host the hash script runs there on ssh_batch paths a call, at the
+io_class and nice of bulk work and, with hash_lock, under that host's
+disk locks; its hash cache answers for each unchanged file. On an rclone
+remote, which holds files only, <strong>rclone hashsum sha256</strong>
+asks for the sha256 the remote keeps and nothing is downloaded, with
+<strong>--deep</strong> too: a bundle copy matches its row, and a
+source's copy its record with any mode, since the remote keeps none. On
+a Hugging Face host the sha256 is the one the hub keeps for a file in
+LFS, and nothing is downloaded; a file outside LFS is downloaded and
+hashed. A source's copy at a location of images is packed, which only
+unpacking judges; it is said on stderr, not judged. A copy that cannot
+be read is said on stderr and the run exits 1; a host ssh does not reach
+ends it. A PREFIX limits the run to the copies at or below it. It also
+prints the work folders and renamed copies that a stopped push, pull or
+drop left, with the reason leftover or leaving, when they are older than
+work_stale_after. restore and push read both kinds of record. A run
+reads each record file once and changes it in memory. A writing verb
+writes the files it changed at its end, and between two of its inputs
+once record_every seconds, 60 by default, have passed since its start or
+its last write; 0 writes them after every input. Each write takes the
+file's lock, reads the file again, applies the changes in their order
+and replaces the file atomically. A run stopped early keeps what its
+last write recorded.</p>
+<h2 id="provenance">PROVENANCE</h2>
+<p>promote records the files that show how a result was made. The run
+folder is the nearest folder at or above a source, below its project
+folder, that holds a file matching provenance.run_root. provenance.roles
+names the roles in order; each role's patterns are the key of its name.
+A file two roles match is of the first.
+[provenance.project."<em>PLACE</em>/<em>PROJECT</em>"] overrides the
+patterns for one project. A provenance file larger than max_bytes is
+refused and listed. The record file keeps the provenance files once, as
+the sources of the run folder's item: its id is the run folder's address
+in the records tier, its kind run, and each file's role
+provenance:<em>ROLE</em>. Records whose sources share a run folder take
+each of its files once per invocation: the first plans, prints, copies
+and records it, the others do none of it. A file the record file holds
+with its role is not taken again.</p>
+<h2 id="hashing">HASHING</h2>
+<p>tierctl reads a file's contents only to check its sha256. With
+hash_cache, each sha256 is kept by inode, size, mtime and ctime. An
+unchanged file is not read again; <strong>list damaged --deep</strong>
+reads every file, and with <strong>--at</strong> a host only when its
+deep key allows it. A file changed less than hash_keep_after (1s) before
+it is read is not kept, since a change within the same clock tick would
+leave its key as it was; the cache compares times in whole seconds. A
+run searches a cache file in place and merges the lines appended to it
+into its sorted lines once they pass hash_merge_bytes (4M), sorting
+hash_merge_lines (32768) of them in memory at a time. A run that has
+searched one cache file for hash_warm_after (100ms) reads its sorted
+lines through once, so that a file the page cache lost is read in order
+instead of a disk seek per step. The cache is shared with the other
+tools and with the hashing tierctl runs on other hosts. With hash_lock,
+one tierctl at a time reads file contents on each disk. The others wait
+and print “waiting for DISK”. io_class and nice set tierctl's IO class
+and nice value for bulk work: promote, demote, pull, push, drop, pack,
+unpack, sync, remove, archive, restore, convert, diff, watch, and the
+lists copies, damaged, demoted, levels, misplaced, old, unowed and
+projects, which read whole tiers. io_class is idle, be, be:0 to be:7,
+none or off; nice is -20 to 19 or off; off keeps the value tierctl was
+started with, and so does a dry run. An rsync between two locations of
+another host, and each tar of a copy relayed between two hosts, runs
+there at these values too. Under a CPU time limit (<strong>ulimit
+-t</strong>), as on a login node, the hashing without hash_cache and the
+sums and checks of a wandb copy start a sha256sum per file, so that no
+process reads more than one file.</p>
+<h2 id="tree-digest">TREE DIGEST</h2>
+<p>The digest of an item names its tree, whatever form the tree is in: a
+folder, a squashfs image and a tar that hold the same tree have the same
+digest. It is written <strong>tree1:sha256:</strong><em>HEX</em>: the
+grammar's version, the hash, and the 64 lowercase hex digits of the
+sha256 of the manifest below. A record written before the tag holds the
+64 hex digits alone; they are the same digest and read as the tag
+followed by them, with nothing hashed again. A digest with another tag
+is not of this grammar and equals none that tierctl computes. schlenk
+writes the same digest in the tree column of its lock, and checks it
+when it mounts or unpacks an image.</p>
+<p>The manifest has one record for each file, folder and symlink below
+the item, found without crossing a mount point; the item's own folder
+has none, and a file item has one record with an empty path. A fifo,
+socket or device, or an entry that cannot be read, gives no digest and
+refuses the item. A record is five fields, joined by tabs and escaped as
+under RECORDS: path, type, mode, size and hash. The path is relative to
+the item, with / between names and no leading ./. The type is f for a
+file, d for a folder and l for a symlink. A file's mode is its
+permission bits in octal without leading zeros, such as 644 or 4755, its
+size is in bytes, and its hash is the sha256 of its contents in
+lowercase hex. A folder has its mode, size 0 and hash -. A symlink has
+mode -, size 0 and the target as stored for hash. The records are sorted
+by the bytes of their path before escaping, each ends with a newline,
+and the sha256 of all of them, in that order, is the hash. Owner, group,
+times, extended attributes and hard links are not part of it.</p>
+<p>A folder holds a.txt (mode 644, the five bytes hello), bin (a folder,
+mode 755), bin/run (mode 755, the three bytes #!x), a folder named empty
+dir (mode 700) and ln, a symlink to a.txt. Its digest is
+tree1:sha256:2750256f1aceee595c00f028676b72b3f29d34ff9133365560f0146de877af56.</p>
+<h2 id="runs-at-once">RUNS AT ONCE</h2>
+<p>Several tierctl runs at once act as they would one after another. A
+run that copies, moves, labels, removes or unrecords an item holds the
+item's project, <em>PLACE</em>/*PROJECT*, from its first item there
+until it turns to another project or ends. Another run waits for it,
+printing “tierctl: waiting for TIER/PLACE/PROJECT”, and then reads the
+project's records, labels and copies afresh. A run writes its record
+files before it lets a project go, and lets go before its post- hooks
+run. One sync of a tier runs at a time, as does one write of a label
+file on another host and one fetch into a repo that <strong>list
+unpushed</strong> keeps; a run that waits for one of them prints
+“tierctl: waiting for PATH”. A list that walks a tier while another run
+removes items there leaves out what is gone. A dry run takes none of
+these locks.</p>
+<h2 id="placement">PLACEMENT</h2>
+<p>A copy has a class, the kind of storage it sits on: drive, server,
+cloud, remote or portable. class = "server" in a [host.<em>NAME</em>]
+table gives every copy there that class; a tier's location may set its
+own, a portable disk being a path on this machine with class =
+"portable". A tier's copies = { <em>CLASS</em> = <em>N</em> } wants
+<em>N</em> disks of each class it lists, a folder on a disk the class
+counts once, an ssh or rclone host counting as one disk. A class that no
+host or location has is a usage error naming the closest. drop and
+remove refuse to leave a class under its count and name it:
+<em>ADDRESS</em>: dropping <em>HOST</em>:*PATH* leaves <em>N</em>
+<em>CLASS</em> copies, <em>TIER</em> wants <em>M</em>. Before they
+count, they rename their own copy to
+.tierctl-dropping.<em>PID</em>.<em>N</em>.<em>NAME</em> (rclone:
+moveto), count the copies that are not so renamed, and rename it back
+when they refuse, so that two nodes that drop the last two copies at
+once are both refused. A copy that cannot be renamed, such as one on a
+hub, is counted and removed unrenamed, and a dry run renames nothing. A
+copy at a location with no class counts toward no class.</p>
+<p>A host gives a tier room with [host.<em>NAME</em>.room.<em>TIER</em>]
+and caps a path, a disk or a quota, with
+[host.<em>NAME</em>.caps."*PATH*"], each with space = "2T" and files =
+1000000; a key left out sets no limit. A cap holds the tier roots at or
+below its absolute path together. A node reads the room and caps of its
+own host only: the key in the table of another posix host is a usage
+error, and under an ssh host it is a stand-in that <strong>list
+room</strong> names on stderr. Each node therefore keeps its own
+hosts.toml. sizes_command is the command that prints the size records of
+the tier roots, a record being <em>PATH</em>, bytes, files and newest,
+tab-separated, the newest an mtime; a root with no record is unknown and
+sets no limit. A cap counts the record of its own path, else the records
+of the roots below it. free is the room less the used bytes less
+room_free percent of the room; room_free is a key at the top of
+hosts.toml, 10 when unset, and free is negative when the host is over. A
+room whose size record is missing is not read as empty: <strong>list
+violations</strong>, <strong>list plan</strong>, <strong>push</strong>
+and <strong>pull</strong> name it on stderr, <em>HOST</em>:
+<em>TIER</em>: no size record of <em>PATH</em>, and count it as no room;
+a cap is named by its path.</p>
+<p><strong>list room</strong> prints host, tier, class, used, quota,
+free and the same for files; a cap's tier is its path. <strong>list
+paths</strong> prints where each address lies on each host and whether a
+copy is there. <strong>list violations</strong> prints each item that
+has fewer disks of a class than its tier wants, as a short record with
+its class, have, want and holders, each room past its margin, as
+over-space or over-files, and each stray. A copy counts when its size is
+the item's, the record's size in the records tier and the most common
+size, the larger on a tie, in the others; a copy whose size cannot be
+read counts by existing, and with compare_sizes = false every copy does.
+A copy of another size is named on stderr, and <strong>list
+plan</strong> never takes the source of a push from it, nor repeats a
+push that <strong>push</strong> refused because the target holds another
+item. A stray is an item at item_depth below a location of the records
+tier that no record file lists, in a project that has a record file, the
+bytes that demote leaves where they were when the tiers have different
+roots, a loose file there counting as one. Its record is
+<em>ADDRESS</em>, stray, the tier below the records tier, have, want and
+holders: the tier below judges it, with its copies and its floor.
+<strong>list plan</strong> prints the pushes and drops that mend them,
+one record per step: address, step, from, to, bytes, newest and why. A
+stray is planned as a push of its bytes to a location of the tier below,
+with the why stray:*TIER*, and then a drop of the copy under the records
+tier; one whose bytes the tier below holds enough needs only the drop. A
+host past a room or cap is planned as drops of its oldest copies there,
+with the why over:*HOST*:*TIER* or over:*HOST*:*PATH*; a copy its tier's
+rule still needs moves sideways first, a push to another location of its
+class. A step is in the plan when this node reaches both its hosts: a
+node whose own host entry sets no reaches reaches every host, one with
+reaches = { <em>NAME</em> = <em>ALIAS</em> } itself and the hosts it
+lists, and one with reaches = {} itself only. A step it cannot run is
+named on stderr and the list exits 1. Steps go by from, then by newest,
+the smallest first, so the oldest items leave a full host first.
+<strong>--at</strong> <em>HOST</em> plans the rooms that host is over,
+and <strong>--free</strong> <em>SIZE</em> with it frees that much there
+whether or not it is over; <strong>--keep</strong> <em>FILE</em> leaves
+out what its records name. The four only read. <strong>push</strong> and
+<strong>drop</strong> read a plan on stdin, <span class="title-ref">list
+plan | push</span> and then <span class="title-ref">list plan |
+drop</span>, each taking its own steps, and an explicit
+<strong>--from</strong> or <strong>--to</strong> wins over the record.
+<strong>push</strong> and <strong>pull</strong> refuse a copy that would
+take a host past its room or a cap over the tier's root, counting bytes
+and files, or past the free space of its disk, which df answers on the
+target through the exec path of that host, and print <em>ADDRESS</em>:
+no room on <em>HOST</em> for <em>TIER</em>: needs <em>N</em>, free
+<em>M</em>, or needs <em>N</em> files, free <em>M</em>, or needs
+<em>N</em>, df of <em>MOUNT</em> says <em>M</em> free; a copy already in
+place is not counted. The copies of one run count against each other,
+those that a <strong>list plan</strong> on stdin plans included, per
+disk for df. A copy whose own size cannot be read is told of on stderr
+and let through; an image that pack writes asks df before it writes.
+<strong>pull</strong> takes the first holder this node reaches, and for
+one it cannot reach says which node does.</p>
+<h2 id="hosts">HOSTS</h2>
+<p>hosts.toml holds one [host.<em>NAME</em>] table per host. kind is
+posix for this machine, ssh for a server, rclone for a remote, zotero
+for a library, wandb for a Weights &amp; Biases project, hf for the
+Hugging Face Hub. private, on an hf host, says whether a repo that pack
+creates is private, true when unset; it applies at creation only.
+aliases are other names of the host; ssh is the name ssh connects to.
+roots maps each tier to its folder on that host. purge is the age after
+which the host deletes files on its own. tiers, at the top level, names
+the tiers of a host record in the order of their root fields, datasets,
+results, reports, scratch and cache when unset; each is a tier name of
+lowercase letters, digits and -; a drop-in that sets it replaces the
+list, and a bad value is named with the file that set it. <strong>list
+hosts</strong> prints each host, its aliases, ssh, kind, its root of
+each of those tiers, - for none, and purge; <strong>list tiers</strong>
+prints the tiers, one record each, in that order, so that a tool that
+reads <strong>list hosts</strong> takes its field names from
+<strong>list tiers</strong>. <strong>sync</strong> takes a tier of the
+tree, one of these or one the tree names in [tier.NAME], and
+<strong>log</strong> without an address and <strong>list
+unsynced</strong> read the tree's tiers. ssh_options and timeout apply
+to every ssh call; a host may set its own. ssh_alive_interval and
+ssh_alive_count, 15 and 4, add ssh's ServerAliveInterval and
+ServerAliveCountMax after those options, so that a cut link ends a call
+in about their product of seconds; 0 leaves one out. tpslimit and
+stop_on_upload_limit, on an rclone host, pass rclone's --tpslimit and
+--drive-stop-on-upload-limit to every rclone call to it; unset, neither
+is passed, and another kind of host that has one is refused.
+ssh_control_master, ssh_control_path and ssh_control_persist give every
+ssh call ssh's ControlMaster, ControlPath and ControlPersist after those
+options, so that the calls to one host share one connection.
+<em>$NAME</em> and <em>${NAME}</em> in the path come from the
+environment; an empty path, or one that names an unset variable, shares
+no connection, and an empty master or persist leaves that option out.
+ssh_batch is the most sources of one host that promote probes in one ssh
+call per step, one call for what is at each and one for their digests; 0
+probes each source with calls of its own. pack lets tierctl pack items
+for the trip; walk and reaches tune listing and relaying. reaches = {
+<em>NAME</em> = <em>ALIAS</em> } lists the hosts this host reaches over
+ssh itself, with the alias it knows each by; unset, it reaches every
+host, and reaches = {} none but itself. class, room and caps give the
+host its class and room; see PLACEMENT. deep = true lets <strong>list
+damaged --at</strong> <em>NAME</em> <strong>--deep</strong> and
+<strong>check</strong> read every file there; unset, it is refused.
+tierctl runs its scripts on a remote host over ssh with BatchMode. While
+rsync copies an item, every progress_every seconds a line on stderr
+names the source and the bytes it has left, from rsync's
+--info=progress2; 0 prints none. rsync_timeout, rclone_timeout and
+rclone_contimeout, 300, 300 and 60, give rsync its --timeout and rclone
+its --timeout and --contimeout in seconds; 0 sets none. Copies run rsync
+with rsync_flags; a copy between two folders of one host leaves out
+rsync's compression options (-z, --compress, --compress-choice,
+--compress-level, --skip-compress).</p>
+<p>A wandb host keeps copies as artifacts of its project =
+“<em>ENTITY</em>/<em>PROJECT</em>”. The wandb command lists them on this
+machine and pushes and pulls them on the host that packs; it logs in
+with its own credentials, which tierctl never reads. A tier location at
+a wandb host holds each item as the artifact named from its address, /
+as . and a dot doubled, its type the tier. The artifact holds the item's
+files and a .tierctl-wandb folder with their modes, links, empty folders
+and sha256, so that pull gives the same tree back; push reads the
+artifact back to check it. tierctl removes no wandb copy; drop counts
+one only when it checks out. A copy between two remote hosts goes
+through this machine unless one reaches the other.</p>
+<h2 id="server-keys">SERVER KEYS</h2>
+<p>A server that other servers reach by ssh key can force that key to
+run <strong>tierctl serve</strong> and nothing else. In the target's
+authorized_keys, one line for each source server, with that server's
+address:</p>
+<pre><code>from=&quot;SOURCE-ADDRESS&quot;,restrict,command=&quot;/path/to/tierctl serve&quot; ssh-ed25519 AAAA... source-server</code></pre>
+<p>ssh puts what the client asked to run in SSH_ORIGINAL_COMMAND.
+<strong>serve</strong> runs it only when it is a call tierctl makes, on
+paths below the tier roots of this node's own hosts.toml and
+machine.toml, and refuses it with exit 1 and a line on stderr otherwise.
+The calls it runs are the rsync server of a copy, in the form rrsync
+uses and with the options rsync_flags and serve_rsync name; the digest
+and hash programs; df, stat, find and the reads of a copy's size, mode
+and mtime; the mkdir, cat, mv, cp, tar, chmod and rm of a copy and of
+its work folder; the pack and unpack of an image form into and out of a
+work folder; and the listing of provenance files. The removal of a path
+is run for a recorded copy of this node, a work folder, a tierctl file
+and a name below a work folder, and so is the rename of a recorded copy
+to its .tierctl-dropping mark beside it and back. A recorded copy is one
+at the address of a source that a .results.json below this node's
+records tier root names, so a node whose records are not there removes
+no copy over this key, and a copy no record names, or a half-written
+copy left by a failed send, is removed on its own host. A path with ..,
+an absolute path outside the roots, and a link that leads out of a root
+is refused, as is every other command, <strong>rm -rf ~</strong>,
+<strong>sh -c</strong> and <strong>bash</strong> among them. A source
+that <strong>pack --add</strong> names on a node is read over this key
+only below a tier root of that node. An empty request, which is what
+<strong>ssh HOST</strong> with no command sends, exits 0. The forms oci,
+git and wandb run no call on such a key, since they carry credentials
+and reach hosts of their own. serve_log, <strong>syslog</strong> or
+<strong>stderr</strong>, says where each request is logged, one line
+each, and serve_rsync adds to the long options of rsync a request may
+carry: --bwlimit, --checksum-choice, --chmod, --compress,
+--compress-choice, --compress-level, --inplace, --max-size, --min-size,
+--numeric-ids, --partial, --size-only and --timeout, which are its
+default. A key that may write into a root can still plant a link there;
+a link is never followed out of a root by a request.</p>
+<h2 id="verbs">VERBS</h2>
+<dl>
+<dt>init, deinit</dt>
+<dd>
+<p>init makes each <em>ROOT</em>, from the arguments or the first field
+of the records on stdin, a root of the tree on this host: the folder of
+a tier location here, or a layer's own root with its content store,
+store_dir below it. It makes only the folders that are not there,
+refuses a root whose parent folder is not there, and prints
+<em>ROOT</em> init, or <em>ROOT</em> would-init with
+<strong>-n</strong>; a whole root prints nothing. deinit removes the
+folders of each <em>ROOT</em> that holds no copy and no file, deepest
+first, and prints <em>ROOT</em> deinit, or <em>ROOT</em> would-deinit
+with <strong>-n</strong>; a root that is not there prints nothing. It
+removes no file: a root that holds something is refused with a record
+<em>ROOT</em> refused <em>WHAT</em> <em>WHY</em> for each item there,
+<em>WHY</em> its last copy or the other locations to drop it from first,
+and for each top folder, or store entry, of files no item names; the
+exit status is 1. A <em>ROOT</em> that is no root of the tree here is a
+usage error naming the closest.</p>
+</dd>
+<dt>promote</dt>
+<dd>
+<p>Records paths, or the sources of deliverables on stdin, in the
+records tier where they lie: it sets the tier and moves no byte; push
+copies a source to a location of the tier. It records the provenance
+files of each source's run folder. A source the records hold at its own
+address, in the records tier or in a tier with no tier above it such as
+reports, promote checks as <strong>list damaged</strong> judges it:
+promoted already when it has the recorded sha256; unrecorded or edited,
+promote records its sha256 and bytes, with this copy, checked now, as
+its only copy, and prints record the sha256 or record the new version;
+the archive keeps the version it replaces. A deliverable record whose
+kind, value or tex differs from its item's, or whose commit or job
+differs from its recorded source's, gives them its own and prints record
+the new and the fields that differ, such as record the new value, tex; a
+field the record leaves empty, such as the value of a data line, and a
+path given without a record leave them as they are, except the tex of a
+record with a value, which an empty tex clears. A sha256 copy is
+refused. A path inside a .git folder is refused; one the records hold
+leaves them, printed as unrecord, and nothing is copied or removed.
+<strong>--to</strong> names a collection path of a library tree.</p>
+</dd>
+<dt>demote</dt>
+<dd>
+<p>Sets records-tier addresses, or the items on stdin, to the next tier
+down and moves no byte: the records lose them, or a label sets the tier
+where both tiers are levels of one folder; see LEVELS. push copies the
+item into the tier below, and drop and remove take away what is
+left.</p>
+</dd>
+<dt>pull, push</dt>
+<dd>
+<p>pull copies addresses or HOST:PATHs here, into the same tier; push
+sends a copy elsewhere. push reads the push steps of a <strong>list
+plan</strong> on stdin, from and to by the record. The source copy
+stays. pull takes the first field of each record on stdin and prints one
+record per copy here, a copy here already too: its path, address,
+packer, unpacker and what was done.</p>
+</dd>
+<dt>drop</dt>
+<dd>
+<p>Removes a copy when another copy with the same sha256 is on record
+and checks out, and each class of the tier's copies keeps its count. A
+record of <strong>list plan</strong> on stdin names the copy of its drop
+steps; the other steps are left to push. A <strong>list
+projects</strong> record on stdin stands for each entry of its project
+folder on the host, in each of its tiers that its bundle kinds take, or
+in each of its tiers when it has none; tierctl's own files stay. An item
+whose project has a bundle that does not hold it byte for byte is
+refused with that bundle and the first path that differs. A copy that is
+not there but on record is removed from the record. A bundle id with
+<strong>--from</strong> <em>AT</em> removes that bundle copy, and so
+does a <strong>list bundles</strong> record on stdin; see BUNDLES.</p>
+</dd>
+<dt>pack</dt>
+<dd>
+<p>Packs each tier a bundle kind names of the projects on stdin
+(<strong>list projects</strong>) or given as PLACE/PROJECT.</p>
+</dd>
+<dt>unpack</dt>
+<dd>
+<p>Puts the bundles on stdin (<strong>list bundles</strong>) or given as
+KIND/PLACE/PROJECT back into the tiers of <strong>--to</strong>
+<em>HOST</em>, this host by default, reading the copy
+<strong>--from</strong> names or the nearest.</p>
+</dd>
+<dt>list projects</dt>
+<dd>
+<p>Prints <em>PLACE/PROJECT</em>, the tiers and hosts that hold it, and
+the kinds of its bundles.</p>
+</dd>
+<dt>list bundles</dt>
+<dd>
+<p>Prints each checked bundle copy: id, tier, at, form, sha256, bytes,
+the day it was checked, and the copies of that tier of the project on
+the same disk.</p>
+</dd>
+<dt>list demoted</dt>
+<dd>
+<p>Prints address, tier, the time of the demote, the expiry and host of
+each path a demote labelled, at or below a PREFIX, demoted
+<strong>--older</strong> AGE ago at least, counted from the end of
+<strong>--today</strong> DATE when given. <strong>--keep</strong>
+<em>FILE</em> leaves out what the first field of its records names: an
+address the paths at, above and below it in any tier, a location those
+of its host. remove takes its records.</p>
+</dd>
+<dt>list levels</dt>
+<dd>
+<p>Prints address, tier, expiry and host of each label at or below a
+PREFIX.</p>
+</dd>
+<dt>list addresses</dt>
+<dd>
+<p>Prints each record on stdin with its first field, a path, HOST:/PATH
+or address, replaced by the address of the item that holds it; the other
+fields stay as they are. The item is the deepest label at or above the
+path that is item_depth deep or deeper, or at the path itself, else the
+path cut to item_depth; its tier is the level of the path on its host,
+as <strong>list levels</strong> prints it. An address keeps its tier. A
+path in no item of a tier root gives a note on stderr and no record.</p>
+</dd>
+<dt>remove</dt>
+<dd>
+<p>Deletes the entries on stdin, each kept while fewer than min_copies
+other copies exist or while a class would fall under its count in
+copies. With host, remote or hook, it removes that config entry.</p>
+</dd>
+<dt>add, update</dt>
+<dd>
+<p>Change config entries: host NAME KEY=VALUE..., remote ADDRESS-PATTERN
+TARGET, hook NAME COMMAND...</p>
+</dd>
+<dt>sync</dt>
+<dd>
+<p>Sends each folder a [[remote]] entry names to its rclone target;
+nothing is removed. A folder that a recorded bundle of bundle_grain
+covers is left out, so that its tree stays here and goes out only in its
+images, and so is each recorded image below the target.</p>
+</dd>
+<dt>watch</dt>
+<dd>
+<p>Prints a record each time the changes below this host's root of a
+tier settle: the time, the number of changes and the address of the last
+one. A change is a file written and closed, made, removed, moved, or
+given another mode or time. They settle when watch_debounce seconds, 30
+by default, pass without one; 0 prints a record per change. watch counts
+only what sync would send. A path counts when a [[remote]] entry names
+its folder and the rclone_filters file keeps it, matched as rclone
+matches it from the folder of the run. tierctl's own hidden files never
+count: record files, passing files and the folders a restore stages in.
+It writes nothing and runs until it is stopped. A tier with no root on
+this host exits 2; a root that is not there exits 1.</p>
+</dd>
+<dt>archive, restore, log, diff</dt>
+<dd>
+<p>archive stores a tier with archivectl, its config in the config
+folder under archivectl/<em>TIER</em>. restore puts addresses back; log
+and diff read the archives.</p>
+</dd>
+<dt>check</dt>
+<dd>
+<p>Reads the copies of the sources at or below each address, from the
+arguments or the first field of the records on stdin, again, in full and
+without the hash cache, as <strong>list damaged --deep</strong> judges
+them, and prints <em>ADDRESS</em>, <em>HOST</em>, <em>LAST</em> for each
+read, <em>LAST</em> being the time it was recorded checked, - for none.
+A copy as recorded gets the UTC time now as its checked; one that is not
+is refused on stderr with its reason and keeps its time, and the exit
+status is 1. A copy on a host other than this one is read when
+host.<em>NAME</em>.deep = true, else it is refused with that key.
+<strong>--older</strong> <em>AGE</em> takes only the copies checked
+longer ago than <em>AGE</em>, <strong>--older</strong> with no age those
+past check_after, and it is a usage error when that is unset; the option
+takes the next argument as its age, so with no age it goes after the
+addresses. <strong>-n</strong> reads and writes nothing and prints the
+copies it would read. <strong>list copies</strong> <em>TIER</em>
+<strong>--older</strong> prints the same copies, for the records tier
+only, which keeps the time of a check. check_after, a duration in the
+tree, makes <strong>list unsynced</strong> print <em>TIER</em>, check,
+<em>LAST</em> when a copy of the records tier was checked longer ago
+than it; copy_ttl makes a copy checked longer ago than that count toward
+no floor, as one not found, until check reads it again; both are off
+when unset.</p>
+</dd>
+<dt>convert</dt>
+<dd>
+<p>Writes the record file of each project folder from its SOURCES.tsv. A
+row whose path is inside a .git folder is left out, with a note on
+stderr.</p>
+</dd>
+<dt>unrecord</dt>
+<dd>
+<p>Takes the source of each item record on stdin, its field 6, out of
+the item of its id in the records. An item left with no source leaves
+them. It prints one unrecord record for each source taken out, as
+promote prints a path inside a .git folder, and copies, moves and
+removes nothing. An id or a source the records do not hold is named on
+stderr with the closest one that exists, the other records still act,
+and the exit status is 1.</p>
+</dd>
+<dt>list owed, list unowed</dt>
+<dd>
+<p>owed prints the deliverables on stdin that deleting the tiers below
+the records tier on the ladder would lose: those whose source is in such
+a tier, by its level on its host, or below a host's root of the records
+tier where the host has no location of it, and that no item of their id
+holds as a source of their role, by the address or recorded source their
+source names, or whose run folder keeps a provenance file with no copy
+in the records tier. A deliverable with no source is not owed, nor one
+whose source is in another tier, such as the records tier at one of its
+locations or a tier outside the ladder. An item that promote recorded
+where it lies stays owed while the records tier holds it on fewer disks
+than its floor wants, <span class="title-ref">min_copies</span> or the
+sum of <span class="title-ref">copies</span>, in every class <span
+class="title-ref">copies</span> lists; <strong>list plan</strong> and
+<strong>push</strong> copy it, and the record leaves when the copies
+meet the floor. Nor is a source below no tier location: <strong>list
+unpushed</strong> checks one in a git repo, and one in no git repo is
+named on stderr. unowed prints the items no deliverable on stdin owns,
+in the projects of the items it owns. A deliverable owns the items of
+its id and the items its source names, by address or recorded source. A
+run folder's item is owned while an owned item's address is in its
+folder, and a source at an address an owned item records is not
+printed.</p>
+</dd>
+<dt>list unpushed</dt>
+<dd>
+<p>Prints the deliverables on stdin whose commit is not on origin or is
+found in no repo. A commit <em>REPO</em>@<em>HASH</em> names its repo: a
+URL, <em>HOST</em>:<em>PATH</em>, an absolute path, or
+<em>OWNER</em>/<em>NAME</em> of a GitHub repo. Its branches and tags,
+commits without trees, are fetched once per run into a bare repo in the
+cache folder, and the record prints when none of them contains the
+commit. git asks for no password and ssh takes the ssh_options of
+hosts.toml; a repo on a host of hosts.toml is not fetched. A fetch that
+fails is noted on stderr and the record prints. A bare <em>HASH</em> is
+looked up under repo_root, first in the repo the third part of the
+address names. When that is no repo or lacks the commit, the project
+repo is tried, then each of its submodules that is checked out; a path
+here below no tier location is looked up in the git repo that holds it
+and in its submodules. These repos are only read, their
+refs/remotes/origin refs as last fetched. A record prints when the first
+repo holding the commit has no refs/remotes/origin ref containing it. It
+also prints when no repo holds the hash or its source names no repo,
+with a note on stderr naming the repos tried; a record without a hash is
+only noted.</p>
+</dd>
+<dt>list misplaced</dt>
+<dd>
+<p>Prints address, host, reason and path of each path that breaks the
+tree's layout. The reasons are outside, place, project, tag, kind,
+root-file, symlink, pointer, name and unreadable. kind marks a folder at
+a project root that is not one of its tier's kinds.</p>
+</dd>
+</dl>
+<h2 id="sync-on-change">SYNC ON CHANGE</h2>
+<p>The systemd user unit tierctl-watch-sync@<em>TIER</em>.service syncs
+a tier each time its files change. make install puts it in
+~/.local/share/systemd/user. It runs <strong>tierctl sync</strong>
+<em>TIER</em> at its start and again after each record of
+<strong>tierctl watch</strong> <em>TIER</em>. What a sync writes into
+the tier gives one more record, whose sync finds nothing to send. It
+runs at the lowest CPU and disk priority and starts again 30 seconds
+after a failure.</p>
+<pre><code>systemctl --user enable --now tierctl-watch-sync@reports
+journalctl --user -u tierctl-watch-sync@reports</code></pre>
+<h2 id="completion">COMPLETION</h2>
+<p>The bash, fish and zsh scripts make install puts in place ask
+tierctl, with TIERCTL_COMPLETE set to the shell, for the values of the
+word at the cursor. tierctl reads them from the tree's config and
+records: the tiers, bundle kinds, hosts, locations and trees, the
+projects of the record files here and of the bundles, the bundle ids,
+and an address one part at a time from the record files, the labels here
+and the bundle manifests. It runs no ssh and walks no tree. It offers
+nothing when the values take longer than completion_wait, 1s by default;
+0s offers none.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>0 when every input was handled; a filter that leaves nothing is an
+empty answer. 1 when one was refused or failed; a batch then ends with
+“tierctl: N of M refused” on stderr. A prefix, project, bundle or
+address that names nothing tierctl keeps is refused with the closest
+name it keeps, and the other inputs still act; a path that <strong>list
+addresses</strong> does not track is only a note on stderr. 2 on a usage
+error, such as a misspelt kind, tier, host, location, tree, hook or KEY
+of KEY=VALUE, which is named with the closest valid spelling.</p>
+<h2 id="files">FILES</h2>
+<p>The folders below are the defaults; see ENVIRONMENT.</p>
+<dl>
+<dt>~/.config/tierctl/hosts.toml</dt>
+<dd>
+<p>The hosts.</p>
+</dd>
+<dt>~/.config/tierctl/<em>TREE</em>.toml,
+~/.config/tierctl/<em>TREE</em>.d/*.toml</dt>
+<dd>
+<p>A tree, such as research.toml or zotero.toml.</p>
+</dd>
+<dt>~/.config/tierctl/archivectl/<em>TIER</em>/</dt>
+<dd>
+<p>The archivectl config of a tier.</p>
+</dd>
+<dt>~/.local/share/tierctl/machine.toml</dt>
+<dd>
+<p>The host this machine is, and aliases of local paths.</p>
+</dd>
+<dt>~/.local/share/tierctl/moves.tsv</dt>
+<dd>
+<p>One row per move between tiers or hosts.</p>
+</dd>
+<dt>~/.local/share/tierctl/bundles.tsv</dt>
+<dd>
+<p>One row per checked bundle copy: id, tier, at, form, sha256, bytes,
+checked.</p>
+</dd>
+<dt>~/.local/share/tierctl/bundles/<em>KIND</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>TIER</em>.manifest</dt>
+<dd>
+<p>The tree an image holds, one entry per line: path, kind, mode, size,
+sha256 or link target.</p>
+</dd>
+<dt>~/.local/share/tierctl/bundles/<em>KIND</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>TIER</em>.files</dt>
+<dd>
+<p>The files list an image holds as .tierctl-files: a header, then the
+fields of an item record and where. The bundle of a part has its files
+below
+bundles/<em>KIND</em>/<em>PLACE</em>/<em>PROJECT</em>/<em>COMMIT</em>/.</p>
+</dd>
+<dt>~/.local/state/tierctl/log.jsonl,
+~/.local/state/tierctl/last.tsv</dt>
+<dd>
+<p>One line per transfer or removal; the last sync and archive of each
+tier.</p>
+</dd>
+<dt>$XDG_RUNTIME_DIR/tierctl/locks/<em>DISK</em></dt>
+<dd>
+<p>One lock per disk for hash_lock.</p>
+</dd>
+<dt>$XDG_RUNTIME_DIR/tierctl/locks/projects/<em>TREE</em>/<em>PLACE</em>/.<em>PROJECT</em>.lock</dt>
+<dd>
+<p>One lock per project; see RUNS AT ONCE.</p>
+</dd>
+<dt>$XDG_RUNTIME_DIR/tierctl/locks/sync/,
+$XDG_RUNTIME_DIR/tierctl/locks/labels/</dt>
+<dd>
+<p>One lock per synced tier and per label file on another host.</p>
+</dd>
+<dt>~/.cache/recordkit/hashes/<em>ST_DEV</em>.tsv</dt>
+<dd>
+<p>The shared sha256 cache.</p>
+</dd>
+<dt>~/.cache/tierctl/</dt>
+<dd>
+<p>The addresses of each record file the shell completion read, kept
+until the file changes, a library tree's copy of its library, and in
+repos/ the commits of each repo <strong>list unpushed</strong>
+fetched.</p>
+</dd>
+</dl>
+<p>push and pull copy into a work folder,
+.tierctl-work.<em>PID</em>.<em>N</em> next to the target, and rename it
+to the target when the copy is whole; a failed copy removes the folder
+and says why. On SIGTERM or SIGINT tierctl stops the processes it
+started and removes its work folders before it exits. A kill that gives
+it no time leaves its work folder, and a drop's renamed copy; list
+damaged prints each as a record with the reason leftover or leaving once
+it has been unchanged for work_stale_after, 1h. remove deletes a work
+folder. A renamed copy may be the last one, so nothing deletes it: its
+record names the item and, as by, the renamed leaf, which the user
+renames back or removes. A verb that writes record files starts no
+process after it, ends the input under way, and writes the record files
+it changed before it exits; a second SIGTERM or SIGINT ends it at
+once.</p>
+<h2 id="environment">ENVIRONMENT</h2>
+<p>TIERCTL_CONFIG_DIR, TIERCTL_DATA_DIR, TIERCTL_STATE_DIR,
+TIERCTL_CACHE_DIR and TIERCTL_RUNTIME_DIR move tierctl's folders.
+Without them, XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_STATE_HOME,
+XDG_CACHE_HOME and XDG_RUNTIME_DIR do. Without a runtime folder, the
+locks go to the state folder. RECORDKIT_CACHE_DIR moves the shared
+sha256 cache. ZOTERO_API_KEY and ZOTERO_USER_ID give a library tree its
+key when both are set. <strong>tierctl list config</strong> prints each
+folder with its source: env, xdg or default.</p>
+<h2 id="examples">EXAMPLES</h2>
+<p>In the research tree:</p>
+<pre><code>tierctl list items results/uni__lab__alice/sandbox-alpha
+reconcile list deliverables DIR | tierctl list owed | tierctl promote -n
+tierctl list copies scratch-archive --at cloud1:scratch-archive | tierctl drop -n --from cloud1:scratch-archive
+tierctl list old scratch | tierctl remove -n
+tierctl list damaged | tierctl restore -n
+tierctl list damaged --at server1 | tierctl push -n --to server1
+tierctl list items results/uni__lab__alice/sandbox-alpha | awk -F&#39;\t&#39; &#39;$6 ~ /log_test\.csv$/&#39; | tierctl unrecord -n
+tierctl archive -n -m &quot;before the cleanup&quot; results
+tierctl list projects uni__lab__alice | tierctl pack -n closed
+tierctl list bundles closed/uni__lab__alice | tierctl unpack -n --to server1
+tierctl watch reports</code></pre>
+<p>In the zotero tree:</p>
+<pre><code>tierctl --tree zotero list items results/Books
+tierctl --tree zotero promote -n --to Books/Mathematics scratch/book.pdf</code></pre>
+<h2 id="see-also">SEE ALSO</h2>
+<p>archivectl(1), reconcile(1), schlenk(1), repos(1)</p>
+</main>
+<footer><span>tierctl
+0.1.0</span><span></span><span>tierctl(1)</span></footer>
+</body>
+</html>

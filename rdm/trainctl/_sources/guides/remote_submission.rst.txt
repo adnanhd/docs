@@ -1,0 +1,499 @@
+Submitting to a Remote Server (no source access needed)
+=======================================================
+
+This is the end-to-end guide for running experiments on a machine you do
+**not** administer. Follow it top to bottom: install a client, open a secure
+channel, describe an experiment in a Torchfile, validate it locally, submit
+it, watch it run, and pull the results back.
+
+1. Who this is for
+------------------
+
+You have a login (or a host and port) for a server or cluster where
+trainctl is **already installed and running as an RPC server**. Someone
+else, the site admin, started it. You never read the server's source, you
+never touch its filesystem, and you never install anything on it. Your only
+job is to author a Torchfile and drive it remotely.
+
+This is different from local execution. When you run
+
+.. code-block:: bash
+
+   python -m trainctl run mnist.torchfile
+
+the installed ``trainctl`` command builds and trains the experiment **on
+your own machine**, in-process. That is the path covered by :doc:`quickstart`.
+
+Remote submission is a separate code path. The installed ``trainctl``
+command is the *local* runner: it does **not** submit to a server. The only
+two ways to reach a remote server are:
+
+- the ``torchestrator-client`` command of the ``torchestrator-public-client``
+  package: ``torchestrator-client --server ... SUBCOMMAND``
+- the Python client: ``from trainctl.client import TrainctlClient``
+
+Both forms are covered below.
+
+2. The mental model
+-------------------
+
+You describe the experiment; the server builds and runs it; you poll for
+status and pull results. Nothing about the model, dataset, or training loop
+executes on your machine.
+
+.. code-block:: text
+
+   your machine                          the server
+   ------------                          ----------
+   write exp.torchfile
+   validate locally      (schema + wiring, no network)
+   submit  -------------->  build experiment from the config
+                            run training loop on the GPU
+   poll status  <-------->  epoch progress, timestamps
+   fetch results  <---------  metrics + verifications over RPC
+                            (checkpoints/artifacts stay server-side)
+
+The one subtlety worth internalising now: the config you submit is
+**self-contained**. Your client flattens any ``FROM`` chain into a single
+config dict before sending, so the server never needs your parent Torchfiles.
+But local Python files do **not** travel: see
+`12. What travels and what doesn't`_.
+
+3. Install the client
+---------------------
+
+On **your** machine (not the server):
+
+.. code-block:: bash
+
+   pip install git+https://github.com/adnanhd/trainctl
+
+The client is not a thin wire wrapper. Before anything is sent, it does real
+work locally:
+
+- it resolves your Torchfile, flattening ``FROM`` chains client-side into
+  one config dict; and
+- it validates that config against the schema and checks slot wiring.
+
+Both require the trainctl package to be importable on your machine, and
+importing it pulls PyTorch: there is no client-only install. See
+:doc:`installation` for what the base install brings with it.
+
+4. Open a secure channel
+------------------------
+
+The transport is plain TCP. **There is no authentication and no encryption.**
+Never point the client at a raw remote port over an untrusted network.
+
+The recommended pattern is an SSH tunnel: forward a local port to the server's
+loopback, then talk to ``localhost``. Servers commonly bind ``127.0.0.1`` on
+purpose so that *only* tunneled clients can reach them.
+
+.. code-block:: bash
+
+   # Forward local port 9090 to the server's 127.0.0.1:9090, in the background
+   ssh -f -N -L 9090:127.0.0.1:9090 SERVER
+
+Now every client command targets ``localhost``:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 ping
+
+.. note::
+
+   ``--server localhost`` and ``--port 9090`` are the client defaults, so once
+   the tunnel is up you can usually drop them. This guide keeps them explicit
+   for clarity.
+
+To tear the tunnel down later, find and kill the forwarding process (for
+example ``pkill -f "ssh -f -N -L 9090"``).
+
+5. Check the connection
+-----------------------
+
+Before writing an experiment, confirm the server is reachable and see what it
+has. Note that ``--server`` and ``--port`` are **global** flags: they come
+*before* the subcommand.
+
+.. code-block:: bash
+
+   # Liveness check -- prints "Server response: pong"
+   torchestrator-client --server localhost --port 9090 ping
+
+   # GPUs the server can see
+   torchestrator-client --server localhost --port 9090 gpus
+
+Typical ``gpus`` output:
+
+.. code-block:: text
+
+   GPUs on localhost:9090:
+     [0] NVIDIA A100-SXM4-40GB (39.6 GB, CC 8.0)
+     [1] NVIDIA A100-SXM4-40GB (39.6 GB, CC 8.0)
+
+The equivalent through the Python client:
+
+.. code-block:: python
+
+   from trainctl.client import TrainctlClient
+
+   with TrainctlClient(host="localhost", port=9090) as c:
+       print(c.ping())        # "pong"
+       print(c.list_gpus())   # [{"index": 0, "name": ..., ...}, ...]
+       print(c.load())        # {"active": 1, "queued": 0, "capacity": 2}
+
+``load()`` reports the server's live scheduling state: ``active`` (running
+now), ``queued`` (submitted but not yet started), and ``capacity`` (max
+concurrent experiments). It is exposed through the Python client only; there
+is no ``load`` CLI subcommand.
+
+6. Write a Torchfile
+--------------------
+
+A Torchfile is a small declarative description of the experiment. See
+:doc:`torchfile_syntax` for the full language.
+
+Because you cannot ship local code to the server (see
+`12. What travels and what doesn't`_), the cleanest remote experiment uses a
+model that is **already registered** on any trainctl install, for
+example ``ResNet18`` from the built-in roster, rather than a hand-built
+architecture that would depend on parent files. Save this as
+``exp.torchfile``:
+
+.. code-block:: text
+
+   MODEL:
+     type: ResNet18
+     data:
+       num_classes: 10
+     call:
+       input: image
+     outs: [logits]
+
+   DATA:
+     dataset:
+       type: CIFAR10
+       root: ./data
+       train: true
+       download: true
+     batch_size: 64
+     num_workers: 0
+     outs: [image, label]
+
+   TRAIN:
+     epochs: 5
+     optimizer:
+       type: Adam
+       data:
+         lr: 0.001
+     loss:
+       type: CrossEntropyLoss
+       call:
+         input: logits
+         target: label
+       outs: [loss]
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call:
+           input: logits
+           target: label
+         outs: [accuracy]
+
+   ENV:
+     seed: 42
+
+Two recurring keys are worth calling out:
+
+- ``type:`` names a component in a registry: ``ResNet18``, ``CIFAR10``,
+  ``Adam``, ``CrossEntropyLoss``, ``MulticlassAccuracy``. Every ``type`` in
+  your Torchfile must be resolvable **on the server**. See
+  :doc:`component_catalog` for the built-in roster.
+- ``data:`` is the keyword arguments passed to that component's constructor:
+  ``data: { lr: 0.001 }`` under an ``Adam`` optimizer becomes
+  ``Adam(..., lr=0.001)``. Wiring keys (``call``, ``outs``) say how the
+  component reads and writes slots; :doc:`slot_wiring` covers those.
+
+If you prefer to build on a shared base Torchfile with ``FROM``, that still
+works remotely: your client flattens the chain before sending (see
+`12. What travels and what doesn't`_). A directly-registered model just avoids
+depending on files the server has never seen.
+
+7. Validate locally
+-------------------
+
+Catch mistakes before you spend a round trip. ``validate`` runs entirely on
+your machine, and never contacts the server:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 validate exp.torchfile
+
+Expected output:
+
+.. code-block:: text
+
+   Config is valid.
+     Model:  ResNet18
+       call: {'input': 'image'}
+       outs: ['logits']
+     Data:   CIFAR10
+       batch_size: 64
+       outs: ['image', 'label']
+     Train:  5 epochs
+     Eval:   1 metrics
+
+What ``validate`` checks:
+
+- **Schema**: the config parses into a valid ``TorchfileConfig`` (required
+  sections present, field types correct).
+- **Wiring**: slots line up. Every input a component reads is produced
+  somewhere, and outputs are declared.
+
+What ``validate`` does **not** check:
+
+- Whether each ``type:`` is actually registered **on the server**. There is no
+  RPC to query the server's component roster, so an unknown type passes local
+  validation and only fails later, at server build time (see
+  `12. What travels and what doesn't`_).
+
+8. Submit
+---------
+
+Submit with ``run``. Add ``--wait`` (or ``-w``) to block until the experiment
+reaches a terminal state, streaming epoch progress as it goes:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 run exp.torchfile --wait
+
+.. code-block:: text
+
+   Experiment submitted: a1b2c3d4
+   Waiting for completion...
+     Status: running | Epoch: 5/5
+   Completed! Status: completed
+
+The 8-character ID (``a1b2c3d4`` above) is how you refer to the experiment in
+every later command. Without ``--wait``, ``run`` prints the ID and returns
+immediately so you can monitor it yourself.
+
+The Python client equivalent:
+
+.. code-block:: python
+
+   from trainctl.client import TrainctlClient
+
+   def on_status(s):
+       print(f"  {s['status']} - epoch {s['current_epoch']}/{s['total_epochs']}")
+
+   with TrainctlClient(host="localhost", port=9090) as c:
+       exp_id = c.submit("./exp.torchfile")      # path or a resolved config dict
+       result = c.wait(exp_id, callback=on_status)  # polls until terminal
+       print(result["status"])
+
+``submit`` resolves the Torchfile locally and ships the flattened config;
+``wait`` polls ``get_status`` on an interval (default 2 s, tunable via
+``poll_interval``) and returns the full result once the experiment finishes.
+
+9. Monitor
+----------
+
+List everything the server is tracking with ``ps``:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 ps
+
+.. code-block:: text
+
+   ID         STATUS          EPOCH/TOTAL  SUBMITTED
+   --------------------------------------------------
+   a1b2c3d4   running            3/5       14:22:01
+
+Inspect one experiment with ``status``:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 status a1b2c3d4
+
+.. code-block:: text
+
+   Experiment: a1b2c3d4
+   Status:     running
+   Progress:   3/5 epochs
+   Submitted:  14:22:01
+   Started:    14:22:03
+   Completed:  -
+
+Every field in the status dict:
+
+- ``id``: the experiment ID.
+- ``status``: current lifecycle state (see below).
+- ``current_epoch`` / ``total_epochs``: training progress.
+- ``submitted_at``: when the server accepted the submission.
+- ``started_at``: when a worker picked it up (``-`` while still pending).
+- ``completed_at``: when it reached a terminal state (``-`` until then).
+- ``error``: the failure message when ``status`` is ``failed``; otherwise
+  empty.
+
+The lifecycle:
+
+.. code-block:: text
+
+   pending --> running --> completed
+      |           |
+      |           |---> failed
+      |           |
+      `------------+--> cancelled
+
+The **terminal** states, where the experiment stops changing, are
+``completed``, ``failed``, and ``cancelled``. A ``completed`` run finished
+training even if some verifications failed; ``failed`` means an error occurred
+while building or training (its message is in ``error``).
+
+The Python equivalents are ``c.status(exp_id)`` and ``c.list_experiments()``.
+
+10. Fetch results
+-----------------
+
+Once an experiment has finished (``completed`` or ``failed``), pull its
+metrics with ``results`` (a ``cancelled`` run never exposes results):
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 results a1b2c3d4
+
+.. code-block:: text
+
+   Experiment: a1b2c3d4
+   Status:     completed
+
+   Epochs (5 total):
+     Epoch 4: loss=0.1287, accuracy=0.9534
+
+   Verifications:
+     [PASS] dataset.num_samples: expected=50000, actual=50000
+
+Add ``--json`` for the raw, machine-readable result:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 results a1b2c3d4 --json
+
+The result dict has ``id``, ``status``, ``error``, and a nested ``result``
+with two lists:
+
+- ``epochs[]``: one entry per training epoch. Each has ``epoch`` (index),
+  ``train_loss``, and ``metrics`` (a dict of the ``EVAL`` metric outputs, e.g.
+  ``{"accuracy": 0.9534}``).
+- ``verifications[]``: one entry per assertion that ran, with ``component``,
+  ``key``, ``expected``, ``actual``, ``passed``, and the ``phase`` it ran in.
+  See :doc:`verification` for how to add these.
+
+From Python, ``c.results(exp_id)`` returns the same dict.
+
+11. Cancel
+----------
+
+Stop a pending or running experiment by ID:
+
+.. code-block:: bash
+
+   torchestrator-client --server localhost --port 9090 cancel a1b2c3d4
+
+.. code-block:: text
+
+   Experiment a1b2c3d4 cancelled.
+
+It moves to the ``cancelled`` terminal state. Cancelling an ID that does not
+exist or has already finished reports that it could not be cancelled. The
+Python equivalent is ``c.cancel(exp_id)``.
+
+12. What travels and what doesn't
+---------------------------------
+
+This is the single most common source of remote surprises, so read it before
+your first real submission.
+
+**FROM chains travel.** When you submit, the client calls
+``resolve_torchfile()`` on your machine and flattens the entire ``FROM`` chain
+into **one** config dict. That dict is what gets shipped. The server does not
+need, and never sees, your parent Torchfiles on disk.
+
+**Local Python does NOT travel.** Only the resolved config dict crosses the
+wire. A component you defined in a local ``.py`` file (auto-registered, or via
+a ``REGISTER`` directive) exists only on your machine. Its **name** ends up in
+the shipped config, but its **code** does not. So a code-less remote submitter
+must build experiments from one of:
+
+- the **built-in roster**: everything in :doc:`component_catalog`
+  (``ResNet18``, ``CIFAR10``, ``Adam``, torcheval metrics, and so on); or
+- **site components the admin pre-registered** on the server itself.
+
+**Unknown types fail late.** An unregistered ``type:`` is *not* caught at
+submit time: local validation only checks schema and wiring. It fails when
+the server tries to **build** the experiment: the status goes to ``failed``
+and the ``error`` field names the missing component.
+
+Because there is no RPC to list the server's registered components, you cannot
+discover the site roster programmatically. **Ask your admin which site
+components are registered**, and lean on :doc:`component_catalog` for the
+built-ins.
+
+13. Where outputs live
+----------------------
+
+The experiment runs on the server, so its outputs live there. The
+content-addressed hub layers and all checkpoints are written under the
+server's checkpoint root **on the server**, not on your machine. That root
+is the ``ckpt_root`` setting: it defaults to ``~/.trainctl/hub``,
+and an admin may override it via ``TRAINCTL_CKPT_ROOT`` or the
+settings TOML. Ask your admin where that is if you need the files.
+
+What comes back to you is exactly the ``results`` payload above: epoch
+metrics and verifications, delivered over RPC. Large artifacts (checkpoints,
+cached datasets, model weights) stay server-side. If you need those files,
+that is a question for your admin, not something the client pulls.
+
+14. Troubleshooting
+-------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Symptom
+     - Likely cause and fix
+   * - ``Connection error`` / connection refused
+     - The client cannot reach the server. Check that your SSH tunnel is up
+       (``ssh -f -N -L 9090:127.0.0.1:9090 SERVER``), and that ``--server`` /
+       ``--port`` point at the tunnel's local end. A raw remote host/port with
+       no tunnel will also fail if the server binds loopback only.
+   * - ``ping`` hangs or times out
+     - Wrong port, or the server is not running. Confirm the port with your
+       admin and re-check the tunnel.
+   * - ``status`` shows ``failed`` with an "unknown"/"unregistered type" error
+     - That ``type:`` is not registered **on this server**. It is either a
+       local ``.py`` component (which does not travel) or a name the site does
+       not have. Switch to a built-in (:doc:`component_catalog`) or ask the
+       admin to register it. Local ``validate`` cannot catch this.
+   * - Local validation error (``Config validation error`` / ``Wiring errors``)
+     - A schema or slot-wiring problem in your Torchfile, caught before
+       anything was sent. Fix it locally and resubmit; nothing reached the
+       server. See :doc:`slot_wiring`.
+   * - ``results`` says the experiment is not finished
+     - Results are only available once ``status`` is ``completed`` or
+       ``failed``. Poll ``status`` (or submit with ``--wait``) until then; a
+       ``cancelled`` run never exposes results.
+
+See also
+--------
+
+- :doc:`quickstart`: run experiments locally, without a server.
+- :doc:`torchfile_syntax`: the full Torchfile language.
+- :doc:`component_catalog`: every built-in ``type:`` you can name remotely.
+- :doc:`client_server`: the server side, for admins standing one up.
+- :doc:`deployment`: run on an HPC cluster (Docker / Apptainer / SLURM) instead of a server.

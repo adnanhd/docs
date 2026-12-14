@@ -1,0 +1,389 @@
+Deployment: Docker, Apptainer, SLURM
+====================================
+
+trainctl *runs* experiments; Docker, Apptainer, and SLURM decide *where*
+and *how* those runs land. trainctl does not wrap any of them: it is the
+**payload** you put inside a container image or a batch script you own.
+
+The split is deliberate:
+
+- The **torchfile** is *what* to run: a portable spec with no device, no GPU
+  count, no scheduler directives. The same file reproduces on a laptop, an
+  8xGPU node, or GPUs ``1,3,5,7``.
+- **Settings** (``TrainctlSettings``) and the **launcher environment**
+  carry *where* it runs: the device, ``CUDA_VISIBLE_DEVICES``, and the
+  distributed topology (discovered from ``WORLD_SIZE`` / ``LOCAL_RANK``).
+
+So there is nothing to generate: you write the ``Dockerfile`` / ``.def`` /
+``.slurm`` once, in your site's own conventions, and drop
+``python -m trainctl run <torchfile>`` inside it.
+
+Choosing the device and GPUs (settings, not the torchfile)
+----------------------------------------------------------
+
+Device selection is a setting or an environment variable, resolved at build
+time. Nothing below requires editing the torchfile.
+
+.. code-block:: bash
+
+   # Auto-detect (default): cuda if available, else cpu
+   python -m trainctl run exp.torchfile
+
+   # Force a device
+   TRAINCTL_DEVICE=cpu     python -m trainctl run exp.torchfile
+   TRAINCTL_DEVICE=cuda:0  python -m trainctl run exp.torchfile
+
+   # Restrict which physical GPUs are visible (torch renumbers them cuda:0..)
+   CUDA_VISIBLE_DEVICES=1,3,5,7 python -m trainctl run exp.torchfile
+
+Two independent trainings on disjoint GPU blocks, same torchfile, no edits:
+
+.. code-block:: bash
+
+   CUDA_VISIBLE_DEVICES=0,2,4,6 python -m trainctl run exp.torchfile &
+   CUDA_VISIBLE_DEVICES=1,3,5,7 python -m trainctl run exp.torchfile &
+   wait
+
+``TRAINCTL_CUDA_VISIBLE_DEVICES`` in a settings file does the same thing
+when you would rather keep it out of the shell::
+
+   # ~/.config/trainctl/settings.toml
+   cuda_visible_devices = "1,3,5,7"
+   compile = true          # torch.compile is a 'how we run' knob -- also a setting
+   dataloader_pin_memory = true   # so is how the batches are staged
+
+All four dataloader knobs are the same kind of choice: how many processes fetch
+the batches, whether they stay alive between epochs, whether batches are staged
+in page-locked memory, and how deep the prefetch queue runs are answers about a
+machine and not about an experiment. ``dataloader_num_workers``,
+``dataloader_persistent_workers``, ``dataloader_pin_memory`` and
+``dataloader_prefetch_factor`` set the default for every data block, and none
+reaches the run's identity -- a box with a GPU and a box without, or a login
+node and a 32-core worker, share one cached layer. A torchfile may still pin
+any of them, and the pin wins.
+
+Why the worker count took until 0.45.0 to become one
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``num_workers`` and ``persistent_workers`` were deliberately NOT settings, and
+the reason was measured rather than argued. Worker processes get their own RNG
+streams, so on any dataset that draws randomness in ``__getitem__`` -- any
+random augmentation -- the sample CONTENT differed between 0 and 2 workers, and
+persistent workers carried that stream across the epoch boundary where
+respawned ones were re-seeded. The sample ORDER never moved, which is what made
+it easy to get wrong: the sampler runs in the main process. A machine that
+picked the worker count would have handed you somebody else's model under your
+name.
+
+What changed is the loader. A sample is now a pure function of
+``(seed, epoch, index)`` (see :doc:`torchfile_syntax`), and every run has a
+seed -- declared, or drawn from entropy and recorded in provenance -- so the
+stream no longer knows how many workers carry it. That is measured per commit
+at 0, 1, 2 and 4 workers on both supported torch versions, and it is what
+bought these two their settings. If that proof ever fails they lose the setting
+in the same edit that puts them back in the identity key.
+
+Two shapes the guarantee cannot reach are refused rather than silently run: an
+iterable-style dataset (no index to seed against) and a dataset that keeps its
+own RNG object are errors at ``num_workers > 0``, naming the block to edit.
+
+The host chooses ``pin_memory`` when you do not
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Leave ``dataloader_pin_memory`` unset and the host picks it from the device it
+has, once, when the loaders are built, and says what it read::
+
+   DATA loader: pin_memory=True (1 CUDA device(s) visible)
+
+Page-locked staging is worth paying for when there is a device to copy to and
+wasted when there is not.
+
+Two properties this is built to have, in case you need to rely on them:
+
+* **You always win.** A setting beats the probe and a torchfile pin beats
+  both. Automatic is a default, never an override -- ``dataloader_pin_memory:
+  false`` means false, not "unset".
+* **It cannot change what a run is.** A probe may only set fields the
+  key-exclusion registry excludes from every identity key AND registers
+  ``inert``, which is asserted in ``tests/test_resource_policy.py`` rather than
+  left to review. ``batch_size`` carries no exclusion, so no probe can ever
+  touch it. ``num_workers`` is excluded and still not probe-settable: a setting
+  is a value you wrote and can read back, a probe is a reading of the host, and
+  no reading of a host says how many workers your experiment wants.
+
+Docker
+------
+
+Install the package (torch and the engine come with the base install) and make
+``run`` the entry point. Your project's ``.py`` files and torchfiles are
+mounted at run time.
+
+.. code-block:: docker
+
+   # Dockerfile
+   FROM pytorch/pytorch:2.3.0-cuda12.1-cudnn8-runtime
+
+   RUN pip install --no-cache-dir "git+https://github.com/adnanhd/trainctl"
+
+   WORKDIR /work
+   ENTRYPOINT ["python", "-m", "trainctl", "run"]
+
+Build and run (the torchfile + code live on the host, bind-mounted at ``/work``):
+
+.. code-block:: bash
+
+   docker build -t trainctl:2.3.0 .
+
+   docker run --gpus all -v "$PWD:/work" trainctl:2.3.0 \
+       experiment.torchfile --wd /work
+
+   # Pin visible GPUs / device through the environment, as usual
+   docker run --gpus all -e CUDA_VISIBLE_DEVICES=1,3 -v "$PWD:/work" \
+       trainctl:2.3.0 experiment.torchfile
+
+.. note::
+
+   Bake **one image per runtime** (a CUDA 12.1 image, a CUDA 11.8 image, ...)
+   and pick the matching tag at launch. The image is a *where we run* choice,
+   so it stays out of the torchfile. trainctl records the actual
+   ``torch`` / CUDA version in the cache provenance, so a layer restored under a
+   mismatched image warns instead of silently drifting (see `Provenance`_).
+
+Apptainer / Singularity
+-----------------------
+
+On HPC you usually cannot run a Docker daemon; build a ``.sif`` instead.
+
+.. code-block:: singularity
+
+   # trainctl.def
+   Bootstrap: docker
+   From: pytorch/pytorch:2.3.0-cuda12.1-cudnn8-runtime
+
+   %post
+       pip install --no-cache-dir "git+https://github.com/adnanhd/trainctl"
+
+   %runscript
+       exec python -m trainctl run "$@"
+
+Build once (on a machine where you have the rights), then copy the ``.sif`` to
+the cluster:
+
+.. code-block:: bash
+
+   apptainer build trainctl.sif trainctl.def
+
+   # --nv exposes the host's NVIDIA driver/GPUs to the container
+   apptainer run --nv \
+       --bind "$PWD:/work" \
+       trainctl.sif /work/experiment.torchfile --wd /work
+
+Building from the local checkout (recommended)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The default ``pip install "git+https://..."`` inside ``%post`` pulls whatever
+is on GitHub HEAD, which may not match the code you are actually working with.
+The ``build.slurm`` script solves this: it builds a wheel from your local
+checkout before ``apptainer build`` starts, copies it into the container via
+``%files``, and installs from that wheel instead.
+
+The flow (handled by ``slurm/apptainer/build.slurm``):
+
+1. ``pip wheel --no-deps`` builds a ``.whl`` from the repo root.
+2. The wheel is copied to ``slurm/apptainer/trainctl.whl`` (fixed name so
+   the ``.def`` can reference it without a version string).
+3. ``%files`` copies it into ``/opt/trainctl.whl`` inside the image.
+4. ``%post`` installs it with ``pip install --no-deps /opt/trainctl.whl``.
+5. The staging wheel is deleted after the build.
+
+The relevant ``.def`` additions:
+
+.. code-block:: singularity
+
+   %files
+       trainctl.whl /opt/trainctl.whl
+
+   %post
+       # ... other deps ...
+       pip install --no-cache-dir --no-deps /opt/trainctl.whl
+
+Submit the build as a SLURM job (you need write access to ``~/containers``):
+
+.. code-block:: bash
+
+   sbatch slurm/apptainer/build.slurm
+
+The resulting ``.sif`` contains exactly the trainctl code from your working
+tree at build time. The transient ``.whl`` files under ``slurm/apptainer/`` are
+gitignored.
+
+SLURM
+-----
+
+``python -m trainctl run`` is the payload; every ``#SBATCH`` directive,
+``module load``, and container wrapper stays in a script you own and
+``sbatch`` yourself.
+
+**Single process (one GPU or CPU)**, ``experiment.slurm``:
+
+.. code-block:: bash
+
+   #!/bin/bash
+   #SBATCH --job-name=exp
+   #SBATCH --partition=gpu
+   #SBATCH --gres=gpu:1
+   #SBATCH --time=24:00:00
+   #SBATCH --mem=32G
+   #SBATCH --cpus-per-task=4
+   #SBATCH --output=logs/slurm-%j.out
+   #SBATCH --no-requeue
+
+   apptainer run --nv --bind "$SLURM_SUBMIT_DIR:/work" \
+       trainctl.sif /work/experiment.torchfile --wd /work
+
+.. code-block:: bash
+
+   sbatch experiment.slurm
+
+**Multi-GPU / multi-node (DDP)**: let ``torchrun`` under ``srun`` be the
+launcher. trainctl does not spawn ranks; it *joins* the process group
+``torchrun`` creates and auto-detects it from ``WORLD_SIZE`` / ``LOCAL_RANK``.
+The same command runs on every node.
+
+.. code-block:: bash
+
+   #!/bin/bash
+   #SBATCH --job-name=exp-ddp
+   #SBATCH --partition=gpu
+   #SBATCH --nodes=2
+   #SBATCH --ntasks-per-node=1
+   #SBATCH --gres=gpu:4
+   #SBATCH --cpus-per-task=32
+   #SBATCH --time=24:00:00
+   #SBATCH --output=logs/slurm-%j.out
+   #SBATCH --no-requeue
+
+   export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n1)
+   export MASTER_PORT=29500
+
+   srun torchrun \
+       --nnodes="$SLURM_NNODES" \
+       --nproc_per_node=4 \
+       --rdzv_backend=c10d \
+       --rdzv_endpoint="$MASTER_ADDR:$MASTER_PORT" \
+       --rdzv_id="$SLURM_JOB_ID" \
+       -m trainctl run experiment.torchfile
+
+Each rank pins ``cuda:$LOCAL_RANK`` and the engine wraps the model in ``DDP``.
+The torchfile is identical to the single-GPU one; scaling is entirely a
+property of the ``srun``/``torchrun`` layout.
+
+.. note::
+
+   ``torchrun`` is a console script, so it must be invoked by name (as above)
+   or as ``python -m torch.distributed.run``, not ``python -m torchrun``,
+   which does not resolve.
+
+Running the daemon (systemd)
+----------------------------
+
+The RPC server is the **front door** to a machine: it accepts run submissions
+through :func:`~trainctl.launcher.execute`, so a peer never reaches into this
+machine's filesystem, never learns its paths, and never ``scp``'s a file. Start
+it once as a managed service and clients talk to it by name:
+
+.. code-block:: bash
+
+   pip install "trainctl[server]"
+
+   # run submission (client side)
+   #   torchestrator-client --server gpu-box --port 9090 run exp.torchfile
+
+Set an **absolute** ``TRAINCTL_CKPT_ROOT`` in the unit so the hub the
+daemon serves is fixed regardless of where systemd starts it.
+
+User level (no root)
+~~~~~~~~~~~~~~~~~~~~~
+
+Runs as your login user, hub under your home, no privileges needed. Write
+``~/.config/systemd/user/trainctl.service``:
+
+.. code-block:: ini
+
+   [Unit]
+   Description=trainctl RPC server (hub delivery + run dispatch)
+   After=network-online.target
+   Wants=network-online.target
+
+   [Service]
+   Type=simple
+   Environment=TRAINCTL_CKPT_ROOT=%h/trainctl/hub
+   ExecStart=%h/.venv/bin/python -m trainctl.server.app --host 0.0.0.0 --port 9090
+   Restart=on-failure
+   RestartSec=5
+
+   [Install]
+   WantedBy=default.target
+
+.. code-block:: bash
+
+   systemctl --user daemon-reload
+   systemctl --user enable --now trainctl
+   loginctl enable-linger "$USER"          # keep it running after you log out
+   systemctl --user status trainctl
+   journalctl --user -u trainctl -f    # follow logs
+
+System level (boots with the machine)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Runs as a dedicated service account and starts at boot. Write
+``/etc/systemd/system/trainctl.service``:
+
+.. code-block:: ini
+
+   [Unit]
+   Description=trainctl RPC server (hub delivery + run dispatch)
+   After=network-online.target
+   Wants=network-online.target
+
+   [Service]
+   Type=simple
+   User=trainctl
+   Group=trainctl
+   Environment=TRAINCTL_CKPT_ROOT=/srv/trainctl/hub
+   ExecStart=/opt/trainctl/venv/bin/python -m trainctl.server.app --host 0.0.0.0 --port 9090
+   Restart=on-failure
+   RestartSec=5
+
+   [Install]
+   WantedBy=multi-user.target
+
+.. code-block:: bash
+
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now trainctl
+   sudo systemctl status trainctl
+   sudo journalctl -u trainctl -f
+
+Both bind ``0.0.0.0:9090``; put a firewall / reverse proxy in front for auth, or
+bind ``127.0.0.1`` and reach it over an SSH tunnel. The daemon owns its hub, so
+clients only ever name a layer: they never see where or how it is stored.
+
+Provenance
+----------
+
+Every verified run records the environment it was baked under (device,
+``CUDA_VISIBLE_DEVICES``, ``world_size``, hostname, ``torch`` and CUDA
+versions, GPU name/count) into the cache metadata. When a later run restores
+that layer on a different substrate, trainctl warns if the parts that can
+shift numerics differ (``torch`` / CUDA version, GPU, world size). Moving the
+same run to different GPU *slots* never warns: that portability is the point.
+
+See also
+--------
+
+- :doc:`remote_submission`: submit a torchfile to a server that has the data
+  (or the private test set) and get back only the result.
+- :doc:`launcher`: the ``load`` / ``execute`` primitives underneath.
+- :doc:`hub_uri`: pull a cached layer from another machine via
+  ``ckpt+ssh://`` / ``ckpt+http://``.

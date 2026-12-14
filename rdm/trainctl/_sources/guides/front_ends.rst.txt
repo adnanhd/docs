@@ -1,0 +1,84 @@
+Terminal and Web Front Ends
+===========================
+
+Three verbs show the hub's records and run the acting verbs from a screen:
+``tui`` in a terminal, ``web`` as a page served on ``127.0.0.1``, and ``gui``,
+which serves that page and opens it in the default browser. The GUI is the web
+page; there is no separate toolkit window.
+
+None of them holds logic of its own. ``trainctl.cli.view`` is their one
+data layer, and it only runs the CLI verbs through the same ``main`` the
+console script calls:
+
+- a table is what ``list KIND --json`` prints, one record per row;
+- a detail pane is what ``list KIND NAME`` prints, where KIND is ``scores``,
+  ``model``, ``data``, ``epochs``, ``checks``, ``meta``, ``recipe`` or
+  ``lineage`` for the section shown;
+- an action runs ``remove`` (named ``delete`` in the front ends), ``tag`` or
+  ``export`` first with ``-n``, shows that preview, and runs the real call
+  only on confirmation, with exactly the previewed parameters.
+
+So a screen can never disagree with the CLI, and every filter, sort or check
+lives in the verb, not in the front end.
+
+Starting them
+-------------
+
+.. code-block:: bash
+
+   pip install 'trainctl[tui]'      # textual, for the tui verb only
+   trainctl tui
+   trainctl web --port 8768         # then open http://127.0.0.1:8768/
+   trainctl gui                     # a free port, opened in the browser
+
+``web`` and ``gui`` need only the standard library. All three are imported
+when they run, so building the parser and shell completion stay free of torch
+and textual.
+
+Screens
+-------
+
+``layers``, ``chain``, ``tags``, ``runs``, ``orphans`` and ``checkpoints``
+are the kinds of ``list``. The terms field takes what ``list`` takes
+(``NAME AXIS=VALUE ...`` for layers, a torchfile path for ``chain``); the
+sort field is ``--sort METRIC``. Selecting a layer shows its card, and the
+section selector switches to ``model``, ``data``, ``train``, ``eval``,
+``meta``, ``recipe`` or ``lineage``.
+
+In the TUI, ``d`` and ``t`` fill the action line with ``delete`` or ``tag``
+and the selected id; Enter previews it with ``-n`` and ``ctrl+y`` runs the
+previewed call. ``s`` cycles the section, ``r`` reloads, ``q`` quits. The
+action line reads ``delete ID..``, ``tag NAME TARGET`` or
+``export CONFIG [FORMAT [OUTPUT]]``.
+
+In the web page, clicking a record fills the action parameters; ``run`` is
+enabled only after a successful ``preview (-n)`` of the same parameters.
+
+Web endpoints
+-------------
+
+Each endpoint is one verb and answers ``{"code", "stdout", "stderr"}`` of that
+run; the status is 200 when the verb exits 0, else 422.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Request
+     - Verb
+   * - ``GET /list/KIND?term=..&sort=..&top=..&by=..&cols=..&best=1&losers=1&failed=1``
+     - ``list KIND TERM.. --json [flags]``
+   * - ``GET /show/NAME?section=SECTION``
+     - ``list KIND NAME``, KIND the kind of SECTION
+   * - ``POST /delete`` ``{"ids": [..], "dry_run": true}``
+     - ``remove ID.. [-n]``
+   * - ``POST /tag`` ``{"name", "target", "dry_run"}``
+     - ``tag NAME TARGET [-n]``
+   * - ``POST /export`` ``{"config", "format", "output", "dry_run"}``
+     - ``export CONFIG --format F [-o OUT] [-n]``
+
+GET only reads. The server binds ``127.0.0.1`` and refuses any ``Host``
+header but ``127.0.0.1`` or ``localhost``, which blocks DNS rebinding. A POST
+must send ``Content-Type: application/json`` and the per-process token from
+the served page in ``X-Trainctl-Token``; a cross-origin page cannot set
+either without a CORS preflight, which the server never grants. No request
+reaches a shell: the verb runs in process with an empty stdin.

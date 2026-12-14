@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>recordview(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>recordview(1)</h1><span>General Commands Manual</span><span>recordview(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>recordview - browse the records of repos, schlenk and tierctl as tabs
+of one terminal and run their verbs</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<div class="line-block"><strong>recordview</strong> [OPTION...]
+[VIEW]<br />
+<strong>recordview</strong> [OPTION...] list config</div>
+<h2 id="description">DESCRIPTION</h2>
+<p>Browse the records of repos, schlenk and tierctl as tabs of one
+terminal and run their verbs. Without VIEW it opens the rows of the
+schlenk project of the folder it starts in, else open.default.</p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>-C</strong> <em>&lt;DIR&gt;</em></dt>
+<dd>
+<p>Start in DIR</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>Print this help</p>
+</dd>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>Print the version and the commit it was built from</p>
+</dd>
+<dt>[<em>VIEW</em>]</dt>
+<dd>
+<p>The view shown first</p>
+<p><em>Possible values:</em></p>
+<ul>
+<li>repos: The submodules of the nearest superrepo</li>
+<li>schlenk: The stores and the rows of the schlenk project here</li>
+<li>tierctl: The levels, demoted paths, bundles, items and copies of
+tierctl</li>
+</ul>
+</dd>
+</dl>
+<h2 id="commands">COMMANDS</h2>
+<h3 id="recordview-list-config">recordview list config</h3>
+<p>Print every setting with its value and origin</p>
+<dl>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>Print help</p>
+</dd>
+</dl>
+<h2 id="usage">USAGE</h2>
+<pre><code>recordview                       # the rows of the schlenk project here, else open.default
+recordview tierctl               # open on the tierctl tab
+recordview -C /path/to/project   # start in another folder
+recordview list config           # every setting with its value and origin</code></pre>
+<p>Without VIEW it opens the rows of the schlenk project whose lock
+file, Schlenk.lock or schlenk.lock, is in the folder it starts in or
+above it, up to the top of its git repository, and anywhere else the
+view of open.default. <strong>-C</strong> <em>DIR</em> starts in
+DIR.</p>
+<p>Tab and BackTab switch the tab, a digit the page of a tab with
+several, and <strong>?</strong> shows the legend of the page's keys and
+styles; see KEYS. A verb acts on the marked records, else on the one at
+the cursor. Each writing verb is a pipe of the tools' own commands,
+shown first with <strong>-n</strong> before it asks y/n:</p>
+<pre><code>schlenk list outputs IDS | tierctl promote -n    # P on the schlenk rows
+tierctl list copies --at server2 scratch         # the tierctl copies page, after t asks TIER and LOCATION</code></pre>
+<p>recordview-gui shows the same tabs in a GTK 4 window; see
+recordview-gui(1).</p>
+<h2 id="the-schlenk-tab">THE SCHLENK TAB</h2>
+<p>The rows page adds verbs on the output folders of the marked rows, or
+of the row at the cursor, through
+<code>schlenk list outputs IDS | tierctl VERB</code>:</p>
+<dl>
+<dt><strong>f</strong></dt>
+<dd>
+<p>Pull them here and open the shell pane in the first</p>
+</dd>
+<dt><strong>v</strong></dt>
+<dd>
+<p>Pull them and page the files of <code>output.files</code> in the
+first, with $PAGER, else <code>output.pager</code></p>
+</dd>
+<dt><strong>P</strong></dt>
+<dd>
+<p>Promote them</p>
+</dd>
+<dt><strong>D</strong></dt>
+<dd>
+<p>Demote them, asking the expiry, <code>demote.expire</code> first</p>
+</dd>
+<dt><strong>Q</strong></dt>
+<dd>
+<p>Queue the chosen rows on a host through schlenk's queue script</p>
+</dd>
+</dl>
+<p>Q asks <code>HOST [-p N] [-- SBATCH-OPTION...]</code>, Tab completing
+HOST from the hosts with a run root, the <code>runs.</code><em>HOST</em>
+keys of <strong>schlenk list config</strong>. It pipes the ids into
+<code>QUEUE [-n] [-p N] [-- SBATCH-OPTION...]</code>, QUEUE the script
+that <code>queue.program.</code><em>HOST</em> names, in the project
+folder on HOST, the path below the home folder that it has here.</p>
+<p>Unless HOST is the <code>host</code> of <strong>schlenk list
+config</strong>, the line runs over ssh at the ssh target that
+<strong>tierctl list hosts</strong> gives HOST, its records read with a
+root field per tier of <strong>tierctl list tiers</strong>, under the
+words of <code>queue.shell</code>, a login shell by default, so the
+login profile's PATH finds its tools:</p>
+<pre><code>ssh -o BatchMode=yes TARGET &quot;bash -lc \&quot;cd &#39;PROJECT&#39; &amp;&amp; &#39;QUEUE&#39; &#39;-n&#39; &#39;-p&#39; &#39;N&#39; ...\&quot;&quot;</code></pre>
+<p>The script sends the planned rows as one array job and prints them as
+queued. The y/n shows the free slots of HOST, the sixth field of the
+<code>submit</code> record of <strong>slurmctl list allocation</strong>,
+asked the same way.</p>
+<p>A HOST without a run root is refused naming the closest one, a HOST
+without <code>queue.program.</code><em>HOST</em> naming that key, and a
+HOST that tierctl does not list, or lists without an ssh target, saying
+so. The prompt opens with its last answer, kept in
+<code>$XDG_STATE_HOME/recordview/queue</code>, so it survives a
+restart.</p>
+<h2 id="the-tierctl-tab">THE TIERCTL TAB</h2>
+<p>The tierctl tab has a page per list. Its verbs read the marked
+records, or the one at the cursor, on stdin.</p>
+<dl>
+<dt>levels</dt>
+<dd>
+<p><strong>P</strong> promote, <strong>D</strong> demote, asking the
+expiry, <strong>f</strong> pull</p>
+</dd>
+<dt>demoted</dt>
+<dd>
+<p><strong>P</strong> promote, <strong>x</strong> remove</p>
+</dd>
+<dt>bundles</dt>
+<dd>
+<p><strong>d</strong> drop, reading from the location of its records</p>
+</dd>
+<dt>items</dt>
+<dd>
+<p><strong>D</strong> demote, <strong>f</strong> pull,
+<strong>d</strong> drop</p>
+</dd>
+<dt>copies</dt>
+<dd>
+<p><strong>t</strong> asks TIER and LOCATION
+(<code>tierctl list copies --at LOCATION TIER</code>);
+<strong>f</strong> pull, <strong>p</strong> push, asking where to, and
+<strong>d</strong> drop read from that LOCATION</p>
+</dd>
+</dl>
+<p>The tree and the columns show a field as the text it stands for, a
+control byte as its Unicode control picture and a byte of no UTF-8
+character as the replacement character.</p>
+<p>A record past its expiry or held nowhere is red; one with an expiry
+ahead, one copy, or a copy on the same disk, yellow; one with two copies
+or more, green. <strong>c</strong> shows only the red and yellow
+ones.</p>
+<h2 id="configuration">CONFIGURATION</h2>
+<p>The settings are the built-in defaults, then recordview.toml and
+recordview.d/*.toml in the config folder, key by key; <strong>recordview
+list config</strong> prints each key with its value and origin, each
+field escaped as tierctl escapes one, then the config and state folders.
+An empty value turns its feature off.</p>
+<dl>
+<dt><code>open.default</code></dt>
+<dd>
+<p>The view where no schlenk project is found</p>
+</dd>
+<dt><code>schlenk.lock</code></dt>
+<dd>
+<p>The names of the lock file that makes a folder a schlenk project</p>
+</dd>
+<dt><code>demote.expire</code></dt>
+<dd>
+<p>The first text of the demote prompt; empty passes no
+<strong>--expire</strong></p>
+</dd>
+<dt><code>output.files</code></dt>
+<dd>
+<p>The files <strong>v</strong> pages</p>
+</dd>
+<dt><code>output.pager</code></dt>
+<dd>
+<p>The pager when PAGER is unset or empty</p>
+</dd>
+<dt><code>queue.shell</code></dt>
+<dd>
+<p>The words the queue line runs under on another host, the line their
+last word; empty hands ssh the line as it is</p>
+</dd>
+<dt><code>queue.program.</code><em>HOST</em></dt>
+<dd>
+<p>The full path of the queue script on HOST, such as
+<code>/path/to/schlenk/scripts/queue</code>; it has no default, and Q
+refuses a HOST without it</p>
+</dd>
+</dl>
+<p>A view that does not exist, or a key that is not one of these, is a
+usage error naming the closest valid spelling.</p>
+<p>The defaults:</p>
+<pre><code>[open]
+default = &quot;repos&quot;
+
+[schlenk]
+lock = [&quot;Schlenk.lock&quot;, &quot;schlenk.lock&quot;]
+
+[demote]
+expire = &quot;15d&quot;
+
+[output]
+files = [&quot;stdout&quot;, &quot;stderr&quot;]
+pager = &quot;less&quot;
+
+[queue]
+shell = [&quot;bash&quot;, &quot;-lc&quot;]</code></pre>
+<h2 id="keys">KEYS</h2>
+<p>The key bar under each page names its keys; <strong>?</strong> adds
+the legend, each key with what it does, then what each style means. Tab
+and BackTab switch the view, a digit the page of a view with several. A
+verb acts on the marked records, else on the one under the cursor; a
+writing verb shows the records of its <strong>-n</strong> run and asks
+y/n.</p>
+<h3 id="every-page">every page</h3>
+<dl>
+<dt><strong>j/k</strong> move</dt>
+<dd>
+<p>down or up a record, as the arrows do; PageDown and PageUp move by
+20</p>
+</dd>
+<dt><strong>h/l</strong> fold</dt>
+<dd>
+<p>fold or unfold the record under the cursor, as Left and Right do</p>
+</dd>
+<dt><strong>space</strong> mark</dt>
+<dd>
+<p>mark or unmark the record under the cursor, which stays; a verb acts
+on the marked records, else on that one</p>
+</dd>
+<dt><strong>/</strong> filter</dt>
+<dd>
+<p>show only the names holding the text typed next; enter or esc ends
+the typing</p>
+</dd>
+<dt><strong>r</strong> reload</dt>
+<dd>
+<p>list every record again</p>
+</dd>
+<dt><strong>?/!</strong> legend/errors</dt>
+<dd>
+<p>show or hide the legend of keys and styles, or the errors pane</p>
+</dd>
+<dt><strong>[/]</strong> scroll</dt>
+<dd>
+<p>scroll the errors pane up or down a line</p>
+</dd>
+<dt><strong>^o</strong> tree/shell</dt>
+<dd>
+<p>move the keys between the tree and the shell pane</p>
+</dd>
+<dt><strong>q</strong> quit</dt>
+<dd>
+<p>quit, as esc does</p>
+</dd>
+</dl>
+<h3 id="repos-submodules">repos submodules</h3>
+<dl>
+<dt><strong>enter</strong> jump</dt>
+<dd>
+<p>with the errors shown, put the cursor on what the error line at the
+top names</p>
+</dd>
+<dt><strong>c</strong> changed</dt>
+<dd>
+<p>show only the checkouts that are dirty, ahead, behind or conflicted,
+or that an error names</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by path, then by size, then by last access, one step a
+press</p>
+</dd>
+<dt><strong>d/i</strong> (de)init</dt>
+<dd>
+<p>remove the submodules' work trees, after a y/n, or check them out</p>
+</dd>
+<dt><strong>u</strong> update to recorded</dt>
+<dd>
+<p>check out the commits the superrepo records</p>
+</dd>
+<dt><strong>a/x</strong> add/remove</dt>
+<dd>
+<p>add a submodule, asking its URL and path, or turn the submodules into
+standalone clones, after a y/n</p>
+</dd>
+<dt><strong>m</strong> move</dt>
+<dd>
+<p>move the submodules and clones into a folder it asks, as mv does</p>
+</dd>
+<dt><strong>f</strong> fetch</dt>
+<dd>
+<p>fetch all remotes of the checkouts</p>
+</dd>
+<dt><strong>S</strong> squash</dt>
+<dd>
+<p>squash the commits ahead of upstream into one, asking its title</p>
+</dd>
+<dt><strong>p</strong> push</dt>
+<dd>
+<p>push the branches ahead of their upstream, never forced, after a
+y/n</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the folder of the checkout
+under the cursor, and give it the keys</p>
+</dd>
+</dl>
+<h3 id="schlenk-stores">schlenk stores</h3>
+<dl>
+<dt><strong>enter</strong> jump</dt>
+<dd>
+<p>with the errors shown, put the cursor on what the error line at the
+top names</p>
+</dd>
+<dt><strong>c</strong> cached</dt>
+<dd>
+<p>show only the paths with a cached image, a mounted slot or a missing
+image file, or that an error names</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by path, then by size, then by revision date, one step a
+press</p>
+</dd>
+<dt><strong>f</strong> fetch</dt>
+<dd>
+<p>image the store paths into a cache store with their slots pinned,
+asking the slot folder of one</p>
+</dd>
+<dt><strong>m/w</strong> mount ro/rw</dt>
+<dd>
+<p>mount the store paths in slots read-only or read-write, fetching what
+is missing, asking the slot folder of one</p>
+</dd>
+<dt><strong>u</strong> unmount</dt>
+<dd>
+<p>unmount the mounted slots, after a y/n for more than one</p>
+</dd>
+<dt><strong>p</strong> push</dt>
+<dd>
+<p>pack the read-write slots mounted and upload a new revision, after a
+y/n</p>
+</dd>
+<dt><strong>e</strong> evict</dt>
+<dd>
+<p>delete the cached images their origin verifies, after a y/n</p>
+</dd>
+<dt><strong>a/x</strong> create/delete</dt>
+<dd>
+<p>add a store, asking NAME and PATH or URL as create store takes them,
+or drop the stores with their pins and images rows, after a y/n; data
+stays</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, where the path under the
+cursor is mounted, else in the tree's folder, and give it the keys</p>
+</dd>
+</dl>
+<h3 id="schlenk-rows">schlenk rows</h3>
+<dl>
+<dt><strong>c</strong> open</dt>
+<dd>
+<p>show only the rows that are not done or dropped</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by name, then by state, the rows that need a look first, then
+by start, newest first</p>
+</dd>
+<dt><strong>g</strong> run</dt>
+<dd>
+<p>run the planned and queued rows as recorded, at their pins, in the
+background</p>
+</dd>
+<dt><strong>p</strong> re-pin</dt>
+<dd>
+<p>add a copy of each row with one pin moved, asking SLOT=REV</p>
+</dd>
+<dt><strong>d</strong> drop</dt>
+<dd>
+<p>move the rows to the dropped state; a row that cannot move stays,
+named in the errors</p>
+</dd>
+<dt><strong>f</strong> pull</dt>
+<dd>
+<p>pull the rows' output folders here with tierctl, then open the shell
+pane in the first</p>
+</dd>
+<dt><strong>v</strong> output</dt>
+<dd>
+<p>pull the rows' output folders here, then page stdout and stderr of
+the first with less</p>
+</dd>
+<dt><strong>P</strong> promote</dt>
+<dd>
+<p>promote the rows' output folders with tierctl, up one tier</p>
+</dd>
+<dt><strong>D</strong> demote</dt>
+<dd>
+<p>demote the rows' output folders with tierctl, down one tier, asking
+the expiry</p>
+</dd>
+<dt><strong>Q</strong> queue</dt>
+<dd>
+<p>send the planned rows to Slurm on a host through its queue script,
+asking the host, Tab completing it, and the script's options; the y/n
+shows the host's free slots</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the output folder of the
+row under the cursor when it is here, else in the project folder, and
+give it the keys</p>
+</dd>
+</dl>
+<h3 id="tierctl-levels">tierctl levels</h3>
+<dl>
+<dt><strong>c</strong> watch</dt>
+<dd>
+<p>show only the records in red or yellow</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by address, then by size, then by time, newest first, one step
+a press</p>
+</dd>
+<dt><strong>P</strong> promote</dt>
+<dd>
+<p>copy the records' sources up one tier and record them</p>
+</dd>
+<dt><strong>D</strong> demote</dt>
+<dd>
+<p>move the items back down one tier, asking the expiry</p>
+</dd>
+<dt><strong>f</strong> pull</dt>
+<dd>
+<p>copy the addresses here, into the same tier</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the folder recordview
+started in, and give it the keys</p>
+</dd>
+</dl>
+<h3 id="tierctl-demoted">tierctl demoted</h3>
+<dl>
+<dt><strong>c</strong> watch</dt>
+<dd>
+<p>show only the records in red or yellow</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by address, then by size, then by time, newest first, one step
+a press</p>
+</dd>
+<dt><strong>P</strong> promote</dt>
+<dd>
+<p>copy the records' sources up one tier and record them</p>
+</dd>
+<dt><strong>x</strong> remove</dt>
+<dd>
+<p>delete the paths, keeping the min_copies of their level</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the folder recordview
+started in, and give it the keys</p>
+</dd>
+</dl>
+<h3 id="tierctl-bundles">tierctl bundles</h3>
+<dl>
+<dt><strong>c</strong> watch</dt>
+<dd>
+<p>show only the records in red or yellow</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by address, then by size, then by time, newest first, one step
+a press</p>
+</dd>
+<dt><strong>d</strong> drop</dt>
+<dd>
+<p>remove the copies another checked copy covers, those of one location
+at a time</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the folder recordview
+started in, and give it the keys</p>
+</dd>
+</dl>
+<h3 id="tierctl-items">tierctl items</h3>
+<dl>
+<dt><strong>c</strong> watch</dt>
+<dd>
+<p>show only the records in red or yellow</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by address, then by size, then by time, newest first, one step
+a press</p>
+</dd>
+<dt><strong>D</strong> demote</dt>
+<dd>
+<p>move the items back down one tier, asking the expiry</p>
+</dd>
+<dt><strong>f</strong> pull</dt>
+<dd>
+<p>copy the addresses here, into the same tier</p>
+</dd>
+<dt><strong>d</strong> drop</dt>
+<dd>
+<p>remove the copies another checked copy covers, those of one location
+at a time</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the folder recordview
+started in, and give it the keys</p>
+</dd>
+</dl>
+<h3 id="tierctl-copies">tierctl copies</h3>
+<dl>
+<dt><strong>c</strong> watch</dt>
+<dd>
+<p>show only the records in red or yellow</p>
+</dd>
+<dt><strong>s</strong> sort</dt>
+<dd>
+<p>order by address, then by size, then by time, newest first, one step
+a press</p>
+</dd>
+<dt><strong>t</strong> tier/location</dt>
+<dd>
+<p>ask the TIER, and a LOCATION, whose records to list</p>
+</dd>
+<dt><strong>f</strong> pull</dt>
+<dd>
+<p>copy the addresses here, into the same tier</p>
+</dd>
+<dt><strong>p</strong> push</dt>
+<dd>
+<p>send a copy to another location, asking it</p>
+</dd>
+<dt><strong>d</strong> drop</dt>
+<dd>
+<p>remove the copies another checked copy covers, those of one location
+at a time</p>
+</dd>
+<dt><strong>o</strong> shell pane</dt>
+<dd>
+<p>open a shell in a pane under the tree, in the folder recordview
+started in, and give it the keys</p>
+</dd>
+</dl>
+<h2 id="files">FILES</h2>
+<dl>
+<dt>$XDG_CONFIG_HOME/recordview/recordview.toml,
+recordview.d/*.toml</dt>
+<dd>
+<p>The settings over the defaults; the folder is ~/.config/recordview
+when XDG_CONFIG_HOME is unset.</p>
+</dd>
+<dt>$XDG_STATE_HOME/recordview/queue</dt>
+<dd>
+<p>The last answer to the queue prompt, which the prompt opens with; the
+folder is ~/.local/state/recordview when XDG_STATE_HOME is unset.</p>
+</dd>
+</dl>
+<h2 id="environment">ENVIRONMENT</h2>
+<dl>
+<dt>RECORDVIEW_CONFIG_DIR, RECORDVIEW_STATE_DIR</dt>
+<dd>
+<p>The config and state folders, over the XDG variables.</p>
+</dd>
+<dt>PAGER</dt>
+<dd>
+<p>The pager of the <strong>v</strong> key; <code>output.pager</code>
+when it is unset or empty.</p>
+</dd>
+</dl>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>0 on success, 1 on a failure, 2 on a usage error: a misspelt view,
+option, command or setting, whose message names the closest valid
+spelling.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><strong>recordview-gui</strong>(1), <strong>repos</strong>(1),
+<strong>schlenk</strong>(1), <strong>tierctl</strong>(1)</p>
+</main>
+<footer><span>recordview
+0.1.0</span><span></span><span>recordview(1)</span></footer>
+</body>
+</html>

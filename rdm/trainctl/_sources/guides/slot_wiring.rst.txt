@@ -1,0 +1,333 @@
+Slot-Based Wiring
+=================
+
+trainctl uses a **slot-based wiring** system to connect components at runtime.
+Instead of manually passing tensors between the model, loss, and metrics, each
+component declares which named slots it reads from (``call``) and writes to (``outs``).
+
+What is a Slot?
+---------------
+
+A **slot** is a named entry in a flat dictionary (``Dict[str, Any]``) that flows
+through the pipeline during each training batch. Think of it as a shared namespace
+of tensors.
+
+.. code-block:: text
+
+   slot = {
+       "image": <Tensor [64, 1, 28, 28]>,   # from data loader
+       "label": <Tensor [64]>,               # from data loader
+       "logits": <Tensor [64, 10]>,          # from model
+       "loss": <Tensor []>,                  # from loss function
+   }
+
+Execution Flow
+--------------
+
+For each batch, the runner executes this pipeline:
+
+.. mermaid::
+
+   flowchart LR
+       subgraph DataLoader
+           DL["batch -> slot"]
+       end
+
+       subgraph Slots["Slot Dictionary"]
+           S1["image"]
+           S2["label"]
+           S3["logits"]
+           S4["loss"]
+       end
+
+       subgraph Components
+           Model["Model<br/>call: {input: image}<br/>outs: [logits]"]
+           Loss["Loss<br/>call: {input: logits, target: label}<br/>outs: [loss]"]
+           Metric["Metric<br/>call: {input: logits, target: label}"]
+       end
+
+       DL -->|"write"| S1
+       DL -->|"write"| S2
+       S1 -->|"read"| Model
+       Model -->|"write"| S3
+       S3 -->|"read"| Loss
+       S2 -->|"read"| Loss
+       Loss -->|"write"| S4
+       S3 -->|"read"| Metric
+       S2 -->|"read"| Metric
+
+       style Slots fill:#fef9c3,stroke:#ca8a04
+
+The ``call`` and ``outs`` Fields
+--------------------------------
+
+Every component that participates in the dataflow declares:
+
+- ``call``: A dict mapping **parameter names** to **slot keys**. This tells the
+  runner which slot values to pass as which keyword arguments.
+- ``outs``: A list of **slot keys** that the component writes its output to.
+
+Example: A Complete Wiring
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   MODEL:
+     type: Sequential
+     call:
+       input: image        # pass slot["image"] as the "input" kwarg
+     outs: [logits]        # write model output to slot["logits"]
+
+   DATA:
+     dataset: { type: MNIST, root: ./data }
+     outs: [image, label]  # batch[0] -> "image", batch[1] -> "label"
+
+   TRAIN:
+     loss:
+       type: CrossEntropyLoss
+       call:
+         input: logits     # pass slot["logits"] as "input"
+         target: label     # pass slot["label"] as "target"
+       outs: [loss]        # write loss value to slot["loss"]
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call:
+           input: logits   # pass slot["logits"] as "input"
+           target: label   # pass slot["label"] as "target"
+         outs: [accuracy]  # metric result stored in slot["accuracy"]
+
+How Data Outs Work
+------------------
+
+The ``data.outs`` field maps batch elements to slot keys:
+
+**Tuple/List batches** (most common):
+
+.. code-block:: text
+
+   DATA:
+     outs: [image, label]
+   # batch = (images_tensor, labels_tensor)
+   # slot["image"] = batch[0]
+   # slot["label"] = batch[1]
+
+**Dict batches** (keyed datasets):
+
+.. code-block:: text
+
+   DATA:
+     outs: [pixel_values, attention_mask, labels]
+   # batch = {"pixel_values": ..., "attention_mask": ..., "labels": ...}
+   # slot["pixel_values"] = batch["pixel_values"]
+
+**Single tensor** batches:
+
+.. code-block:: text
+
+   DATA:
+     outs: [x]
+   # batch = tensor
+   # slot["x"] = batch
+
+How Model Call/Outs Work
+------------------------
+
+The model's ``call`` mapping determines how the runner invokes ``model.forward()``:
+
+.. code-block:: python
+
+   # Config:
+   # call: { input: image }
+   # outs: [logits]
+
+   # Runner does:
+   kwargs = {"input": slot["image"]}
+   output = model(**kwargs)
+   slot["logits"] = output
+
+For models with multiple outputs (tuple, list, or dict):
+
+.. code-block:: text
+
+   MODEL:
+     type: MyMultiHeadModel
+     call: { x: features }
+     outs: [class_logits, bbox_preds]
+
+   # model(**{"x": slot["features"]}) -> (class_tensor, bbox_tensor)
+   # slot["class_logits"] = class_tensor
+   # slot["bbox_preds"] = bbox_tensor
+
+Multiple Losses
+---------------
+
+You can define multiple loss functions. They are all computed and **summed**
+for the backward pass:
+
+.. code-block:: text
+
+   TRAIN:
+     loss:
+       - type: CrossEntropyLoss
+         call: { input: class_logits, target: label }
+         outs: [cls_loss]
+       - type: SmoothL1Loss
+         call: { input: bbox_preds, target: bbox_gt }
+         outs: [bbox_loss]
+
+   # total_loss = cls_loss + bbox_loss  (used for backward())
+
+Wiring Validation
+-----------------
+
+trainctl validates wiring at config time, before any PyTorch objects are built:
+
+.. code-block:: python
+
+   config = TorchfileConfig(**resolved_dict)
+   errors = config.wiring_errors()
+   # errors = ["Model call references slot key 'features' not provided by data outs ['image', 'label']"]
+
+The validation checks:
+
+1. Model ``call`` values must be in ``data.outs``.
+2. Loss ``call`` values must be in ``data.outs`` U ``model.outs``.
+3. Metric ``call`` values must be in ``data.outs`` U ``model.outs`` U loss ``outs``.
+
+Training Loop
+-------------
+
+The full training loop with hooks and slot wiring:
+
+.. mermaid::
+
+   flowchart TD
+       A["run_experiment()"] --> V["Build verifications"]
+       V --> D["run_start hooks"]
+       D --> E["For each epoch"]
+       E --> F["epoch_start hooks"]
+       F --> G["For each batch"]
+       G --> H["Populate slots from batch"]
+       H --> I["batch_start hooks"]
+       I --> J{SKIP?}
+       J -->|No| K["Model -> Loss -> Backward -> Step"]
+       J -->|Yes| N["batch_end hooks"]
+       K --> N
+       N --> O["Update metrics"]
+       O --> G
+       G -->|done| P["scheduler.step()"]
+       P --> Q["Compute metrics + reset"]
+       Q --> R["epoch_end hooks"]
+       R --> S{STOP?}
+       S -->|Yes| T["run_end hooks"]
+       S -->|No| E
+       E -->|done| T
+       T --> U["Post verifications -> ExperimentResult"]
+
+       style A fill:#4a9eff,color:#fff
+       style U fill:#22c55e,color:#fff
+
+Metric Lifecycle
+----------------
+
+Metrics accumulate state per-batch and compute results per-epoch:
+
+.. mermaid::
+
+   flowchart TD
+       subgraph "Per Batch"
+           A["metric.update(**kwargs)<br/>accumulate state"]
+       end
+
+       subgraph "Per Epoch"
+           B["metric.compute()<br/>aggregate result"] --> C["Store in epoch_metrics"]
+           C --> D["metric.reset()<br/>clear for next epoch"]
+       end
+
+       A -.->|"end of epoch"| B
+
+       style A fill:#60a5fa,color:#fff
+       style D fill:#22c55e,color:#fff
+
+Common Wiring Patterns
+----------------------
+
+Image Classification
+~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   DATA:
+     outs: [image, label]
+
+   MODEL:
+     call: { input: image }
+     outs: [logits]
+
+   TRAIN:
+     loss:
+       type: CrossEntropyLoss
+       call: { input: logits, target: label }
+       outs: [loss]
+
+Regression
+~~~~~~~~~~
+
+.. code-block:: text
+
+   DATA:
+     outs: [features, target]
+
+   MODEL:
+     call: { input: features }
+     outs: [prediction]
+
+   TRAIN:
+     loss:
+       type: MSELoss
+       call: { input: prediction, target: target }
+       outs: [loss]
+
+Multi-Head Output
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   DATA:
+     outs: [x, class_label, bbox_gt]
+
+   MODEL:
+     type: MultiHeadNet
+     call: { x: x }
+     outs: [class_logits, bbox_preds]
+
+   TRAIN:
+     loss:
+       - type: CrossEntropyLoss
+         call: { input: class_logits, target: class_label }
+         outs: [cls_loss]
+       - type: SmoothL1Loss
+         call: { input: bbox_preds, target: bbox_gt }
+         outs: [bbox_loss]
+
+Orchestration books and QoS
+---------------------------
+
+The training step runs as a dataflow graph selected by the ``ORCHESTRA``
+section (default: ``supervised``). The flow preset builds the graph
+internally from the experiment's model, losses, and dataloader; the
+torchfile names the flow, not the individual nodes.
+
+.. code-block:: text
+
+   ORCHESTRA: supervised    # explicit (same as default)
+
+   ORCHESTRA:               # cyclic flow with episode config
+     flow: rl
+     seeds: { obs: 0 }
+     until: done
+     max_rounds: 512
+
+Without an ``ORCHESTRA`` section the runner defaults to ``supervised``.

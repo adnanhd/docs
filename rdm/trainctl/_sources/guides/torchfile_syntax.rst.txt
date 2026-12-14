@@ -1,0 +1,1127 @@
+Torchfile Syntax Reference
+==========================
+
+The ``.torchfile`` format is a Dockerfile-inspired DSL for defining PyTorch
+experiments. It combines directives (``FROM``, ``DELETE``, ``RUN``, ``REGISTER``)
+with YAML-formatted section blocks.
+
+YAML Syntax
+-----------
+
+Torchfile section content uses standard YAML. Both inline and block forms are
+interchangeable:
+
+**Lists**: inline ``[a, b, c]`` or block:
+
+.. code-block:: text
+
+   # Inline
+   outs: [logits, features]
+
+   # Block
+   outs:
+     - logits
+     - features
+
+**Dicts**: inline ``{a: 1, b: 2}`` or block:
+
+.. code-block:: text
+
+   # Inline
+   call: {input: image, target: label}
+
+   # Block
+   call:
+     input: image
+     target: label
+
+**Nested**, mixed freely:
+
+.. code-block:: text
+
+   # Compact
+   loss: {type: CrossEntropyLoss, call: {input: logits, target: label}, outs: [loss]}
+
+   # Expanded
+   loss:
+     type: CrossEntropyLoss
+     call:
+       input: logits
+       target: label
+     outs:
+       - loss
+
+Both forms parse identically. Use inline for compact one-liners and block for
+readability.
+
+File Structure
+--------------
+
+A Torchfile consists of:
+
+1. **Directives**: single-line instructions (``FROM``, ``DELETE``, ``RUN``, ``REGISTER``)
+2. **Section blocks**: ``SECTION_NAME:`` followed by indented YAML content
+3. **Inline overrides**: ``SECTION.dot.path: value`` for quick scalar changes
+4. **Block overrides**: ``SECTION.dot.path:`` followed by indented YAML content
+5. **Comments**: lines starting with ``#``
+
+.. code-block:: text
+
+   # This is a comment
+   FROM ./parent.torchfile
+
+   REGISTER ./my_plugins.py
+
+   MODEL:
+     type: Sequential
+     call: { input: image }
+     outs: [logits]
+     data:
+       layers:
+         fc: { type: Linear, data: { in_features: 784, out_features: 10 } }
+
+   DATA:
+     dataset: { type: MNIST, root: ./data }
+     batch_size: 64
+     outs: [image, label]
+
+   TRAIN:
+     epochs: 10
+     optimizer: { type: Adam, data: { lr: 0.001 } }
+     loss:
+       type: CrossEntropyLoss
+       call: { input: logits, target: label }
+       outs: [loss]
+
+   DELETE TRAIN.scheduler
+
+Directives
+----------
+
+FROM
+~~~~
+
+Inherit from a parent Torchfile. The child's config is deep-merged on top of the
+parent. Supports chains: child ``FROM`` parent ``FROM`` grandparent.
+
+.. code-block:: text
+
+   FROM ./base_config.torchfile
+
+- Paths are resolved relative to the current file's directory.
+- Circular ``FROM`` chains are detected and raise ``CircularFromError``.
+- A file can have at most one ``FROM`` directive.
+
+See :doc:`inheritance` for details.
+
+DELETE
+~~~~~~
+
+Remove a key from the resolved config using a dot-separated path:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+   DELETE TRAIN.scheduler
+   DELETE EVAL.metrics
+
+The path uses the uppercase section name followed by lowercase nested keys.
+
+RUN
+~~~
+
+Shell commands to execute (reserved for future use):
+
+.. code-block:: text
+
+   RUN pip install custom-package
+   RUN python setup_data.py
+
+REGISTER
+~~~~~~~~
+
+Import a Python module and auto-register its classes and functions into the
+appropriate registries:
+
+.. code-block:: text
+
+   REGISTER ./my_losses.py
+   REGISTER ./my_verifiers.py
+   REGISTER my_package.custom_models
+
+See :doc:`custom_plugins` for details.
+
+Sections
+--------
+
+The recognized top-level sections are ``MODEL``, ``DATA``, ``TRAIN``,
+``EVAL``, ``ENV``, ``HANDLERS``, and ``ORCHESTRA``.
+There is no ``SLURM`` section: scheduling and hardware are machine concerns,
+not part of the experiment (see `Running on a cluster`_).
+
+MODEL
+~~~~~
+
+Defines the neural network architecture:
+
+.. code-block:: text
+
+   MODEL:
+     type: Sequential
+     call:
+       input: image
+     outs: [logits]
+     data:
+       layers:
+         conv1:
+           type: Conv2d
+           data:
+             in_channels: 3
+             out_channels: 64
+             kernel_size: 3
+             padding: 1
+         relu: { type: ReLU }
+         flatten: { type: Flatten }
+         fc: { type: Linear, data: { in_features: 64, out_features: 10 } }
+     meta:
+       num_parameters: 18890
+       assert_shape.logits: [-1, 10]
+       assert_shape.image: [-1, 3, 32, 32]   # the model input, from call
+       assert_device: cpu                    # bare: every input and output slot
+
+Fields:
+
+- ``type`` (required): Registry lookup key (e.g., ``Sequential``, ``Linear``).
+- ``data``: Constructor kwargs. Nested dicts with a ``type`` key are recursively built.
+- ``call``: Maps model forward parameter names to slot keys.
+- ``outs``: Slot keys the model writes its output to.
+- ``repo``: Optional registry name override (e.g., ``models.custom``).
+- ``meta``: Verification asserts. ``assert_<name>.<slot>`` targets one slot and
+  may name any MODEL ``outs`` key or any slot key named in ``call``; a target
+  outside that set raises at build time. A bare ``assert_<name>`` broadcasts to
+  every one of those slots at once. A dotted entry wins over a bare one for its
+  own slot, and the bare value still covers the remaining slots.
+
+DATA
+~~~~
+
+Defines the dataset and data loading:
+
+.. code-block:: text
+
+   DATA:
+     dataset:
+       type: CIFAR10
+       root: ./data
+       train: true
+       download: true
+       transform:
+         type: Compose
+         ops:
+           - type: ToTensor
+           - type: Normalize
+             data:
+               mean: [0.4914, 0.4822, 0.4465]
+               std: [0.2470, 0.2435, 0.2616]
+     batch_size: 64
+     num_workers: 4
+     shuffle: true
+     outs: [image, label]
+     meta:
+       num_samples: 50000
+
+Fields:
+
+- ``dataset`` (required): a component envelope like every other buildable
+  section. ``type`` names the dataset, ``repo`` picks a registry namespace
+  (``datasets`` by default, ``builders`` for a builder callable), and the
+  constructor kwargs go in ``data``. The flat spelling above -- kwargs written
+  directly beside ``type`` -- folds into ``data`` automatically (per file,
+  before a ``FROM`` merge), so both forms build the same dataset and a parent
+  in one form merges with a child in the other. ``transform`` stays beside ``data`` rather than
+  inside it: the engine builds it separately and assigns it to the dataset
+  after construction.
+- ``batch_size``: Batch size for the DataLoader (default: 32).
+- ``shuffle``: Whether to shuffle the dataset (default: true).
+- ``num_workers``, ``persistent_workers``, ``pin_memory``,
+  ``prefetch_factor``: dataloader concurrency, and none of the four is
+  part of the run's identity. Every run draws the same samples at any
+  worker count (:ref:`worker-invariant-data`), so moving them changes
+  how fast a run loads and never what it produces -- and two boxes
+  that fetch at different concurrencies share one cached layer.
+  Unset, each takes the machine's ``settings.dataloader_*``
+  value, and where that is unset too the host picks ``pin_memory``
+  from the device it has (see :doc:`deployment`). A torchfile keys the
+  same whichever the host chose. Writing one here PINS it for this
+  block; a pin beats both the machine default and the probe. A pin the
+  resolved concurrency cannot honour (``prefetch_factor`` or
+  ``persistent_workers`` with no workers) is an error naming both
+  sides, never a silent drop.
+- ``outs`` (required): Slot keys for batch elements (positional or dict-keyed).
+- ``meta``: Verification asserts. ``assert_<name>.<slot>`` targets one slot and
+  may name only a DATA ``outs`` key -- DATA declares no ``call``; a target
+  outside that set raises at build time. A bare ``assert_<name>`` broadcasts to
+  every ``outs`` key at once, and a dotted entry wins over a bare one for its
+  own slot. ``num_samples`` is a whole-dataset assert, not a per-slot one, so it
+  is never broadcast. The block belongs beside ``dataset``, not inside it:
+  ``DATA.dataset.meta`` has no reader and is rejected.
+
+An ``EVAL.data`` block takes the same fields, including ``meta``, and its
+asserts are checked against the eval dataset it declares. See
+:doc:`verification`.
+
+TRAIN
+~~~~~
+
+Defines the training loop:
+
+.. code-block:: text
+
+   TRAIN:
+     epochs: 50
+     optimizer:
+       type: Adam
+       data:
+         lr: 0.001
+         weight_decay: 0.0001
+     scheduler:
+       type: CosineAnnealingLR
+       data:
+         T_max: 50
+     loss:
+       type: CrossEntropyLoss
+       call:
+         input: logits
+         target: label
+       outs: [loss]
+     grad_clip: 1.0
+
+Fields:
+
+- ``epochs``: Number of training epochs. Set to 0 for eval-only mode.
+- ``optimizer``: Optimizer config with ``type`` and ``data`` (constructor kwargs).
+- ``scheduler``: LR scheduler config (optional).
+- ``loss``: Loss function config with ``call``/``outs`` wiring. Can be a single
+  loss or a list of losses (summed during backprop).
+- ``grad_clip``: Max gradient norm for clipping (optional).
+- ``loop``: Custom training loop config (``type``/``data``). When omitted, the
+  built-in forward->loss->backward->step loop is used.
+- ``checkpoint_every``: Save a checkpoint every N epochs (optional). Once a
+  save has been asked for, a save that fails fails the run rather than being
+  skipped silently, since the next resume would otherwise find nothing.
+- ``resume``: Whether to auto-resume from the last mid-training checkpoint
+  (default: ``true``). Having no checkpoint to resume from is a normal first
+  run; a checkpoint that exists but cannot be read, or whose weights do not fit
+  the model, fails the run rather than silently restarting at epoch 0.
+
+Preemption
+^^^^^^^^^^
+
+``SIGTERM`` and ``SIGUSR1`` (the signals a scheduler sends before it takes a
+node back) ask the run to stop at the next safe point. The run writes a
+checkpoint, returns with ``status: preempted`` and no hub layer, and
+``trainctl run`` exits with status 75 (``EX_TEMPFAIL``). Running the same
+command again resumes it. ``trainctl.engine.runner.request_preempt()`` asks
+for the same stop from code, a hook for one.
+
+- The push executor without ORCHESTRA stops between two batches and writes
+  ``<key>_epoch<N>_step<S>.pt``. The resumed run skips the ``S`` batches
+  already trained on (the epoch's order is a function of the seed and the
+  epoch) and puts back the hook state, the metric state and the RNG, so it
+  ends with the weights of an uninterrupted run. Only the newest step
+  checkpoint is kept.
+- The demand-driven executor, an ORCHESTRA book and a distributed run stop at
+  an epoch boundary and write the ordinary ``<key>_epoch<N>.pt``. A demand-driven
+  run ignores a step checkpoint and restarts from the newest epoch one.
+- The last epoch is never interrupted: it finishes and the run completes.
+- The handler is installed on the main thread only, for the length of the run,
+  and the previous handlers come back afterwards. A server worker thread keeps
+  the default action. A second signal takes the default action, so a stuck run
+  can still be killed.
+- ``resume: false`` still checkpoints on a preempt, but the rerun starts from
+  epoch 0.
+
+Build dependencies and ``$`` refs
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+By default the optimizer is built over the model's trainable parameters and the
+scheduler over the built optimizer: the engine injects ``params`` into the
+optimizer's ``data`` and ``optimizer`` into the scheduler's ``data``.
+
+**The declaration is authoritative.** The injection fills the key only when the
+config leaves it undeclared. If the torchfile declares ``params`` (optimizer) or
+``optimizer`` (scheduler), that declared value is what gets built and nothing is
+injected over it:
+
+.. code-block:: text
+
+   TRAIN:
+     optimizer:
+       type: SGD
+       data:
+         params: $model.parameters()   # the built model, every parameter
+         lr: 0.1
+     scheduler:
+       type: StepLR
+       data:
+         optimizer: $optimizer          # the built optimizer
+         step_size: 1
+
+The test is plain key presence, not "declared and looks like a ref": any declared
+value wins and suppresses the injection, whether it is a ref, a ``$file://``
+source or a plain literal parameter list.
+
+The two optimizer forms do not build the same parameter list, and the difference
+is freezing. The injected ``params`` is freeze-filtered: MODEL ``meta`` freezing has already
+run by the time the optimizer is built, so only parameters with ``requires_grad``
+reach it. A declared ``params: $model.parameters()`` is taken literally and hands
+the optimizer *every* parameter, frozen ones included. On a model with half its
+parameters frozen the injected form binds the trainable half and the ref form
+binds all of them.
+
+Be precise about what that does and does not change. It does **not** unfreeze
+anything: a frozen parameter has ``grad is None`` after ``backward()``, and every
+torch optimizer skips such a parameter, so one SGD step at ``lr=10.0`` leaves the
+frozen weights bit-identical under both forms. The declared ref is a
+``param_groups`` bookkeeping difference, and what follows from it is:
+
+- ``optimizer.state_dict()`` has a different number of parameters per group, so
+  state saved under one form does not load into the other. Switching a torchfile
+  between the two forms and resuming from a checkpoint raises ``ValueError:
+  loaded state dict contains a parameter group that doesn't match the size of
+  optimizer's group``.
+- Anything that sets ``requires_grad`` back to ``True`` *after* the optimizer is
+  built only reaches the optimizer under the declared form. The injected list was
+  filtered once at build time and never sees the parameter come back. No built-in
+  knob does this today, so it matters only for custom code.
+
+Omit the declaration to keep the freeze-filtered default. Declare the ref when
+you want the whole parameter set in ``param_groups`` for one of the two reasons
+above -- not as a way to train a frozen layer, which it is not.
+
+``export --format pyast`` reproduces both forms. It emits ``MODEL.meta.freeze``
+as ``requires_grad = False`` statements ahead of the optimizer, then passes
+``[p for p in model.parameters() if p.requires_grad]`` when ``params`` is
+undeclared and ``model.parameters()`` when it is declared -- the same two sets
+the engine builds.
+
+Ref grammar:
+
+- ``$name``, ``$name.attr``, ``$name.attr.attr``, ``$name.method()``: resolved at
+  build time. Attribute access only; a ref never indexes a dict.
+- ``$scheme://...`` for a registered ref scheme (``file``, ``http``, ``https``):
+  loads that source at build time.
+- ``$$`` is the escape. A value starting with ``$$`` is a literal string with
+  one ``$`` removed, so ``$$HOME/data`` reaches the component as
+  ``$HOME/data``. The escape is checked first and is never resolved, even if a
+  name in scope happens to match.
+
+.. note::
+
+   The escape and the fail-loud grammar errors below come from
+   **registry-pattern 0.5.1**, and ``pyproject.toml`` pins ``registry-pattern``
+   to the commit that ships it. The pin is a commit rather than a branch on
+   purpose: this dependency decides the ``$ref`` grammar, so an unpinned URL
+   let two installs of the same trainctl commit build the same torchfile
+   differently. There is no older-registry mode -- ``plugin/registrar.py``
+   states the floor and raises at import if the installed registry is below
+   0.5.1, naming the requirement to install.
+
+Only a top-level value of a ``data`` block is read as a ref. A ``$`` string
+nested inside a list, or inside a plain dict value that is not itself a component
+config, is never scanned and is passed through as the string it is: with
+``betas: ["$a", "$b"]`` the component receives the two-element list of the
+literal strings ``"$a"`` and ``"$b"``, and export emits that list unchanged.
+There is no recursion into containers, so no error either -- a ref you wrote
+inside a list simply does not happen. (That is the ``$name`` grammar, resolved
+when the component is built. A ``${SECTION.path}`` ref, which copies a value
+from elsewhere in the file, is replaced earlier and does work inside a list;
+see `Derived Values`_.)
+
+Outside ``MODEL`` that includes a flat ``{type: X, arg: ...}`` value with no
+``data`` block: the factory recurses only into a value ``is_build_cfg``
+accepts, and it rejects that spelling on purpose, so the whole value reaches
+the constructor as raw config with the ``$`` text inside it, unresolved.
+``export`` refuses a ``$``-string there instead of translating it, on every
+registry version -- translating would put a value in the generated script that
+the run never built. Give the component its own ``data`` key if you need the
+ref to resolve.
+
+A CONTAINER of component configs -- a list or a mapping of them -- is
+different, and is built everywhere:
+
+.. code-block:: yaml
+
+   TRAIN:
+     scheduler:
+       type: SequentialLR
+       data:
+         schedulers:
+           - type: LinearLR
+             data: { optimizer: $optimizer, start_factor: 0.1, total_iters: 10 }
+           - type: CosineAnnealingLR
+             data: { optimizer: $optimizer, T_max: 90 }
+         milestones: [10]
+
+Linear warmup then cosine, the schedule most transformer recipes specify. The
+constructor receives the two live schedulers, not two dicts; a mapping becomes
+an ``OrderedDict``, the same shape ``MODEL`` layers get. ``export`` emits the
+same constructors, so the generated script builds what the run built.
+
+A ref inside a container child resolves against **the section's ctx plus that
+child's own earlier siblings** -- so ``$optimizer`` above works, and so does a
+name declared earlier in the child's own ``data``. It does NOT reach the
+siblings of the enclosing ``data`` block: the container is built before the
+factory walks that block, so those names are not resolved yet. Both runtimes
+say so -- the engine raises ``$ref '$n': 'n' not in scope`` and ``export``
+raises ``'n' is not in scope`` -- rather than one of them passing the literal
+text through.
+
+``MODEL`` reaches further still, because a different piece of the engine builds
+it: ``_build_recursive`` walks the model tree itself and builds every child,
+the flat ``{type: X, arg: ...}`` spelling included. So a ref inside ``MODEL``
+layers -- the ``fc1: {type: Linear, data: {out_features: $width}}`` shape --
+does resolve, ``export`` translates it, and ``run -n`` grammar-checks it.
+A ``MODEL`` child gets no ctx at all, so its refs see only its own siblings.
+
+A ref resolves against the names in scope where it is declared: the sibling keys
+of the same ``data`` block that were resolved before it (declaration order,
+earlier keys only) plus whatever the engine binds for that section. The engine
+binds ``model`` in the optimizer's ``data`` and ``optimizer`` in the scheduler's
+``data``, and nothing else anywhere: every other section that goes through the
+factory (losses, metrics, hooks, the training loop, nested ``MODEL.data``) is
+built with siblings only. ``$model`` inside a scheduler is an error, not a
+lookup. A forward reference to a later sibling is an error too.
+
+.. warning::
+
+   **The DATA section does not support refs at all.** ``DATA.dataset``,
+   ``DATA.transform`` and the dataloader are constructed directly
+   (``target(**cfg)`` / ``transform_cls(**cfg)`` in ``engine/builder.py``,
+   where ``target`` is the dataset's ``build()`` classmethod, its ``__init__``,
+   or a builder instance), bypassing the factory, so nothing there is ever
+   scanned for a ``$``. A ``$`` value in DATA is not resolved and does not raise
+   either: it arrives at the dataset as the literal string. Declaring
+   ``n_features: $n_samples`` hands ``GaussianDataset.build`` the string
+   ``"$n_samples"``, and the failure surfaces much later as ``TypeError:
+   randn(): argument 'size' failed to unpack the object at pos 2``. Write DATA
+   values out in full.
+
+Malformed refs fail loud rather than becoming data:
+
+- A ``$`` string the grammar does not accept (``$model.parameters(x)``, ``$1abc``,
+  ``$a-b``, a bare ``$``) raises ``ValueError``, quoting the offending string and
+  the accepted forms.
+- An unregistered ``$scheme://`` raises ``ValueError`` and lists the registered
+  schemes.
+- A well-formed ref naming something absent from scope raises ``KeyError``,
+  listing the names that are in scope.
+
+The recorded config keeps the *unresolved* ref string, so declaring a ref is part
+of the config identity and changes the cache key (see :doc:`chain_caching`).
+``export --format pyast`` translates refs into the equivalent Python expression
+in the generated script, or refuses; see :doc:`cli_reference`.
+
+HOOKS
+~~~~~
+
+Objects that react to phase events: an EMA that updates after each optimizer
+step, an early stopper that watches each epoch. One list, in attach order.
+
+.. code-block:: text
+
+   HOOKS:
+     - type: ShadowEMA
+       data: { decay: 0.99 }
+     - type: EarlyStopper
+       data: { patience: 10 }
+
+**The list does not say when a hook runs.** That is declared in the hook's own
+source, on the method that runs::
+
+    class DiffusionHook:
+        @on("train.batch_end")
+        def _update_ema(self, ctx): ...
+
+        @on("train.epoch_end")
+        def _fid(self, ctx): ...
+
+A hook that means "after every step of whatever this flow pumps" says that
+instead of naming a phase::
+
+    @on("recurrence.batch_end")
+    def _update_ema(self, ctx): ...
+
+``recurrence`` is the phase the flow advances -- ``train`` under the supervised
+flow, ``rollout`` under an episodic one -- and there is exactly one, so the
+word resolves without ambiguity. The moment is written the way the substrate
+teaches it and translated per flow, so a flow spelling it ``round_end`` still
+receives a hook that asked for ``batch_end``. The same EMA hook is then correct
+under both flows without editing its source. The observer phases are not
+addressable this way: a substrate may tap several (``eval`` and ``test``), so a
+hook meaning one of them has to name it.
+
+This is why a hook binding two moments with two different methods can say so,
+and why nothing can declare a moment its flow never emits: the address is
+checked against the active ``ORCHESTRA.flow`` when the experiment is built.
+
+A hook is a top-level section rather than a ``TRAIN`` field because it is its
+own execution graph -- the phase-event one -- and every graph names its address
+at the top level: ``call``/``outs`` for the slot dataflow, ``subscribe`` for the
+logging channels, ``@on`` for this one. A hook declaring ``call``/``outs`` is a
+callback instead, fed from the metrics rather than subscribed to an event.
+
+``HOOKS`` is weight-determining: an EMA or a gradient clipper changes the
+trained artifact.
+
+WIRE
+~~~~
+
+A pure step in the slot dataflow: it reads named slots through ``call`` and
+writes named slots through ``outs``. It is not a model (no parameters), not a
+loss (nothing summed and backpropagated) and not a hook (no moment to fire at).
+Set matching between a detector's output and its loss is the shape it exists
+for.
+
+.. code-block:: text
+
+   WIRE:
+     - type: HungarianMatcher
+       call: { logits: pred_logits, boxes: pred_boxes, targets: targets }
+       outs: [matched_idx]
+
+**Order is not declaration order.** A step runs as soon as its inputs exist, so
+one reading only ``DATA`` outs runs before the model and one reading a model
+output runs after it. Position in the list decides nothing, which is why there
+is no timing to declare: asking an author to order steps by hand would be
+asking them to restate a dependency the slots already carry.
+
+A step has no ``meta`` (nothing reads one) and no state. A step that wants a
+moment is a hook; a step that wants parameters is a model.
+
+Parameters reach the optimizer only from the MODEL -- the optimizer is built
+over ``$model.parameters()``. A WIRE or a HOOK may own parameters and they are
+simply not trained, which is what makes an EMA's shadow copy work.
+
+``WIRE`` is weight-determining: what it puts in the slot is what the loss
+sees. A torchfile that declares none is unaffected -- a section absent from the
+resolved config never enters an identity key.
+
+Not to be confused with ``DATA.dataset.transform``, which is applied to one
+SAMPLE by the dataset with torchvision's calling convention. A WIRE step is
+applied to the SLOT DICT by the engine with this grammar's ``call`` / ``outs``.
+They are different enough to have different names and different registries
+(``wire`` and ``transforms``).
+
+EVAL
+~~~~
+
+Defines evaluation metrics:
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call:
+           input: logits
+           target: label
+         outs: [accuracy]
+         meta:
+           assert_min: 0.90
+       - type: MulticlassF1Score
+         data:
+           num_classes: 10
+         call:
+           input: logits
+           target: label
+         outs: [f1]
+
+Each metric follows the ``WiredComponent`` pattern with ``type``, ``data``, ``call``,
+``outs``, and ``meta``.
+
+A gate in ``meta`` names its target output the same way a build assert names
+its slot: a dotted ``assert_X.<out>`` gates one out of the metric, a bare
+``assert_X`` gates every out it declares, and the dotted value wins for its own
+out. A dotted target that is not one of that metric's outs raises at build
+time, listing the outs.
+
+Two EVAL metrics may not declare the same output key: one out has exactly one
+producing metric, and a duplicate is rejected at config validation. Gating one
+out of a multi-output metric is what the dotted form is for. See
+:doc:`verification` for the full targeting rules.
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: PlanReport
+         call: { alpha: alpha, C: C, a: a, b: b }
+         outs: [sparse_density, sinkhorn_density, transport_cost]
+         meta:
+           assert_max.sparse_density: 0.1   # bound one out; the other two are
+                                            # reported, not gated
+
+Generative metrics
+^^^^^^^^^^^^^^^^^^
+
+A generative metric *samples the model* rather than reducing per-batch slot
+values. It implements an ``evaluate(model, device, eval_loader)`` method
+instead of the ``update``/``compute``/``reset`` trio used by slot metrics.
+The engine calls ``evaluate`` once on the restored model during the eval
+phase, merges its output into ``final_metrics``, and gates it through the
+same ``meta.assert_*`` post-verification path, bare or dotted. A multi-output
+generative metric bounds one of its values with ``assert_X.<out>``, exactly as
+a slot metric does.
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: FIDScore
+         call: {}
+         outs: [fid]
+         meta:
+           assert_max: 50.0
+       - type: InceptionScore
+         call: {}
+         outs: [is_mean, is_std]
+
+Because a generative metric lives in the EVAL block (not a TRAIN hook), it
+stays outside the ``weights_key`` that addresses the checkpoint cache.
+Swapping or re-gating the metric is an eval-only edit: the trained
+checkpoint is reused and the new metric re-scores it without retraining.
+
+To write a custom generative metric, register a class with an ``evaluate``
+method:
+
+.. code-block:: python
+
+   @MetricRegistry.register_artifact
+   class ParzenLogLikelihood:
+       def evaluate(self, model, device, eval_loader):
+           # sample the model, score against eval data
+           return {"parzen_ll": score}
+
+The ``call`` mapping is unused (set it to ``{}``). ``outs`` declares the
+keys ``evaluate`` must return. The per-batch slot path skips generative
+metrics automatically.
+
+ENV
+~~~
+
+Reproducibility and engine-execution knobs, the settings that belong *with*
+the experiment:
+
+.. code-block:: text
+
+   ENV:
+     seed: 42
+     deterministic: true
+     orchestra_executor: sequential   # or 'auto' / 'lazy'
+     orchestra_books: false
+     graph: supervised                # registered graph family (book mode)
+
+``graph`` selects the graph family used in book mode (``orchestra_books: true``):
+a registered preset that expands into the run's dataflow book. The default
+``supervised`` is the standard ``DataloaderSource -> model -> losses ->
+BackwardStep`` pipeline, so an ordinary torchfile needs no ORCHESTRA section at
+all. Register others (via a ``REGISTER`` plugin) to select them by name; an
+unknown name fails loud at book assembly.
+
+Hardware is deliberately absent. ``device``, ``CUDA_VISIBLE_DEVICES``, and the
+distributed topology are *where* an experiment runs, not part of it, so they
+live in ``TrainctlSettings`` and the launcher environment (see
+:doc:`deployment`). The same torchfile then reproduces on any machine.
+
+.. _worker-invariant-data:
+
+The data stream does not depend on the worker count
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+torch seeds each dataloader worker once, from the loader's base seed
+plus the worker id, and sends batch ``i`` to worker ``i % n``. A dataset
+that draws randomness in ``__getitem__`` therefore reads a stream chosen
+by *which worker* was handed the index -- a mapping that is a function of
+``n``. Change ``num_workers`` and the augmentation changes; change the
+augmentation and the model changes.
+
+trainctl takes the randomness off the worker and puts it on the
+sample. Every index carries the epoch it is drawn for,
+and the engine reseeds the ``torch``, ``numpy`` and ``random`` global
+generators from ``(seed, epoch, index)`` before each ``__getitem__``,
+restoring them afterwards so the training process's own draws are
+untouched. The sample is then a pure function of that triple. Measured
+end to end at ``num_workers`` 0, 1, 2 and 4 and at ``persistent_workers``
+true and false: bit-identical trained parameters, tensor by tensor.
+
+You do not have to do anything for this. A dataset that draws through
+``torch``, ``numpy`` or ``random`` is covered as written.
+
+Three cases are NOT covered, and the first two are refused loudly at
+build time rather than run silently:
+
+- an **iterable-style dataset** (no ``__getitem__``, no index to key the
+  randomness to) at ``num_workers > 0``;
+- a dataset that keeps **its own generator** as an attribute
+  (``self.rng = np.random.RandomState(...)``): each worker forks a
+  private copy and consumes it in its own index order, which no global
+  reseeding can undo. Draw through ``torch`` / ``numpy`` / ``random``
+  directly in ``__getitem__`` instead;
+- draws made on a **CUDA generator** inside ``__getitem__``. Not
+  detectable, and reseeding the device generator per sample would cost a
+  sync per sample; keep GPU work out of the fetch.
+
+A run that declares no ``ENV.seed`` is covered too: the builder draws a
+seed from the OS entropy pool and records it in the run's provenance --
+the run summary prints ``seed <value> (entropy)``, the hub snapshot
+carries ``seed`` / ``seed_source``, and ``trainctl run --json``
+reports ``provenance.seed`` as ``{value, source}`` -- so the run has a base seed like any
+other, and is replayed by putting the recorded value back in
+``ENV.seed``. The drawn value is deliberately NOT written into the
+config: the identity key hashes the effective ``ENV`` block, so a seed
+there would re-key an unseeded torchfile on every run.
+
+Because the stream no longer depends on either, ``num_workers`` and
+``persistent_workers`` are excluded from every identity key and may be
+defaulted by the machine (:doc:`hub_cache`, :doc:`deployment`). They
+were in the key until 0.45.0, and the measurement that let them out is
+the one described above.
+
+Values are resolved with this priority (highest wins):
+
+.. mermaid::
+
+   flowchart LR
+       A["ENV variables<br/>TRAINCTL_*"] -->|wins over| B[".env file"]
+       B -->|wins over| C["Torchfile<br/>ENV: block"]
+       C -->|wins over| D["Defaults"]
+
+       style A fill:#ef4444,color:#fff
+       style B fill:#f59e0b,color:#000
+       style C fill:#60a5fa,color:#fff
+       style D fill:#9ca3af,color:#fff
+
+1. Environment variables (``TRAINCTL_SEED``, ``TRAINCTL_DETERMINISTIC``, etc.)
+2. ``.env`` file
+3. Torchfile ``ENV:`` block
+4. Built-in defaults
+
+HANDLERS
+~~~~~~~~
+
+A ``HANDLERS`` entry is a sink: a stdlib ``logging.Handler`` that renders a line,
+writes a file, or saves a checkpoint. Each handler binds to one or more namespace
+paths on the bridge via ``subscribe`` (a scalar or a list).
+Records propagate child->parent, so binding ``run`` hears every ``run.*`` channel.
+With ``subscribe`` omitted a handler defaults to ``run.status``.
+
+.. code-block:: text
+
+   HANDLERS:
+     - type: JsonlHandler
+       data: { path: ./logs/run.jsonl }
+       kinds: [epoch_end]              # optional: filter by event kind
+       subscribe: run.epoch            # bind to namespace path(s)
+
+Entry fields:
+
+- ``type`` -- a registered handler class name (see below).
+- ``data`` -- constructor arguments for the handler (e.g. ``{ path: ./run.jsonl }``).
+- ``kinds`` -- optional list of event-kind strings; a record is emitted only when
+  its ``kind`` matches (e.g. ``epoch_end``, ``run_end``).
+- ``filter`` -- optional named filter to refine within a channel.
+- ``format`` -- optional ``logging.Formatter`` format string applied to the sink.
+- ``subscribe`` -- namespace path(s) to bind to. Defaults to ``run.status``.
+
+Everything in that list is a HANDLERS field, read off the entry by the bridge.
+Anything else written beside ``type`` is a constructor argument and folds into
+``data``, so the flat spelling:
+
+.. code-block:: text
+
+   HANDLERS:
+     - type: JsonlHandler       # path is not a HANDLERS field, so it folds
+       path: ./logs/run.jsonl   # into the handler's constructor arguments
+       kinds: [epoch_end]
+
+builds the same handler as the explicit one:
+
+.. code-block:: text
+
+   HANDLERS:
+     - type: JsonlHandler
+       data: { path: ./logs/run.jsonl }
+       kinds: [epoch_end]
+
+A constructor argument the handler class does not take fails at build time
+naming the keyword, so a misspelling is never silently ignored.
+
+The bridge exposes five namespaces:
+
+- ``run.{status,summary,epoch,batch}`` -- lifecycle events.
+- ``dsl.<name>`` -- torchfile-defined metric outputs.
+- ``cfg.<section>[.<key>]`` -- declared config values.
+- ``env.{device,distributed,compile,seed}.<key>`` -- resolved runtime environment.
+- ``obs.<scope>.<component>.<method>.<metric>`` -- per-op profiling.
+
+Registered handler classes: ``StreamHandler``, ``FileHandler``, ``JsonlHandler``,
+``JsonHandler``, ``CkptHandler``, ``TqdmHandler``, ``TensorBoardHandler``.
+Optional sinks need their extras installed: ``WandbHandler`` (``[wandb]``),
+``MLflowHandler`` (``[mlflow]``). The registry is ``HandlerRegistry``.
+
+.. code-block:: text
+
+   HANDLERS:
+     - type: StreamHandler                # console narration
+       format: "%(message)s"
+       subscribe: run.status
+     - type: JsonlHandler                 # per-epoch metric values
+       data: { path: ./logs/acc.jsonl }
+       kinds: [metric_value]
+       subscribe: [dsl.MulticlassAccuracy]
+     - type: TensorBoardHandler
+       data: { log_dir: ./runs }
+       subscribe: run
+
+Each namespace end-effect is demand-driven: an event is built only when a handler
+is bound at, above, or below its path. With nothing bound to a channel, no record
+is built.
+
+Console narration is a default that added sinks never take away: a
+``StreamHandler`` on ``run.status`` is attached unless the run already declares
+a console sink that hears ``run.status`` -- a handler that writes to the
+terminal itself (``StreamHandler``, ``TqdmHandler``) bound to ``run.status`` or
+to the ``run`` root its records propagate to. Declaring a ``FileHandler``,
+``JsonlHandler``, ``TensorBoardHandler`` or any other write-elsewhere sink ADDS
+that output and leaves stdout narrating exactly as it did before; so does a
+console sink bound to another channel (``run.epoch``, ``dsl.<metric>``), which
+never carries ``run_start`` / ``run_end``. Two narrators of the same events
+would interleave on one console, which is why such a one replaces the default
+rather than joining it. To run quiet, raise the channel level
+(``TRAINCTL_LOG_LEVEL=WARNING``).
+
+See :doc:`telemetry` for the full sink reference.
+
+For ad-hoc profiling of code regions not bracketed by the built-in
+events (one of N models, a preprocessing pass), use
+``ctx.profile(label)`` inside a custom training loop or hook. It
+writes ``{label}_time`` (and optionally ``{label}_mem_mb``) into the
+same ``measurements`` dict. See :doc:`telemetry` for the full source and sink
+architecture and event taxonomy.
+
+ORCHESTRA
+~~~~~~~~~
+
+The flow selector: names a registered graph preset and optionally
+configures episode semantics for cyclic flows.
+
+.. code-block:: text
+
+   # string shorthand (selects a registered flow preset)
+   ORCHESTRA: supervised
+
+   # dict form with episode config (for cyclic flows like RL)
+   ORCHESTRA:
+     flow: rl
+     seeds: { obs: 0 }
+     until: done
+     max_rounds: 512
+
+Available flow presets:
+
+- ``supervised`` (default): acyclic source-driven graph. The dataloader
+  emits batches, the model and losses fire in dependency order via
+  ``pump()``. This is the standard train loop.
+- ``rl``: cyclic episode-driven graph. The policy and environment form a
+  feedback loop executed via ``run_episode()``. ``seeds`` provide the
+  initial slot values that break the cycle, ``until`` names a slot key
+  whose truthy value ends the episode, and ``max_rounds`` caps the step
+  budget.
+
+Each flow owns its own lifecycle vocabulary, and a hook is addressed at
+the moments ITS flow emits:
+
+- ``supervised`` pumps the ``train`` phase and taps ``eval`` / ``test``,
+  with the substrate's moments (``epoch_start``, ``epoch_end``,
+  ``batch_start``, ``batch_end``, ``forward_done``, ``backward_done``,
+  ``step_done``).
+- ``rl`` pumps a ``rollout`` phase and taps ``eval``, with
+  ``episode_start``, ``round_start``, ``round_end`` and ``episode_end``.
+  A round is not a batch and an episode is not an epoch, so the batch and
+  epoch names do not exist under this flow. One epoch is one episode.
+
+A hook addressed at a moment its flow never emits is refused when the
+experiment is built -- ``@on("train.batch_end")`` under ``flow: rl`` is an
+error naming ``rollout.round_end``, not a hook that silently never runs.
+
+Without an ``ORCHESTRA`` section the runner defaults to ``supervised``.
+New flow presets are registered via ``GraphPresetRegistry``; each preset
+is a function that receives the built experiment and config and returns
+a ``(SourceNode, [DataflowNode, ...])`` pair.
+
+``trainctl run -n`` checks that the selected flow is registered
+and that ``seeds``/``until``/``max_rounds`` are consistent (seeds
+non-empty, max_rounds >= 1, until/max_rounds require seeds).
+
+Running on a cluster
+~~~~~~~~~~~~~~~~~~~~~
+
+There is no ``SLURM:`` section. Scheduling, containers, and GPU topology are
+*where* an experiment runs, not part of *what* it is, so they never enter the
+torchfile, and the same file reproduces on a laptop, a login node, or an 8-GPU
+job. ``python -m trainctl run experiment.torchfile`` is a plain payload:
+put it inside the batch script, container, or ``torchrun`` invocation you
+already own. See :doc:`deployment` for Docker, Apptainer, and SLURM templates.
+
+Override Syntax
+---------------
+
+Inline Scalar Override
+~~~~~~~~~~~~~~~~~~~~~~
+
+Set a single value without redefining the entire section:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+   TRAIN.epochs: 200
+   TRAIN.optimizer.data.lr: 0.0001
+   DATA.batch_size: 128
+
+Block Override
+~~~~~~~~~~~~~~
+
+Replace a subtree with a YAML block:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+   MODEL.data.layers.fc:
+     type: Linear
+     data:
+       in_features: 256
+       out_features: 100
+
+The block replaces the entire value at that dot-path.
+
+List Elements
+~~~~~~~~~~~~~
+
+An integer segment addresses a list element, so one entry of a list-valued
+section is reachable without restating the list:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+   EVAL.metrics.0.meta.assert_min: 0.10
+   TRAIN.loss.1.data.weight: 0.5
+
+The same paths work from the CLI (``--set``), because every override mechanism
+walks the same path:
+
+.. code-block:: bash
+
+   python -m trainctl run ./e.torchfile --set EVAL.metrics.0.meta.assert_min=0.10
+
+The rules:
+
+- What a segment means is decided by what it lands on, never guessed: a dict
+  takes it as a key, a list takes it as an index.
+- Negative indices count from the end, so ``-1`` is the last element.
+- Indices address elements that already exist. A dot-path never appends to a
+  list and never creates one: to change the list itself, set the whole path to
+  a YAML list (``EVAL.metrics: [...]``).
+- An index that finds no list, or runs past the end, is an error naming the
+  origin (``--set`` or the torchfile), the full dotted
+  path, and what was actually there -- it never quietly builds a ``{'0': ...}``
+  mapping beside the list.
+- ``DELETE EVAL.metrics.0`` removes that element; a ``DELETE`` that names a
+  list by a non-index segment is an error rather than a silent no-op.
+- A ``DELETE`` whose path is not in the config is an error too, naming the
+  torchfile and the closest existing key (``did you mean 'scheduler'?``): the
+  parent changed or the path has a typo, and either way the line does not do
+  what it says.
+
+Derived Values
+--------------
+
+A value that must equal another one is written as a ref to it instead of being
+typed twice:
+
+.. code-block:: text
+
+   TRAIN:
+     epochs: 10
+     scheduler:
+       type: CosineAnnealingLR
+       data:
+         T_max: ${TRAIN.epochs}
+         eta_min: 0.0
+
+A ref is ``${SECTION.path}``: the section and at least one more dotted segment,
+with no spaces. It is read from the config as it stands after the ``FROM``
+merge, the ``OVERRIDE`` lines and the ``DELETE`` lines, so the derived value
+follows its source through every layer. A child with ``TRAIN.epochs: 4`` gets
+``T_max: 4`` without restating the scheduler, and so does ``--set
+TRAIN.epochs=4``. The
+weights key and the run record are computed after the replacement, so a file
+with ``T_max: 10`` and one with ``T_max: ${TRAIN.epochs}`` at ``epochs: 10``
+name the same run.
+
+- A string that is only a ref becomes the value itself, with its type: a number
+  stays a number, a dict or a list is copied in. Inside a longer string
+  (``ckpt_${TRAIN.epochs}ep``) the value is formatted in and must be a scalar.
+- The section name takes either case. A constructor key can be written without
+  ``data``: ``${TRAIN.optimizer.lr}`` and ``${TRAIN.optimizer.data.lr}`` are the
+  same path. A list element is addressed by its index
+  (``${EVAL.metrics.0.data.k}``).
+- Refs are replaced anywhere, a list included. A ref may point at a value that
+  holds a ref; a loop (``a`` to ``b`` to ``a``) is an error that names it.
+- A path that is not in the config is an error naming the file, the place the
+  ref is written and the closest existing key (``did you mean 'epochs'?``). A
+  ``DELETE`` of the source makes its refs fail the same way.
+- ``${HOME}``, ``${}`` and anything without a dot are not refs and stay as
+  written, so a shell variable in a ``run`` command is safe. ``$${...}`` is the
+  registry's ``$$`` escape for a literal ``$`` and is left alone.
+
+``trainctl run`` (with or without ``-n``) replaces the refs after ``--overlay`` and
+``--set``; ``load_config`` and ``resolve_torchfile`` replace them by default and
+take ``interpolate=False`` for a caller that still has overrides to apply.
+
+Multiple Formats
+----------------
+
+While ``.torchfile`` is the primary format, trainctl also supports:
+
+- ``.yaml`` / ``.yml``: standard YAML with the same key structure
+- ``.json``: JSON format
+- ``.toml``: TOML format
+
+These formats use lowercase section names (``model``, ``data``, ``train``, ``eval``, ``env``)
+and do not support ``FROM``, ``DELETE``, ``REGISTER``, or override directives.
+
+.. code-block:: yaml
+
+   # experiment.yaml
+   model:
+     type: Sequential
+     call: { input: image }
+     outs: [logits]
+     data:
+       layers:
+         flatten: { type: Flatten }
+         fc: { type: Linear, data: { in_features: 784, out_features: 10 } }
+
+   data:
+     dataset: { type: MNIST, root: ./data }
+     batch_size: 64
+     outs: [image, label]
+
+   train:
+     epochs: 10
+     optimizer: { type: Adam, data: { lr: 0.001 } }
+     loss:
+       type: CrossEntropyLoss
+       call: { input: logits, target: label }
+       outs: [loss]

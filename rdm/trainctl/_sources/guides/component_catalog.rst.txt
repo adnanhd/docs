@@ -1,0 +1,424 @@
+Component Catalog (what you can put in a torchfile)
+===================================================
+
+Every ``type:`` you write in a torchfile is a lookup key into a registry on the
+**server**. This page is the reference for which keys the built-in roster
+provides, so a user who never reads the trainctl source can author a
+torchfile with confidence.
+
+How discovery works
+-------------------
+
+There is **no RPC that lists registered component types**. The client can
+``ping``, submit, poll status, and fetch results, but it cannot ask the server
+"what types do you have?" (see :doc:`client_server` for the full RPC surface).
+This page *is* the discovery mechanism for the built-in roster.
+
+Two consequences follow:
+
+- **A given server may differ from this roster.** An admin can register extra
+  *site components* server-side, and a server may *lack* optional ones (for
+  example, no EVAL metrics if ``torcheval`` is not installed). The names below
+  are the built-in set that ships with trainctl; treat them as the floor,
+  not the ceiling.
+- **An unknown ``type:`` is not caught at submit time.** The client validates
+  schema and wiring locally, but it does not resolve component names. A type the
+  server does not know fails later, at **build time**, and the experiment ends in
+  status ``failed`` with an error naming the missing component. See
+  :doc:`remote_submission` for the submit-and-monitor flow.
+
+.. note::
+
+   **Optional-dependency gating.** EVAL metrics come from ``torcheval`` and need
+   it installed on the server (the ``[metrics]`` extra). The telemetry handlers ``WandbHandler``
+   and ``MLflowHandler`` each need their extra installed server-side
+   (``[wandb]``, ``[mlflow]``).
+   If the server lacks the dependency, the corresponding types are simply absent
+   from its roster and will fail to build.
+
+.. note::
+
+   **The training loop has no roster.** ``LoopRegistry`` is empty. The default
+   ``forward -> loss -> backward -> step`` loop is implicit: you do not write a
+   ``loop:`` type for a standard run. A ``loop:`` entry under ``TRAIN`` is only
+   needed for a custom loop registered site-side.
+
+How to read this catalog
+------------------------
+
+Every component is written the same way: a ``type:`` naming the registry key,
+with constructor keyword arguments under ``data:``. The kwargs pass straight
+through to the underlying class, so ``type: Adam`` with ``data: { lr: 0.001 }``
+calls ``torch.optim.Adam(..., lr=0.001)``. Two conventions vary:
+
+- **Datasets are usually written inline** (``root``, ``train``, ``download``,
+  ... as siblings of ``type:``). That is a spelling, not a different shape:
+  the inline kwargs fold into ``data:``, so the nested form works identically.
+  ``transform:`` is the exception -- it belongs beside ``data:``, because the
+  engine builds it separately and assigns it to the dataset rather than
+  passing it to the constructor.
+- **``repo:`` selects the registry** when a name is not in the default one for
+  its section. Builders live in the ``builders`` roster, so they need
+  ``repo: builders``.
+
+Full section grammar (``call``, ``outs``, ``meta``, overrides) lives in
+:doc:`torchfile_syntax`.
+
+MODEL
+-----
+
+Goes in the ``MODEL:`` section. The registered model types cover the whole
+torchvision classification zoo (enumerated from torchvision at import, so the
+exact count tracks your installed version), the composition helpers, and the raw
+``torch.nn`` layers used to hand-build architectures. The named families below are the
+common picks; ``num_classes`` and ``weights`` are the usual torchvision kwargs
+(``weights: null`` means random init).
+
+.. code-block:: text
+
+   MODEL:
+     type: ResNet18
+     data:
+       num_classes: 10
+       weights: null          # or e.g. IMAGENET1K_V1 for pretrained
+     call: { input: image }
+     outs: [logits]
+
+**ResNet and variants**: ``ResNet18``, ``ResNet34``, ``ResNet50``, ``ResNet101``,
+``ResNet152``, ``ResNeXt50_32X4D``, ``ResNeXt101_32X8D``, ``Wide_ResNet50_2``,
+``Wide_ResNet101_2``
+
+**VGG**: ``VGG11``, ``VGG13``, ``VGG16``, ``VGG19`` (plus batch-norm variants
+``VGG11_BN``, ``VGG13_BN``, ``VGG16_BN``, ``VGG19_BN``)
+
+**DenseNet**: ``DenseNet121``, ``DenseNet161``, ``DenseNet169``, ``DenseNet201``
+
+**EfficientNet**: ``EfficientNet_B0``..``EfficientNet_B7``, ``EfficientNet_V2_S``,
+``EfficientNet_V2_M``, ``EfficientNet_V2_L``
+
+**ConvNeXt**: ``ConvNeXt_Tiny``, ``ConvNeXt_Small``, ``ConvNeXt_Base``,
+``ConvNeXt_Large``
+
+**MobileNet**: ``MobileNet_V2``, ``MobileNet_V3_Small``, ``MobileNet_V3_Large``
+
+**Other CNNs**: ``RegNet_*`` family, ``ShuffleNet_V2_*`` family, ``SqueezeNet1_0``,
+``SqueezeNet1_1``, ``AlexNet``, ``GoogLeNet``, ``Inception_V3``, ``MNASNet*`` family
+
+**Vision transformers**: ``ViT_B_16``, ``ViT_B_32``, ``ViT_L_16``, ``ViT_L_32``,
+``ViT_H_14``, ``Swin_T``, ``Swin_S``, ``Swin_B``, ``Swin_V2_T``, ``Swin_V2_S``,
+``Swin_V2_B``, ``MaxVit_T``
+
+**Composition helpers**: ``Sequential``, ``Parallel``, ``Residual``, ``Repeat``,
+``Lambda``, ``Identity``
+
+**Raw nn layers**: ``Conv2d``, ``Linear``, ``BatchNorm2d``, ``ReLU``, and the rest
+of ``torch.nn``, used inside ``Sequential`` / ``Parallel`` / ``Residual`` to
+assemble a network layer by layer. See :doc:`registries` for the layer list.
+
+DATA
+----
+
+Goes in the ``DATA:`` section. The ``dataset:`` slot names either a dataset class
+or a builder; a ``transform:`` pipeline is optional.
+
+Datasets
+~~~~~~~~
+
+Constructor kwargs are inline (``root``, ``train``, ``download``, ...).
+
+.. code-block:: text
+
+   DATA:
+     dataset:
+       type: MNIST
+       root: ./data
+       train: true
+       download: true
+     batch_size: 64
+     num_workers: 0
+     outs: [image, label]
+
+**MNIST family**: ``MNIST``, ``FashionMNIST``, ``EMNIST``, ``QMNIST``
+
+**CIFAR**: ``CIFAR10``, ``CIFAR100``
+
+**General image classification**: ``STL10``, ``ImageNet``, ``Food101``,
+``Flowers102``, ``OxfordIIITPet``, ``StanfordCars``, ``DTD``, ``GTSRB``,
+``Places365``, ``Caltech101``, ``Caltech256``, ``SUN397``, ``PCAM``, ``FER2013``,
+``SEMEION``, ``FGVCAircraft``, ``RenderedSST2``, ``SVHN``
+
+**Faces**: ``CelebA``, ``LFWPeople``
+
+**Detection / segmentation**: ``Coco*`` family, ``VOC*`` family, ``Cityscapes``,
+``Kitti``, ``LSUN``
+
+**Captioning**: ``Flickr8k``, ``Flickr30k``, ``SBU``
+
+**Synthetic / utility**: ``GaussianDataset``, ``RangeDataset``, ``TensorDataset``,
+``WrapDataset``, ``Files``
+
+Builders
+~~~~~~~~
+
+Builders are composable functions that download, read, and return a dataset.
+They live in the ``builders`` roster, so they need ``repo: builders``.
+
+.. code-block:: text
+
+   DATA:
+     dataset:
+       type: MNISTBuilder
+       repo: builders
+       root: ./data
+       train: true
+       download: true
+       transform:
+         type: Compose
+         ops:
+           - type: Normalize
+             data: { mean: [0.1307], std: [0.3081] }
+     batch_size: 64
+     outs: [image, label]
+
+Available builders: ``MNISTBuilder``, ``FashionMNISTBuilder``, ``CIFAR10Builder``,
+``CIFAR100Builder``.
+
+Transforms
+~~~~~~~~~~
+
+Transforms sit under a dataset's ``transform:`` slot. ``Compose`` chains a list of
+ops under ``ops:``; each op is a ``type:`` with its kwargs under ``data:``.
+
+.. code-block:: text
+
+   transform:
+     type: Compose
+     ops:
+       - type: ToTensor
+       - type: RandomCrop
+         data: { size: 32, padding: 4 }
+       - type: Normalize
+         data: { mean: [0.4914, 0.4822, 0.4465], std: [0.2470, 0.2435, 0.2616] }
+
+**Structure**: ``Compose``, ``RandomApply``, ``Lambda``
+
+**Tensor conversion**: ``ToTensor``, ``ToFloat``, ``ConvertImageDtype``,
+``Normalize``, ``LinearTransformation``
+
+**Geometry**: ``Resize``, ``CenterCrop``, ``RandomCrop``, ``RandomResizedCrop``,
+``RandomHorizontalFlip``, ``RandomVerticalFlip``, ``RandomRotation``,
+``RandomAffine``, ``RandomPerspective``, ``Pad``, ``FiveCrop``, ``TenCrop``
+
+**Photometric / noise**: ``ColorJitter``, ``RandomGrayscale``, ``RandomErasing``,
+``GaussianBlur``
+
+**Auto-augment policies**: ``AutoAugment``, ``RandAugment``, ``TrivialAugmentWide``,
+``AugMix``
+
+TRAIN
+-----
+
+Goes in the ``TRAIN:`` section. ``optimizer`` and ``scheduler`` follow the
+``type:`` + ``data:`` pattern; ``loss`` adds ``call``/``outs`` wiring.
+
+Optimizers
+~~~~~~~~~~
+
+.. code-block:: text
+
+   TRAIN:
+     epochs: 5
+     optimizer:
+       type: Adam
+       data: { lr: 0.001, weight_decay: 0.0001 }
+
+``SGD``, ``Adam``, ``AdamW``, ``Adamax``, ``Adadelta``, ``Adagrad``, ``NAdam``,
+``RAdam``, ``RMSprop``, ``LBFGS``, ``SparseAdam``, ``Lion``, ``LAMB``, ``LARS``
+
+Schedulers
+~~~~~~~~~~
+
+.. code-block:: text
+
+   TRAIN:
+     scheduler:
+       type: CosineAnnealingLR
+       data: { T_max: 50 }
+
+``StepLR``, ``MultiStepLR``, ``ExponentialLR``, ``CosineAnnealingLR``,
+``CosineAnnealingWarmRestarts``, ``CosineWarmupLR``, ``LinearWarmupLR``,
+``ConstantLR``, ``LinearLR``, ``PolyLR``, ``PolynomialLR``, ``CyclicLR``,
+``OneCycleLR``, ``ReduceLROnPlateau``, ``SequentialLR``
+
+Losses
+~~~~~~
+
+.. code-block:: text
+
+   TRAIN:
+     loss:
+       type: CrossEntropyLoss
+       call: { input: logits, target: label }
+       outs: [loss]
+
+**Classification**: ``CrossEntropyLoss``, ``NLLLoss``, ``BCELoss``,
+``BCEWithLogitsLoss``, ``FocalLoss``
+
+**Regression**: ``L1Loss``, ``MSELoss``, ``SmoothL1Loss``, ``HuberLoss``,
+``GaussianNLLLoss``, ``PoissonNLLLoss``
+
+**Distribution / sequence**: ``KLDivLoss``, ``CTCLoss``
+
+**Segmentation**: ``DiceLoss``, ``TverskyLoss``
+
+**Metric / ranking**: ``InfoNCE``, ``CosineEmbeddingLoss``, ``MarginRankingLoss``,
+``TripletMarginLoss``, and the margin family ``Hinge*`` / ``SoftMargin*`` /
+``MultiMargin*``
+
+.. note::
+
+   ``TRAIN.loop`` has no roster (``LoopRegistry`` is empty). Omit it for the
+   standard training loop.
+
+EVAL (metrics)
+--------------
+
+Goes in the ``EVAL.metrics`` list. Each metric is a ``type:`` with optional
+``data:`` kwargs plus ``call``/``outs`` wiring.
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         data: { num_classes: 10 }
+         call: { input: logits, target: label }
+         outs: [accuracy]
+
+.. note::
+
+   Metrics come from ``torcheval`` and need it installed on the server (the
+   ``[metrics]`` extra). If the server has no ``torcheval``, none of these types
+   resolve.
+
+**Multiclass**: ``MulticlassAccuracy``, ``MulticlassF1Score``,
+``MulticlassPrecision``, ``MulticlassRecall``, ``MulticlassAUROC``,
+``MulticlassAUPRC``, ``MulticlassConfusionMatrix``
+
+**Binary**: the ``Binary*`` equivalents of the multiclass metrics above
+
+**Multilabel**: ``MultilabelAccuracy``, ``MultilabelAUPRC``
+
+**Regression / image quality**: ``MeanSquaredError``, ``R2Score``,
+``PeakSignalNoiseRatio``, ``FrechetInceptionDistance``
+
+**NLP**: ``BLEUScore``, ``WordErrorRate``, ``Perplexity``
+
+**Aggregation**: ``Mean``, ``Sum``, ``Min``, ``Max``, ``Cat``
+
+**Retrieval / ranking**: ``RetrievalPrecision``, ``HitRate``, ``ReciprocalRank``
+
+HANDLERS
+--------
+
+Goes in the ``HANDLERS:`` section as a list of sinks. Each handler is a stdlib
+``logging.Handler`` bound to one or more namespace channels. ``subscribe``
+selects the namespace path(s); omitted, it defaults to
+``run.status``. Optional ``kinds`` filters by event kind. Channels are
+demand-driven: an event is built only when a handler is bound at, above, or below
+its path, so an unbound channel does no work. See :doc:`telemetry` for details.
+
+.. code-block:: text
+
+   HANDLERS:
+     - type: JsonlHandler
+       data: { path: ./logs/metrics.jsonl }
+       subscribe: run.epoch
+     - type: WandbHandler        # needs trainctl[wandb] on the server
+       data: { project: my-project, name: run-001 }
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - Type
+     - Server needs
+     - Notes
+   * - ``StreamHandler``
+     - --
+     - Stdlib sink, rendered event line to stderr. A console sink: bound to
+       ``run.status`` or ``run`` it takes over the default ``run.status``
+       narration; bound elsewhere it adds its channel's lines and leaves the
+       narration in place
+   * - ``TqdmHandler``
+     - ``tqdm``
+     - Progress bar over run/epoch events. A console sink: bound to
+       ``run.status`` or ``run`` the bar owns the terminal and takes over the
+       default narration
+   * - ``CkptHandler``
+     - --
+     - Stages model ``state_dict`` on ``run_end``, promoted to ``path`` only
+       when the run completes; a failed run leaves nothing at ``path``
+   * - ``JsonlHandler``
+     - --
+     - One JSON event per line to ``path``
+   * - ``JsonHandler``
+     - --
+     - Last event as one pretty JSON object at ``path``
+   * - ``TensorBoardHandler``
+     - ``torch.utils.tensorboard``
+     - Scalars to ``log_dir``
+   * - ``WandbHandler``
+     - ``[wandb]``
+     - Weights & Biases
+   * - ``MLflowHandler``
+     - ``[mlflow]``
+     - MLflow tracking
+
+HOOKS
+-----
+
+Hooks are ONE list under the top-level ``HOOKS`` section, and list order is
+attach order. Kwargs pass through to the hook constructor.
+
+The list does not say WHEN a hook runs; the hook does, on the method that
+runs, with ``@on("<phase>.<event>")``. The legal addresses belong to the flow
+being run (``ORCHESTRA.flow``), and a hook addressed at a moment its flow does
+not emit is refused when the experiment is built.
+
+.. code-block:: text
+
+   HOOKS:
+     - type: EarlyStopper
+       data: { patience: 5, metric: accuracy, mode: max }
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Type
+     - Purpose
+   * - ``EarlyStopper``
+     - Stop training when ``metric`` (default ``train_loss``) has not improved
+       for ``patience`` epochs; ``mode`` is ``min`` (default) or ``max``
+   * - ``GradientClipper``
+     - Clip the gradient norm to ``max_norm`` after backward, before the
+       optimizer step, and record it as ``grad_norm``
+   * - ``EMAUpdate``
+     - Maintain an exponential moving average of the weights
+   * - ``ShadowEMA``
+     - Shadow-parameter EMA variant
+   * - ``SWA``
+     - Stochastic weight averaging
+   * - ``BilevelStep``
+     - Bilevel optimization step for decision-focused / solver components
+
+See also
+--------
+
+- :doc:`torchfile_syntax`: full section grammar, ``call``/``outs``/``meta``,
+  and override syntax
+- :doc:`remote_submission`: submit a torchfile to a server and monitor it;
+  where a missing ``type:`` surfaces as status ``failed``
+- :doc:`registries`: how the ``repo`` field and registry lookups work
+- :doc:`telemetry`: the full handler reference

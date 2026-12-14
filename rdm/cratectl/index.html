@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>cratectl(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>CRATECTL(1)</h1><span>User Commands</span><span>CRATECTL(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>cratectl - print the run provenance of schlenk rows as an RO-Crate,
+and read one back</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<div class="line-block"><strong>cratectl</strong> [<em>OPTION</em>...]
+<strong>create</strong> [<strong>-i</strong> <em>FILE</em>]...
+[<strong>-d</strong> <em>FILE</em>]... [<strong>-p</strong>
+<em>FILE</em>]... [<strong>-u</strong> <em>FILE</em>]...
+[<em>PROJECT</em>]<br />
+<strong>cratectl</strong> <strong>list
+rows</strong>|<strong>items</strong>|<strong>deliverables</strong>|<strong>usage</strong><br />
+<strong>cratectl</strong> <strong>list config</strong></div>
+<h2 id="description">DESCRIPTION</h2>
+<p>create reads the rows of finished runs on stdin, as <strong>schlenk
+list rows</strong> prints them, and prints one ro-crate-metadata.json on
+stdout: RO-Crate 1.3, conforming to the Process Run Crate 0.6 profile.
+<em>PROJECT</em> names the crate; without it the
+<strong>crate.name</strong> setting does. Four more streams come from
+files, each as the tool that owns it prints it: items, as
+<strong>tierctl list items</strong> prints them (<strong>-i</strong>);
+deliverables, as <strong>reconcile list deliverables</strong> prints
+them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong>
+prints them (<strong>-p</strong>), which name the container image of a
+row (see <strong>container.slot</strong>); and usage facts of a row, as
+records of id, name and value (<strong>-u</strong>). An option may come
+several times; its <em>FILE</em> is never <strong>-</strong>, as stdin
+holds the rows. cratectl reads no other tool's config or state and
+writes nothing but stdout.</p>
+<p>Only rows in the state done or failed have a crate, as a missing
+actionStatus reads as success; a row in a state of the
+<strong>status.refused</strong> setting is refused, with a line on
+stderr, and the others go into the crate. So is a row whose time is not
+YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip,
+whose slot has no name, whose pin is not SLOT=REVISION of one of its
+slots, whose params are not KEY=VALUE pairs with each key once, whose id
+comes twice, or whose command names no program. A record that does not
+fit its layout is refused the same way, and so is one with a field that
+is not escaped as under OUTPUT; a \xNN of a byte that is no UTF-8 text
+is such a field, as a crate holds text.</p>
+<p>Each row becomes a CreateAction named #ID, with its name and command
+as name and description; start and end as startTime and endTime, in the
+<strong>zone</strong> setting's zone; a status; its host as a Place, its
+job as a PropertyValue; its slots as PropertyValues, each valued with
+its pin, and its params as PropertyValues named for the key, valued and
+numbered in order, as object; its VAR=value words in front of the
+program and its usage facts, such as the GPU, the CUDA version and the
+interpreter, as PropertyValues, as environment; its container image,
+when <strong>container.slot</strong> is set and the row pins that slot,
+as containerImage, a ContainerImage named for the path of the pin, with
+the sha256 and bytes of the pin and the type of the
+<strong>container.type</strong> setting; its tool as a
+SoftwareApplication, the first word of the command that is none of the
+<strong>launchers</strong>, an option or an assignment; and its output
+folder and the deliverables in it as result. The tool's url is the
+<strong>tool.url</strong> setting and its version the commit of the
+cells, else <strong>tool.version</strong>.</p>
+<p>The folder is a Dataset whose id is the address of the items that
+have the folder as source, else a local id, and whose alternateName is
+HOST:PATH; its sha256, contentSize and datePublished are the items'
+digest, bytes and promotion date, its commit, job and copies are
+PropertyValues, and its items are its variableMeasured. A cell, an item
+or a deliverable whose source is HOST:PATH of a row's output, is a
+PropertyValue with name, value, additionalType for its kind and category
+for its role; its tex <a href="FILE:LINE">FILE:LINE</a> is a
+CreativeWork named FILE it is the subject of, with LINE as its position.
+The cells of one folder must agree on commit and job, and its items on
+address, bytes, sha256, promoted and copies, as tierctl prints them once
+for a folder; a cell that does not is refused, and so is a folder whose
+address another folder has. A folder that two rows name gives its cells
+to the first. Items and deliverables of no folder of a row of the crate
+are counted on stderr and left out.</p>
+<p>list reads one crate on stdin and prints the records of a stream that
+it holds, in the layout and escapes the owning tool uses:
+<strong>cratectl create | cratectl list rows</strong> prints the rows
+create took, byte for byte and in their order, and <strong>cratectl list
+rows | schlenk add row</strong> can read them. list items, list
+deliverables and list usage print the records create took of their
+stream, those of a row together, in the order of the rows. The
+environment variables, the params and the image are not streams of their
+own: the params are the last field of a row, the variables are in its
+command, and the image is the pin the row names. A crate is read with
+the settings that made it.</p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>-i</strong>, <strong>--items</strong> <em>FILE</em></dt>
+<dd>
+<p>create: read items from FILE</p>
+</dd>
+<dt><strong>-d</strong>, <strong>--deliverables</strong>
+<em>FILE</em></dt>
+<dd>
+<p>create: read deliverables from FILE</p>
+</dd>
+<dt><strong>-p</strong>, <strong>--pins</strong> <em>FILE</em></dt>
+<dd>
+<p>create: read pins from FILE; needed when
+<strong>container.slot</strong> is set, and refused when it is not</p>
+</dd>
+<dt><strong>-u</strong>, <strong>--usage</strong> <em>FILE</em></dt>
+<dd>
+<p>create: read usage facts from FILE</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>print the help</p>
+</dd>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>print the version and the commit of the checkout cratectl runs
+from</p>
+</dd>
+</dl>
+<h2 id="output">OUTPUT</h2>
+<p>create prints the crate as JSON, indented by the
+<strong>indent</strong> setting, and nothing else; every message goes to
+stderr. list prints one record a line, its fields separated by tabs with
+\\ \t \n \r escaped and \xNN, in lowercase, for each other control
+character, an empty one as the <strong>empty.</strong>* setting says. A
+row without params stops before that field, as schlenk prints it. list
+config prints each setting, its value and its origin.</p>
+<h2 id="settings">SETTINGS</h2>
+<p>defaults/cratectl.toml ships every key, and the files of
+~/.config/cratectl (or of $CRATECTL_CONFIG_DIR) override a key at a
+time. A key or a layout field cratectl does not know, or a value of the
+wrong type, is an error naming the file and the closest valid
+spelling.</p>
+<dl>
+<dt><strong>zone</strong></dt>
+<dd>
+<p>the zone of the ledger's times, such as Europe/Paris; unset, a time
+has no offset</p>
+</dd>
+<dt><strong>indent</strong></dt>
+<dd>
+<p>spaces to indent the JSON by; 0 prints it on one line</p>
+</dd>
+<dt><strong>launchers</strong></dt>
+<dd>
+<p>the words a command starts with that are not its tool</p>
+</dd>
+<dt><strong>crate.name</strong>, <strong>crate.description</strong>,
+<strong>crate.license</strong>, <strong>crate.date</strong></dt>
+<dd>
+<p>the root entity, whose name is <em>PROJECT</em> when create has one;
+a license with :// is a URL, else a text on how the crate may be used;
+unset date is the day the last row ended, so that the same records print
+the same crate</p>
+</dd>
+<dt><strong>tool.url</strong>, <strong>tool.version</strong></dt>
+<dd>
+<p>the url and id of a tool, with {tool} and {commit} filled in, and the
+version of a tool whose cells carry no commit</p>
+</dd>
+<dt><strong>agent.id</strong>, <strong>agent.name</strong>,
+<strong>agent.type</strong></dt>
+<dd>
+<p>the Person or Organization that ran the rows; unset id leaves the
+agent out</p>
+</dd>
+<dt><strong>status.done</strong>, <strong>status.failed</strong></dt>
+<dd>
+<p>the actionStatus of a row in that state</p>
+</dd>
+<dt><strong>status.refused</strong></dt>
+<dd>
+<p>the states whose rows are left out</p>
+</dd>
+<dt><strong>container.slot</strong></dt>
+<dd>
+<p>the slot of the lock that holds the container image, such as sif;
+unset, a crate names no image; set, create takes the pin records with
+<strong>-p</strong>, and a row that pins the slot names the record of
+that revision, or is refused</p>
+</dd>
+<dt><strong>container.type</strong></dt>
+<dd>
+<p>SIFImage or DockerImage, the additionalType of the image; unset, the
+image has none</p>
+</dd>
+<dt><strong>params.separator</strong></dt>
+<dd>
+<p>the text that sets the KEY=VALUE pairs of the params field of a row
+apart, a comma as in the slots and pins fields</p>
+</dd>
+<dt><strong>empty.rows</strong>, <strong>empty.items</strong>,
+<strong>empty.deliverables</strong>, <strong>empty.pins</strong>,
+<strong>empty.usage</strong></dt>
+<dd>
+<p>what a stream prints for an empty field</p>
+</dd>
+<dt><strong>layout.rows</strong>, <strong>layout.items</strong>,
+<strong>layout.deliverables</strong>, <strong>layout.pins</strong>,
+<strong>layout.usage</strong></dt>
+<dd>
+<p>the fields of a stream, in the order it prints them; the layout of
+rows may leave out its last field, params, and a row that stops before
+it has no params</p>
+</dd>
+</dl>
+<h2 id="exit-status">EXIT STATUS</h2>
+<dl>
+<dt>0</dt>
+<dd>
+<p>create: every record is in the crate; list: the records are printed,
+none when the crate holds none</p>
+</dd>
+<dt>1</dt>
+<dd>
+<p>create: a record was refused, each named on stderr, and the crate of
+the others is printed; or no row was left, and nothing is printed</p>
+</dd>
+<dt>2</dt>
+<dd>
+<p>a usage error, a file or stdin that cannot be read or is not UTF-8,
+stdin that is a terminal, a crate that list cannot read, or a bad
+settings file; nothing is printed</p>
+</dd>
+</dl>
+<h2 id="validation">VALIDATION</h2>
+<p>The crate belongs at the root of the tree that the addresses of its
+folders are relative to. <strong>rocrate-validator validate
+ro-crate-metadata.json -p process-run-crate-0.6 -m --packaging-mode
+attached</strong> reports no failed requirement. The context of the
+crate lists the Process Run Crate vocabulary, <a
+href="https://w3id.org/ro/terms/workflow-run/context">https://w3id.org/ro/terms/workflow-run/context</a>,
+after the RO-Crate one, for containerImage, environment and sha256. At
+the optional level the validator still says a ContainerImage that is a
+file has no registry and no tag.</p>
+<h2 id="files">FILES</h2>
+<dl>
+<dt>~/.config/cratectl/*.toml</dt>
+<dd>
+<p>settings</p>
+</dd>
+</dl>
+<h2 id="see-also">SEE ALSO</h2>
+<p>schlenk(1), tierctl(1), reconcile(1)</p>
+</main>
+<footer><span></span><span></span><span>CRATECTL(1)</span></footer>
+</body>
+</html>

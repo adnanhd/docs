@@ -1,0 +1,115 @@
+Chain Caching
+=============
+
+Chain caching is incremental, per-epoch Merkle-chain checkpointing. Each
+epoch's end state is stored under a content-addressed key. On a subsequent
+run, the runner walks the chain forward and **restores** every epoch whose
+key matches, then trains from the first miss onward. The result: changing
+only the learning rate schedule at epoch 8 replays epochs 0-7 from cache and
+trains only 8+.
+
+How it Works
+------------
+
+The chain key is a running hash built in two stages:
+
+1. **Base key** -- ``training_invariant_key(config, base_dir)`` hashes the
+   model architecture, data spec, loss spec, optimizer type/params, the
+   SCHEDULER spec, and the seed. The one thing it excludes is the epoch
+   COUNT, and that exclusion is provable: the state at the end of epoch k
+   does not depend on how many epochs were asked for, which is exactly what
+   makes longest-prefix resume sound. (The full weights key still covers the
+   count -- a 3-epoch artifact and a 7-epoch artifact are two models.)
+
+2. **Per-epoch fold** -- ``epoch_chain_key(parent_key, epoch, lr)`` extends
+   the parent with the epoch index and the effective learning rate at that
+   epoch. This is the Merkle step: each epoch's key depends on every
+   preceding epoch's key. The lr is a WITNESS of where the schedule stood,
+   recorded in the key -- it is not a check on the schedule, because it is
+   read back from the restored optimizer state and therefore agrees with the
+   cached run by construction.
+
+A cached epoch stores: model state dict, optimizer state dict, scheduler
+state dict, hook states (see below), RNG state, and the epoch's metrics.
+
+Resume Behavior
+---------------
+
+At the start of training, ``restoring = True``. For each epoch:
+
+- If ``is_chain_cached(chain_key)`` is true, the runner loads the cached
+  state (model, optimizer, scheduler, hooks, RNG) and skips to the next
+  epoch. No forward pass, no backward pass, no hooks fire.
+- On the first cache miss, ``restoring = False``. The runner trains that
+  epoch normally and caches the result. All subsequent epochs train and
+  cache.
+
+This gives longest-prefix resume: the cached chain is replayed as far as
+it matches, then the run diverges.
+
+Eval memoization follows the same pattern. The eval pass is keyed on the
+training tip's chain hash plus the metric spec. If the eval result is cached,
+it is loaded directly. Generative (sampling) metrics disable eval memoization
+because they are RNG-driven.
+
+RNG Hermeticity
+---------------
+
+A chain checkpoint captures the full RNG state (Python, NumPy, PyTorch CPU
+and CUDA) at the end of each epoch. On restore, the RNG is rewound to that
+state so the successor epoch sees the same random stream it would have seen
+in the original run. This makes dataloader shuffling, dropout, and any other
+stochastic operation reproducible across cache-resumed runs.
+
+Hook Hermeticity
+----------------
+
+A hook is **chain-safe** if it implements ``state_dict()`` /
+``load_state_dict()``. Its mutable state (EarlyStopper counters, ShadowEMA
+shadow weights, SWA running averages) is captured in the chain checkpoint
+and restored on resume.
+
+A hook that does NOT implement the protocol (e.g. ``EMAUpdate``, whose
+target model lives outside the hook) leaves uncaptured state. Its presence
+**disables chain caching entirely** for that run. This is fail-safe: an
+unsound memo is never written.
+
+Distributed training also disables chain caching.
+
+Guards
+------
+
+Chain caching is enabled when all of these hold:
+
+- Not distributed
+- Every hook is chain-safe (implements ``state_dict`` / ``load_state_dict``)
+- ``config.source_path`` is set (the cache needs a location to write to)
+
+When disabled, the run trains every epoch from scratch (the normal behavior).
+
+Stray-on-Change
+---------------
+
+Changing the schedule now diverges the WHOLE chain, not a suffix of it: the
+scheduler spec is in the base key, so every epoch key changes and the second
+run trains every epoch. The prefix-reuse guarantee that survives is extending
+a run's epoch count: 2 epochs then 4 replays 0-1 and trains 2-3.
+
+The guide used to claim the opposite -- that folding the effective lr made a
+schedule change diverge the chain at the point of change and reuse everything
+before it. That claim was false, and the failure was silent. ``StepLR`` with
+``gamma: 0.01`` and with ``gamma: 0.99`` shared every chain key, batch-stepping
+or epoch-stepping, so the second run restored the first run's epochs and
+reported the first run's loss and weights as its own. Two reasons the fold
+could never have caught it:
+
+- With ``step_on: step_done`` the scheduler moves the lr WITHIN the epoch, so
+  the pre-epoch lr the fold reads is identical for both gammas.
+- With ``step_on: epoch_end`` the fold reads the lr from
+  ``optimizer.param_groups[0]`` AFTER a restore has installed the cached run's
+  optimizer state. The value is imported from the cached run, so it cannot
+  disagree with it. The check was circular.
+
+An exclusion that cannot be proven belongs in the key, so the scheduler is in
+the key. ``tests/test_key_exclusions.py`` holds the proof for every exclusion
+that remains.

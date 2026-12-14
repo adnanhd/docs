@@ -1,0 +1,597 @@
+CLI Reference
+=============
+
+trainctl provides a command-line interface for running experiments locally.
+The CLI is available via ``python -m trainctl`` or the ``trainctl`` command.
+
+Commands
+--------
+
+run
+~~~
+
+Build the pipeline of one torchfile and run it, or check it without running.
+
+.. code-block:: bash
+
+   python -m trainctl run [-n] CONFIG [--wd DIR] [--json] [-v]
+
+Arguments:
+
+- ``config``: Path to config file (``.torchfile``, ``.yaml``, ``.json``, or
+  ``.toml``).
+
+Options:
+
+- ``-n`` / ``--dry-run``: Check the config and print ``cached`` or ``uncached``
+  (``failed`` when a check fails); nothing is built and nothing is written.
+  See `Checks`_ below.
+- ``--wd DIR``: Working directory for auto-registering ``.py`` files.
+  Defaults to the torchfile's parent directory.
+- ``--json``: Print the record as one JSON object, with the run's ``result``
+  (status, epochs, verifications, provenance) in it.
+- ``-v`` / ``--verbose``: Enable debug logging.
+- ``--set PATH=VALUE``: Override one resolved config value (repeatable). VALUE
+  is YAML, so ``--set TRAIN.loss='{type: MSELoss}'`` works. An integer segment
+  indexes a list element -- ``--set EVAL.metrics.0.meta.assert_min=0.1`` relaxes
+  the gate on the first metric, ``-1`` addresses the last. Indices reach
+  existing elements only: a dot-path never appends to a list, and an index that
+  finds no list (or runs past the end) fails with the flag, the full path, and
+  what was actually there. See :doc:`torchfile_syntax` for the full rules.
+- ``--overlay FILE``: Layer a torchfile fragment on top of the config
+  (repeatable). Same layering as ``FROM``, applied after the file resolves.
+- ``--handler TYPE[:k=v,...][::ns.path,...]``: Attach a run-output handler by
+  name (repeatable). ``:k=v,k=v`` sets constructor ``data``; ``::ns.path`` binds
+  the handler to one or more namespace logger paths. Without ``::`` the handler
+  binds ``run.status``. Special data keys: ``kinds=a|b|c`` filters by event kind
+  (a ``logging.Filter``), ``filter=Name`` names a filter. See
+  :doc:`config_system` for the ``HANDLERS`` block and the 5-namespace grammar
+  (``run`` / ``dsl`` / ``cfg`` / ``env`` / ``obs``).
+- ``--journal PATH``, ``--record PATH``,
+  ``--progress-report PATH``, ``--tensorboard [DIR]``, ``--save-weights PATH``,
+  ``--wandb [PROJECT]``, ``--mlflow [EXPERIMENT]``: attach one more sink each.
+  They ADD an output and take none away -- the run still narrates the console
+  exactly as it does without them (see the note below).
+- ``--progress``: replace the console narration with a tqdm progress bar.
+- ``--cache {check,accept,fresh,force}``: Cache policy. ``check`` (default)
+  retrains and compares; ``accept`` uses a cached checkpoint; ``fresh`` ignores
+  a hub match; ``force`` ignores all caches.
+
+Examples:
+
+.. code-block:: bash
+
+   # Run an experiment
+   python -m trainctl run ./experiment.torchfile
+
+   # Check it first: one record, cached or uncached
+   python -m trainctl run -n ./experiment.torchfile --set ENV.seed=3
+
+   # Run with custom working directory
+   python -m trainctl run ./configs/cifar10.torchfile --wd ./byol
+
+   # One JSON object, with the result inside
+   python -m trainctl run ./experiment.torchfile --json
+
+   # Run with verbose logging
+   python -m trainctl run ./experiment.torchfile -v
+
+   # Write epoch events to a JSONL sink, log metrics to TensorBoard
+   python -m trainctl run ./experiment.torchfile \
+     --handler JsonlHandler:path=./run.jsonl::run.epoch \
+     --handler TensorBoardHandler::dsl.accuracy
+
+   # Filter a handler to one event kind
+   python -m trainctl run ./experiment.torchfile \
+     --handler 'JsonlHandler:path=./epochs.jsonl,kinds=epoch_end::run.epoch'
+
+.. note::
+
+   **Console narration is a default that sinks add to, never replace.** The run
+   narrates ``run.status`` to the console unless something else is already
+   narrating *those* events: a handler that writes to the terminal itself
+   (``StreamHandler``, ``TqdmHandler``) bound where ``run.status`` records
+   reach it -- on ``run.status``, or on the ``run`` root they propagate to.
+   ``-v`` and ``--progress`` are exactly that, and take the console over.
+   Nothing else does. Every flag that writes a file or pushes to a tracker
+   (``--journal``, ``--record``, ``--progress-report``,
+   ``--tensorboard``, ...) leaves stdout exactly as it was, so a run keeps
+   narrating when you ask it to also keep a log. So does a console handler
+   bound to another channel (``--handler StreamHandler::run.epoch``,
+   ``::dsl.accuracy``): ``run_start`` / ``run_end`` are never emitted there, so
+   it adds its own lines and the run summary still prints. To run quiet, raise
+   the channel level with ``TRAINCTL_LOG_LEVEL=WARNING``.
+
+.. note::
+
+   ``run`` is a plain, single-process runner: it builds the torchfile and runs
+   it in this process. It carries no scheduler or launcher flags: the
+   torchfile is a portable spec, and *where* it runs (which GPUs, one node or
+   many, inside a container) is decided by the environment you launch it in.
+   Distributed (DDP) runs are started by ``torchrun`` / ``srun``, which spawn
+   one ``run`` per rank; the engine auto-detects the process group from
+   ``WORLD_SIZE`` / ``LOCAL_RANK``. See :doc:`deployment` for Docker,
+   Apptainer, and SLURM templates that wrap ``python -m trainctl run``.
+
+Output: one record on stdout, ``ID TAB cell TAB STATE``. The state is
+``completed``, ``failed`` or ``preempted`` (exit ``75``); with ``-n`` it is
+``cached``, ``uncached`` or ``failed``. The id is a hash of the resolved
+config, so ``--set`` and ``--overlay`` change it. The narration, the
+verification verdicts and the failures go to stderr:
+
+.. code-block:: text
+
+   epoch 10/10 finished, loss=0.1287 accuracy=0.9534  12.3s
+   training complete, 61.5s
+     [PASS] dataset.num_samples: expected=60000, actual=60000
+     [PASS] metric.accuracy.assert_min: expected=0.9, actual=0.9534
+
+Exit status is ``0`` when the run completed (or, with ``-n``, passed its
+checks), ``1`` when it failed, and ``75`` when it was preempted.
+
+One torchfile is one run. A grid over values is a set of rows in a tool that
+keeps experiment rows, each row running ``run CONFIG --set PATH=VALUE``; with
+schlenk: ``schlenk add row --param lr=0.01 code -- trainctl run
+x.torchfile --set TRAIN.optimizer.data.lr={lr}``.
+
+When a cached checkpoint exists for the torchfile (or a parent in the FROM
+chain), model weights are restored automatically before training.
+
+Auto-Registration
+~~~~~~~~~~~~~~~~~~
+
+All ``.py`` files in the working directory (``--wd``) are automatically imported
+and scanned. Classes that extend ``nn.Module``, ``_Loss``, ``Hook``, ``Dataset``,
+etc. are registered into the appropriate registry. No ``REGISTER`` directive is
+needed for files in the working directory.
+
+The ``REGISTER`` directive is still supported for importing modules from outside
+the working directory.
+
+Checks
+~~~~~~
+
+``run -n`` checks the config without running it and prints its ``cached`` or
+``uncached`` state.
+
+.. code-block:: bash
+
+   python -m trainctl run -n <config>
+
+Findings and the summary of a config that passed go to stderr:
+
+.. code-block:: text
+
+   Config is valid.
+     Model:  Sequential
+       call: {'input': 'image'}
+       outs: ['logits']
+     Data:   MNIST
+       batch_size: 64
+       outs: ['image', 'label']
+     Train:  5 epochs
+     Eval:   1 metrics
+
+The checks, in the order a build would hit them:
+
+1. Config parsing (Torchfile DSL or YAML/JSON/TOML).
+2. Pydantic schema validation.
+3. Wiring validation (all ``call`` slot keys are satisfiable).
+4. ``$ref`` checking: every ``$``-string is a well-formed reference, and it
+   sits in a block where the engine resolves references at all.
+5. Constructor keywords: every key under a component's ``data:`` is a
+   parameter of the registered class (MODEL, TRAIN, WIRE, HOOKS and EVAL
+   metrics). A misspelled key is reported with the closest parameter name,
+   before the dataset downloads. A required parameter that is absent is not
+   reported (the engine or ``call`` supplies some), a class that takes
+   ``**kwargs`` accepts anything, and a type ``run -n`` has not loaded (a
+   ``REGISTER``-ed class) is skipped. The language server reports the same
+   keys on their own line.
+
+Exit status is ``0`` only when nothing fatal was found. Checks 1 to 3 exit
+``1`` on the first failure; check 5 exits ``1`` and prints its findings under
+a ``Constructor keywords:`` heading. Check 4 reports two severities and
+prints them under a ``$ref grammar:`` heading:
+
+- **error** -- a malformed reference (``$1abc``, ``$a-b``, ``$model.attr(x)``,
+  a bare ``$``, or an unregistered ``$scheme://``). The string can never
+  resolve in any scope, so the build would raise on it. The command exits
+  ``1``.
+- **warning** -- a ``$``-string written where references are never resolved
+  (``DATA``, ``HANDLERS``, any ``meta`` block), so it reaches the constructor
+  as a literal. Printed, but the command still exits ``0``: the literal may
+  well be what was meant.
+
+The grammar half of check 4 is registry-pattern's own ``parse_ref``, not a
+second copy of the grammar: ``run -n`` quotes the parse the engine runs, so
+the two cannot drift. ``pyproject.toml`` pins ``registry-pattern`` to the
+commit that ships it, so this check runs on every supported install and has no
+degraded mode.
+
+export
+~~~~~~
+
+Export a torchfile to a standalone Python training script or to a frozen,
+self-contained torchfile. The script output has **no dependency on
+trainctl**: only ``torch`` and optionally ``torchvision`` or ``torcheval``.
+
+.. code-block:: bash
+
+   python -m trainctl export <config> [--format FMT] [-o FILE]
+
+Arguments:
+
+- ``config``: Path to config file.
+
+Options:
+
+- ``--format {pyast,script,torchfile,python,yaml,json}``: the surface to emit.
+  ``pyast`` / ``script`` (default) emit the standalone Python; ``torchfile``
+  emits a frozen, self-contained torchfile with the FROM chain merged and all
+  sections inlined (for reproducibility or as a public-client artifact);
+  ``python`` / ``yaml`` / ``json`` emit the resolved config envelope in that
+  surface (the three round-trip to the same config).
+- ``-o FILE`` / ``--output FILE``: Write output to file. Without this, prints
+  to stdout.
+
+The same surfaces are available programmatically as
+``TorchfileConfig.model_dump(format=...)`` (or
+``trainctl.export.serialize_config``).
+
+Examples:
+
+.. code-block:: bash
+
+   # Export to file
+   python -m trainctl export mnist.torchfile -o train.py
+
+   # Preview on stdout
+   python -m trainctl export mnist.torchfile
+
+   # Export an inherited config (FROM chains are resolved)
+   python -m trainctl export cifar10_adam.torchfile -o train_cifar10.py
+
+The exported script includes the complete model architecture, dataset setup,
+optimizer, scheduler, loss function, metrics, and training loop, all
+inlined as standard PyTorch code.
+
+Custom types (user-defined modules, trainctl internals) are inlined from
+their module source with module-level dependency collection, so the output is
+fully self-contained. What ``--format pyast`` guarantees:
+
+- A ``REGISTER``-ed module is inlined with its registry plumbing stripped:
+  registry subclass definitions, registration decorators
+  (``@ModelRegistry.register_artifact``) and bare registration calls are
+  removed, while the artifacts themselves and the module-level constants they
+  read (including annotated ones such as ``_GATE: dict[str, float] = {}``) are
+  kept verbatim. The decision is made from the module's AST and its live
+  namespace, never from matching text, and only the imports the retained code
+  actually uses are emitted.
+- Every declared hook is instantiated with its ``data`` kwargs and attached to
+  an emitted torch-only phase-event shim, reproducing what the runtime does:
+  each hook's ``@on`` methods, then the loop fires ``epoch_start``, ``batch_start``,
+  ``forward_done``, ``backward_done``, ``step_done``, ``batch_end`` and
+  ``epoch_end`` in runtime order. A hook declaring ``call:`` is wired as a
+  callback instead: ``attach(log, exp)`` with a stdlib logger, invoked each
+  epoch end with its metric kwargs, then ``detach()``.
+- A hook type no registry resolves is reported by name at its wiring site
+  (``# TODO: hook 'X' not supported by export -- type could not be resolved``)
+  as well as in the header's unresolved-type block. It is never silently
+  omitted.
+- A ``$`` ref in a component's ``data`` is translated into the expression the
+  script evaluates, never emitted as a string. ``params: $model.parameters()``
+  becomes ``params=model.parameters()``, ``$$text`` becomes the unescaped
+  literal, and a ref naming an earlier sibling becomes that sibling's emitted
+  value (so ``maximize: $nesterov`` with ``nesterov: false`` emits
+  ``maximize=False``, not a truthy string). The injected parameter list /
+  ``optimizer`` positional argument is emitted only when the config does not
+  declare that key, matching what the engine builds. A ref is resolved at the
+  top level of a ``data`` block and inside a nested ``{type, data}`` envelope,
+  which is exactly how far the factory descends: ``betas: ["$a", "$b"]`` is
+  emitted as that literal list, which is also what the engine passes. See
+  :doc:`torchfile_syntax` for the ref grammar and scope.
+
+  A LIST or mapping OF envelopes is emitted as the components it declares --
+  ``[LinearLR(...), CosineAnnealingLR(...)]``, or an ``OrderedDict`` for a
+  mapping -- and that is what the engine builds too, because
+  ``engine/builder.py``'s ``_build_containers`` builds the container before the
+  factory runs. A ``$ref`` inside one is translated, against the ctx the engine
+  binds for the section (``optimizer`` in a scheduler child, ``model`` in an
+  optimizer child) plus that child's own earlier siblings. A ref naming a
+  sibling of the ENCLOSING block is refused, and the engine raises for the same
+  reason: the container is built before the factory's ordered walk over that
+  block, so those names are in neither runtime's scope.
+
+  Where the factory stops, so does export -- loudly. A ``$``-string inside a
+  flat ``{type: X, arg: ...}`` value with no ``data`` block is refused, naming
+  the shape: ``is_build_cfg`` rejects it on purpose (that is what keeps a
+  constructor kwarg dict carrying a ``type`` key from being read as an
+  envelope), so the engine hands the constructor the whole value as raw config
+  with the ``$`` text still in it, and there is no expression the script could
+  evaluate that reproduces that. This holds on every registry version. Emitting
+  a constructor call for that shape at all is a separate, still-open
+  divergence, documented at ``export.py::_nested_node``.
+
+  **MODEL keeps its own rule, unchanged.** ``engine/builder.py``'s
+  ``_build_recursive`` descends into a flat child as well and builds each child
+  through the factory with no ctx, so a ref in a MODEL child's ``data``
+  resolves against that child's own siblings -- and export translates it rather
+  than refusing. The refusal above is about the sections the factory alone
+  builds (TRAIN, EVAL), where no such descent happens.
+
+  Ref translation reads **registry-pattern's** ``parse_ref`` -- the grammar as
+  a scope-free, I/O-free parse a static reader can call -- so the script and
+  the run classify a ``$``-string by one definition. ``pyproject.toml`` pins
+  the dependency to the commit that ships it, which is what makes that one
+  definition a fact rather than a hope; export carries no second reading and
+  no older-registry branch.
+
+  Translation reaches exactly two places: a value in a factory-built
+  component's ``data`` (including a nested envelope), and a knob of a hook
+  that export translates inline. Elsewhere a ``$``-string is emitted as the
+  string it is, because that is what the engine passes: ``DATA.dataset``
+  kwargs bypass the factory, and a ``$``-string inside a plain list such as
+  ``foo: ["$HOME/data"]`` is emitted as that literal list.
+- ``MODEL.meta.freeze`` is emitted as statements over
+  ``model.named_parameters()``, using the same dotted-prefix match as the engine
+  (``engine/meta_knobs.py``), and placed *before* the optimizer is constructed.
+  The optimizer's parameter argument then mirrors the engine on both sides of
+  the declaration rule: with ``params`` undeclared the script passes
+  ``[p for p in model.parameters() if p.requires_grad]``, and with
+  ``params: $model.parameters()`` declared it passes ``model.parameters()``.
+  Export refuses a ``freeze`` value that is not a list of strings rather than
+  emitting a pattern loop that would match by character.
+- Export refuses a ref it cannot translate faithfully rather than guessing: a
+  ``$scheme://`` ref (the engine loads it at build time; a standalone script
+  has no equivalent), a forward reference to a later sibling, an unknown name,
+  a ref aliasing a sibling that is built by a call (emitting the call twice
+  would hand the script two objects where the engine passed one), and any ref
+  in a hook whose body export inlines as hand-written arithmetic.
+- The export fails loudly rather than writing a script that cannot be
+  imported: an inlined name the script would not bind, or a hook subscribing
+  to an event the emitted loop never fires, is an error.
+- The emitted source is run through isort and then black as the last step
+  before it is written, so the script reads like hand-written code and running
+  black on it again is a no-op. This is why ``pyast``/``script`` need
+  ``pip install 'trainctl[export]'``; a missing formatter is reported by
+  name instead of writing an unformatted file. The ``torchfile``, ``python``,
+  ``yaml`` and ``json`` surfaces are not Python source and need no extra.
+
+Records: list and the verbs that act on them
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+One rule runs through the hub verbs: ``list KIND`` selects and prints, the
+other verbs act. ``list`` prints one **record** per line, tab-separated, with
+the id first and the kind second (``--json`` prints one JSON object per line
+instead, with ``id`` and ``kind`` keys). There is no header line. A tab,
+newline, carriage return or backslash inside a value is escaped as ``\t``,
+``\n``, ``\r``, ``\\``. ``NA`` marks a missing or non-finite value, and a
+string that reads ``NA`` prints as ``\NA``. Floats print through the
+``output.float_format`` setting (default ``repr``), booleans as ``true`` and
+``false``.
+
+An acting verb takes ids as arguments or reads records on stdin and acts on
+the first column, so ``list ... | remove`` removes a selection. stdout
+carries records only; notes and summaries go to stderr, and an empty answer
+prints nothing. Every verb that writes does nothing without input and has
+``-n`` / ``--dry-run``, which notes on stderr what it would do and prints the
+record the real call prints. ``tag`` and ``remove`` take ``--json`` like
+``list``. A misspelt kind, key, column or name fails with the
+closest valid spelling. A verb that acts on several ids or records reports
+each one it cannot act on as ``error: ...`` on stderr, acts on the rest and
+exits ``1``, as does ``list tags NAME ...``.
+
+Exit status is ``0`` on success; ``1`` on an error, a difference, a failed
+argument or a usage error (an unknown command, option or name); ``2`` when
+``remove`` is given no ids while stdin is a terminal (``error: remove reads
+records from stdin or takes ids``); ``75``
+when a run was preempted. ``trainctl -V`` (``--version``) prints
+``trainctl VERSION COMMIT`` on stdout, with ``-dirty`` after the commit
+when the working tree has changes.
+
+.. code-block:: bash
+
+   python -m trainctl list KIND [TERM ...] [--json]
+   python -m trainctl diff ID ID [--algo ALGO] [--json]
+   python -m trainctl remove [-n] [--json] [ID ...]   # or records on stdin
+   python -m trainctl tag [-n] [--json] NAME <hash|torchfile>
+   python -m trainctl completion bash|zsh|fish
+
+The kinds of ``list`` and the fields that follow the id and the kind:
+
+- ``list layers [NAME] [AXIS=VALUE ...] [--cols C1,C2]``: ``name``, then one
+  cell per ``--cols`` column (an axis such as ``lr`` or ``seed``, a config key
+  such as ``TRAIN.epochs``, or a final metric). A bare ``NAME`` scopes to that
+  torchfile and its ``FROM`` descendants; ``AXIS=VALUE`` keeps the layers
+  whose axis equals the literal. Without ``--cols`` only the name prints.
+  With ``--json`` every column is a key.
+- ``list chain PATH``: ``source``, ``state`` (``verified``, ``cached``,
+  ``uncached``), ``metrics``; each layer of one torchfile's ``FROM`` chain,
+  oldest first.
+- ``list tags [NAME ...]``: ``hash``; the ``hub://`` names, or only the named
+  ones.
+- ``list stale``: ``hash``; tags whose payload is gone.
+- ``list runs``: ``status``, ``timestamp``, ``source``, ``layer``,
+  ``error``; run log directories, newest first (``list runs | awk -F'\t'
+  '$3 == "failed"'`` keeps the failed ones). It creates nothing, so a fresh
+  machine prints nothing.
+- ``list orphans``: ``what`` (``payload``, ``sidecar``, ``staging``),
+  ``age_s``; files an interrupted save or fetch left in the hub.
+- ``list checkpoints``: ``bytes``; chain and mid-run epoch checkpoints beside
+  the layers.
+- ``list model ID``, ``list data ID``: ``class``, ``params``, ``trainable``,
+  ``init``, ``weights``, ``outs`` and under ``--json`` the ``call`` mapping; the
+  ``dataset``, ``split``, ``batch_size``, ``root``, ``transform`` and ``outs``.
+  A list-valued field (``outs``) is a JSON array under ``--json`` and comma-joined
+  in the tab-separated record.
+- ``list epochs ID``: ``epoch``, ``name``, ``value``; one record per epoch and
+  per loss, learning rate or metric, from the machine-local run log. The log
+  does not travel with a layer, so on a layer made elsewhere this fails loud.
+- ``list scores ID``: ``value``, ``direction`` (``min`` or ``max``, read from
+  the eval gates; ``NA`` when a metric has no gate).
+- ``list checks ID``: ``state`` (``ok``, ``fail``), ``expected``, ``actual``,
+  ``phase``; the verification verdicts of a layer, or of one run when ID is a
+  run directory name from ``list runs``. See :doc:`verification`.
+- ``list lineage ID``, ``list recipe ID``, ``list meta ID``: the ``FROM``
+  chain keyed by ``config_hash`` with ``parent``, ``source``, ``model`` and the
+  final metrics; the torchfile that made the layer, one record per line; the
+  resolved config of each link of the chain.
+- ``list config [KEY ...]``, ``list registry [NAME]``, ``list problems``,
+  ``list env``: every setting with its value and origin; registered items with
+  their module and signature; what is wrong with this environment (level,
+  message, the remedy as text to read; exit ``1`` on an error); python,
+  platform, CUDA and package versions.
+
+``diff ID ID`` prints what differs between two layers: the ``.pt`` digest
+(the fingerprint of the trained weights; ``--algo`` selects the hash,
+``sha256`` by default), each final metric, and each config key of the model,
+data, train and eval sections, one record each with ``left`` and ``right``.
+Only differing items print, and the exit status is ``1`` when any does.
+
+``remove`` acts by the record's kind: a ``layer`` (or a bare id argument) is
+removed with its ``.json`` sidecar and every tag pointing at it, a ``tag`` or
+``stale`` tag is unbound, an ``orphan`` or ``checkpoint`` file is unlinked. A
+record of any other kind exits ``1``. An argument is a layer hash (or a unique
+prefix); a tag name is refused with ``error: 'NAME' is a tag of HASH; remove
+the hash or pipe 'list tags'``, and a record names its own kind. Each layer id
+resolves to a full content hash first, and an orphan, checkpoint or tag that
+does not exist fails with ``error: no orphan 'NAME'`` and the closest spelling.
+Each record acted on is echoed to stdout.
+
+``tag NAME TARGET`` prints ``NAME TAB tag TAB HASH``. With ``-n`` it checks
+its input, notes what it would do on stderr and writes nothing; the record it
+prints is the one the real call prints.
+
+.. code-block:: bash
+
+   # the layers of B and its descendants with lr, seed and accuracy columns
+   python -m trainctl list layers B --cols lr,seed,accuracy
+
+   # keep B's best layer by accuracy and inspect it end to end
+   python -m trainctl list layers B --cols accuracy | sort -t "$(printf '\t')" -k4,4gr | head -n 1 | cut -f1 | xargs python -m trainctl list scores
+
+   # remove a selection (preview first)
+   python -m trainctl list layers B | python -m trainctl remove -n
+   python -m trainctl list layers B | python -m trainctl remove
+
+   # half-written layers and stale tags
+   python -m trainctl list orphans | python -m trainctl remove
+   python -m trainctl list stale | python -m trainctl remove
+
+   # one torchfile's chain, then all of its cached layers
+   python -m trainctl list chain experiment.torchfile
+   python -m trainctl list chain experiment.torchfile | grep -v uncached | python -m trainctl remove
+
+Aggregates are left to the tools made for them. ``list`` prints the records and
+``datamash``, ``sort`` and ``jq`` reduce them:
+
+.. code-block:: bash
+
+   # mean accuracy per lr, over seeds (columns: id kind name lr seed accuracy)
+   python -m trainctl list layers B --cols lr,seed,accuracy | datamash --narm -s -g 4 mean 6
+
+   # the same from JSON
+   python -m trainctl list layers B --json | jq -s 'group_by(.lr) | map({lr: .[0].lr, accuracy: (map(.accuracy | select(. != null)) | add / length)})'
+
+   # per-epoch curve
+   python -m trainctl list epochs ID | cut -f3-5 | plotcurve -o curve.png
+
+Every verb resolves a layer **by name** against the local hub (or a raw hash or
+a unique hash prefix), and runs identically over ssh: ``ssh host python -m
+trainctl list scores <name>`` reads the *remote's* hub. A **scope** is a
+torchfile ``NAME``: it matches that layer *and* its config-``FROM``
+descendants, so it can span every variant of one base.
+
+Identity:
+
+- ``tag``: Bind a name to a layer already in the cache (hash, hash prefix, or
+  the source torchfile path) and print the ``tags`` record. ``list tags NAME |
+  remove`` unbinds it.
+
+.. code-block:: bash
+
+   # the by-name debugging ladder: scores -> config -> training log
+   python -m trainctl list scores resnet18.mnist
+   python -m trainctl list meta resnet18.mnist
+   ssh gpu-box python -m trainctl list epochs resnet18.mnist
+
+No verb moves a layer to another machine: a layer is two files of the hub
+(``HASH.pt`` and ``HASH.json``), and the tool that keeps data in tiers copies
+them. A torchfile can still name a remote parent, ``FROM hub+ssh://host/name``;
+see :doc:`hub_uri`.
+
+lsp
+~~~
+
+Run the torchfile language server on stdio (JSON-RPC). Diagnoses missing
+``FROM`` targets, failing ``REGISTER`` imports, and ``type:`` names absent
+from the addressed registry roster. Editor grammars and attach snippets
+live under ``editors/`` in the repository.
+
+.. code-block:: bash
+
+   python -m trainctl lsp
+
+tui, web, gui
+~~~~~~~~~~~~~
+
+Screens over the hub verbs: ``tui`` in a terminal (``pip install
+'trainctl[tui]'``), ``web`` serves the same screens on ``127.0.0.1``,
+``gui`` serves them on a free port and opens the browser. Each table runs
+``list --json``, each detail pane ``list``, and each action previews with
+``-n`` before the real call.
+
+.. code-block:: bash
+
+   python -m trainctl tui
+   python -m trainctl web [--port PORT]    # default: the web.port setting, 8768
+   python -m trainctl gui [--port PORT]
+
+See :doc:`front_ends`.
+
+Shell completion
+----------------
+
+``completion <shell>`` prints a completion script for ``bash``, ``zsh``, or
+``fish``. It is generated by introspecting the CLI parser, so it always covers
+the current verbs and flags. Install it once:
+
+.. code-block:: bash
+
+   # fish
+   trainctl completion fish > ~/.config/fish/completions/trainctl.fish
+
+   # bash
+   trainctl completion bash > \
+     ~/.local/share/bash-completion/completions/trainctl
+
+   # zsh -- put it on your $fpath as _trainctl, then `compinit`
+   trainctl completion zsh > ~/.zsh/completions/_trainctl
+
+Completion offers the top-level verb first, then that verb's ``--flags``; the
+first argument of ``list`` and ``completion`` offers its fixed words (the
+kinds, the shells); a file argument (a torchfile for ``run`` / ``export``) falls
+through to the shell's filename completion.
+
+Remote Server (optional)
+-------------------------
+
+With ``pip install trainctl[server]`` the server runs on the GPU machine.
+The ``torchestrator-client`` command of the ``torchestrator-public-client``
+package talks to it:
+
+.. code-block:: bash
+
+   # Start the server on a GPU machine
+   python -m trainctl.server.app --host 0.0.0.0 --port 9090
+
+   # Client commands (--server / --port are global flags, before the subcommand)
+   torchestrator-client --server HOST --port PORT run <config> --wait
+   torchestrator-client --server HOST --port PORT status <experiment_id>
+   torchestrator-client --server HOST --port PORT ps
+   torchestrator-client --server HOST --port PORT cancel <experiment_id>
+   torchestrator-client --server HOST --port PORT results <experiment_id>
+   torchestrator-client --server HOST --port PORT gpus
+   torchestrator-client --server HOST --port PORT ping
+
+See :doc:`client_server` for details.

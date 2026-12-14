@@ -1,0 +1,468 @@
+Config Inheritance
+==================
+
+trainctl supports config inheritance through the ``FROM`` directive, allowing
+you to build upon existing configurations and override only what changes.
+
+.. mermaid::
+
+   flowchart TD
+       A["resolve_torchfile(child)"] --> B["Parse child"]
+       B --> C{FROM set?}
+       C -->|No| D["Return child config"]
+       C -->|Yes| E["resolve_torchfile(parent)"]
+       E --> F["deep_merge(parent, child)"]
+       F --> G["Apply overrides"]
+       G --> H["Apply DELETEs"]
+       H --> D
+
+       style A fill:#4a9eff,color:#fff
+       style D fill:#22c55e,color:#fff
+
+Basic Inheritance
+-----------------
+
+A child Torchfile inherits all sections from a parent:
+
+**base.torchfile**:
+
+.. code-block:: text
+
+   MODEL:
+     type: Sequential
+     call: { input: image }
+     outs: [logits]
+     data:
+       layers:
+         conv1: { type: Conv2d, data: { in_channels: 3, out_channels: 64, kernel_size: 3, padding: 1 } }
+         bn1: { type: BatchNorm2d, data: { num_features: 64 } }
+         relu: { type: ReLU }
+         pool: { type: AdaptiveAvgPool2d, data: { output_size: 1 } }
+         flatten: { type: Flatten }
+         fc: { type: Linear, data: { in_features: 64, out_features: 10 } }
+
+   DATA:
+     dataset: { type: CIFAR10, root: ./data, train: true }
+     batch_size: 64
+     outs: [image, label]
+
+   TRAIN:
+     epochs: 50
+     optimizer: { type: SGD, data: { lr: 0.01, momentum: 0.9 } }
+     scheduler: { type: StepLR, data: { step_size: 20, gamma: 0.1 } }
+     loss: { type: CrossEntropyLoss, call: { input: logits, target: label }, outs: [loss] }
+
+   ENV:
+     seed: 42
+
+**cifar10_adam.torchfile**:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+
+   # Override only what changes
+   TRAIN:
+     epochs: 100
+     optimizer:
+       type: Adam
+       data:
+         lr: 0.001
+         weight_decay: 0.0001
+     scheduler:
+       type: CosineAnnealingLR
+       data:
+         T_max: 100
+
+   DATA:
+     batch_size: 128
+
+The child inherits ``MODEL``, ``ENV``, and the loss config from the parent,
+while overriding the training setup and batch size.
+
+Deep Merge Behavior
+-------------------
+
+.. mermaid::
+
+   flowchart TD
+       A["deep_merge(base, override)"] --> B{Both dicts?}
+       B -->|Yes| C["For each key in override:"]
+       C --> D{Key in base?}
+       D -->|Yes, both dicts| E["Recurse deeper"]
+       D -->|Yes, not both dicts| F["Override wins"]
+       D -->|No| G["Add new key"]
+       B -->|No| H["Override replaces entirely"]
+
+       style A fill:#4a9eff,color:#fff
+
+When child and parent both define a section, they are **deep-merged**:
+
+- Dict keys from the child override the parent.
+- Dict keys only in the parent are preserved.
+- Non-dict values in the child replace the parent entirely.
+
+.. code-block:: text
+
+   # Parent:
+   DATA:
+     dataset: { type: CIFAR10, root: ./data }
+     batch_size: 64
+     num_workers: 4
+     outs: [image, label]
+
+   # Child:
+   DATA:
+     batch_size: 128
+
+   # Result (merged):
+   # data:
+   #   dataset: { type: CIFAR10, root: ./data }  <- preserved from parent
+   #   batch_size: 128                            <- overridden by child
+   #   num_workers: 4                             <- preserved from parent
+   #   outs: [image, label]                       <- preserved from parent
+
+Inline Overrides
+----------------
+
+For small changes, use inline scalar overrides instead of redefining entire sections:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+
+   TRAIN.epochs: 200
+   TRAIN.optimizer.data.lr: 0.0001
+   DATA.batch_size: 128
+
+Block Overrides
+---------------
+
+Replace an entire subtree with a new YAML block:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+
+   MODEL.data.layers.fc:
+     type: Linear
+     data:
+       in_features: 128
+       out_features: 100
+
+This replaces only the ``fc`` layer while keeping all other layers intact.
+
+DELETE Directive
+----------------
+
+Remove inherited keys entirely:
+
+.. code-block:: text
+
+   FROM ./base.torchfile
+   DELETE TRAIN.scheduler   # remove the scheduler
+   DELETE ENV               # remove the entire ENV section
+
+A ``DELETE`` that names a path the merged parent does not have fails with the
+closest existing key, so a stale or misspelled line is never skipped quietly.
+
+Chained Inheritance
+-------------------
+
+``FROM`` chains are supported: child -> parent -> grandparent.
+
+.. code-block:: text
+
+   # grandparent.torchfile
+   MODEL:
+     type: Sequential
+     ...
+   ENV:
+     seed: 42
+
+   # parent.torchfile
+   FROM ./grandparent.torchfile
+   TRAIN:
+     epochs: 50
+     optimizer: { type: SGD, data: { lr: 0.01 } }
+
+   # child.torchfile
+   FROM ./parent.torchfile
+   TRAIN.epochs: 100
+   TRAIN.optimizer.data.lr: 0.001
+
+Resolution order: grandparent -> parent -> child (each layer merged on top).
+
+Circular Dependency Detection
+-----------------------------
+
+The resolver tracks visited file paths and raises ``CircularFromError`` if a
+cycle is detected:
+
+.. code-block:: text
+
+   # a.torchfile
+   FROM ./b.torchfile
+
+   # b.torchfile
+   FROM ./a.torchfile
+   # -> CircularFromError: Circular FROM chain detected
+
+List Field Handling
+-------------------
+
+The ``run`` and ``register_directives`` fields are concatenated (not replaced)
+during inheritance, with deduplication:
+
+.. code-block:: text
+
+   # Parent:
+   REGISTER ./losses.py
+
+   # Child:
+   FROM ./parent.torchfile
+   REGISTER ./verifiers.py
+
+   # Result: register_directives = ["./losses.py", "./verifiers.py"]
+
+Composable Experiment Stacks
+----------------------------
+
+Use layered FROM chains to build reproducible experiment pipelines where each
+layer is a verified checkpoint:
+
+.. mermaid::
+
+   flowchart TD
+       subgraph "Layer 1: Data"
+           L1["imagenet.torchfile<br/>DATA: type: ImageNet, ..."]
+       end
+       subgraph "Layer 2: Model"
+           L2["resnet18.torchfile<br/>FROM imagenet.torchfile<br/>MODEL: type: ResNet18"]
+       end
+       subgraph "Layer 3: Baseline"
+           L3["byol.torchfile<br/>FROM resnet18.torchfile<br/>HOOKS, TRAIN: loss, ..."]
+       end
+       subgraph "Layer 4: Your Experiment"
+           L4["my_exp.torchfile<br/>FROM byol.torchfile<br/>DELETE TRAIN.loss<br/>TRAIN.loss: MyBetterLoss"]
+       end
+
+       L1 --> L2 --> L3 --> L4
+
+       style L1 fill:#60a5fa,color:#fff
+       style L2 fill:#a78bfa,color:#fff
+       style L3 fill:#f59e0b,color:#000
+       style L4 fill:#22c55e,color:#fff
+
+Checkpoint Caching
+------------------
+
+When a run completes with all verifications passing, the checkpoint is saved to
+the configured ``ckpt_root`` (default ``~/.trainctl/hub``) using a content hash of the
+torchfile. On subsequent
+runs, the cached checkpoint is restored automatically before training begins.
+
+For FROM chains, **parent checkpoints are loaded automatically**: if
+``resnet_mnist.torchfile`` inherits from ``base_resnet.torchfile`` and the parent
+has a cached checkpoint, the model weights are restored from the parent's cache
+before the child's training starts.
+
+Use ``list layers`` to see the tree of cached entries and their FROM relationships:
+
+.. code-block:: bash
+
+   python -m trainctl list layers
+
+   # base_resnet.torchfile [a1b2c3d4e5f6] VERIFIED 12.1 MB accuracy:0.9200
+   #   `-- resnet_mnist.torchfile [f6e5d4c3b2a1] VERIFIED 18.7 MB accuracy:0.9534
+   #     `-- finetune_resnet_mnist.torchfile [1a2b3c4d5e6f] CACHED 14.4 MB
+
+How weights were obtained: checkpoint ``meta``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A cached checkpoint records, in its generated ``meta``, an ordered
+``acquisition`` log answering *how were these weights obtained?*: a
+``pre_training`` load step (if any), then the ``train`` step (config +
+metrics reached). ``weight_source`` names where the starting weights came
+from, **independent of the FROM config chain**: an explicit
+``MODEL.meta.load`` target when set, otherwise the nearest cached ancestor.
+This is what lets a leaf whose config chains ``A -> B -> C`` still load its
+weights from ``A``: config lineage and weight origin are recorded separately.
+
+One function, ``records.weight_source_of``, resolves that origin, and it
+feeds **both** the sidecar and the content key -- and, since the identity
+rework, the builder's restore gate as well, so the record, the identity and
+what actually happens cannot disagree. Because the key covers it, a
+warm-started run and a from-scratch run of the same torchfile are two
+artifacts with two keys, both cacheable at once; the second no longer
+overwrites the first.
+
+A cached ancestor counts as the weight source only when its recorded MODEL
+section FITS this config (same ``type`` and ``data``). A child that
+overrides MODEL cannot load the parent's weights, so ``weight_source_of``
+answers ``scratch``, the sidecar records no load step, and the key stops
+depending on whether the parent happens to be cached on this machine. It
+used to answer on payload existence alone while the builder additionally
+required the MODEL section to match, so a child of a different width got a
+sidecar and a lineage claiming ``load from hub://<parent> strict=True`` --
+physically impossible -- while the run trained from scratch in silence.
+
+Three verbs print it:
+
+.. code-block:: bash
+
+   trainctl list model <name>      # `init` field of the record
+   trainctl list lineage <name>    # acquisition per link of the chain
+   trainctl list meta <name>       # weight_source + acquisition per layer
+
+``MODEL.meta.load`` loads a state_dict explicitly. It defaults to a strict
+load (every key must match); set ``strict: false`` to load a partial
+state_dict (e.g. a backbone-only checkpoint into a backbone+probe model,
+the linear-probe case):
+
+.. code-block:: text
+
+   MODEL:
+     data: { type: ResNet, depth: 18 }
+     meta:
+       load: ./backbone.pt   # or a ckpt:// reference
+       strict: false          # partial load: backbone in, probe untouched
+       freeze: [backbone]
+
+Example: Finetuning with FROM Chain
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**resnet_mnist.torchfile**: trains a ResNet on MNIST:
+
+.. code-block:: text
+
+   FROM ./base_resnet.torchfile
+
+   MODEL.data.layers.conv1.data.in_channels: 1
+
+   DATA:
+     dataset:
+       type: MNIST
+       root: ./data
+       train: true
+       download: true
+     batch_size: 64
+     num_workers: 0
+
+   TRAIN:
+     epochs: 5
+     optimizer: { type: Adam, data: { lr: 0.001 } }
+
+**finetune_resnet_mnist.torchfile**: inherits and continues training:
+
+.. code-block:: text
+
+   FROM ./resnet_mnist.torchfile
+
+   TRAIN:
+     epochs: 10
+     optimizer:
+       type: SGD
+       data: { lr: 0.0001, momentum: 0.9 }
+     scheduler:
+       type: CosineAnnealingLR
+       data: { T_max: 10 }
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call: { input: logits, target: label }
+         outs: [accuracy]
+         meta:
+           assert_min: 0.92
+
+The finetune config loads the parent's verified checkpoint, then trains for 10
+more epochs with a lower learning rate and cosine schedule.
+
+The ``>>`` Checkpoint Inheritance Operator
+------------------------------------------
+
+The ``>>`` (rshift) operator on ``TorchfileConfig`` combines config merging
+with weight inheritance in a single in-memory step. ``parent >> overrides``
+deep-merges the overrides onto the parent (same as ``|``), then stamps the
+parent's content-addressed ``weights_key`` on the child so that building
+it restores the parent's trained checkpoint.
+
+.. code-block:: python
+
+   import trainctl as te
+
+   base = te.load("base.torchfile")
+   base.build(device="cpu").run()            # train + cache
+
+   warm = (base >> {"train": {"epochs": 50}}).build(device="cpu")
+   warm.run()                                # warm-starts from base's weights
+
+The config-only ``|`` operator merges without weight lineage:
+
+.. code-block:: python
+
+   fresh = (base | {"train": {"epochs": 50}}).build(device="cpu")
+   fresh.run()                               # trains from scratch
+
+Key properties:
+
+- **The parent must be file-backed.** ``>>`` on a config with no
+  ``source_path`` -- one that came out of ``|``, out of a dict, or was built in
+  Python -- raises, naming what is missing. The hub is keyed by the resolved
+  content of a torchfile on disk, and a run is only cached when its config
+  carries a ``source_path``, so no cached layer can exist for an in-memory
+  parent and any key stamped for it would name nothing. Write the parent out
+  and run it, then ``>>`` from the loaded config; or use ``|`` when config
+  layering is all that was meant. ``(base >> {...}) | {...}`` is fine, since
+  the ``>>`` there has a file-backed parent.
+- ``child.weight_source_key`` holds the parent's content hash -- the same hash
+  ``cache.layer_key`` files the parent's ``.pt`` under, which is what makes the
+  warm start hit; ``|`` leaves it ``None``.
+- ``child.source_path`` and ``child.from_chain`` are cleared (the child is
+  in-memory, not file-backed).
+- At build time, ``weight_source_key`` is loaded as the deepest layer of the
+  cascade, beneath any FROM-chain paths. Real chain layers still overlay it.
+- If the parent has not been run (no cached checkpoint), the child trains from
+  scratch -- no error is raised. The key says so too: ``weight_source_of``
+  reports ``scratch`` when the seed layer is absent, so the warm-started child
+  and the cold one do not share an identity. The same answer comes back when
+  the seed layer is present but its MODEL does not fit the child: a layer that
+  cannot be loaded is not a weight source, so the child neither claims it in
+  its sidecar nor keys on it.
+- The seed reaches the child's key through that same resolved weight source,
+  which is why ``base >> {...}`` and ``base | {...}`` key differently once
+  ``base`` has been trained.
+
+Use Cases
+---------
+
+**Hyperparameter variants**: Create a base config, then small variant files:
+
+.. code-block:: text
+
+   # lr001.torchfile
+   FROM ./base.torchfile
+   TRAIN.optimizer.data.lr: 0.01
+
+   # lr0001.torchfile
+   FROM ./base.torchfile
+   TRAIN.optimizer.data.lr: 0.001
+
+**Dataset variants**: Same model, different datasets:
+
+.. code-block:: text
+
+   # cifar100.torchfile
+   FROM ./base_resnet.torchfile
+   DATA.dataset.type: CIFAR100
+   MODEL.data.layers.fc.data.out_features: 100
+
+**Eval-only from a training config**:
+
+.. code-block:: text
+
+   FROM ./trained_model.torchfile
+   DELETE TRAIN.optimizer
+   DELETE TRAIN.scheduler
+   TRAIN.epochs: 0

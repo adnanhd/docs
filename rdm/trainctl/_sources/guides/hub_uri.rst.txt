@@ -1,0 +1,154 @@
+hub:// URIs: named layers and remote parents
+============================================
+
+The hub at the configured ``ckpt_root`` (default ``~/.trainctl/hub``) is
+content-addressed by torchfile sha256. ``hub://`` URIs add a name-based view on top
+(``hub://resnet18.mnist``) and a transport for fetching layers from
+another host (``hub+ssh://``, ``hub+https://``).
+
+Local hub names
+---------------
+
+The local hub keeps an index at
+``<ckpt_root>/index.json`` (default ``~/.trainctl/hub/index.json``) mapping logical
+names to layer hashes. Tag a layer once and reference it by name from any torchfile:
+
+::
+
+    # Tag the trained MNIST run.
+    trainctl tag resnet18.mnist \\
+        examples/resnet18_pickle_demo/mnist_pretrain.torchfile
+
+    # Later: any torchfile can name it as a parent.
+    FROM hub://resnet18.mnist
+
+Bare hex hashes work in URIs too (``hub://3074968650a8``), so a
+shared CI script can use the hash directly without depending on the
+local name index.
+
+Layers from another host
+------------------------
+
+Two remote transports ship today. Each accepts either a logical
+name (resolved against the remote's index) or a raw hash:
+
+==============================================  ============================
+URI                                              transport
+==============================================  ============================
+``hub+ssh://[user@]host[:port]/<name>``          runs ``trainctl
+                                                 archive <name>`` on the host
+                                                 over ssh; the remote
+                                                 resolves the name against
+                                                 its own hub and streams the
+                                                 layer back. No scp, no
+                                                 remote path assumptions.
+``hub+https://host[:port]/<path>/<name>``        stdlib urllib GET against
+                                                 ``<path>/index.json`` and
+                                                 ``<path>/<hash>.{pt,json}``.
+==============================================  ============================
+
+Every transport is **by name**: the client sends a layer name and the
+serving side maps it to bytes. The client never learns, assumes, or
+reaches into the remote's filesystem layout. When the local cache is
+missing the .pt or .json the resolver fetches it lazily on first
+reference; the local cache then becomes the durable copy, so subsequent
+FROMs are zero-network.
+
+End-to-end HPC -> laptop example
+--------------------------------
+
+::
+
+    # HPC login node (where the GPU run actually trained):
+    $ trainctl run my_pretrain.torchfile
+    $ trainctl tag mybig.resnet50.imagenet ./my_pretrain.torchfile
+
+    # Laptop (no GPU). Open a torchfile and use it as a parent:
+    $ cat eval.torchfile
+    FROM hub+ssh://gpu-host/mybig.resnet50.imagenet
+
+    DATA:
+      dataset: { type: ImageFolder, root: /tmp/imagenet-val, train: false }
+
+    EVAL:
+      metrics:
+        - type: MulticlassAccuracy
+          call: { input: logits, target: label }
+          outs: [accuracy]
+
+    TRAIN:
+      epochs: 0
+
+    $ trainctl run eval.torchfile
+    [INFO]  Pulled layer 71ae4ba6... from gpu-host by name 'mybig.resnet50.imagenet'
+    [INFO]  Loaded pickled ResNet50 from hub layer 71ae4ba6...
+    [INFO]  Eval pass on ImageFolder(split=test): accuracy=0.7612
+
+The pulled layer stays in the laptop's local hub (``ckpt_root``),
+so reruns are local. ``trainctl list tags`` shows tagged names
+on both sides.
+
+CLI commands
+------------
+
+::
+
+    trainctl tag <name> <hash|torchfile>   # bind a name
+    trainctl list tags <name> | trainctl remove   # drop a name
+    trainctl list tags                     # list tagged names
+    trainctl diff <name> <name>            # what differs between two layers
+
+The server side of ``hub+ssh://`` is the hidden ``archive`` verb (stream
+``.pt`` + ``.json``).
+
+``tag`` binds a name to a layer that is already in the local cache.
+The target can be a hash (``>=8`` hex chars), a hash prefix
+(resolved against the cache dir), or a path to the source torchfile.
+
+Copying a layer by hand
+-----------------------
+
+No verb moves a layer between machines. A layer is two files under
+``ckpt_root``, ``<hash>.pt`` and ``<hash>.json``; a tool that copies both into
+the other machine's ``ckpt_root`` has moved it, and ``tag`` names it there.
+The sidecar carries ``pt_sha256``, the digest of the payload, so
+``sha256sum <hash>.pt`` checks a copy against it.
+
+Programmatic hub API
+--------------------
+
+The same layer-store is reachable in Python through the
+``trainctl.hub`` facade -- one transport-agnostic interface, with
+endpoints resolved from settings rather than passed by the caller::
+
+    from trainctl.hub import Hub, HubTarget
+
+    # discovery
+    index = Hub.index()                      # name -> content-hash tags
+
+    # resolve / restore a layer
+    h = Hub.get("hub://ViT/DyViT/myDyViT")    # fetch over the URI's transport
+    h = Hub.get("myDyViT")                   # a bare name works too
+    overlay = Hub.restore(from_chain, leaf_path)  # cascade-load a FROM chain
+
+    # name a layer
+    Hub.tag("resnet18.mnist", "./resnet18.torchfile")
+
+``HubTarget`` is the typed address behind a hub URI -- ``namespace``
+(the structure: ``hub`` layer-store or ``zoo`` model zoo),
+``transport`` (the wire: ``file`` / ``ssh`` / ``https`` / ``tcp``, the
+last one reserved; ``http`` parses but has no resolver), and ``name`` (for the hub structure, the hierarchical
+FROM-chain path). It never carries an endpoint::
+
+    t = HubTarget.parse("hub+ssh://host/ViT/DyViT/myDyViT")
+    t.namespace, t.transport      # ('hub', 'ssh') -- the host is dropped
+    t.name, t.chain, t.leaf       # 'ViT/DyViT/myDyViT', [...], 'myDyViT'
+
+Security
+--------
+
+``hub+ssh://`` uses your existing SSH agent / ``~/.ssh/config``;
+trainctl does no key handling of its own. ``hub+https://``
+trusts the system CA bundle. Restoring a hub layer **unpickles
+Python objects**, so only name hosts whose hub you trust:
+this is the same caveat ``torch.load(weights_only=False)`` carries.

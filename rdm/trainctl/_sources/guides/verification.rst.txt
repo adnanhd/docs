@@ -1,0 +1,515 @@
+Verification System
+===================
+
+trainctl includes a built-in verification system that validates your
+experiment at two phases: **build time** (before training) and **post-training**
+(after training completes). Verifications are declared in the ``meta`` field
+of components.
+
+Build-Time Verification
+-----------------------
+
+.. mermaid::
+
+   flowchart TD
+       A["Build verifications"] --> B["Check dataset:<br/>num_samples"]
+       B --> C["Probe one batch"]
+       C --> D["Check data tensors:<br/>assert_shape, assert_dtype, assert_device"]
+       D --> D2["Check model inputs:<br/>asserts on call slots"]
+       D2 --> E["Run model forward<br/>(no_grad)"]
+       E --> F["Check model outputs:<br/>assert_shape, custom verifiers"]
+       F --> G{All passed?}
+       G -->|No| H["Abort training"]
+       G -->|Yes| I["Proceed to training"]
+
+       style A fill:#4a9eff,color:#fff
+       style H fill:#ef4444,color:#fff
+       style I fill:#22c55e,color:#fff
+
+Build-time checks run after all PyTorch objects are constructed but before the
+training loop starts. If any check fails, training is aborted immediately.
+
+Dataset Checks
+~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   DATA:
+     dataset: { type: MNIST, root: ./data }
+     outs: [image, label]
+     meta:
+       num_samples: 60000                  # exact dataset length
+       assert_shape.image: [-1, 1, 28, 28] # batch shape (-1 = any batch size)
+       assert_dtype.image: torch.float32   # tensor dtype
+       assert_device: cpu                  # bare: every DATA out tensor
+
+Eval Dataset Checks
+~~~~~~~~~~~~~~~~~~~
+
+``EVAL.data`` is a full data block -- its own dataset, its own ``outs`` -- so
+its ``meta`` is a claim about the HELD-OUT set, checked against the eval loader
+exactly as ``DATA.meta`` is checked against the train loader. Both may be
+declared in one torchfile; each is checked against the dataset it describes.
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call: { input: logits, target: label }
+         outs: [accuracy]
+         meta: { assert_min: 0.90 }
+     data:
+       dataset: { type: MNIST, root: ./data, train: false }
+       outs: [image, label]
+       meta:
+         num_samples: 10000                  # exact eval dataset length
+         assert_shape.image: [-1, 1, 28, 28] # eval batch shape
+
+A failing check reports under ``eval_dataset`` / ``eval_data.<out>``, against
+``dataset`` / ``data.<out>`` for the training block.
+
+Model Checks
+~~~~~~~~~~~~~
+
+.. code-block:: text
+
+   MODEL:
+     type: Sequential
+     call: { input: image }
+     outs: [logits]
+     meta:
+       num_parameters: 101770              # exact parameter count
+       assert_shape.logits: [-1, 10]       # output shape
+       assert_shape.image: [-1, 1, 28, 28] # model INPUT, checked before the forward
+       assert_device: cpu                  # bare: every model input AND output tensor
+
+Slot targeting rules
+~~~~~~~~~~~~~~~~~~~~
+
+An assert in ``meta`` tells the system which verifier to run on which slot key.
+The runner probes one batch to check shapes, dtypes, and devices. Which slot keys
+a section may name is fixed:
+
+- DATA ``meta`` may target only a DATA ``outs`` key. DATA declares no ``call``,
+  so it has no inputs to assert on.
+- EVAL.data ``meta`` may target only an EVAL.data ``outs`` key, by the same
+  rule and against the eval loader's probe batch.
+- MODEL ``meta`` may target any MODEL ``outs`` key and any slot key named in
+  MODEL ``call``.
+- Asserts on a ``call`` slot are checked before the forward, while the data outs
+  still hold the probe batch. Asserts on an ``outs`` slot are checked after it.
+
+Bare vs dotted
+^^^^^^^^^^^^^^
+
+- A dotted ``assert_X.<slot>`` targets one slot.
+- A bare ``assert_X`` broadcasts to every checkable slot of the section: for
+  MODEL that is every ``call`` value plus every ``outs`` key, for DATA it is
+  every ``outs`` key.
+- The dotted form is the more specific one. When both ``assert_X`` and
+  ``assert_X.<slot>`` are present, the dotted value wins for that slot and the
+  bare value still covers the remaining slots.
+- A broadcast records one Verification row per slot, named ``<section>.<slot>``,
+  so a failure names the offending tensor. A broadcast row is indistinguishable
+  from a dotted one in the report.
+- ``num_samples`` and ``num_parameters`` read a whole component, not a slot.
+  They keep their component-wide meaning and are never broadcast.
+- The same bare/dotted rule governs an EVAL metric gate, with the metric's
+  ``outs`` as the targetable set instead of a section's slots. See
+  `Gate targeting`_ below.
+
+Failures are loud
+~~~~~~~~~~~~~~~~~
+
+A build-time assert never passes by doing nothing:
+
+- An assert naming a slot that is not targetable for its section (a typo, or a
+  key belonging to the other section) raises ``ValueError`` at build time,
+  naming the offending key and listing the targetable slots.
+- An unregistered assert name raises, listing the registered asserts.
+- ``assert_shape`` / ``assert_dtype`` / ``assert_device`` on a slot holding a
+  non-tensor raises, naming the type it found. Custom verifiers still receive
+  the raw slot value.
+- A bare assert whose section has no checkable slot raises rather than passing
+  by absence, listing the bare keys it could not place.
+- A bare assert that reaches a non-tensor slot raises quoting the bare key as
+  written and the slot it reached.
+- If the probe itself cannot run (the train loader is empty, or the forward
+  raises) the run fails with that error rather than skipping every declared
+  assert.
+
+Where a ``meta`` block is legal
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every buildable section shares one config envelope, so the grammar would
+accept ``meta`` on all of them -- but a block only means something where
+something reads it, and a gate written anywhere else is a silent no-op. A key
+is therefore checked against what its OWN section can act on:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 30 44
+
+   * - Section
+     - What reads its ``meta``
+     - Rule
+   * - ``MODEL``
+     - build asserts + knobs (``freeze`` / ``load`` / ``save``)
+     - asserts and model knobs run; prose is allowed
+   * - ``DATA``, ``EVAL.data``
+     - build asserts
+     - asserts run; prose is allowed; a knob raises (none is dispatched here)
+   * - ``TRAIN.optimizer``, ``TRAIN.scheduler``
+     - knobs (``load`` / ``save``)
+     - knobs fire; prose is allowed; an ``assert_*`` raises
+   * - an ``EVAL`` metric
+     - post-training gates
+     - gates run; anything else raises, including prose
+   * - ``DATA.dataset``, ``HANDLERS``, ``TRAIN.loss``, ``TRAIN.loop``,
+       ``HOOKS``
+     - nothing
+     - a ``meta`` block there is rejected by the schema
+
+The last row is rejected at parse time, so ``trainctl run -n`` reports
+it without torch; the rest are checked at build time, before any training
+work, because deciding them needs the marker and knob registries. A key that
+is registered but unusable on its section (``assert_min`` on an optimizer, a
+``freeze`` on DATA) names what does read it, and a near miss of a registered
+name (``assert_minn``, ``num_paramaters``) is reported as the
+probable misspelling it is.
+
+Post-Training Verification
+---------------------------
+
+.. mermaid::
+
+   flowchart TD
+       A["Post verifications"] --> B["For each metric:"]
+       B --> C["Get final computed value"]
+       C --> D{Standard verifier?}
+       D -->|assert_min| E["actual >= expected?"]
+       D -->|assert_max| F["actual <= expected?"]
+       D -->|assert_range| G["lo <= actual <= hi?"]
+       D -->|No| H{Custom verifier?}
+       H -->|Yes| I["verifier(actual, expected)"]
+       H -->|No| J["Skip"]
+       E & F & G & I --> K["Record Verification result"]
+
+       style A fill:#4a9eff,color:#fff
+       style K fill:#22c55e,color:#fff
+
+Post-training checks run after the final epoch completes. They validate metric
+values against thresholds:
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call: { input: logits, target: label }
+         outs: [accuracy]
+         meta:
+           assert_min: 0.90      # accuracy must be >= 90%
+       - type: MulticlassF1Score
+         data: { num_classes: 10 }
+         call: { input: logits, target: label }
+         outs: [f1]
+         meta:
+           assert_range: [0.85, 1.0]  # f1 must be in [0.85, 1.0]
+
+Gate targeting
+~~~~~~~~~~~~~~
+
+A gate names its target output the same way a build assert names its slot:
+
+- A dotted ``assert_X.<out>`` gates one out of the metric. This is how a
+  multi-output metric bounds a single reported value.
+- A bare ``assert_X`` gates every out the metric declares. Unchanged meaning.
+- The dotted form is the more specific one. When both ``assert_X`` and
+  ``assert_X.<out>`` are present, the dotted value wins for that out and the
+  bare value still covers the metric's remaining outs.
+- A dotted target that is not one of that metric's outs raises ``ValueError``
+  at build time, listing the outs the metric declares.
+- A bare gate on a metric that declares no ``outs`` raises rather than passing
+  by absence.
+- ``num_samples`` and ``num_parameters`` read a dataset length or a parameter
+  count, not a metric value, so they are not valid metric gates and raise.
+- The recorded ``Verification`` row is the same either way: ``component`` is
+  ``metric.<out>`` and ``key`` is the bare assert name, so the report does not
+  say which form declared the gate.
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: PlanReport
+         call: { alpha: alpha, C: C, a: a, b: b }
+         outs: [sparse_density, sinkhorn_density, transport_cost]
+         meta:
+           assert_max.sparse_density: 0.1   # bound one out; the other two are
+                                            # reported, not gated
+
+One producer per out
+~~~~~~~~~~~~~~~~~~~~
+
+Two EVAL metrics may not declare the same output key. Every metric value lands
+in one results mapping keyed by out name, so a second producer of a key would
+overwrite the first with no warning and the surviving value is the one a gate
+reads. A duplicate is rejected at config validation, naming both metrics and
+the shared out.
+
+Gating one out of a multi-output metric is what the dotted form is for; a
+second, narrower copy of the same metric is not a way to express it.
+
+Built-in Verifiers
+------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 30 50
+
+   * - Name
+     - Signature
+     - Description
+   * - ``assert_eq``
+     - ``(actual, expected)``
+     - Exactly equal (within 1e-6 for floats)
+   * - ``assert_min``
+     - ``(actual, expected)``
+     - ``actual >= expected``
+   * - ``assert_max``
+     - ``(actual, expected)``
+     - ``actual <= expected``
+   * - ``assert_approx``
+     - ``(actual, expected)``
+     - Within ~1% of expected
+   * - ``assert_range``
+     - ``(actual, [lo, hi])``
+     - ``lo <= actual <= hi``
+   * - ``num_samples``
+     - ``(actual, expected)``
+     - Dataset length matches expected
+   * - ``num_parameters``
+     - ``(actual, expected)``
+     - Model parameter count matches expected
+   * - ``assert_shape``
+     - ``(actual, expected)``
+     - Tensor shape matches (``-1`` = wildcard for any dimension)
+   * - ``assert_dtype``
+     - ``(actual, expected)``
+     - Tensor dtype matches (string comparison)
+   * - ``assert_device``
+     - ``(actual, expected)``
+     - Tensor device matches (prefix match: ``"cuda"`` matches ``"cuda:0"``)
+
+Reproducing a reference result
+------------------------------
+
+To check a result against a reference distribution from prior runs or a
+paper, turn the distribution into a range. A paper reports 91.73% +/- 0.5%
+(one standard deviation); two standard deviations is
+``[0.9173 - 0.01, 0.9173 + 0.01]``:
+
+.. code-block:: text
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call: { input: logits, target: label }
+         outs: [accuracy]
+         meta:
+           assert_range: [0.9073, 0.9273]
+
+Custom Verifiers
+----------------
+
+``meta`` carries two kinds of key, and only one of them is an assert. Asserts
+are registered in ``MarkerRegistry`` (``@verifier``, ``register_marker``,
+``register_predicate``) and enforced through ``soft_check``. Functional knobs
+-- ``freeze``, ``load`` with its ``strict`` option, ``save``, and any custom
+one -- are registered in ``MetaKeyRegistry`` and fired at a declared build/run
+phase instead. A name registered as one can never be registered as the other:
+both registries refuse a name the other already holds. That disjointness is
+why a knob is never picked up by a bare ``assert_<name>`` broadcast. See
+:doc:`custom_plugins` for the knob side.
+
+Register custom verifiers using the ``@verifier`` decorator:
+
+.. code-block:: python
+
+   # my_verifiers.py
+   from trainctl.registries.markers import verifier
+
+   @verifier
+   def assert_divisible(actual, expected):
+       """Check that actual is divisible by expected."""
+       return int(actual) % int(expected) == 0
+
+   @verifier("check_positive")
+   def my_check(actual, expected):
+       """Check that actual is positive."""
+       return float(actual) > 0
+
+Then register in your Torchfile:
+
+.. code-block:: text
+
+   REGISTER ./my_verifiers.py
+
+   MODEL:
+     type: Sequential
+     meta:
+       assert_divisible.logits: 10   # output dim must be divisible by 10
+
+Auto-Registration
+~~~~~~~~~~~~~~~~~
+
+Functions named ``verify_*`` or ``assert_*`` with at least two parameters are
+automatically registered as verifiers when their module is loaded via ``REGISTER``:
+
+.. code-block:: python
+
+   # These are auto-registered without @verifier decorator:
+   def assert_even(actual, expected):
+       return int(actual) % 2 == 0
+
+   def verify_nonzero(actual, expected):
+       return float(actual) != 0.0
+
+Verification Results
+--------------------
+
+Each verification produces a ``Verification`` dataclass:
+
+.. code-block:: python
+
+   @dataclass
+   class Verification:
+       component: str    # e.g., "model", "dataset", "metric.accuracy"
+       key: str          # verifier name, e.g., "assert_min"
+       expected: Any     # expected value from meta
+       actual: Any       # actual value observed
+       passed: bool      # whether the check passed
+       phase: str        # "build" or "post"
+
+The ``ExperimentResult`` includes all verifications:
+
+.. code-block:: python
+
+   result = run_experiment(experiment, config)
+   for v in result.verifications:
+       status = "PASS" if v.passed else "FAIL"
+       print(f"[{status}] {v.component}.{v.key}: "
+             f"expected={v.expected}, actual={v.actual}")
+
+Via the CLI:
+
+.. code-block:: bash
+
+   trainctl list checks <layer id>
+
+   # Output, one record per check: id, check, state, expected, actual, phase
+   # <hash>:dataset.num_samples        check  ok  60000   60000   build
+   # <hash>:model.num_parameters       check  ok  101770  101770  build
+   # <hash>:metric.accuracy.assert_min check  ok  0.9     0.9534  eval
+
+What a failed run leaves behind
+-------------------------------
+
+A torchfile is a build recipe, so a run that fails an assertion must not
+produce anything that could pass for a successful build. Three invariants
+hold, whichever phase the check ran in:
+
+**No hub layer, no index tag.** The hub write is gated on a completed run,
+so a failed run writes no ``<hash>.pt`` and no ``<hash>.json``, and no name
+can be tagged onto it. A ``FROM`` chain therefore can never resolve to a
+failed layer.
+
+**No checkpoint at a declared path.** A ``CkptHandler`` fires on ``run_end``,
+which a failed run emits too. The state_dict is written to ``<path>.tmp``
+and renamed onto ``<path>`` only once the run completes; a failed run
+deletes the staged file, so nothing appears at the declared path. The path
+keeps whatever an earlier successful run left there.
+
+**Evidence survives.** Every run, failed or completed, writes two files into
+its log dir, ``log_root/<config_hash>/``, beside ``epochs.jsonl``:
+
+* ``verifications.jsonl`` -- one JSON object per check, with ``component``,
+  ``key``, ``expected``, ``actual``, ``passed`` and ``phase``. This is the
+  full record; the hub sidecar of a saved layer keeps only the verdicts.
+* ``status.json`` -- ``config_hash``, ``source``, ``status``, ``error``,
+  ``duration``, ``timestamp``, and ``failed``, the list of checks that did
+  not pass.
+
+For a failed run those two files are the only record, so the CLI reads them
+straight from the log root rather than from the hub:
+
+.. code-block:: bash
+
+   # every failed run on this machine, newest first
+   python -m trainctl list runs | awk -F'\t' '$3 == "failed"'
+
+   # one failed run's verdicts, with expected vs actual
+   python -m trainctl list checks <ref>
+
+``<ref>`` is the run dir name (the config hash), as ``list runs`` prints it. Log dirs are machine-local: they do not travel
+with a ``hub://`` pull, so inspect a failed run on the machine that produced it.
+
+Complete Example
+----------------
+
+.. code-block:: text
+
+   REGISTER ./my_verifiers.py
+
+   MODEL:
+     type: Sequential
+     call: { input: image }
+     outs: [logits]
+     meta:
+       num_parameters: 101770
+       assert_shape.logits: [-1, 10]
+       assert_device: cpu
+     data:
+       layers:
+         flatten: { type: Flatten }
+         fc1: { type: Linear, data: { in_features: 784, out_features: 128 } }
+         relu: { type: ReLU }
+         fc2: { type: Linear, data: { in_features: 128, out_features: 10 } }
+
+   DATA:
+     dataset: { type: MNIST, root: ./data, download: true }
+     batch_size: 256
+     outs: [image, label]
+     meta:
+       num_samples: 60000
+       assert_shape.image: [-1, 1, 28, 28]
+       assert_dtype.image: torch.float32
+
+   TRAIN:
+     epochs: 3
+     optimizer: { type: Adam, data: { lr: 0.001 } }
+     loss:
+       type: CrossEntropyLoss
+       call: { input: logits, target: label }
+       outs: [loss]
+
+   EVAL:
+     metrics:
+       - type: MulticlassAccuracy
+         call: { input: logits, target: label }
+         outs: [accuracy]
+         meta:
+           assert_min: 0.90
+
+   ENV:
+     seed: 42
+
+This configuration will:
+
+1. **Build phase**: Verify the dataset has 60,000 samples, images are
+   ``[batch, 1, 28, 28]`` float32 tensors, the model has exactly 101,770
+   parameters, and outputs are ``[batch, 10]``.
+2. **Training phase**: Train for 3 epochs with Adam optimizer.
+3. **Post phase**: Verify accuracy is at least 90%.

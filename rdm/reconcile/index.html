@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>reconcile(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>reconcile(1)</h1><span>General Commands Manual</span><span>reconcile(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>reconcile - keeps session records and their sources consistent</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<p><strong>reconcile</strong></p>
+<h2 id="description">DESCRIPTION</h2>
+<p>reconcile checks and writes the records a research session keeps in
+its folder: a table of runs, a table of bugs, and a plan with its steps,
+its losses and its resource targets. It also compares the sources that
+hold the same facts, such as a record file, an org file and a scheduler,
+and writes the agreed value into those that differ. It is the one writer
+of those rows and lines: add, update and move refuse a record that list
+problems would flag, and write nothing. File names, columns, headings,
+states and line forms all come from the settings.</p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>Print version</p>
+</dd>
+</dl>
+<h2 id="commands">COMMANDS</h2>
+<h3 id="reconcile-list-folders">reconcile list folders</h3>
+<p>Session folders with a runs file or plan</p>
+<h3 id="reconcile-list-runs">reconcile list runs</h3>
+<p><strong>reconcile list runs</strong> [<strong>--history</strong>]
+[<em>DIR</em>]</p>
+<p>Rows of the runs table</p>
+<dl>
+<dt><strong>--history</strong></dt>
+<dd>
+<p>The rows moved to the history file instead</p>
+</dd>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-bugs">reconcile list bugs</h3>
+<p><strong>reconcile list bugs</strong> [<strong>--history</strong>]
+[<em>DIR</em>]</p>
+<p>Rows of the bugs table</p>
+<dl>
+<dt><strong>--history</strong></dt>
+<dd>
+<p>The rows moved to the history file instead</p>
+</dd>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a bugs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-rows">reconcile list rows</h3>
+<p><strong>reconcile list rows</strong> [<em>DIR</em>]</p>
+<p>Rows of the results table</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a results table when none is
+given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-jobs">reconcile list jobs</h3>
+<p><strong>reconcile list jobs</strong> [<em>DIR</em>]</p>
+<p>Each job of the live runs</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-places">reconcile list places</h3>
+<p><strong>reconcile list places</strong> [<em>DIR</em>]</p>
+<p>The output folder of each live run</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-targets">reconcile list targets</h3>
+<p><strong>reconcile list targets</strong> [<em>DIR</em>]</p>
+<p>The resource targets of the runs files</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-problems">reconcile list problems</h3>
+<p><strong>reconcile list problems</strong> [<em>DIR</em>]</p>
+<p>Failed checks of session files and source grammars</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders or folders holding them; every one with a plan, and
+every source, when none</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-failures">reconcile list failures</h3>
+<p><strong>reconcile list failures</strong> [<em>DIR</em>]</p>
+<p>Failed or stuck jobs of the live runs</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-idle">reconcile list idle</h3>
+<p><strong>reconcile list idle</strong> [<em>DIR</em>]</p>
+<p>Hosts below their target, and free shares</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-capacity">reconcile list capacity</h3>
+<p>Our CPUs and GPUs, in use and free</p>
+<h3 id="reconcile-list-steps">reconcile list steps</h3>
+<p><strong>reconcile list steps</strong> [<em>DIR</em>]</p>
+<p>Open steps and hosts of each plan</p>
+<dl>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every one with a plan when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-records">reconcile list records</h3>
+<p><strong>reconcile list records</strong> [<em>ARG</em>]</p>
+<p>Records of the domain sources</p>
+<dl>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>A domain, then the files to read; every one without them</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-conflicts">reconcile list conflicts</h3>
+<p><strong>reconcile list conflicts</strong> [<em>ARG</em>]</p>
+<p>Fields the sources of a map disagree on</p>
+<dl>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>A domain, then the files to compare; every one without them</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-deliverables">reconcile list deliverables</h3>
+<p><strong>reconcile list deliverables</strong>
+[<strong>--ended</strong>] [<strong>--job</strong>] [<em>DIR</em>]</p>
+<p>Items of the deliverable lists</p>
+<dl>
+<dt><strong>--ended</strong></dt>
+<dd>
+<p>Only items whose run ended</p>
+</dd>
+<dt><strong>--job</strong> <em>&lt;HOST:ID&gt;</em></dt>
+<dd>
+<p>Only items of this job</p>
+</dd>
+<dt>[<em>DIR</em>]</dt>
+<dd>
+<p>Session folders; every item when none is given</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-stale">reconcile list stale</h3>
+<p><strong>reconcile list stale</strong> &lt;<em>TEXDIR</em>&gt;</p>
+<p>Items whose value left their tex line</p>
+<dl>
+<dt>&lt;<em>TEXDIR</em>&gt;</dt>
+<dd>
+<p>The tex tree of the paper</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-missing">reconcile list missing</h3>
+<p><strong>reconcile list missing</strong> &lt;<em>TEXDIR</em>&gt;</p>
+<p>Tex numbers that no item on stdin holds</p>
+<dl>
+<dt>&lt;<em>TEXDIR</em>&gt;</dt>
+<dd>
+<p>The tex tree of the paper</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-domains">reconcile list domains</h3>
+<p>Domain files with their own keys</p>
+<h3 id="reconcile-list-sources">reconcile list sources</h3>
+<p><strong>reconcile list sources</strong> [<em>DOMAIN</em>]</p>
+<p>Source entries of the domain files</p>
+<dl>
+<dt>[<em>DOMAIN</em>]</dt>
+<dd>
+<p>The domain; every one without it</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-maps">reconcile list maps</h3>
+<p><strong>reconcile list maps</strong> [<em>DOMAIN</em>]</p>
+<p>Map entries of the domain files</p>
+<dl>
+<dt>[<em>DOMAIN</em>]</dt>
+<dd>
+<p>The domain; every one without it</p>
+</dd>
+</dl>
+<h3 id="reconcile-list-config">reconcile list config</h3>
+<p>Every setting with the file that set it</p>
+<h3 id="reconcile-add">reconcile add</h3>
+<p><strong>reconcile add</strong> [<strong>-n</strong>]
+&lt;<em>KIND</em>&gt; [<em>ARG</em>]</p>
+<p>Add rows, lines, domains or domain entries</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print what would be written; write nothing</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>What to add: run, bug, loss, target, row, domain, source or map</p>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>A folder then fields, or a domain, a name and KEY=VALUE; records on
+stdin without them</p>
+</dd>
+</dl>
+<h3 id="reconcile-update">reconcile update</h3>
+<p><strong>reconcile update</strong> [<strong>-n</strong>]
+&lt;<em>KIND</em>&gt; [<em>ARG</em>]</p>
+<p>Replace rows, or set keys of domain entries</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print what would be written; write nothing</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>What to update: run, bug, target, loss, row, domain, source or
+map</p>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>A folder then fields, or a domain, a name and KEY=VALUE; records on
+stdin without them</p>
+</dd>
+</dl>
+<h3 id="reconcile-fill">reconcile fill</h3>
+<p><strong>reconcile fill</strong> [<strong>-n</strong>]
+&lt;<em>KIND</em>&gt; [<em>ARG</em>]</p>
+<p>Write values into the cells checks flag</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print the rows; write nothing</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>What to fill: run</p>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>A folder then fields; records on stdin without them</p>
+</dd>
+</dl>
+<h3 id="reconcile-remove">reconcile remove</h3>
+<p><strong>reconcile remove</strong> [<strong>-n</strong>]
+&lt;<em>KIND</em>&gt; [<em>ARG</em>]</p>
+<p>Remove entries of the domain files</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print what would be removed; remove nothing</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>What to remove: source or map</p>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>The domain, then the names of its entries; records on stdin without
+them</p>
+</dd>
+</dl>
+<h3 id="reconcile-move">reconcile move</h3>
+<p><strong>reconcile move</strong> [<strong>-n</strong>]
+&lt;<em>KIND</em>&gt; &lt;<em>DIR</em>&gt; [<em>ID</em>]</p>
+<p>Move ended runs and fixed bugs to history</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print the rows; move nothing</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>What to move: run or bug</p>
+</dd>
+<dt>&lt;<em>DIR</em>&gt;</dt>
+<dd>
+<p>The session folder</p>
+</dd>
+<dt>[<em>ID</em>]</dt>
+<dd>
+<p>The runs or bugs to move; ids on stdin without any</p>
+</dd>
+</dl>
+<h3 id="reconcile-apply">reconcile apply</h3>
+<p><strong>reconcile apply</strong> [<strong>-n</strong>]
+[<em>ARG</em>]</p>
+<p>Write the agreed values into disagreeing sources</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print the edits; write nothing</p>
+</dd>
+<dt>[<em>ARG</em>]</dt>
+<dd>
+<p>A domain, then the file sources to write; - reads conflict keys on
+stdin</p>
+</dd>
+</dl>
+<h3 id="reconcile-commit">reconcile commit</h3>
+<p><strong>reconcile commit</strong> [<strong>-n</strong>]</p>
+<p>Commit what apply wrote</p>
+<dl>
+<dt><strong>-n</strong></dt>
+<dd>
+<p>Print the commits and the entries it drops; write nothing</p>
+</dd>
+</dl>
+<h2 id="records">RECORDS</h2>
+<p>Every list prints records on stdout, one per line, its fields
+separated by tabs and its id first. A backslash, tab, newline or
+carriage return in a field is written as <strong>\\</strong>,
+<strong>\t</strong>, <strong>\n</strong> or <strong>\r</strong>, any
+other control byte as <strong>\xNN</strong>. Messages go to stderr, and
+an empty answer prints nothing. On a terminal a list aligns its records
+under a line of their field names; with <strong>align</strong> false it
+prints them as above there too.</p>
+<p>The write verbs read the same records on stdin, so a list piped into
+a write changes the rows it printed. A run, bug or loss record holds one
+field per column the settings name, in that order. A target record holds
+the host, the resource and the count. A row record is a line of the
+results table that <strong>files.rows</strong> names, one tab-separated
+line per planned run of a step after a header line: row, step, kind,
+predict (<strong>LOW..HIGH</strong>), result (a number or <strong>error:
+&lt;what failed&gt;</strong>), source (<strong>host:/path</strong>) and
+job (<strong>host:id</strong>, or <strong>-</strong> before it starts).
+<strong>list problems</strong> reports a line of another cell count, a
+second line of an id (<strong>rows-dup</strong>), a kind no per source
+of a domain over the table reads (<strong>rows-kind</strong>), a step
+the plan and its history lack (<strong>rows-step</strong>), the forms of
+predict, source and job, and a result without a job; <strong>update
+row</strong> refuses to change a filed predict once the job is set
+(<strong>predict-frozen</strong>). With <strong>files.rows</strong>
+unset the table is not read and the row verbs are usage errors. An entry
+of a session folder that is none of the files of <strong>files</strong>,
+the cells table and the patterns of <strong>session_entries</strong> is
+a <strong>stray-file</strong> problem. A checklist item that links a
+results table,
+<strong>[[file:&lt;folder&gt;/ROWS.tsv::&lt;prefix&gt;]]</strong>,
+counts the rows under the prefix that hold a result
+(<strong>checklist</strong>), whether or not a run's org cell names it.
+A link to the runs table or its history file,
+<strong>[[file:&lt;folder&gt;/RUNS.md::&lt;prefix&gt;]]</strong> or
+<strong>[[file:&lt;folder&gt;/RUNS-history.md::&lt;prefix&gt;]]</strong>
+(<strong>files.runs</strong>, <strong>files.runs_history</strong>,
+<strong>patterns.runs_link</strong>), counts the completed runs under
+the prefix that hold a result, each run once by its name, and proves the
+item as a results table does. The checklists of a folder's L3s, those
+its plan's steps link, its runs' org cells name and its table goals
+hold, are held to what proves them: a ticked item with no
+<strong>patterns.proof_link</strong> link in it or below it
+(<strong>item-proof</strong>), an item a run names or that links a table
+without an n/m count (<strong>item-count</strong>), an item with an n/m
+count that is neither, nor above one that is
+(<strong>item-unnamed</strong>), a link to a table that is not there
+(<strong>table-missing</strong>) and an L3 with a
+<strong>plan.done</strong> keyword and an unticked item
+(<strong>l3-open</strong>). An item that links a cells table is counted
+from it whether or not a run names it. The steps of the sections whose
+roles <strong>plan.linked</strong> names link their L3
+(<strong>step-link</strong>), whose state fits the section
+(<strong>step-l3</strong>), and a Done step's L3 holds no unticked item
+(<strong>step-open</strong>). In the folders
+<strong>todo.folders</strong> names, the tool sessions, a step links an
+item of a todo file instead. <strong>todo.link</strong> reads the link
+on the step line, by default the org link
+<code>[[file:&lt;todo file&gt;::#&lt;id&gt;][&lt;text&gt;]]</code>, and
+<strong>todo.item</strong> the line that gives a heading of a file of
+<strong>todo.files</strong> its id, by default its :CUSTOM_ID:. A step
+there that links no item is <strong>step-link</strong>; an item whose
+file is none of <strong>todo.files</strong>, that no heading of its file
+carries, or whose todo keyword does not fit the step's section as an
+L3's must, is <strong>step-todo</strong>; and a runs file without its
+table is no <strong>runs-missing</strong>. The org cell of a history row
+names an item of its L3 (<strong>checklist</strong>) unless
+<strong>table.runs.history_except</strong> names
+<strong>checklist</strong>. A problem two folders give is printed once.
+<strong>files.prereg</strong> names the preregistration, one section per
+step under <strong>prereg.section</strong> with a
+<strong>prereg.filed</strong> line and the headings of
+<strong>prereg.headings</strong>, and
+<strong>files.prereg_history</strong> the file a section with its
+verdict moves to; <strong>list problems</strong> reports
+<strong>prereg-missing</strong>, <strong>prereg-heading</strong>,
+<strong>prereg-form</strong>, <strong>prereg-verdict</strong> and
+<strong>prereg-late</strong> (a job that started before its step was
+filed). Unset, the preregistration is not read. The newest file of the
+folder <strong>roadmap.dir</strong> of a session folder whose name
+<strong>roadmap.file</strong> matches is its sprint plan; a folder
+without it has no plan and no problem. A Markdown table of the plan
+whose first header cell is <strong>roadmap.table_id</strong> is a run
+table, each row one run, its first cell an id of the form
+<strong>roadmap.id</strong>. <strong>list problems</strong> reports a
+row whose id no checklist item begins with
+(<strong>roadmap.item</strong>) in the L3s of the L2 above the L3s the
+steps of PLAN.md link (<strong>plan-row</strong>), for a plan that is
+approved only (the L2 mirrors a draft only once it is approved), and a
+plan whose first line is not the <strong>roadmap.approved</strong> line,
+was approved more than <strong>roadmap.max_age</strong> days ago, or has
+<strong>roadmap.done_fraction</strong> of its rows done
+(<strong>plan-due</strong>). An empty <strong>roadmap.dir</strong> turns
+both off, an empty <strong>roadmap.item</strong> the first and the count
+of done rows, an empty <strong>roadmap.approved</strong> the approval
+and the age and makes every plan approved, and a value of 0 for
+<strong>roadmap.max_age</strong> or
+<strong>roadmap.done_fraction</strong> the age or the count.
+<strong>problems.maps</strong> names domain maps, each
+<strong>&lt;domain&gt;.&lt;map&gt;</strong>, whose conflicts
+<strong>list problems</strong> names for a session folder: on the line
+of a record of the key in a file of the folder, else on the folder when
+a record's <strong>problems.folder_field</strong> names the folder: its
+name, or a path below its checkout written as a folder name is, whose
+deepest folder of the projects folder it is. <strong>list conflicts
+&lt;domain&gt; DIR</strong> names the conflicts of the keys of the
+session folder DIR by the same two ways, leaving out the maps
+<strong>problems.maps</strong> names, whose conflicts <strong>list
+problems</strong> names. A table goal,
+<strong>[goals.&lt;name&gt;]</strong>, names a session folder, the :ID:
+of the polis L3 whose checklist holds one first-level item per table row
+and one second-level item per cell, the seeds a cell needs, and per cell
+item <strong>&lt;row&gt; &gt; &lt;cell&gt;</strong> the prefix of its
+rows in the results table; <strong>list problems</strong> reports a tick
+with fewer rows holding a result (<strong>goal-tick</strong>), a full
+cell without a tick (<strong>goal-untick</strong>), a cell with no item
+(<strong>goal-item</strong>), an item no cell names
+(<strong>goal-cell</strong>) and a missing L3
+(<strong>goal-l3</strong>). A write that would give the files it writes
+a <strong>list problems</strong> line they did not give before, a
+problem or a grammar error of a domain source that reads them, is
+refused with <strong>reconcile: &lt;file&gt;:&lt;line&gt;: refused:
+&lt;check&gt;: &lt;detail&gt;</strong>, and nothing is written. A line
+keeps its problems through lines put in or taken out above it and an
+edited line has those of the line it replaced, so a problem a file
+already has stops no other write. A file over
+<strong>record_limit</strong> takes no record from <strong>add</strong>,
+while <strong>update</strong> and <strong>move</strong> still change the
+rows it holds. <strong>apply</strong> writes what its truth source says
+into the rows it edits: it is held to the grammars and to the lines it
+does not edit, and what an edited row then lacks, such as the result of
+a run that ended, and the file's size are left to <strong>list
+problems</strong>.</p>
+<p>Every line of the records files is read or reported: a line of a
+table whose header does not start with the id column
+(<strong>table</strong>), an older header (<strong>header</strong>), a
+row of another cell count than its header (<strong>columns</strong>), a
+heading of the plan's level that names no section
+(<strong>plan-heading</strong>) and a line of a section of steps that is
+no step line (<strong>step-form</strong>). The rows of the history files
+are held to what an update of one is held to, but for the checks
+<strong>table.&lt;kind&gt;.history_except</strong> names. A cell rule
+names a column, or <strong>*</strong> for each column but those of
+<strong>except</strong>, and applies to the rows whose cells match
+<strong>when</strong> and hold a value in each column of
+<strong>when_filled</strong>, in the files of <strong>files</strong>
+(<strong>live</strong>, <strong>history</strong>); the cell then matches
+<strong>match</strong>, holds a value with <strong>filled</strong>,
+holds no placeholder but the empty mark with
+<strong>no_placeholder</strong>, and as a time is not before the column
+<strong>not_before</strong>. A job cell must be
+<strong>&lt;host&gt;:&lt;id&gt;</strong>, its id of the form
+<strong>job_ids.&lt;host&gt;</strong> gives, else of
+<strong>job_ids.default</strong> (<strong>job-form</strong>). A write is
+held to the files it writes only, so a plan that falls behind a run end
+written to the runs file stops no write. <strong>update run</strong> and
+<strong>update bug</strong> replace the row of an id that the live file
+lacks in the history file beside it, held to the checks of a live row; a
+run there must also be ended. <strong>list runs --history</strong> and
+<strong>list bugs --history</strong> print the rows of the history file
+as those updates read them. Every table is read by its column names
+under any header: a column it lacks is empty, and so are the last cells
+of a short row. A row of the configured column count under a header that
+is their start is read in those columns; a row with more cells than its
+header is left out, with a line on stderr. A table without its header
+line whose rows all have the configured column count is read in those
+columns too; <strong>update</strong> refuses a row of it and names
+<strong>fill</strong>. An update of a row of an older table writes that
+whole table in the configured columns, keeping each row that already has
+them as it is, and joins it to a table of them that only blank lines
+part it from, so <strong>list runs --history</strong> piped into
+<strong>update -n run</strong> shows the history file rewritten as one
+table. Its rows are held to the checks their lines passed before; a
+value in a column the settings lack refuses it. <strong>fill
+run</strong> takes the row of each record's id, in the runs file or else
+its history file, and writes the record's value into each cell of it
+that a check flags: a cell rule, the end or result an ended run lacks,
+the org cell a live run lacks or one that names no checklist item, a job
+cell of another form, and the state of a history row not ended. A
+missing value, empty, the empty mark or a placeholder, is not written,
+and the other cells stay as they are. The table of the row first takes
+the configured columns: an older one as <strong>update</strong> writes
+it, and one without its header line under the configured header. A cell
+is written in place with the spaces around it, and each row whose line
+changed is printed. A record whose id names no row or several, two
+records of one id, and a value that adds a problem to the files fill
+writes, those files read with their tables in the configured columns,
+refuse the whole fill. <strong>move</strong> refuses a run while a
+conflict of a domain that reads the runs file names its row, and names
+the command that fixes it: <strong>apply</strong> of that domain when it
+writes the field, else <strong>update run</strong>; when a source of
+such a domain cannot be read, it refuses every run.</p>
+<p>A domain record is the domain's name, then each of its own keys as
+<strong>KEY=VALUE</strong>. A source or map record is
+<strong>&lt;domain&gt;/&lt;name&gt;</strong>, then each of its keys,
+dotted below a table, with the value written as TOML.
+<strong>add</strong> and <strong>update</strong> of a domain take its
+name and <strong>KEY=VALUE</strong> words, of a source or map the
+domain, the name and <strong>KEY=VALUE</strong> words;
+<strong>remove</strong> of a source or map takes the domain and the
+names. Without them each reads those records on stdin. A value that is
+no TOML is taken as a string, and an empty value unsets the key. They
+change the domain's own file and keep its comments and order; a change
+after which the domain does not load is refused, naming the key, and
+nothing is written. The grammar of a file source added or changed must
+parse the lines of its files; no command runs.</p>
+<p>A problem record is <strong>&lt;path&gt;:&lt;line&gt;</strong>, the
+check and its detail. A failure is
+<strong>slurm:&lt;host&gt;:&lt;job&gt;</strong> and a message; an idle
+host is <strong>&lt;resource&gt;:&lt;host&gt;</strong> and a
+message.</p>
+<h2 id="settings">SETTINGS</h2>
+<p><strong>make install</strong> puts the shipped settings in the config
+folder as <strong>defaults/checks.toml</strong>.
+<strong>checks.toml</strong> beside it overrides them key by key, and
+<strong>checks.d/*.toml</strong> overrides both. An unknown key is a
+settings error. <strong>reconcile list config</strong> prints every key
+with its value and the file that set it, and each folder with the source
+of its path.</p>
+<dl>
+<dt><strong>files.*</strong></dt>
+<dd>
+<p>The projects folder, the session file names and the org files the
+checks read.</p>
+</dd>
+<dt><strong>table.*</strong></dt>
+<dd>
+<p>The columns of each table, the column of each role, the header line
+and the cell rules. A <strong>[[cells]]</strong> entry names a session
+folder's cells table: a file in the folder, or a
+<strong>command</strong> that prints it, with <strong>columns</strong>
+naming the fields when the table has no header line.</p>
+</dd>
+<dt><strong>plan.*</strong></dt>
+<dd>
+<p>The section headings, the step line and the loss line.</p>
+</dd>
+<dt><strong>todo.*</strong></dt>
+<dd>
+<p>The tool sessions: their folders, the todo files, the link of a step
+line to its item and the line that gives a heading of a todo file its
+id. None by default.</p>
+</dd>
+<dt><strong>target.*</strong></dt>
+<dd>
+<p>The resource a target counts and the form of its line.</p>
+</dd>
+<dt><strong>slurm.*</strong></dt>
+<dd>
+<p>The ssh options, the scheduler commands, their states and the cache
+times.</p>
+</dd>
+<dt><strong>latex.*</strong></dt>
+<dd>
+<p>How the tex tree is read for <strong>list stale</strong> and
+<strong>list missing</strong>.</p>
+</dd>
+</dl>
+<p>Other keys hold the states, the line patterns, the size limits, the
+lock waits, the settle time, the deliverable fields and
+<strong>align</strong>. <strong>io_class</strong> and
+<strong>nice</strong> give the priority of <strong>list
+problems</strong>, <strong>list stale</strong> and <strong>list
+missing</strong>, which read every org or tex file.</p>
+<p>A domain file, <strong>&lt;domain&gt;.toml</strong> in the config
+folder with <strong>&lt;domain&gt;.d/*.toml</strong> drop-ins, holds
+commands, sources and maps. reconcile knows no file format. The
+<strong>[command]</strong> table names each command once, as a command
+line; the adapters, which stand beside <strong>reconcile</strong>, are
+found by their bare names, and a source that names a command the table
+lacks is an error naming the closest. Each
+<strong>[source.&lt;name&gt;]</strong> reads a file glob
+(<strong>files</strong>) or the output of a command
+(<strong>command</strong>) by its <strong>read</strong> command, the
+name of an entry of the table, and names the <strong>fields</strong> the
+records carry. The read command is run as <strong>COMMAND list --options
+TOML PATH</strong> with the text of the source on its standard input and
+prints one record per line, tab separated, the id first, as
+<strong>path:line</strong>: <strong>name=value</strong> for a field
+whose value stands in the text where an edit can change it,
+<strong>name:value</strong> for one that does not, and <strong>ID TAB
+!grammar TAB text</strong> for a line that should be a record and is
+none. <strong>options</strong>, a TOML table of the source, is what both
+commands get as <strong>--options</strong>. A source with a
+<strong>write</strong> command, and the <strong>writes</strong> fields
+it sets, is written by <strong>apply</strong> with <strong>COMMAND
+update [-n] --options TOML PATH</strong>, which reads <strong>ID TAB
+field TAB old TAB new</strong> lines, sets a field only where it holds
+<strong>old</strong>, prints <strong>ID TAB field TAB ok</strong> or
+<strong>ID TAB field TAB error TAB message</strong> for each, writes all
+the edits or none, writes nothing with <strong>-n</strong> and exits 1
+when an edit failed. A source without <strong>write</strong> is read
+only. Sources with the same command, timeout, cache and watch share one
+run. The adapters of this package are <strong>reconcile-table</strong>,
+a table or a list of lines, and <strong>reconcile-org</strong>, the
+headings or rows of an org file; each prints its usage and the keys of
+its options with <strong>--help</strong>, and a misspelt key is an error
+naming the closest. Any other command that keeps this contract can stand
+in its place; the awk, jq and shell programs of
+<strong>examples/programs</strong> are such commands. With
+<strong>watch</strong>, file globs, a command's cached output stands
+only while the files they find keep their times and sizes, so a cache
+can be long and still follow the files the command reads. A source with
+<strong>join</strong> and <strong>on</strong> holds the records of the
+first source it joins whose <strong>on</strong> fields equal those of a
+record of another; without a <strong>write</strong> of its own,
+<strong>apply</strong> writes its records with that first source's. A
+source with <strong>per</strong> reads, with its <strong>read</strong>
+command, the records of the source it names, those its
+<strong>where</strong> keeps, given on the standard input of the command
+as <strong>ID TAB name=value</strong> lines; the command prints a record
+for each it keeps, with the fields it adds. Each
+<strong>[map.&lt;name&gt;]</strong> names the key fields and the sources
+that must agree on the others. With <strong>tolerance</strong>, one
+number or a table of truth fields, two numbers agree when they are no
+further apart; <strong>show</strong> names fields whose values close
+each line of a field conflict or a <strong>forbid</strong> rule. With
+<strong>same</strong>, a table of time fields and seconds, the records
+of one key are one process only when their times are no further apart,
+as a pid or job id comes back once it wraps. With
+<strong>parent</strong>, a table of key fields and patterns whose group
+1 is a value's parent, a key whose parent key another record holds, as
+its only child, is one key with it, as a Slurm array task with its job;
+a parent with several children leaves the keys, and its records count
+for each child's missing records, forbid rules and states, never for its
+fields. With <strong>since</strong>, a table of time fields and times
+<strong>YYYY-MM-DD</strong> or <strong>YYYY-MM-DD HH:MM</strong>, a
+record that holds such a field joins the map only when its value is a
+time on or after that one, so one start date holds the runs of every
+source to a rule; epoch seconds, a day and
+<strong>YYYY-MM-DDTHH:MM</strong> are times too. Once a truth source's
+record of the key has a time, rows further apart are checked on their
+own, a record joins the row its times agree with and one without a time
+the latest, and a record that agrees with no row is left out of
+conflicts and apply, with a note on stderr. A missing record and a
+<strong>forbid</strong> rule are judged on all records of the key but
+those left out. A time is epoch seconds or <strong>YYYY-MM-DD
+HH:MM</strong> in local time. A <strong>forbid.&lt;rule&gt;</strong> of
+a map, with <strong>present</strong> and <strong>absent</strong>
+sources, reports each key every present source holds and no absent one
+does: the key, the rule, then each source with <strong>present</strong>
+or <strong>missing</strong>. <strong>apply</strong> writes a row moved
+to a history file when a source of the domain reads the history files
+and its map lists that source. A file changed less than
+<strong>settle</strong> seconds ago is read once it stands still. A
+source not read, as when a writer holds its lock past
+<strong>lock_wait</strong>, a file keeps changing or a command fails, is
+named on stderr, and no conflict names a record missing from it. A run
+that waits for a lock another run holds, or for a file to stand still,
+says so on stderr with <strong>reconcile: waiting for PATH</strong>. A
+writer of a session file, the journal or a domain file reads it under
+its lock before it writes, so runs at once keep every edit.
+<strong>commit</strong> builds one commit on HEAD for each group of
+journal entries that shares a domain, map, change kind and message
+fields, in the repository that holds the file, and touches neither the
+work tree nor the index. An entry whose file lies in no git repository,
+or in one whose ignore rules cover it, is dropped with one line per file
+on stderr. An entry whose new value the file no longer carries, or whose
+old and new value HEAD lacks, as when HEAD lacks its record, is dropped
+with one line naming it; one whose new value HEAD holds already is
+dropped without a line. A dropped entry leaves the status 0. An entry
+stays in the journal, with status 1, when HEAD lacks its file, the index
+holds a change of the file, or a command failed. <strong>commit
+-n</strong> writes nothing and prints a record per commit,
+<strong>REPOSITORY</strong>, <strong>new</strong> or
+<strong>amend</strong>, the subject and the files, and a record per
+dropped entry, <strong>PATH</strong>, <strong>drop</strong>, the reason
+(<strong>no-repository</strong>, <strong>ignored</strong>,
+<strong>lost</strong>, <strong>held</strong> or
+<strong>superseded</strong>), the key, the field, the old and the new
+value. <strong>list conflicts</strong> reads every source again
+<strong>settle</strong> seconds after it finds a conflict and prints
+only the keys that conflict in both reads. <strong>apply</strong> runs
+the commands of the domain again and reads its files again under the
+locks of every source, of any domain, that reads them, and writes when
+the edits planned from that read are the same with either run of the
+commands. When the edits differ, it writes nothing and names the edits
+of each read; a change elsewhere in the domain does not stop it. A
+domain whose sources are commands writes nothing; another tool acts on
+the keys its conflicts start with:</p>
+<blockquote>
+<pre><code>[command]
+table = &quot;reconcile-table&quot;
+
+[source.lower]
+command = &quot;store list levels&quot;
+read = &quot;table&quot;
+fields = [&quot;item&quot;, &quot;tier&quot;]
+options.row = &#39;^(?P&lt;item&gt;[^\t]+)\t(?P&lt;tier&gt;scratch)$&#39;
+
+[source.used]
+command = &quot;ledger list outputs&quot;
+read = &quot;table&quot;
+fields = [&quot;item&quot;, &quot;run&quot;]
+options.row = &#39;^(?P&lt;item&gt;[^\t]+)\t(?P&lt;run&gt;[^\t]+)$&#39;
+
+[source.cited]
+command = &quot;papers list sources&quot;
+read = &quot;table&quot;
+fields = [&quot;item&quot;]
+options.row = &#39;^(?P&lt;item&gt;[^\t]+)$&#39;
+
+[source.paper]
+join = [&quot;used&quot;, &quot;cited&quot;]
+on = &quot;item&quot;
+
+[map.kept]
+key = &quot;item&quot;
+sources = [&quot;paper&quot;, &quot;lower&quot;]
+forbid.unkept = { present = [&quot;paper&quot;, &quot;lower&quot;] }</code></pre>
+</blockquote>
+<p><strong>reconcile list conflicts kept | awk -F'\t' '$2 == "unkept"' |
+store promote -n</strong></p>
+<h2 id="hosts">HOSTS</h2>
+<p><strong>list failures</strong> asks each job over ssh, on the host of
+its run's path, else of its job. <strong>list idle</strong> asks the
+host of each target. The program <strong>hosts_command</strong> prints
+host records. Each record gives a host name its ssh alias, and its
+canonical name in the output. A record has a root field per tier, and
+the program <strong>tiers_command</strong>, <strong>tierctl list
+tiers</strong>, prints the tiers in that order; an empty
+<strong>tiers_command</strong> reads recordkit's five. The records are
+kept in the cache folder for <strong>hosts_cache</strong> seconds below
+a line of their field names, which names the tiers. When either program
+fails, names are used as written and the exit status is 1.
+<strong>slurm.ssh</strong> holds the ssh options and
+<strong>slurm.ssh_timeout</strong> the seconds one call may take.
+Answers are kept for <strong>slurm.failure_cache</strong> seconds.
+<strong>list capacity</strong> asks each host
+<strong>slurm.usage_command</strong>, then
+<strong>slurm.pending_command</strong> in the same ssh. A share in which
+a job of the user pends for a reason of
+<strong>slurm.full_reasons</strong> has none free; an entry ending in
+<strong>*</strong> matches any ending, and a job pending on Dependency,
+a hold or BeginTime does not count.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>Success, also when nothing is printed.</p>
+</dd>
+<dt><strong>1</strong></dt>
+<dd>
+<p>A source, write or commit failed, a write was refused, or a folder,
+file or id argument named nothing, which the error names with the
+closest valid one; the other arguments still acted.</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>A usage or settings error, among them a misspelt key, domain, source
+or map, which the error names with the closest valid one.</p>
+</dd>
+</dl>
+<h2 id="files">FILES</h2>
+<dl>
+<dt><em>$XDG_CONFIG_HOME/reconcile/defaults/checks.toml</em></dt>
+<dd>
+<p>The shipped settings.</p>
+</dd>
+<dt><em>$XDG_CONFIG_HOME/reconcile/checks.toml</em></dt>
+<dd>
+<p>The settings over them; <strong>checks.d/*.toml</strong> drop-ins
+override both.</p>
+</dd>
+<dt><em>$XDG_CONFIG_HOME/reconcile/&lt;domain&gt;.toml</em></dt>
+<dd>
+<p>A domain file, with <strong>&lt;domain&gt;.d/*.toml</strong>
+drop-ins.</p>
+</dd>
+<dt><em>$XDG_STATE_HOME/reconcile/journal.jsonl</em></dt>
+<dd>
+<p>The edits <strong>apply</strong> wrote, which <strong>commit</strong>
+commits.</p>
+</dd>
+<dt><em>$XDG_CACHE_HOME/reconcile</em></dt>
+<dd>
+<p>Command outputs, scheduler answers, host records, and the copy of
+<strong>list deliverables</strong> the shell completion keeps.</p>
+</dd>
+<dt><em>$XDG_RUNTIME_DIR/reconcile</em></dt>
+<dd>
+<p>The locks; the state folder when no runtime folder is set.</p>
+</dd>
+</dl>
+<p><strong>RECONCILE_CONFIG_DIR</strong>,
+<strong>RECONCILE_DATA_DIR</strong>,
+<strong>RECONCILE_STATE_DIR</strong>,
+<strong>RECONCILE_CACHE_DIR</strong> and
+<strong>RECONCILE_RUNTIME_DIR</strong> replace each folder. Without them
+and the XDG variables, the folders lie under the home.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>D=path/to/session
+reconcile list problems $D
+reconcile add target $D server1 cpus 64
+reconcile list runs $D | awk -F&#39;\t&#39; -v OFS=&#39;\t&#39; &#39;$1==&quot;r42&quot; {$8=&quot;COMPLETED&quot;; print}&#39; | reconcile update -n run $D
+reconcile list runs $D | awk -F&#39;\t&#39; &#39;$8==&quot;COMPLETED&quot; {print $1}&#39; | reconcile move -n run $D
+reconcile list runs --history $D | awk -F&#39;\t&#39; -v OFS=&#39;\t&#39; &#39;$1==&quot;r7&quot; {$5=&quot;2026-11-19 21:54&quot;; print}&#39; | reconcile update -n run $D
+reconcile list bugs $D | awk -F&#39;\t&#39; -v OFS=&#39;\t&#39; &#39;$1==&quot;b7&quot; {$6=&quot;fixed&quot;; $7=&quot;id:fix-7&quot;; print}&#39; | reconcile update -n bug $D
+reconcile list conflicts runs $D | reconcile apply -n runs -
+{ reconcile list runs $D; reconcile list runs --history $D; } |
+  gawk -v folder=&quot;${D##*/}&quot; -f examples/backfill.awk &lt;(tierctl list hosts) &lt;(reconcile list records backfill) - |
+  reconcile fill -n run $D
+reconcile list deliverables --ended $D
+reconcile add -n source &lt;domain&gt; notes files=&#39;~/notes/*.txt&#39; row=&#39;^(?P&lt;id&gt;\d+) (?P&lt;state&gt;\w+)$&#39;
+reconcile list sources &lt;domain&gt; | grep &#39;^&lt;domain&gt;/notes&#39; | reconcile remove -n source</code></pre>
+<h2 id="see-also">SEE ALSO</h2>
+<p><strong>ssh</strong>(1), <strong>sacct</strong>(1),
+<strong>squeue</strong>(1)</p>
+</main>
+<footer><span>reconcile
+0.1.0</span><span></span><span>reconcile(1)</span></footer>
+</body>
+</html>

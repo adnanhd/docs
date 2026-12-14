@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>rdm(7)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>rdm(7)</h1><span>Miscellaneous Information Manual</span><span>rdm(7)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>rdm - tools that keep each number of a paper traceable to the run
+that made it</p>
+<h2 id="description">DESCRIPTION</h2>
+<p>rdm gathers small command-line tools for research data, so that:</p>
+<ul>
+<li>every number in a paper is traceable to the code, environment, data
+and params of its run;</li>
+<li>it stays reproducible after its project goes to a cold archive;</li>
+<li>where its bytes live, and how many copies exist, follow configured
+rules.</li>
+</ul>
+<p>Each tool does one part of this. The tools know nothing of each
+other: one prints records, the next reads them on stdin. This page gives
+the model they share, their principles, one worked example, and each
+tool with the verbs that matter. The page of each tool has its records,
+settings and exit codes. What this page marks as planned belongs to the
+design and is not in the tools yet.</p>
+<h2 id="model">MODEL</h2>
+<h3 id="rows">Rows</h3>
+<p>A row is one run of an experiment as it was planned: a pinned
+revision for each configured store, plus the command that runs it and
+its params, as a Dockerfile adds CMD and ARG to its layers. The stores
+of a research project (code, environment, datasets, scratch, logs,
+reports) are one configuration among others. A revision that many rows
+share is stored once, so a hundred rows at one commit keep one code
+tree. The id of a row is a digest of what defines it.</p>
+<p>Each attempt of a row is a run with its own id, and the SLURM job and
+the host belong to the run (planned; today they are fields of the row's
+latest record).</p>
+<h3 id="tags-and-reports">Tags and reports</h3>
+<p>A tag is an alias of a row, such as
+<code>tab:main-results/dyvit,EViTB,G=2</code> for one cell of a paper's
+table. A tagged row is promoted, an untagged one is scrap. A report is a
+row whose inputs are rows picked by a selector, such as
+<code>lr=0.5</code>, one method or one run. It keeps the ids the
+selector returned, so a tag that moves later does not change what a
+figure was drawn from. Rows and reports link many to many, and the
+analysis of a failure belongs to its failed row. Tags and reports are
+planned.</p>
+<h3 id="tiers-and-objects">Tiers and objects</h3>
+<p>An object is anything whose bytes must be kept: a commit, a container
+image, the files of a dataset, the weights of a run, the PDF of a
+report. tierctl keeps the bytes of each object by configured rules: the
+least number of copies, the locations, and the form at each location,
+such as a raw tree on a disk, a squashfs image, a tar archive on a cloud
+drive or a commit on a git remote. tierctl knows ids, never tags.</p>
+<p>The lifetime of an object is decided on the logical side, and its
+removal happens on the physical side. An object lives while a root
+reaches it, as with a smart pointer; the roots are the tagged rows, the
+kept reports and the rows of an archived project. schlenk prints what
+the roots reach, and tierctl removes what none reaches once the expiry
+of its tier has passed. Lifetime by reference is planned; today
+<strong>promote</strong> and <strong>demote</strong> set the tier of an
+item, and <strong>drop</strong> removes a copy that another checked copy
+covers.</p>
+<h3 id="records-between-tools">Records between tools</h3>
+<p>Every list verb prints records, one per line, the fields split by
+tabs, the id first, with backslash, tab, newline and carriage return
+escaped. Every verb that writes reads such records on stdin, or ids as
+arguments, and with <strong>-n</strong> only prints what it would do. No
+tool reads the settings or the state of another, so a task is a
+pipe:</p>
+<pre><code>schlenk list outputs 3f9c2a7d1e04 | tierctl promote -n    # what promoting the row&#39;s output folder would record
+schlenk list events 3f9c2a7d1e04 | trackctl push -n       # the runs the row&#39;s events would make on the tracker</code></pre>
+<h2 id="principles">PRINCIPLES</h2>
+<dl>
+<dt>One tool, one job</dt>
+<dd>
+<p>The tools know nothing of each other and compose by records on stdin
+and stdout.</p>
+</dd>
+<dt>Raw files and raw strings</dt>
+<dd>
+<p>No tool keeps a private world of its own data. Each reads what the
+system already records: sacct and scontrol for jobs, the .out and .err
+files of a job, the folders themselves.</p>
+</dd>
+<dt>Recommended, never imposed</dt>
+<dd>
+<p>A job may be submitted with sbatch, bound with apptainer exec --bind
+and trained with python main.py, and every tool still sees the job, its
+files and its outputs. schlenk is worth using even then, since binding
+by hand is hard.</p>
+</dd>
+<dt>Configuration, never code</dt>
+<dd>
+<p>Store and layer names, tiers, copy counts, locations, forms, the room
+and limits of each node, which node reaches which, purge ages and the
+checks of reconcile are settings. Every number on this page is an
+example of a setting.</p>
+</dd>
+<dt>One interface</dt>
+<dd>
+<p><strong>list</strong> <em>KIND</em> prints records, id first,
+tab-separated. A writer reads ids or records and takes
+<strong>-n</strong>. A redesign removes the old names.</p>
+</dd>
+</dl>
+<h2 id="example">EXAMPLE</h2>
+<p>The cell of table <code>tab:main-results</code> at row DyViT, column
+EViTB, G=2 comes from one row:</p>
+<ul>
+<li>code: DynamicViT at commit a1b2c3d;</li>
+<li>data: ImageNet-1k;</li>
+<li>params: mu=0.1, lr=1e-5;</li>
+<li>run on HOST, a SLURM cluster.</li>
+</ul>
+<p>Recording and running it:</p>
+<pre><code># record the row: its slots are configured stores, and its params fill {lr} and {mu} in the command
+schlenk add row --name &#39;tab:main-results/dyvit,EViTB,G=2&#39; --param lr=1e-5 --param mu=0.1 \
+    code imagenet env -- trainctl run dyvit.torchfile \
+    --set TRAIN.optimizer.data.lr={lr} --set MODEL.mu={mu}
+
+# run it on HOST: slurmctl asks SLURM, schlenk mounts and binds, trainctl trains
+slurmctl submit --cpus-per-task=16 --gres=gpu:1 --dependency=afterok:1180625 -- schlenk run 3f9c2a7d1e04
+
+# the same without the recommended tools; every tool still sees the job
+sbatch --gres=gpu:1 --wrap &quot;apptainer exec $(schlenk bind code imagenet) env.sif python main.py --lr 1e-5&quot;
+schlenk update rows 3f9c2a7d1e04 state=queued job=HOST:1180700 output=HOST:</code></pre>
+<p>The Torchfile says only
+<code>DATA: {dataset: {type: ImageNet, root: /data}}</code>, and schlenk
+binds /data.</p>
+<p>Redoing a wrong cell, in one go:</p>
+<pre><code>schlenk list rows --tag &#39;tab:main-results/dyvit,EViTB,G=2&#39; &gt; old.tsv   # the cell&#39;s rows
+tierctl demote --expire 15d &lt; old.tsv                                  # down one tier, gone after 15 days
+schlenk move rows &lt; old.tsv &gt; new.tsv                                  # new rows at the lock&#39;s commit; the tag moves
+tierctl promote &lt; new.tsv                                              # up one tier</code></pre>
+<p>By the configuration of this example, the old rows then leave HOST
+and keep one copy instead of two. A Stop hook of research-hooks prints
+the notices of reconcile, such as a promoted row with no tag or a tagged
+row that is demoted; the four lines run as one, so they raise neither.
+The tags and the rows on tierctl's stdin are planned; today
+<strong>tierctl promote</strong> reads the paths that <strong>schlenk
+list outputs</strong> prints.</p>
+<h2 id="tools">TOOLS</h2>
+<p>Each tool is a submodule of rdm, and its name links to its page.</p>
+<h3 id="recordkit">recordkit</h3>
+<p><a href="recordkit/">recordkit</a> is the shared Rust code of the
+tools that print and read records: the records themselves, settings read
+in layers from <code>NAME.toml</code> and <code>NAME.d/*.toml</code>,
+folders, host records, locks and a cache of tree digests. tierctl,
+reconcile, duwatch and recordview build on it, so what one tool prints
+the next reads back. Tier, store and layer names taken from settings, in
+place of five fixed names, are planned.</p>
+<h3 id="schlenk">schlenk</h3>
+<p><a href="schlenk/">schlenk</a> records experiment rows and runs them.
+Its lock file names the stores and pins one revision of each slot; a row
+adds a command and params to the pins.</p>
+<dl>
+<dt><code>add row</code>, <code>update rows</code>,
+<code>move rows</code></dt>
+<dd>
+<p>Record a call as a planned row; move rows to a state, with their job
+and output folder; plan rows anew at the lock's current pins.</p>
+</dd>
+<dt><code>run</code> <em>ID</em>...</dt>
+<dd>
+<p>Fetch, mount and bind the revisions of each row, then run its
+command.</p>
+</dd>
+<dt><code>bind</code> <em>SLOT</em>...</dt>
+<dd>
+<p>The apptainer or docker arguments of slots, for a run by hand.</p>
+</dd>
+<dt><code>list rows</code>, <code>list outputs</code>,
+<code>list inputs</code>, <code>list params</code>,
+<code>list events</code></dt>
+<dd>
+<p>The rows with their state, pins and params, the output folders of
+their runs, where their pins are kept, and their runs as OpenLineage
+events.</p>
+</dd>
+</dl>
+<p>Tags, with <code>add tag</code>, <code>remove tag</code>,
+<code>list tags</code> and <code>list rows --tag</code>, are planned, as
+are <code>list runs</code>, one record per attempt,
+<code>list live</code>, what the roots reach, and
+<code>add report</code>.</p>
+<h3 id="tierctl">tierctl</h3>
+<p><a href="tierctl/">tierctl</a> keeps files in tiers across hosts and
+remotes, with a record of each copy and its sha256. A tree file defines
+the tiers, their locations and the layout; tierctl names no tier, host
+or path of its own.</p>
+<dl>
+<dt><code>list items</code>, <code>list copies</code>,
+<code>list damaged</code></dt>
+<dd>
+<p>The items of the records, the copies of a tier, and the copies whose
+files are missing or changed.</p>
+</dd>
+<dt><code>list owed</code>, <code>list unowed</code>,
+<code>list plan</code></dt>
+<dd>
+<p>The deliverables on stdin that only the tiers below the records tier
+hold, the items no deliverable owns, and the pushes and drops that mend
+the rules a tier breaks.</p>
+</dd>
+<dt><code>promote</code>, <code>demote --expire</code> <em>AGE</em></dt>
+<dd>
+<p>Set the tier of an item, without moving a byte.</p>
+</dd>
+<dt><code>push</code>, <code>pull</code>, <code>drop</code></dt>
+<dd>
+<p>Make the copies match the plan, each with <strong>-n</strong>.</p>
+</dd>
+<dt><code>pack</code>, <code>unpack</code>, <code>archive</code>,
+<code>restore</code></dt>
+<dd>
+<p>Put a project into one image per bundle kind and back; store a tier
+as a borg archive and put it back.</p>
+</dd>
+</dl>
+<p>Objects read from stdin, a content store per layer with views of
+links, <code>init</code> and <code>deinit</code> of a repository on a
+node, bundles per commit with the manifest and an RO-Crate inside,
+<code>list files</code> and <code>cat</code> are planned.</p>
+<h3 id="reconcile">reconcile</h3>
+<p><a href="reconcile/">reconcile</a> keeps the record files of a
+research session in agreement with what commands say: its runs, bugs and
+deliverables against the cluster, the logs and the tex tree.</p>
+<dl>
+<dt><code>list runs</code>, <code>list bugs</code>,
+<code>list problems</code>, <code>list failures</code></dt>
+<dd>
+<p>The rows of the runs and bugs tables, the failed checks of the
+session files, and the failed or stuck jobs.</p>
+</dd>
+<dt><code>list idle</code>, <code>list capacity</code></dt>
+<dd>
+<p>The hosts below their resource target with the free shares, and the
+CPUs and GPUs in use and free.</p>
+</dd>
+<dt><code>list deliverables</code>, <code>list stale</code>,
+<code>list missing</code></dt>
+<dd>
+<p>The items of the deliverable lists, those whose value left their tex
+line, and the numbers no item holds.</p>
+</dd>
+<dt><code>add</code>, <code>update</code>, <code>fill</code>,
+<code>move</code></dt>
+<dd>
+<p>Write rows and lines of the record files, each with
+<strong>-n</strong>.</p>
+</dd>
+<dt><code>apply</code>, <code>commit</code></dt>
+<dd>
+<p>Write the agreed values into the files that disagree, then commit
+them.</p>
+</dd>
+</dl>
+<p>Each check as a configured claim, a file with a regex and a command,
+is planned, with <code>list claims</code>, <code>list promoted</code>
+and <code>list notices</code>.</p>
+<h3 id="duwatch">duwatch</h3>
+<p><a href="duwatch/">duwatch</a> watches the disks of a set of hosts
+and the processes of agent sessions, and reports each condition over a
+limit. It walks each host in budgeted steps and keeps what it found in a
+cache, as updatedb does, so a question about a disk is answered from the
+cache.</p>
+<dl>
+<dt><code>list</code> <em>KIND</em>...</dt>
+<dd>
+<p>The alerts of growth, quota, hung roots, missing roots, io, memory,
+cpu and session folders, with limits per path and per project.</p>
+</dd>
+<dt><code>list sizes</code> [<strong>--host</strong> <em>HOST</em>]
+[<em>PATH</em>...]</dt>
+<dd>
+<p>The bytes, files and newest time of each directory, from the
+cache.</p>
+</dd>
+<dt><code>export --host</code> <em>HOST</em></dt>
+<dd>
+<p>The last walk of a host in the JSON format of ncdu, which
+<code>ncdu -f</code> browses.</p>
+</dd>
+<dt><code>scan</code>, <code>notify</code>, <code>show</code></dt>
+<dd>
+<p>Walk one budgeted step per host, send new alerts to the desktop, and
+print the lines a session was not shown lately.</p>
+</dd>
+</dl>
+<h3 id="trainctl">trainctl</h3>
+<p><a href="trainctl/">trainctl</a> builds a training pipeline from one
+Torchfile, a declarative file in the manner of a Dockerfile for the
+model, the data and the training loop, runs it, and keeps each result as
+a layer of a content-addressed hub. It reads data paths as schlenk binds
+them.</p>
+<dl>
+<dt><code>run</code> [<strong>-n</strong>] [<em>CONFIG</em>]</dt>
+<dd>
+<p>Run the cells of a Torchfile, or the cell records on stdin;
+<strong>-n</strong> checks each cell and builds nothing.</p>
+</dd>
+<dt><code>list layers</code>, <code>list runs</code>,
+<code>list epochs</code>, <code>list scores</code>,
+<code>list checks</code></dt>
+<dd>
+<p>Readers of the hub and its runs.</p>
+</dd>
+<dt><code>diff</code>, <code>tag</code>, <code>remove</code>
+[<strong>-n</strong>]</dt>
+<dd>
+<p>Compare two layers, name a layer, and remove layers by id.</p>
+</dd>
+</dl>
+<p>It is to be renamed trainctl. Its sweeps are to leave for the rows of
+schlenk, and its telemetry formats for one stream of OpenLineage events
+that trackctl reads. Its page is its Sphinx documentation.</p>
+<h3 id="trackctl">trackctl</h3>
+<p><a href="trackctl/">trackctl</a> sends OpenLineage run events to an
+MLflow tracking server. It reads the events on stdin, as
+<code>schlenk list events</code> prints them, and makes each run on the
+server what its events say, so sending the same events again changes
+nothing.</p>
+<dl>
+<dt><code>push</code> [<strong>-n</strong>]</dt>
+<dd>
+<p>Create or update the runs of the events on stdin.</p>
+</dd>
+<dt><code>list runs</code></dt>
+<dd>
+<p>The runs that push made.</p>
+</dd>
+</dl>
+<p>Weights &amp; Biases as a target, and artifacts picked by configured
+patterns, weights included, are planned.</p>
+<h3 id="cratectl">cratectl</h3>
+<p><a href="cratectl/">cratectl</a> prints the run provenance of schlenk
+rows as an RO-Crate: one <code>ro-crate-metadata.json</code>, RO-Crate
+1.3 with the Process Run Crate profile. It joins the rows of
+<code>schlenk list rows</code>, the items of
+<code>tierctl list items</code> and the deliverables of
+<code>reconcile list deliverables</code>.</p>
+<dl>
+<dt><code>export</code></dt>
+<dd>
+<p>The crate, on stdout.</p>
+</dd>
+<dt><code>list rows</code>, <code>list items</code>,
+<code>list deliverables</code>, <code>list usage</code></dt>
+<dd>
+<p>A crate read back as records.</p>
+</dd>
+</dl>
+<p>The name <code>create</code> for <code>export</code>, and a crate
+inside each bundle that tierctl archives, are planned.</p>
+<h3 id="research-hooks">research-hooks</h3>
+<p><a href="research-hooks/">research-hooks</a> holds the Claude Code
+hooks that keep the record files of a research session in step with its
+work. Each hook calls reconcile and duwatch and joins their records with
+pipes, so a cause is fixed in those tools, never in a hook.</p>
+<dl>
+<dt><code>list config</code></dt>
+<dd>
+<p>Every setting with its origin.</p>
+</dd>
+</dl>
+<p>At Stop, a hook that prints <code>reconcile list notices</code> for
+the session, joining duwatch, tierctl and the session's own records, is
+planned.</p>
+<h3 id="recordview">recordview</h3>
+<p><a href="recordview/">recordview</a> is a terminal view, and a GTK
+window, over the records that the list verb of a tool prints. A view
+holds no logic of its own: each acting key runs a pipe of the tools' own
+commands, shown first with <strong>-n</strong>. schlenk-tui and
+reconcile-tui are built on it, and the <code>recordview</code> binary
+shows several tools as tabs.</p>
+<h2 id="related-tools">RELATED TOOLS</h2>
+<p>These tools work with the records of rdm without being part of
+it.</p>
+<h3 id="archivectl">archivectl</h3>
+<p><a href="../backup/archivectl/">archivectl</a> keeps one encrypted
+BorgBackup repository as one logical archive that several hosts store
+into. <code>tierctl archive</code> and <code>tierctl restore</code>
+store a tier through it. Reading the manifests of tierctl, so that an
+object is restored by its id, is planned.</p>
+<h3 id="slurmctl">slurmctl</h3>
+<p><a href="../hpc/slurmctl/">slurmctl</a> submits SLURM jobs with their
+git commit in the comment of the job, and lists and acts on jobs, nodes,
+accounts and logs. It reads every job from SLURM itself, so a job sent
+with sbatch shows like any other.</p>
+</main>
+<footer><span>rdm</span><span></span><span>rdm(7)</span></footer>
+</body>
+</html>

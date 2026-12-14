@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>recordkit(7)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>recordkit(7)</h1><span>Miscellaneous Information Manual</span><span>recordkit(7)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>recordkit - shared Rust code for tools that print and read records:
+TSV records, settings, folders, host records and hashing</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<p>A tool takes recordkit from a checkout beside its own:</p>
+<pre><code>[dependencies]
+recordkit = { path = &quot;../recordkit&quot; }
+
+[build-dependencies]
+recordkit = { path = &quot;../recordkit&quot; }    # for the version that -V prints</code></pre>
+<h2 id="description">DESCRIPTION</h2>
+<p>tierctl, reconcile, duwatch, repos and recordview build on recordkit,
+so what one tool prints the next reads back. It reads no settings file
+of its own and owns no file but the shared sha256 cache; each tool
+passes its own name and paths. recordkit is not on crates.io.</p>
+<h2 id="usage">USAGE</h2>
+<p>A tool's main, with its folders, settings, priority, records on
+stdout and exit status:</p>
+<pre><code>use recordkit::config::Config;
+use recordkit::dirs::Dirs;
+use recordkit::{Error, Result, align, cli, priority};
+
+const DEFAULTS: &amp;str = &quot;align = true\nio_class = \&quot;idle\&quot;\nnice = \&quot;19\&quot;\n&quot;;
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Settings {
+    align: bool,
+    io_class: String,
+    nice: String,
+}
+
+fn run() -&gt; Result&lt;()&gt; {
+    let dirs = Dirs::of(&quot;mytool&quot;)?;                                // ~/.config/mytool and its kin
+    let config = Config::load(&amp;dirs.config, &quot;mytool&quot;, DEFAULTS)?;  // then mytool.toml and mytool.d/*.toml
+    config.check_keys(&amp;[&quot;align&quot;, &quot;io_class&quot;, &quot;nice&quot;])?;            // a misspelt key exits 2, naming the closest
+    let settings: Settings = config.parse()?;
+    priority::set(&amp;settings.io_class, &amp;settings.nice)?;            // before the bulk work
+    let records = [vec![&quot;laptop&quot;, &quot;/data/results&quot;], vec![&quot;server1&quot;, &quot;/srv/results&quot;]];
+    align::print(&amp;[&quot;host&quot;, &quot;root&quot;], &amp;records, settings.align).map_err(|e| Error::failure(e.to_string()))
+}
+
+fn main() -&gt; std::process::ExitCode {
+    cli::main(&quot;mytool&quot;, run)                                       // on an error `mytool: message`, exit 1 or 2
+}</code></pre>
+<p>The tool's build.rs calls <code>recordkit::version::emit()</code>,
+and its clap command takes
+<code>#[command(version = recordkit::version!())]</code>, so
+<code>mytool -V</code> prints
+<code>mytool 0.1.0 (3f07833 2026-12-05)</code>.</p>
+<p>What one tool prints, the next reads back field for field:</p>
+<pre><code>use recordkit::record::{format_record, read_records};
+
+println!(&quot;{}&quot;, format_record(&amp;[address.as_str(), &quot;a\tb&quot;]));      // address&lt;TAB&gt;a\tb: a field may hold any bytes
+
+for fields in read_records(std::io::stdin().lock(), &quot;stdin&quot;)? {  // each field as the bytes it was
+    let address = String::from_utf8_lossy(&amp;fields[0]);
+}
+
+let hosts = recordkit::hosts::read(output.as_slice(), &quot;tierctl list hosts&quot;)?;  // the host records
+let name = recordkit::hosts::canonical(&amp;hosts, &quot;srv1&quot;);                        // an alias to its host name</code></pre>
+<h2 id="modules">MODULES</h2>
+<dl>
+<dt><code>record</code></dt>
+<dd>
+<p>The record standard: escaped TSV fields and lines, <code>Table</code>
+files and their row streams, atomic writes, JSON and JSONL, flocks</p>
+</dd>
+<dt><code>align</code></dt>
+<dd>
+<p>A list's records on stdout, aligned under their field names on a
+terminal, TSV in a pipe; byte counts in IEC units</p>
+</dd>
+<dt><code>config</code></dt>
+<dd>
+<p>Settings from built-in defaults, <code>NAME.toml</code> and
+<code>NAME.d/*.toml</code>, the checks that name a typo's closest key,
+and the records of <code>list config</code></p>
+</dd>
+<dt><code>dirs</code></dt>
+<dd>
+<p>A tool's config, data, state, cache and runtime folders, and where
+each came from</p>
+</dd>
+<dt><code>hosts</code></dt>
+<dd>
+<p><code>Host</code>, the record <code>tierctl list hosts</code> prints,
+its reader, <code>canonical</code> for an alias, and <code>Tiers</code>,
+the record's tiers from the settings</p>
+</dd>
+<dt><code>hashes</code></dt>
+<dd>
+<p>A file's sha256 through a cache every tool and host shares, one disk
+at a time, and the same for a host over ssh</p>
+</dd>
+<dt><code>priority</code></dt>
+<dd>
+<p>The IO class and nice value of a tool's bulk work</p>
+</dd>
+<dt><code>version</code></dt>
+<dd>
+<p>What <code>-V</code> prints: the version, the commit and its date</p>
+</dd>
+<dt><code>cli</code></dt>
+<dd>
+<p><code>Error</code>, the exit status, and <code>closest</code>, the
+nearest valid spelling of a typo</p>
+</dd>
+</dl>
+<h2 id="records">RECORDS</h2>
+<p>A record is one line of tab-separated fields, its id first. A field
+is bytes: backslash, tab, newline and carriage return are written as
+<code>\\</code>, <code>\t</code>, <code>\n</code> and <code>\r</code>,
+any other control byte and each byte that is not UTF-8 as
+<code>\xNN</code> (lowercase), and unescaping takes only what escape
+writes.</p>
+<p><code>escape</code>, <code>unescape</code>,
+<code>format_record</code>, <code>parse_record</code>,
+<code>read_records</code> and <code>write_records</code> handle fields
+and lines. <code>Table</code> is a TSV file with a header line, its rows
+sorted by id; <code>RowReader</code> and <code>RowWriter</code> stream
+one. <code>write_atomic</code>, <code>write_json</code> (two-space
+indent, the struct's key order) and <code>append_jsonl</code> write
+files; <code>write_atomic</code> renames a temp file over the old one
+and keeps its mode, owner and group.</p>
+<p><code>lock</code> and <code>try_lock</code> take the flock of
+<code>.NAME.lock</code> beside a file, so a rename over the file keeps
+the lock; <code>lock_file</code> and <code>try_lock_file</code> take
+that of a file another program shares. A <code>lock</code> that must
+wait for another holder says so once on stderr as
+<code>TOOL: waiting for PATH</code>, TOOL the name the tool gave
+<code>cli::main</code>.</p>
+<p><code>align::print(fields, records, align)</code> prints records
+aligned under their field names when <code>align</code> is on and stdout
+is a terminal, else the TSV of <code>write_records</code>, byte for
+byte. <code>align::stdout(fields, align)</code> gives the same as a
+writer for records made one by one, and its <code>write_line</code>
+takes a record the tool formatted as TSV itself.</p>
+<p><code>Records::new(out, fields, aligned)</code> writes to any writer,
+keeping the records for the table only when <code>aligned</code>.
+<code>Records::finish</code> prints the table: two spaces between
+columns, the last one unpadded, each field whole and escaped.
+<code>Records::human_readable(bytes, setting, flag)</code> names the
+fields that hold byte counts: they print in IEC units, as
+<code>align::iec</code> and <code>du -h</code> print them (94, 4.0K,
+822G, 1.8T), in the table while the tool's <code>human_readable</code>
+setting is on, and in a pipe too with its <code>--human-readable</code>
+flag. A field that is not a count, such as <code>-</code>, stays as it
+is.</p>
+<h2 id="settings-and-folders">SETTINGS AND FOLDERS</h2>
+<p><code>Config::load(dir, name, defaults)</code> reads the defaults,
+TOML text kept in the tool, then <code>NAME.toml</code>, then
+<code>NAME.d/*.toml</code> in lexical order, each over the last, key by
+key.</p>
+<p><code>check_keys(known)</code> refuses a key that no pattern of the
+tool matches, a pattern being a dotted key where <code>*</code> matches
+one part and a last <code>**</code> the rest; <code>parse</code> refuses
+an unknown key or value the same way. Each is a usage error that names
+the file, the key and the closest valid one.</p>
+<p><code>records</code> and <code>lines</code> give the
+<code>key value origin</code> records of <code>list config</code>,
+origin <code>default</code> for a key no file set:</p>
+<pre><code>align    true    default
+nice &quot;10&quot;    ~/.config/mytool/mytool.toml</code></pre>
+<p><code>Dirs::of(tool)</code> gives each folder from its variable, else
+the XDG one, else the default; TOOL is the name in upper case with
+<code>-</code> as <code>_</code>, and a relative value is ignored, as
+the XDG spec says:</p>
+<dl>
+<dt><code>TOOL_CONFIG_DIR</code></dt>
+<dd>
+<p>The config folder; else <code>$XDG_CONFIG_HOME/tool</code>, else
+<code>~/.config/tool</code></p>
+</dd>
+<dt><code>TOOL_DATA_DIR</code></dt>
+<dd>
+<p>The data folder; else <code>$XDG_DATA_HOME/tool</code>, else
+<code>~/.local/share/tool</code></p>
+</dd>
+<dt><code>TOOL_STATE_DIR</code></dt>
+<dd>
+<p>The state folder; else <code>$XDG_STATE_HOME/tool</code>, else
+<code>~/.local/state/tool</code></p>
+</dd>
+<dt><code>TOOL_CACHE_DIR</code></dt>
+<dd>
+<p>The cache folder; else <code>$XDG_CACHE_HOME/tool</code>, else
+<code>~/.cache/tool</code></p>
+</dd>
+<dt><code>TOOL_RUNTIME_DIR</code></dt>
+<dd>
+<p>The runtime folder, for locks; else
+<code>$XDG_RUNTIME_DIR/tool</code>, else the state folder</p>
+</dd>
+</dl>
+<p><code>sources</code> and <code>records</code> tell where each folder
+came from, for <code>list config</code>.</p>
+<h2 id="host-records">HOST RECORDS</h2>
+<p>A host record is <code>host aliases ssh kind TIER... purge</code>: a
+root field per tier, aliases joined by <code>,</code>, an unset value
+written <code>-</code>. The settings key <code>tiers</code> names the
+tiers in record order, in <code>NAME.toml</code> or a drop-in of the
+tool that prints or reads the records, a later file replacing the list
+of an earlier one:</p>
+<pre><code>tiers = [&quot;datasets&quot;, &quot;results&quot;, &quot;archive&quot;]</code></pre>
+<p>A tier name is made of letters, digits, <code>_</code> and
+<code>-</code>, appears once and names no other field. Unset, the tiers
+are <code>TIERS</code>,
+<code>datasets results reports scratch cache</code>;
+<code>DEFAULTS</code> is that list as settings text, for the tool's
+built-in defaults, so that <code>list config</code> prints it.</p>
+<p><code>Tiers::from_config(&amp;config)</code> reads the key, and a bad
+value is an error naming the file that set it; <code>Tiers</code> is
+also the type of a <code>tiers</code> field in the tool's own settings.
+<code>tiers.fields()</code> gives the field names of a record,
+<code>tiers.roots(f)</code> the roots of a host, and
+<code>read_with(reader, source, &amp;tiers)</code> and
+<code>Host::from_line_with</code> read the records; <code>read</code>
+and <code>Host::from_line</code> read records of <code>TIERS</code>.
+<code>host.root("results")</code> is the root of a tier,
+<code>None</code> when it is unset or not a tier of the record. A tool
+that reads the records names the tiers of the tool that prints them:
+<code>read_tiers(reader, source)</code> reads them as
+<code>tierctl list tiers</code> prints them, a record per tier in record
+order, the name first.</p>
+<h2 id="hashing">HASHING</h2>
+<p><code>Hashes::new(cache, locks, settings)</code> gives each file's
+sha256 through a cache shared by every tool and host: one TSV per file
+system, <code>hashes/ST_DEV.tsv</code> in recordkit's cache folder
+(<code>cache_dir()</code>), with the lines
+<code>inode size mtime ctime sha256</code> and GNU find's
+<code>%T@</code> times. A file whose key is unchanged is not read
+again.</p>
+<p>With a locks folder, one process at a time reads file contents on
+each disk, and the others print <code>TOOL: waiting for DISK</code>.
+Appends take the flock of <code>.ST_DEV.tsv.lock</code>.
+<code>reads()</code> and <code>cache_bytes()</code> count the files and
+the bytes of cache files a run read.</p>
+<p>The fields of <code>Settings</code>:</p>
+<dl>
+<dt><code>keep_after</code> [default: 1 s]</dt>
+<dd>
+<p>A file changed less than this before it is read is not kept</p>
+</dd>
+<dt><code>merge_bytes</code> [default: 4 MiB]</dt>
+<dd>
+<p>Lines appended past this are merged into the sorted lines, under the
+exclusive lock</p>
+</dd>
+<dt><code>merge_lines</code> [default: 32768]</dt>
+<dd>
+<p>The appended lines a merge sorts in memory at a time</p>
+</dd>
+<dt><code>warm_after</code> [default: 100 ms]</dt>
+<dd>
+<p>After searching one cache file this long, a run reads its sorted
+lines through once</p>
+</dd>
+</dl>
+<p>A cache file may start with <code>#sorted&lt;TAB&gt;END</code>: its
+lines up to byte END are sorted by key, one per key, and searched in
+place; a run holds only the offsets of the lines appended after END.
+Older readers and the script skip that line.</p>
+<p><code>Hashes::script(tool)</code>, or
+<code>script(keep_after, deep, locks)</code>, is the bash program that
+hashes through the same cache on a host reached over ssh:</p>
+<pre><code>bash -c &quot;$PROGRAM&quot; mytool tree                                # HASH  ./NAME, NUL-ended, per file below the folder
+bash -c &quot;$PROGRAM&quot; mytool file data/a.bin                     # HASH  - for one file
+printf &#39;%s\0&#39; a.bin b.bin | bash -c &quot;$PROGRAM&quot; mytool files   # N&lt;TAB&gt;HASH per path, N its position from 0</code></pre>
+<p>A path it cannot hash gets <code>-</code> as its HASH and makes it
+exit 1; another mode exits 2, naming the closest. With <code>deep</code>
+it reads every file and keeps what it finds; with <code>locks</code>, a
+tool's name, it reads under the disk locks of that tool's runtime folder
+on the host it runs on.</p>
+<h2 id="priority-and-version">PRIORITY AND VERSION</h2>
+<p><code>priority::set(io_class, nice)</code> sets both for the process
+and what it starts; Linux only, elsewhere it only checks them.
+<code>check</code> takes <code>idle</code>, <code>be</code>,
+<code>be:0</code> to <code>be:7</code>, <code>none</code> or
+<code>off</code>, and -20 to 19 or <code>off</code>; another value is a
+usage error naming the closest valid one.</p>
+<p>For a program run on another host, <code>ionice(io_class)</code>
+gives the ionice(1) options of the class, <code>-c3</code> for
+<code>idle</code>, and <code>shell(io_class, nice)</code> the renice and
+ionice lines of a shell program; a value that host refuses leaves the
+program as it was.</p>
+<p><code>version::emit()</code> in the tool's build.rs sets the version
+from git and reruns when HEAD, the index or a tracked file changes.
+<code>describe(dir, version)</code> is the same text for the tree at
+<code>dir</code>: the commit, <code>-dirty</code> when a tracked file
+differs, and its date, or the bare version outside git.</p>
+<h2 id="configuration">CONFIGURATION</h2>
+<p>recordkit reads no settings file. A tool calls
+<code>Config::load</code> with its own config folder from
+<code>Dirs</code>. The one folder recordkit owns is the hash cache:
+<code>RECORDKIT_CACHE_DIR</code>, else
+<code>$XDG_CACHE_HOME/recordkit</code>, else
+<code>~/.cache/recordkit</code>.</p>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p><code>cli::main(tool, run)</code> exits 0 on success, 1 on a failure
+(<code>Error::failure</code>) and 2 on a usage error
+(<code>Error::usage</code>), printing <code>tool: message</code> on
+stderr. <code>closest(word, candidates)</code> is the candidate nearest
+a misspelt word in edit distance, for the error that names it.</p>
+<h2 id="development">DEVELOPMENT</h2>
+<pre><code>make build      # cargo build --release
+make test       # rustfmt, clippy and the unit and property tests, then the page test
+make docs       # write man/recordkit.7 and site/recordkit/index.html from docs/recordkit.rst
+make install    # man/recordkit.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given</code></pre>
+<p>docs/recordkit.rst is the one source of the documentation; pandoc
+makes the man page and the site page from it with docs/man.lua and
+docs/template.html. A test fails when a committed page differs from what
+<code>make docs</code> would write. recordkit is a library, so it has no
+binary and no completions.</p>
+</main>
+<footer><span>recordkit
+0.1.0</span><span></span><span>recordkit(7)</span></footer>
+</body>
+</html>

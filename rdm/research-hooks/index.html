@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>research-hooks(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>RESEARCH-HOOKS(1)</h1><span>User Commands</span><span>RESEARCH-HOOKS(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>research-hooks - prints the settings of the hooks that check a
+session's records</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<div class="line-block"><strong>research-hooks list
+config</strong><br />
+<strong>research-hooks -h</strong><br />
+<strong>research-hooks -V</strong></div>
+<h2 id="description">DESCRIPTION</h2>
+<p>The hooks check a session's record files and processes through
+reconcile and duwatch. Each hook only calls those tools and joins their
+records with pipes. A cause is fixed with those tools, never in a hook.
+The names and grammars of the record files come from reconcile list
+config. The closing lines, hosts, paths and block texts are keys of
+hooks.toml. The shipped defaults describe a research layout of plan,
+runs and bug files. research-hooks list config prints every key with its
+value.</p>
+<p>Hooks of several sessions run at once. A hook that writes a file
+holds the lock beside it, .NAME.lock. One that must wait for another
+says so on stderr as research-hooks: waiting for PATH. A hook reads each
+record file once, as it stood; one removed meanwhile is missing. A plan
+without one of its headings, as one half written, is no plan yet.</p>
+<h2 id="commands">COMMANDS</h2>
+<dl>
+<dt><strong>research-hooks list config</strong></dt>
+<dd>
+<p>Prints one record per key: key, value and origin, separated by tabs.
+A value is in TOML syntax, an unset one is a dash. The origin is default
+or the settings file that set it. Each folder of the tool's own files
+follows as dir.&lt;kind&gt;, with env, xdg or default.</p>
+</dd>
+<dt><strong>research-hooks -h --help</strong></dt>
+<dd>
+<p>Prints the commands under their groups and every option.</p>
+</dd>
+<dt><strong>research-hooks -V --version</strong></dt>
+<dd>
+<p>Prints the version, the commit and its date. The commit ends in
+-dirty when a tracked file of the checkout differs from it.</p>
+</dd>
+</dl>
+<h2 id="hooks">HOOKS</h2>
+<dl>
+<dt><strong>load_plan_records.py</strong></dt>
+<dd>
+<p>SessionStart hook: puts the files load.files names into context at
+start, resume, clear and compact. Each file is cut at context_limit
+characters. Then come the counts of the rows of each state in the
+working directory's ledger. The counts of the session's open conflicts
+and problems end it.</p>
+</dd>
+<dt><strong>research_no_idle.py</strong></dt>
+<dd>
+<p>Stop hook: holds a stop until the last message ends with a closing
+line. A running line names a live job with a waiter for each open step.
+An owner line names a decision that is the owner's alone. The stop is
+also held while the records lag the work. An open step holds it while
+the jobs fill less than a CPU target. Planned ledger rows do too.</p>
+</dd>
+<dt><strong>report_checks.sh</strong></dt>
+<dd>
+<p>Stop and SubagentStop hook: runs the checks of the session's runs and
+processes. Each check stops after check_timeout seconds. duwatch show
+keeps the lines this agent has not seen within its cooldown. The hook
+prints them on stderr and exits 2, else it exits 0.</p>
+</dd>
+<dt><strong>reconcile_runs.py</strong></dt>
+<dd>
+<p>PostToolUse hook: after a write of the runs file, runs reconcile
+apply on it. It tells the agent the edits by kind, or why apply
+failed.</p>
+</dd>
+<dt><strong>job_submit.py</strong></dt>
+<dd>
+<p>PreToolUse hook on Bash: refuses a job submit that runs no ledger
+row. It exits 2 with the reason on stderr.</p>
+</dd>
+<dt><strong>pre_push.sh</strong></dt>
+<dd>
+<p>Git pre-push hook of a paper repository: blocks the push while a
+result is stale. A result is stale when its value is gone from its tex
+line. It also blocks while no result item holds a number. The items come
+from tierctl for the repository's results address.</p>
+</dd>
+</dl>
+<h2 id="keys">KEYS</h2>
+<p>Durations are in seconds and sizes in characters. An unset key leaves
+its feature to the tool it would be passed to. A settings file sets only
+the keys it names. A value of the wrong type is an error. So is an
+unknown key, host field or kind, naming the nearest known spelling.</p>
+<dl>
+<dt><strong>check_timeout</strong></dt>
+<dd>
+<p>Seconds of each stop check and of each reconcile call. Default:
+45</p>
+</dd>
+<dt><strong>cooldown</strong></dt>
+<dd>
+<p>Seconds duwatch holds back a line it showed. Unset leaves duwatch's
+own. Default: unset</p>
+</dd>
+<dt><strong>ssh_budget</strong></dt>
+<dd>
+<p>Seconds per stop spent asking hosts for job states. Default: 35</p>
+</dd>
+<dt><strong>context_limit</strong></dt>
+<dd>
+<p>Characters loaded per record file. A larger plan file blocks the
+stop. Default: 30720</p>
+</dd>
+<dt><strong>load.files</strong></dt>
+<dd>
+<p>Files of the session folder put into context at start, in this order.
+Default: ["PLAN.md", "RUNS.md", "BUGS.md", "PREREG.md"]</p>
+</dd>
+<dt><strong>waiters</strong></dt>
+<dd>
+<p>Background commands and monitors remembered per transcript. Default:
+500</p>
+</dd>
+<dt><strong>max_blocks</strong></dt>
+<dd>
+<p>Blocks in a row before a stop passes. Default: 3</p>
+</dd>
+<dt><strong>quiet</strong></dt>
+<dd>
+<p>Seconds a session is not held after a stop passed. Default: 1800</p>
+</dd>
+<dt><strong>chain</strong></dt>
+<dd>
+<p>Seconds after a block within which a stop continues its chain.
+Default: 600</p>
+</dd>
+<dt><strong>max_records</strong></dt>
+<dd>
+<p>Record lags named per block. The rest are counted. Default: 8</p>
+</dd>
+<dt><strong>plan_stale</strong></dt>
+<dd>
+<p>Seconds the newest state line of a listed plan may age. Default:
+86400</p>
+</dd>
+<dt><strong>apply_timeout</strong></dt>
+<dd>
+<p>Seconds to wait for reconcile apply after a write of the runs file.
+Default: 50</p>
+</dd>
+<dt><strong>owed_check</strong></dt>
+<dd>
+<p>Set to 1, the stop checks also name deliverables not yet promoted.
+Default: unset</p>
+</dd>
+<dt><strong>stop.domains</strong></dt>
+<dd>
+<p>Domains of reconcile whose conflicts the stop checks read for the
+session folder. Default: ["runs", "rows"]</p>
+</dd>
+<dt><strong>stop.project_domains</strong></dt>
+<dd>
+<p>Domains of reconcile whose conflicts the stop checks read whole. They
+keep those whose key names the session. Default: []</p>
+</dd>
+<dt><strong>stop.project_depth</strong></dt>
+<dd>
+<p>Parts of an address after its tier, or of a checkout path, naming a
+project. Default: 2</p>
+</dd>
+<dt><strong>stop.project_root</strong></dt>
+<dd>
+<p>Folder whose checkouts name a project by their path below it. Empty,
+the working directory names none. Default: "~/src"</p>
+</dd>
+<dt><strong>tool_path</strong></dt>
+<dd>
+<p>Folders searched before PATH for the tools the hooks call. Default:
+["~/.local/bin"]</p>
+</dd>
+<dt><strong>session_files</strong></dt>
+<dd>
+<p>Folder of the session files that give each session its name. Default:
+"~/.claude/sessions"</p>
+</dd>
+<dt><strong>folder.keep</strong></dt>
+<dd>
+<p>Characters of a working directory kept in its session folder name. It
+is the inside of a regex bracket expression. Default: "A-Za-z0-9"</p>
+</dd>
+<dt><strong>folder.dash</strong></dt>
+<dd>
+<p>What replaces each other character in that name. Default: "-"</p>
+</dd>
+<dt><strong>plan_sessions.file</strong></dt>
+<dd>
+<p>Tab-separated file of the sessions held to a plan of their own.
+Default: "~/.claude/hooks/plan-sessions.tsv"</p>
+</dd>
+<dt><strong>plan_sessions.name_field</strong></dt>
+<dd>
+<p>Field of that file that holds the session name. Default: 1</p>
+</dd>
+<dt><strong>plan_sessions.plan_field</strong></dt>
+<dd>
+<p>Field of that file that holds the plan path. Default: 2</p>
+</dd>
+<dt><strong>plan_sessions.step</strong></dt>
+<dd>
+<p>Pattern of a step line of a listed plan. Group 1 is its number, group
+2 its text. Default: "^(?:[-*] )?(\\d+)[.)]\\s+(.*)$"</p>
+</dd>
+<dt><strong>plan_sessions.state</strong></dt>
+<dd>
+<p>Pattern of a state line of a listed plan. Group 1 is its date, group
+2 its time. Default: "\\bState on (\\d{4}-\\d{2}-\\d{2})(?:[
+T](\\d{2}:\\d{2}))?"</p>
+</dd>
+<dt><strong>push.address</strong></dt>
+<dd>
+<p>Results address of a paper repository without its own git setting.
+Folder names fill in. Default: "results/{parent}/{name}"</p>
+</dd>
+<dt><strong>hosts</strong></dt>
+<dd>
+<p>Hosts a job may run on. Each has a name or pattern, aliases, logins,
+a kind and a shown form.</p>
+</dd>
+<dt><strong>ssh.command</strong></dt>
+<dd>
+<p>Command that asks a login for the states of several jobs. Default:
+["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]</p>
+</dd>
+<dt><strong>ssh.timeout</strong></dt>
+<dd>
+<p>Seconds of each such question. Default: 12</p>
+</dd>
+<dt><strong>ssh.probe_command</strong></dt>
+<dd>
+<p>Command that asks a login whether one job is queued or running.
+Default: ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6"]</p>
+</dd>
+<dt><strong>ssh.probe_timeout</strong></dt>
+<dd>
+<p>Seconds of each such question. Default: 15</p>
+</dd>
+<dt><strong>slurm.states</strong></dt>
+<dd>
+<p>Remote command that prints each job's id and state, then end.</p>
+</dd>
+<dt><strong>slurm.probe</strong></dt>
+<dd>
+<p>Remote command that prints the queue state of one job. Default: "bash
+-lc 'squeue -h -j {id} -o %T 2&gt;/dev/null'"</p>
+</dd>
+<dt><strong>slurm.queue</strong></dt>
+<dd>
+<p>Remote command that prints ID|CPUS|STATE|QOS|REASON of each queued
+and running job, then end. The state, QOS and reason may be left
+out.</p>
+</dd>
+<dt><strong>slurm.target</strong></dt>
+<dd>
+<p>Resource of the runs file's targets that the CPUs of the session's
+jobs fill. Default: "cpus"</p>
+</dd>
+<dt><strong>idle.qos</strong></dt>
+<dd>
+<p>Each QOS and the most CPUs its jobs may hold, as 'NAME CPUS
+[COUNTED,...]'. COUNTED names the QOS whose jobs count against the cap,
+NAME alone when left out. The stop block for idle CPUs gives the CPUs
+still free under each. That is the cap less every queued and running job
+of the user there. A QOS with none free is not named. A host where none
+is free does not hold the stop. Empty, it gives only the total. Default:
+[]</p>
+</dd>
+<dt><strong>idle.full_reasons</strong></dt>
+<dd>
+<p>Pending reasons that say a QOS has no CPU to give. A job of the user
+pending for one makes its QOS count none free. A trailing * matches any
+ending. Other reasons, such as Dependency, do not.</p>
+</dd>
+<dt><strong>process.states</strong></dt>
+<dd>
+<p>Remote command that prints the live pids, then end. Default: "ps -o
+pid= -p {ids}; echo end"</p>
+</dd>
+<dt><strong>process.probe</strong></dt>
+<dd>
+<p>Remote command that prints up while a pid lives. Default: "ps -p {id}
+-o pid= &gt;/dev/null &amp;&amp; echo up"</p>
+</dd>
+<dt><strong>cells.command</strong></dt>
+<dd>
+<p>Command that lists the running cells of the cells hosts. Default:
+["cells-tool", "list", "running"]</p>
+</dd>
+<dt><strong>cells.timeout</strong></dt>
+<dd>
+<p>Seconds the cells command may take. Default: 20</p>
+</dd>
+<dt><strong>cells.host_field</strong></dt>
+<dd>
+<p>Field of a cell record that holds its host. Default: 3</p>
+</dd>
+<dt><strong>cells.pid_field</strong></dt>
+<dd>
+<p>Field of a cell record that holds its pid. Default: 5</p>
+</dd>
+<dt><strong>schlenk.command</strong></dt>
+<dd>
+<p>Command of the ledger tool, run in the session's working directory.
+An empty list turns the ledger check off. Default: ["schlenk"]</p>
+</dd>
+<dt><strong>schlenk.timeout</strong></dt>
+<dd>
+<p>Seconds each call of the ledger tool may take. A slower call skips
+the check. Default: 10</p>
+</dd>
+<dt><strong>schlenk.name_field</strong></dt>
+<dd>
+<p>Field of a row record that holds its name. Default: 2</p>
+</dd>
+<dt><strong>schlenk.state_field</strong></dt>
+<dd>
+<p>Field of a row record that holds its state. Default: 3</p>
+</dd>
+<dt><strong>schlenk.job_field</strong></dt>
+<dd>
+<p>Field of a row record that holds its job, HOST:ID. Default: 7</p>
+</dd>
+<dt><strong>submit.commands</strong></dt>
+<dd>
+<p>Programs, with the words after them, that submit a job. Default:
+["sbatch", "slurmctl submit"]</p>
+</dd>
+<dt><strong>submit.runner</strong></dt>
+<dd>
+<p>Program and words that run a row of the ledger. A job submit must run
+them. Default: "schlenk run"</p>
+</dd>
+<dt><strong>submit.help</strong></dt>
+<dd>
+<p>Options with which a submit only prints its help. Default: ["-h",
+"--help", "--usage", "--version", "-V"]</p>
+</dd>
+<dt><strong>schlenk.names</strong></dt>
+<dd>
+<p>Row names given per block. The block also gives the count of all
+rows. Default: 3</p>
+</dd>
+<dt><strong>closing.running</strong></dt>
+<dd>
+<p>Word that starts the closing line naming the live jobs. Default:
+"Running:"</p>
+</dd>
+<dt><strong>closing.waiting</strong></dt>
+<dd>
+<p>Words that start the closing line naming the owner's decision.
+Default: "Waiting on owner:"</p>
+</dd>
+<dt><strong>closing.owner</strong></dt>
+<dd>
+<p>Decisions that are the owner's alone.</p>
+</dd>
+<dt><strong>closing.marks</strong></dt>
+<dd>
+<p>Characters stripped from the start of a line before it is read.
+Default: "*_`&gt;- "</p>
+</dd>
+<dt><strong>closing.step</strong></dt>
+<dd>
+<p>Pattern of the step a job serves. Group 1 is its number. Default:
+"\\(step (\\d+)"</p>
+</dd>
+<dt><strong>closing.steps</strong></dt>
+<dd>
+<p>Pattern of the steps a listed session's work serves. Group 1 holds
+their numbers. Default: "\\(steps? (\\d+(?:\\s*(?:,|and)\\s*\\d+)*)"</p>
+</dd>
+<dt><strong>closing.job</strong></dt>
+<dd>
+<p>Pattern of a job. The host spellings fill in. Groups are host, pid
+mark and id. Default: "\\b({hosts})[:-](pid)?(\\d+(?:_\\d+)?)"</p>
+</dd>
+<dt><strong>closing.pid</strong></dt>
+<dd>
+<p>Pattern of a local process. Group 1 is its pid. Default: "\\bpid[
+:]?(\\d+)"</p>
+</dd>
+<dt><strong>closing.unit</strong></dt>
+<dd>
+<p>Pattern of a systemd unit. Group 1 is its name.</p>
+</dd>
+<dt><strong>messages.&lt;name&gt;</strong></dt>
+<dd>
+<p>The text of each block reason. Names in braces fill in.</p>
+</dd>
+</dl>
+<h2 id="environment">ENVIRONMENT</h2>
+<dl>
+<dt><strong>RESEARCH_HOOKS_CONFIG_DIR</strong></dt>
+<dd>
+<p>Overrides the folder of the settings files. Unset, it is
+XDG_CONFIG_HOME/research-hooks, else ~/.config/research-hooks.</p>
+</dd>
+<dt><strong>RESEARCH_HOOKS_STATE_DIR</strong></dt>
+<dd>
+<p>Overrides the state folder of the chains of blocks and their log.
+Unset, it is XDG_STATE_HOME/research-hooks, else
+~/.local/state/research-hooks.</p>
+</dd>
+<dt><strong>RESEARCH_HOOKS_CACHE_DIR</strong></dt>
+<dd>
+<p>Overrides the cache folder of the transcript read marks. Unset, it is
+XDG_CACHE_HOME/research-hooks, else ~/.cache/research-hooks.</p>
+</dd>
+<dt><strong>RESEARCH_HOOKS_DATA_DIR</strong></dt>
+<dd>
+<p>Overrides the data folder. No hook writes there today. Unset, it is
+XDG_DATA_HOME/research-hooks, else ~/.local/share/research-hooks.</p>
+</dd>
+</dl>
+<h2 id="files">FILES</h2>
+<dl>
+<dt><em>hooks.toml</em></dt>
+<dd>
+<p>In the config folder. The settings over the defaults.</p>
+</dd>
+<dt><em>hooks.d/*.toml</em></dt>
+<dd>
+<p>In the config folder. Drop-ins read after hooks.toml in lexical
+order.</p>
+</dd>
+<dt><em>research_no_idle.state.json</em></dt>
+<dd>
+<p>In the state folder. The chains of blocks of each session.</p>
+</dd>
+<dt><em>research_no_idle.log</em></dt>
+<dd>
+<p>In the state folder. Each stop let through after a chain of
+blocks.</p>
+</dd>
+<dt><em>.research_no_idle.state.json.lock</em></dt>
+<dd>
+<p>In the state folder. The lock of the state file.</p>
+</dd>
+<dt><em>.RUNS.md.lock</em></dt>
+<dd>
+<p>Beside each runs file, named after it. The lock reconcile_runs.py
+holds while reconcile apply runs on the file.</p>
+</dd>
+<dt><em>research_no_idle/</em></dt>
+<dd>
+<p>In the cache folder. Where each transcript was last read.</p>
+</dd>
+</dl>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>0 on success. 2 on a usage error or a settings file with a bad key or
+value. A hook exits 1 on a bad settings file and blocks nothing.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><strong>reconcile</strong>(1), <strong>duwatch</strong>(1),
+<strong>tierctl</strong>(1), <strong>schlenk</strong>(1)</p>
+</main>
+<footer><span>research-hooks
+0.2.0</span><span></span><span>RESEARCH-HOOKS(1)</span></footer>
+</body>
+</html>

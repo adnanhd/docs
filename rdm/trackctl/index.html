@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>trackctl(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>TRACKCTL(1)</h1><span>User Commands</span><span>TRACKCTL(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>trackctl - send OpenLineage run events to a tracker, MLflow or
+wandb</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<div class="line-block"><strong>trackctl</strong> [<em>OPTION</em>...]
+<strong>push</strong> [<em>EVENTS</em>...]<br />
+<strong>trackctl</strong> <strong>list runs</strong>
+[<em>EXPERIMENT</em>...]<br />
+<strong>trackctl</strong> <strong>list config</strong></div>
+<h2 id="description">DESCRIPTION</h2>
+<p>trackctl reads OpenLineage run events, one JSON object a line, as
+<strong>schlenk list events</strong> prints them, and makes each run on
+the tracker what its events say. The <strong>tracker</strong> setting
+names the tracker: an MLflow tracking server, spoken to over its REST
+API, or wandb, through the wandb client.</p>
+<p>push reads the events from the files <em>EVENTS</em> in their order,
+<strong>-</strong> for stdin, and from stdin when no file is given.</p>
+<p>The events of one run share a key: the value of the run facet field
+FACET.FIELD the <strong>key</strong> setting names, else the run id. A
+run is found again by its key, so sending the same events again changes
+nothing.</p>
+<p>list runs prints the runs push made, those with a key, of the
+experiments named, else of every experiment.</p>
+<h2 id="runs">RUNS</h2>
+<p>push sends, for the events of a key, in the order they come:</p>
+<ul>
+<li>the experiment, the job namespace: an MLflow experiment, created
+when missing, or the group of a wandb run;</li>
+<li>the run, created at the START event's time with the job name as its
+name. A start the tracker holds is never changed: a START event at
+another time is named on stderr;</li>
+<li>every scalar field of the run facets as FACET.FIELD, the run id as
+openlineage.runId, and the commit and repository of a sourceCodeLocation
+job facet. MLflow takes them as tags, the last two as
+mlflow.source.git.commit and mlflow.source.git.repoURL; wandb as config
+fields, the last two as sourceCodeLocation.version and
+sourceCodeLocation.repoUrl;</li>
+<li>each input dataset with its datasetVersion, under the name the
+dataset facet field of the <strong>param</strong> setting gives, else
+NAMESPACE:NAME: a param and a dataset input in MLflow, a config field in
+wandb;</li>
+<li>the files of the run, see FILES;</li>
+<li>the numbers of the last record of the <strong>usage</strong> file as
+USAGE.COLUMN: metrics at the run's end in MLflow, summary fields in
+wandb;</li>
+<li>the end: the status FINISHED, FAILED or KILLED at the time of a
+COMPLETE, FAIL or ABORT event.</li>
+</ul>
+<p>A name MLflow refuses in a tag, param or metric has each character it
+refuses as _; a value longer than the server takes is cut to the
+<strong>limit.</strong>* settings.</p>
+<p>wandb sets the state and the times of a run itself. push keeps the
+status, start and end the events give in the config fields
+trackctl.status, trackctl.start and trackctl.end, and list runs prints
+those. The wandb run id is the key when the key holds only letters,
+digits, - and _, else the version 5 UUID of the key.</p>
+<h2 id="files">FILES</h2>
+<p>An output dataset of an event is a path on a host: its namespace
+names the host, its name the path.</p>
+<ul>
+<li>A file below an output folder is sent when a pattern of the
+<strong>files</strong> setting names it. A pattern is a path below the
+folder; *, ? and [] match within one name and never across a folder, so
+checkpoints/*.pt names the .pt files of the folder checkpoints.</li>
+<li>An output dataset that is a file is sent as it is. A job names its
+weights by listing the file among its outputs.</li>
+</ul>
+<p>With <strong>files</strong> empty no file is sent and no host is
+read.</p>
+<p>On the tracker a file has its path below the output folder as its
+name; an output file below no output folder has its own name. Of two
+files with one name the first is sent and the other is named on stderr.
+A link is sent as the file it points to. In MLflow the files are the
+artifacts of the run. In wandb they are one artifact, named by the run
+id, of the type the <strong>wandb.type</strong> setting gives.</p>
+<p>A file is read here when its host is the <strong>host</strong>
+setting, else over ssh, with one listing and one tar stream a host.</p>
+<h2 id="credentials">CREDENTIALS</h2>
+<p>trackctl reads, asks for and keeps no secret. It sends none to the
+MLflow server. The wandb client finds its own: the WANDB_API_KEY
+variable, or the login <strong>wandb login</strong> wrote. On a terminal
+the wandb client asks for a missing key; under trackctl it does not ask,
+and a missing login is an error.</p>
+<p>The wandb tracker needs the wandb package where trackctl is
+installed.</p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>push: print each file it would send, with its size, reach no tracker
+and write no file</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt>
+<dd>
+<p>print the help</p>
+</dd>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>print the version and the commit of the checkout trackctl runs
+from</p>
+</dd>
+</dl>
+<h2 id="output">OUTPUT</h2>
+<p>One record a line, its fields separated by tabs, with \\ \t \n \r
+escaped and \xNN for each other control character.</p>
+<p>push and list runs print one record a run: the key, the run id, the
+experiment, the status, the start and the end as YYYY-MM-DD HH:MM in the
+<strong>zone</strong> setting's zone (- for none), and the run name.</p>
+<p>push -n prints one record for each file it would send: the key of the
+run, the tracker, the file as PATH on this host, else HOST:PATH, and its
+size in bytes. A run with no file prints one record with - for the file
+and the size.</p>
+<p>list config prints each setting, its value and its origin: default,
+or the file it comes from.</p>
+<h2 id="settings">SETTINGS</h2>
+<p>TOML files, each later one winning key by key: the shipped files in
+defaults/ of the settings folder, then the settings folder's own *.toml
+files. A key trackctl does not know, or a value of another type, is an
+error that names the file and the closest key.</p>
+<dl>
+<dt><strong>tracker</strong></dt>
+<dd>
+<p>the tracker push sends to and list runs reads: mlflow, the default,
+or wandb</p>
+</dd>
+<dt><strong>url</strong></dt>
+<dd>
+<p>the MLflow tracking server, such as url = "http://127.0.0.1:5000";
+unset, the mlflow tracker refuses</p>
+</dd>
+<dt><strong>wandb.project</strong></dt>
+<dd>
+<p>the wandb project the runs go to; unset, the wandb tracker
+refuses</p>
+</dd>
+<dt><strong>wandb.entity</strong></dt>
+<dd>
+<p>the wandb user or team that holds the project; unset, the one the
+wandb client takes by default</p>
+</dd>
+<dt><strong>wandb.type</strong></dt>
+<dd>
+<p>the type of the wandb artifact that holds the files of a run, output
+in the shipped settings; unset, the wandb tracker refuses</p>
+</dd>
+<dt><strong>host</strong></dt>
+<dd>
+<p>the name of this host as output datasets name hosts; the host name
+without its domain by default</p>
+</dd>
+<dt><strong>zone</strong></dt>
+<dd>
+<p>the time zone of the times records print, such as zone =
+"Europe/Berlin"; unset, the local zone</p>
+</dd>
+<dt><strong>key</strong></dt>
+<dd>
+<p>the run facet field FACET.FIELD whose value is a run's key, such as
+schlenk.row_id in the shipped settings; unset or missing, the run id</p>
+</dd>
+<dt><strong>param</strong></dt>
+<dd>
+<p>the dataset facet field FACET.FIELD that names a dataset's param;
+unset or missing, NAMESPACE:NAME</p>
+</dd>
+<dt><strong>files</strong></dt>
+<dd>
+<p>the patterns of the files of an output folder that are sent, an
+array, such as files = ["stdout", "checkpoints/*.pt"]; empty by default,
+no file is sent</p>
+</dd>
+<dt><strong>usage</strong></dt>
+<dd>
+<p>the name of the sent file whose last record, after a header line
+starting with #, gives the metrics; its first field, the record's id, is
+left out</p>
+</dd>
+<dt><strong>ssh.</strong><em>HOST</em></dt>
+<dd>
+<p>the name ssh reaches HOST by; unset or empty, HOST</p>
+</dd>
+<dt><strong>timeout</strong></dt>
+<dd>
+<p>the seconds a request may take, 300</p>
+</dd>
+<dt><strong>batch.metrics</strong>, <strong>batch.params</strong>,
+<strong>batch.tags</strong>, <strong>batch.entities</strong></dt>
+<dd>
+<p>the most of each, and of all, in one log-batch request of MLflow:
+1000, 100, 100 and 1000</p>
+</dd>
+<dt><strong>limit.key</strong>, <strong>limit.param</strong>,
+<strong>limit.tag</strong>, <strong>limit.name</strong>,
+<strong>limit.dataset</strong>, <strong>limit.digest</strong>,
+<strong>limit.input_key</strong>, <strong>limit.input_tag</strong></dt>
+<dd>
+<p>the longest name, param value, tag value, run name, dataset name,
+digest, input tag name and input tag value MLflow takes: 250, 6000,
+8000, 250, 500, 36, 255 and 500</p>
+</dd>
+</dl>
+<h2 id="environment">ENVIRONMENT</h2>
+<dl>
+<dt><strong>TRACKCTL_CONFIG_DIR</strong></dt>
+<dd>
+<p>the settings folder, else $XDG_CONFIG_HOME/trackctl, else
+~/.config/trackctl</p>
+</dd>
+</dl>
+<h2 id="exit-status">EXIT STATUS</h2>
+<p>0 when everything was sent; 1 when part was not: an events file that
+cannot be read, a line that is no run event, a run the tracker refused,
+a start the tracker holds otherwise, a host whose files were not read,
+or two files with one name, each named on stderr while the other runs
+are still sent; 2 for a usage error, a bad setting, or a tracker that
+does not answer.</p>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>schlenk list events 3f9c2a7d1e04 | trackctl push -n
+schlenk list events --state done &#39;I2.*&#39; | trackctl push
+trackctl push first.jsonl second.jsonl
+tierctl list items | cut -f6,11 | schlenk list events --digests - | trackctl push
+trackctl list runs uni__lab__alice/sandbox-alpha | awk -F&#39;\t&#39; &#39;$4 == &quot;FAILED&quot;&#39;</code></pre>
+<h2 id="see-also">SEE ALSO</h2>
+<p>schlenk(1)</p>
+</main>
+<footer><span></span><span></span><span>TRACKCTL(1)</span></footer>
+</body>
+</html>

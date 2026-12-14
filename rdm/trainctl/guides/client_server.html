@@ -1,0 +1,1167 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Hub cache and layered storage" href="hub_cache.html"><link rel="prev" title="Component Catalog (what you can put in a torchfile)" href="component_catalog.html">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Client-Server Architecture - trainctl 0.46.1</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">trainctl 0.46.1</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">trainctl 0.46.1</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torchfile_syntax.html">Torchfile Syntax Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Core Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="config_system.html">Config System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slot_wiring.html">Slot-Based Wiring</a></li>
+<li class="toctree-l1"><a class="reference internal" href="registries.html">Registries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="verification.html">Verification System</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Advanced Usage</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="inheritance.html">Config Inheritance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom_plugins.html">Custom Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html">Telemetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#built-in-sinks">Built-in sinks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#gpu-memory-and-per-op-timings">GPU memory and per-op timings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#choosing-a-sink">Choosing a sink</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#multiple-sinks-in-one-run">Multiple sinks in one run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#writing-a-custom-sink">Writing a custom sink</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#event-taxonomy">Event taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html#reproducibility-record">Reproducibility record</a></li>
+<li class="toctree-l1"><a class="reference internal" href="launcher.html">Launcher</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Deployment: Docker, Apptainer, SLURM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli_reference.html">CLI Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="remote_submission.html">Submitting to a Remote Server (no source access needed)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="component_catalog.html">Component Catalog (what you can put in a torchfile)</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Client-Server Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hub_cache.html">Hub cache and layered storage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hub_uri.html">hub:// URIs: named layers and remote parents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="front_ends.html">Terminal and Web Front Ends</a></li>
+<li class="toctree-l1"><a class="reference internal" href="extensions.html">Extensions: optimizers, losses, schedulers, hooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chain_caching.html">Chain Caching</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fabric.html">Fabric Executor</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/trainctl.html">trainctl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/config.html">trainctl.config</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/registries.html">trainctl.registries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/server.html">trainctl.engine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/client.html">trainctl.client (optional)</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/guides/client_server.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="client-server-architecture">
+<h1>Client-Server Architecture<a class="headerlink" href="#client-server-architecture" title="Link to this heading">¶</a></h1>
+<div class="tip admonition">
+<p class="admonition-title">New here / just want to submit a run?</p>
+<p>Start with <a class="reference internal" href="remote_submission.html"><span class="doc">Submitting to a Remote Server (no source access needed)</span></a>. It walks through authoring a torchfile,
+submitting it to a server that is already up, monitoring progress, and
+fetching results, without any of the protocol detail below. <strong>This page is
+the protocol and API reference</strong> that <a class="reference internal" href="remote_submission.html"><span class="doc">Submitting to a Remote Server (no source access needed)</span></a> points to for
+depth.</p>
+</div>
+<p>trainctl supports a client-server split: experiments are authored and
+submitted from a client machine and executed on a GPU server. Communication
+happens over plain TCP using an RPC framework (<cite>eventforge</cite>).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The client machine needs the base install (PyTorch included – resolving a
+Torchfile imports the package). The GPU machine that runs the daemon needs
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;trainctl[server]&quot;</span></code>. For a single workstation, local
+execution with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code> needs neither and is usually
+enough.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The installed <code class="docutils literal notranslate"><span class="pre">trainctl</span></code> console command is the <strong>local</strong> runner
+(<code class="docutils literal notranslate"><span class="pre">trainctl.cli</span></code>). It does <strong>not</strong> submit to a remote server. The only
+two ways to reach a running server are:</p>
+<ul class="simple">
+<li><p>the <code class="docutils literal notranslate"><span class="pre">torchestrator-client</span></code> command of the <code class="docutils literal notranslate"><span class="pre">torchestrator-public-client</span></code>
+package: <code class="docutils literal notranslate"><span class="pre">torchestrator-client</span> <span class="pre">--server</span> <span class="pre">HOST</span> <span class="pre">--port</span> <span class="pre">9090</span> <span class="pre">...</span></code></p></li>
+<li><p>the Python API: <code class="docutils literal notranslate"><span class="pre">trainctl.client.TrainctlClient</span></code> (below).</p></li>
+</ul>
+</div>
+<pre  class="mermaid">
+        sequenceDiagram
+    participant U as User/CLI
+    participant C as Client
+    participant S as Server
+    participant E as Engine
+
+    U-&gt;&gt;C: submit(&quot;experiment.torchfile&quot;)
+    C-&gt;&gt;C: resolve_torchfile() locally
+    C-&gt;&gt;S: RPC: submit_experiment(config)
+    S--&gt;&gt;C: experiment_id
+
+    S-&gt;&gt;E: build_experiment + run_experiment
+    loop Each Epoch
+        E-&gt;&gt;E: train + eval
+        E-&gt;&gt;S: on_epoch_end(EpochResult)
+    end
+    E--&gt;&gt;S: ExperimentResult
+
+    U-&gt;&gt;C: wait(exp_id)
+    C-&gt;&gt;S: RPC: get_status / get_results
+    S--&gt;&gt;C: results
+    C--&gt;&gt;U: result
+    </pre><section id="running-the-server">
+<h2>Running the Server<a class="headerlink" href="#running-the-server" title="Link to this heading">¶</a></h2>
+<p>This section is for the admin who operates the daemon. If you are a submitter,
+skip to <a class="reference internal" href="#client-api-reference">Client API Reference</a>.</p>
+<p>Start the server on the GPU machine:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>trainctl.server.app<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>--verbose
+</pre></div>
+</div>
+<p>Command-line options (from <code class="docutils literal notranslate"><span class="pre">trainctl/server/app.py</span></code>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--host</span></code>: interface to bind to. Default <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> (loopback only);
+pass <code class="docutils literal notranslate"><span class="pre">0.0.0.0</span></code> to listen on every interface.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--port</span></code>: TCP port. Default <code class="docutils literal notranslate"><span class="pre">9090</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--workers</span></code>: max concurrent experiments. Default <code class="docutils literal notranslate"><span class="pre">2</span></code> (a semaphore caps
+in-flight runs; the rest sit <code class="docutils literal notranslate"><span class="pre">pending</span></code> in the work queue).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--verbose</span></code> / <code class="docutils literal notranslate"><span class="pre">-v</span></code>: enable debug logging.</p></li>
+</ul>
+<p><strong>Recommended posture: bind loopback, reach it over a tunnel.</strong> Because the
+transport has no authentication (see <a class="reference internal" href="#security-model">Security Model</a>), the safest default is
+to bind <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> so only clients on the same host (including SSH-tunneled
+ones) can connect:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># On the server: only local/tunneled clients can reach this.</span>
+python<span class="w"> </span>-m<span class="w"> </span>trainctl.server.app<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span>
+</pre></div>
+</div>
+<p>Experiments run through the same engine as the local runner, so results are
+identical to what <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code> produces on that machine.</p>
+</section>
+<section id="security-model">
+<h2>Security Model<a class="headerlink" href="#security-model" title="Link to this heading">¶</a></h2>
+<p>The RPC channel is <strong>plain TCP</strong> (<cite>eventforge</cite>’s <code class="docutils literal notranslate"><span class="pre">TCPServerTransport</span></code> -&gt;
+<code class="docutils literal notranslate"><span class="pre">MessageQueue</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">RPCServer</span></code> on the server, mirrored by
+<code class="docutils literal notranslate"><span class="pre">TCPClientTransport</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">MessageQueue</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">RPCClient</span></code> on the client).
+There is <strong>no authentication and no TLS</strong>: anyone who can open a socket to the
+port can submit, cancel, and read every experiment.</p>
+<p>Do not expose the port on an untrusted network. The recommended pattern is an
+<strong>SSH tunnel</strong> to a loopback-bound server, then talk to <code class="docutils literal notranslate"><span class="pre">localhost</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Forward local :9090 to the server's loopback :9090, in the background.</span>
+ssh<span class="w"> </span>-f<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">9090</span>:127.0.0.1:9090<span class="w"> </span>SERVER
+
+<span class="c1"># Now the client talks to localhost; SSH carries and authenticates the traffic.</span>
+torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>ping
+</pre></div>
+</div>
+<section id="what-a-submission-may-ask-for">
+<h3>What a submission may ask for<a class="headerlink" href="#what-a-submission-may-ask-for" title="Link to this heading">¶</a></h3>
+<p>Every config the server runs arrived over the network, so it is screened at
+submit time by <code class="docutils literal notranslate"><span class="pre">trainctl/server/policy.py</span></code>. The check lives on the server
+because a client-side check is only a courtesy; a client can be hand-rolled. A
+rejected submission fails immediately with a reason, before anything is queued.</p>
+<p>Refused:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> (<code class="docutils literal notranslate"><span class="pre">register_directives</span></code>), which imports a module or file into the
+server process. When a submitter needs a new component, the operator installs
+and registers it. Code is never shipped in.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">run</span></code>, which is shell.</p></li>
+<li><p>Any source URI whose transport reaches off the machine (<code class="docutils literal notranslate"><span class="pre">ckpt+ssh://</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ckpt+https://</span></code>, <code class="docutils literal notranslate"><span class="pre">data+git+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">data+hface://</span></code>, <code class="docutils literal notranslate"><span class="pre">data+gdrive://</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hub+ssh://</span></code>). The server would fetch and load bytes the submitter names,
+which is how a config becomes code execution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source_path</span></code> and <code class="docutils literal notranslate"><span class="pre">from_chain</span></code>, which are stripped so a submission cannot
+drive a hub-layer restore (an unpickle) on the server.</p></li>
+</ul>
+<p>Allowed, and the whole point of computing remotely: the operator’s own
+<code class="docutils literal notranslate"><span class="pre">data://</span></code> and <code class="docutils literal notranslate"><span class="pre">ckpt://</span></code> namespaces, which resolve inside the roots this
+server’s settings bind. The submitter names them; the operator controls what they
+contain. That is how a private test set is used without leaving the box.</p>
+<p>The registered roster is still a trust boundary. A submitted config may
+instantiate any <code class="docutils literal notranslate"><span class="pre">type:</span></code> this server has registered, with submitter-chosen
+arguments, so only register components you are willing to expose.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">TRAINCTL_SERVER_TRUST_SUBMISSIONS=true</span></code> to disable the screen. Do that
+only on a server whose every client is trusted, since it re-enables submitter
+code.</p>
+</section>
+</section>
+<section id="rpc-methods">
+<h2>RPC Methods<a class="headerlink" href="#rpc-methods" title="Link to this heading">¶</a></h2>
+<p>The server exposes exactly these methods. The client’s high-level helpers
+(<a class="reference internal" href="#client-api-reference">Client API Reference</a>) and CLI are thin wrappers over them.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 24.0%" />
+<col style="width: 18.0%" />
+<col style="width: 34.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Args</p></th>
+<th class="head"><p>Returns</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">submit_experiment</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">config:</span> <span class="pre">dict</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>Enqueue a resolved config; returns an 8-character experiment id.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_status</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
+<td><p>Status, epoch progress, timestamps, error (shape below).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_results</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
+<td><p>Full results; only valid once the run has completed or failed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if a <code class="docutils literal notranslate"><span class="pre">pending</span></code>/<code class="docutils literal notranslate"><span class="pre">running</span></code> experiment was cancelled.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list_experiments</span></code></p></td>
+<td><p><em>(none)</em></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list[dict]</span></code></p></td>
+<td><p>One summary row per known experiment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list_gpus</span></code></p></td>
+<td><p><em>(none)</em></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list[dict]</span></code></p></td>
+<td><p>Server GPUs: <code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">total_memory_gb</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_capability</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">load</span></code></p></td>
+<td><p><em>(none)</em></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
+<td><p>Scheduling load: <code class="docutils literal notranslate"><span class="pre">{active,</span> <span class="pre">queued,</span> <span class="pre">capacity}</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ping</span></code></p></td>
+<td><p><em>(none)</em></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>Health check; returns <code class="docutils literal notranslate"><span class="pre">&quot;pong&quot;</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>There is no RPC to list the server’s registered component types.</strong> A client
+cannot query which models, losses, datasets, or metrics the server knows how
+to build. That is why the <a class="reference internal" href="component_catalog.html"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a> page exists: it documents
+the built-in roster you can rely on without server-side inspection. See
+<a class="reference internal" href="#submission-semantics">Submission Semantics</a> for what this means when you submit.</p>
+</div>
+</section>
+<section id="client-api-reference">
+<h2>Client API Reference<a class="headerlink" href="#client-api-reference" title="Link to this heading">¶</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">trainctl.client</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrainctlClient</span>
+</pre></div>
+</div>
+<section id="constructor">
+<h3>Constructor<a class="headerlink" href="#constructor" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">TrainctlClient</span><span class="p">(</span>
+    <span class="n">host</span><span class="o">=</span><span class="s2">"localhost"</span><span class="p">,</span>       <span class="c1"># server hostname (or "localhost" behind a tunnel)</span>
+    <span class="n">port</span><span class="o">=</span><span class="mi">9090</span><span class="p">,</span>              <span class="c1"># server TCP port</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>           <span class="c1"># per-RPC timeout in seconds</span>
+    <span class="n">service_name</span><span class="o">=</span><span class="s2">"trainctl"</span><span class="p">,</span>  <span class="c1"># must match the server's service_name</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">connect()</span></code> opens the TCP transport and returns <code class="docutils literal notranslate"><span class="pre">self</span></code>; <code class="docutils literal notranslate"><span class="pre">close()</span></code> tears it
+down. Every RPC helper raises <code class="docutils literal notranslate"><span class="pre">ConnectionError</span></code> if called before <code class="docutils literal notranslate"><span class="pre">connect()</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">client</span> <span class="o">=</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"gpu-server"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">9090</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
+<span class="n">client</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+<span class="c1"># ... use client ...</span>
+<span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Context-manager form connects on <code class="docutils literal notranslate"><span class="pre">__enter__</span></code> and closes on <code class="docutils literal notranslate"><span class="pre">__exit__</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="mi">9090</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+    <span class="n">exp_id</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="s2">"./exp.torchfile"</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">exp_id</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="high-level-helpers">
+<h3>High-level helpers<a class="headerlink" href="#high-level-helpers" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Behaviour</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">submit(torchfile)</span></code></p></td>
+<td><p>Accepts a path (<code class="docutils literal notranslate"><span class="pre">str</span></code>/<code class="docutils literal notranslate"><span class="pre">Path</span></code>) or an already-resolved config <code class="docutils literal notranslate"><span class="pre">dict</span></code>.
+Paths are flattened client-side via <code class="docutils literal notranslate"><span class="pre">resolve_torchfile()</span></code>, then shipped
+to <code class="docutils literal notranslate"><span class="pre">submit_experiment</span></code>. Returns the experiment id.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">wait(exp_id,</span> <span class="pre">poll_interval=2.0,</span> <span class="pre">callback=None)</span></code></p></td>
+<td><p>Polls <code class="docutils literal notranslate"><span class="pre">get_status</span></code> every <code class="docutils literal notranslate"><span class="pre">poll_interval</span></code> seconds until a terminal
+state, calling <code class="docutils literal notranslate"><span class="pre">callback(status)</span></code> each poll. Returns the full results
+dict on <code class="docutils literal notranslate"><span class="pre">completed</span></code>; raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> on <code class="docutils literal notranslate"><span class="pre">failed</span></code> or
+<code class="docutils literal notranslate"><span class="pre">cancelled</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status(exp_id)</span></code></p></td>
+<td><p>Alias for the <code class="docutils literal notranslate"><span class="pre">get_status</span></code> RPC.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results(exp_id)</span></code></p></td>
+<td><p>Alias for the <code class="docutils literal notranslate"><span class="pre">get_results</span></code> RPC.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cancel(exp_id)</span></code></p></td>
+<td><p>Alias for the <code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code> RPC.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">status</span></code> / <code class="docutils literal notranslate"><span class="pre">results</span></code> / <code class="docutils literal notranslate"><span class="pre">cancel</span></code> names are rewritten to their RPC
+counterparts through an internal alias table.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="mi">9090</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+    <span class="n">exp_id</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="s2">"./exp.torchfile"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_status</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span><span class="si">}</span><span class="s2"> - epoch </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'current_epoch'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'total_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">exp_id</span><span class="p">,</span> <span class="n">poll_interval</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">callback</span><span class="o">=</span><span class="n">on_status</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"status"</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="the-getattr-rpc-proxy">
+<h3>The <code class="docutils literal notranslate"><span class="pre">__getattr__</span></code> RPC proxy<a class="headerlink" href="#the-getattr-rpc-proxy" title="Link to this heading">¶</a></h3>
+<p>Any attribute the client does not define itself is proxied straight to the
+underlying <code class="docutils literal notranslate"><span class="pre">RPCClient</span></code>. That is how <code class="docutils literal notranslate"><span class="pre">ping</span></code>, <code class="docutils literal notranslate"><span class="pre">list_gpus</span></code>,
+<code class="docutils literal notranslate"><span class="pre">list_experiments</span></code>, and <code class="docutils literal notranslate"><span class="pre">load</span></code> are callable without a hand-written wrapper
+for each: the call name is forwarded verbatim (through the alias table for the
+renamed few):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="mi">9090</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">ping</span><span class="p">())</span>              <span class="c1"># -&gt; "pong"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">list_gpus</span><span class="p">())</span>         <span class="c1"># -&gt; [{...}, ...]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">list_experiments</span><span class="p">())</span>  <span class="c1"># -&gt; [{...}, ...]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">load</span><span class="p">())</span>              <span class="c1"># -&gt; {"active": ..., "queued": ..., "capacity": ...}</span>
+</pre></div>
+</div>
+<p>Because the proxy forwards names verbatim, only the methods in <a class="reference internal" href="#rpc-methods">RPC Methods</a>
+actually exist on the server; a typo becomes a server-side “unknown method”
+error rather than an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p>
+</section>
+<section id="client-cli">
+<h3>Client CLI<a class="headerlink" href="#client-cli" title="Link to this heading">¶</a></h3>
+<p>The same operations are available from the shell. <code class="docutils literal notranslate"><span class="pre">--server</span></code> and <code class="docutils literal notranslate"><span class="pre">--port</span></code>
+are <strong>global</strong> flags and must come <em>before</em> the subcommand:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>ping
+torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>run<span class="w"> </span>./exp.torchfile<span class="w"> </span>--wait
+torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>status<span class="w"> </span>&lt;id&gt;
+torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>results<span class="w"> </span>&lt;id&gt;<span class="w"> </span>--json
+</pre></div>
+</div>
+<p>Subcommands: <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">&lt;config&gt;</span> <span class="pre">[--wait]</span> <span class="pre">[--json]</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">&lt;id&gt;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ps</span> <span class="pre">[--json]</span></code>, <code class="docutils literal notranslate"><span class="pre">cancel</span> <span class="pre">&lt;id&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">results</span> <span class="pre">&lt;id&gt;</span> <span class="pre">[--json]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">validate</span> <span class="pre">&lt;config&gt;</span> <span class="pre">[--json]</span></code>, <code class="docutils literal notranslate"><span class="pre">gpus</span> <span class="pre">[--json]</span></code>, <code class="docutils literal notranslate"><span class="pre">load</span></code>, <code class="docutils literal notranslate"><span class="pre">ping</span></code>.</p>
+</section>
+</section>
+<section id="submission-semantics">
+<h2>Submission Semantics<a class="headerlink" href="#submission-semantics" title="Link to this heading">¶</a></h2>
+<p>Getting this right saves a lot of confusion, because <strong>only a config dict crosses
+the wire, never your local files</strong>.</p>
+<p><strong>FROM chains are flattened before sending.</strong> <code class="docutils literal notranslate"><span class="pre">submit()</span></code> resolves a torchfile
+client-side with <code class="docutils literal notranslate"><span class="pre">resolve_torchfile()</span></code>, collapsing any <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chain into one
+self-contained config dict. The server therefore does <strong>not</strong> need the parent
+torchfiles on disk. This known-good child, for example, inherits a ResNet
+architecture from a local parent:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># exp.torchfile
+FROM ./base_resnet.torchfile
+
+# MNIST is grayscale (1 channel), not RGB (3 channels)
+MODEL.data.layers.conv1.data.in_channels: 1
+
+DATA:
+  dataset: { type: MNIST, root: ./data, train: true, download: true }
+  batch_size: 64
+  num_workers: 0
+
+TRAIN:
+  epochs: 5
+  optimizer: { type: Adam, data: { lr: 0.001 } }
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">base_resnet.torchfile</span></code> stays on the client; the flattened result is what the
+server receives and builds.</p>
+<p><strong>Locally ``REGISTER``’d ``.py`` components do not travel.</strong> Only the resolved
+config dict is sent, so any custom class defined in a local <code class="docutils literal notranslate"><span class="pre">.py</span></code> file is <em>not</em>
+shipped. A submitter with no code on the server must build only from:</p>
+<ul class="simple">
+<li><p>the built-in roster documented in the <a class="reference internal" href="component_catalog.html"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a>, or</p></li>
+<li><p>components the <strong>server admin</strong> pre-registered server-side.</p></li>
+</ul>
+<p>An unknown <code class="docutils literal notranslate"><span class="pre">type:</span></code> is <strong>not</strong> caught at submit time. It fails later, at server
+<strong>build</strong> time, surfacing as status <code class="docutils literal notranslate"><span class="pre">failed</span></code> with an error naming the missing
+component. For the most portable submissions, prefer a single self-contained
+torchfile that names only registered components (no <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chain and no local
+<code class="docutils literal notranslate"><span class="pre">.py</span></code> classes).</p>
+<p><strong>The CLI ``run`` path validates before sending.</strong> <code class="docutils literal notranslate"><span class="pre">run</span></code> constructs
+<code class="docutils literal notranslate"><span class="pre">TorchfileConfig(**config)</span></code> and calls <code class="docutils literal notranslate"><span class="pre">wiring_errors()</span></code> locally, so schema
+and wiring errors are reported on the client <em>before</em> anything is transmitted.
+(This is why the client host also needs the package importable, PyTorch
+included.) The Python <code class="docutils literal notranslate"><span class="pre">submit()</span></code> helper does not
+re-validate; it resolves and ships, leaving build-time errors to the server.</p>
+</section>
+<section id="status-and-results-shapes">
+<h2>Status and Results Shapes<a class="headerlink" href="#status-and-results-shapes" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_status</span></code> (via <code class="docutils literal notranslate"><span class="pre">client.status</span></code>) returns:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"id"</span><span class="p">:</span> <span class="s2">"a1b2c3d4"</span><span class="p">,</span>
+    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"running"</span><span class="p">,</span>        <span class="c1"># pending | running | completed | failed | cancelled</span>
+    <span class="s2">"current_epoch"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s2">"total_epochs"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+    <span class="s2">"submitted_at"</span><span class="p">:</span> <span class="mf">1_700_000_000.0</span><span class="p">,</span>
+    <span class="s2">"started_at"</span><span class="p">:</span> <span class="mf">1_700_000_010.0</span><span class="p">,</span>
+    <span class="s2">"completed_at"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="s2">"error"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Terminal states are <code class="docutils literal notranslate"><span class="pre">completed</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, and <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>. <code class="docutils literal notranslate"><span class="pre">wait()</span></code>
+stops polling as soon as one of these is seen.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_results</span></code> (via <code class="docutils literal notranslate"><span class="pre">client.results</span></code>) is only valid once the run has
+completed or failed (a <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> run returns an error, not results):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"id"</span><span class="p">:</span> <span class="s2">"a1b2c3d4"</span><span class="p">,</span>
+    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span>
+    <span class="s2">"result"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"epochs"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"epoch"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"train_loss"</span><span class="p">:</span> <span class="mf">0.4523</span><span class="p">,</span>
+             <span class="s2">"metrics"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"accuracy"</span><span class="p">:</span> <span class="mf">0.8765</span><span class="p">},</span> <span class="s2">"duration"</span><span class="p">:</span> <span class="mf">12.3</span><span class="p">},</span>
+            <span class="c1"># ...</span>
+        <span class="p">],</span>
+        <span class="s2">"total_duration"</span><span class="p">:</span> <span class="mf">61.5</span><span class="p">,</span>
+        <span class="s2">"verifications"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"component"</span><span class="p">:</span> <span class="s2">"dataset"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">:</span> <span class="s2">"num_samples"</span><span class="p">,</span>
+             <span class="s2">"expected"</span><span class="p">:</span> <span class="mi">60000</span><span class="p">,</span> <span class="s2">"actual"</span><span class="p">:</span> <span class="mi">60000</span><span class="p">,</span>
+             <span class="s2">"passed"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"phase"</span><span class="p">:</span> <span class="s2">"build"</span><span class="p">},</span>
+            <span class="c1"># ...</span>
+        <span class="p">],</span>
+    <span class="p">},</span>
+    <span class="s2">"error"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="experiment-lifecycle">
+<h2>Experiment Lifecycle<a class="headerlink" href="#experiment-lifecycle" title="Link to this heading">¶</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pending --&gt; running --&gt; completed
+   |           |
+   |           `---&gt; failed
+   |
+   `---&gt; cancelled
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>pending</strong>: submitted, waiting in the work queue for a free worker slot.</p></li>
+<li><p><strong>running</strong>: a worker thread is executing the experiment.</p></li>
+<li><p><strong>completed</strong>: training finished (individual verifications may still report
+failures inside <code class="docutils literal notranslate"><span class="pre">result</span></code>).</p></li>
+<li><p><strong>failed</strong>: an error occurred while building or training; <code class="docutils literal notranslate"><span class="pre">error</span></code> is set.</p></li>
+<li><p><strong>cancelled</strong>: cancelled via <code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code> while pending or running.</p></li>
+</ul>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">¶</a></h2>
+<p>The content-addressed hub and checkpoints live on the <strong>server</strong>, under its
+checkpoint root (<code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code>, default <code class="docutils literal notranslate"><span class="pre">~/.trainctl/hub</span></code>; override via
+<code class="docutils literal notranslate"><span class="pre">TRAINCTL_CKPT_ROOT</span></code> or the settings TOML). Only
+metrics and verifications come back over RPC
+(in the results dict above); large artifacts (weights, checkpoints, cached
+datasets) stay server-side. Retrieve them from the server host directly (for
+example over <code class="docutils literal notranslate"><span class="pre">scp</span></code>/<code class="docutils literal notranslate"><span class="pre">rsync</span></code>) if you need the files themselves.</p>
+</section>
+<section id="see-also">
+<h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="remote_submission.html"><span class="doc">Submitting to a Remote Server (no source access needed)</span></a>: task-oriented walkthrough for submitters.</p></li>
+<li><p><a class="reference internal" href="component_catalog.html"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a>: the built-in roster you can submit against.</p></li>
+<li><p><a class="reference internal" href="cli_reference.html"><span class="doc">CLI Reference</span></a>: full command reference.</p></li>
+<li><p><a class="reference internal" href="torchfile_syntax.html"><span class="doc">Torchfile Syntax Reference</span></a>: the torchfile language, including <code class="docutils literal notranslate"><span class="pre">FROM</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="hub_cache.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Hub cache and layered storage</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="component_catalog.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Component Catalog (what you can put in a torchfile)</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2024, Adnan Harun Dogan
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Client-Server Architecture</a><ul>
+<li><a class="reference internal" href="#running-the-server">Running the Server</a></li>
+<li><a class="reference internal" href="#security-model">Security Model</a><ul>
+<li><a class="reference internal" href="#what-a-submission-may-ask-for">What a submission may ask for</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#rpc-methods">RPC Methods</a></li>
+<li><a class="reference internal" href="#client-api-reference">Client API Reference</a><ul>
+<li><a class="reference internal" href="#constructor">Constructor</a></li>
+<li><a class="reference internal" href="#high-level-helpers">High-level helpers</a></li>
+<li><a class="reference internal" href="#the-getattr-rpc-proxy">The <code class="docutils literal notranslate"><span class="pre">__getattr__</span></code> RPC proxy</a></li>
+<li><a class="reference internal" href="#client-cli">Client CLI</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#submission-semantics">Submission Semantics</a></li>
+<li><a class="reference internal" href="#status-and-results-shapes">Status and Results Shapes</a></li>
+<li><a class="reference internal" href="#experiment-lifecycle">Experiment Lifecycle</a></li>
+<li><a class="reference internal" href="#outputs">Outputs</a></li>
+<li><a class="reference internal" href="#see-also">See Also</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=3b3438ac"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    </body>
+</html>

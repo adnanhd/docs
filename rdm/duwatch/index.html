@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>duwatch(1)</title>
+<style>
+:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
+}
+html { background: var(--page); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
+header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
+footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
+header h1 { margin: 0; font: inherit; }
+h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+p { margin: .5rem 0; }
+dt { margin-top: .75rem; }
+dd { margin: 0 0 0 2rem; }
+dd p { margin: .125rem 0; }
+code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
+pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header><h1>duwatch(1)</h1><span>General Commands Manual</span><span>duwatch(1)</span></header>
+<main>
+<h2 id="name">NAME</h2>
+<p>duwatch - watches the disks of the hosts and the processes of the
+sessions</p>
+<h2 id="synopsis">SYNOPSIS</h2>
+<p><strong>duwatch</strong> [OPTION...] COMMAND ...</p>
+<h2 id="description">DESCRIPTION</h2>
+<p>watches the disks of the hosts and the processes of the sessions</p>
+<p>duwatch watches disks and processes and deletes nothing. It prints
+each condition over a limit as an alert record on stdout. A timer or a
+hook passes the alerts on.</p>
+<p><strong>list</strong> reads this machine: its session scratch
+folders, loose entries and watched processes. It also reads the last
+scan of each host and the places given on stdin. <strong>scan</strong>
+reads the disks of each host and walks its roots in budgeted steps.
+<strong>notify</strong> sends alerts to the desktop, and
+<strong>show</strong> prints lines for a session.
+<strong>export</strong> prints the last scan of a host for ncdu.</p>
+<p><strong>list sizes</strong> prints the record of each directory of a
+host's last scan. Given paths, it prints each directory at or below them
+once, sorted by path. A binary search of the scan finds them, so a
+subtree prints at once. A relative path is taken from the current
+folder; with <strong>--host</strong> it is an error. A trailing slash
+does not matter. stderr names a path with nothing at or below it, and
+the closest scanned path.</p>
+<p><strong>export</strong> prints a host's last scan in the JSON export
+format 1.2 of ncdu. <strong>ncdu -f</strong> <em>FILE</em> browses what
+it printed. It starts at <em>PATH</em>, else at the deepest folder over
+every scanned directory. A directory's asize and dsize are the bytes of
+the regular files directly in it. So the totals ncdu adds up are those
+of <strong>list sizes</strong>. A folder above the scanned roots has its
+name alone.</p>
+<h2 id="options">OPTIONS</h2>
+<dl>
+<dt><strong>-V</strong>, <strong>--version</strong></dt>
+<dd>
+<p>Print version</p>
+</dd>
+</dl>
+<h2 id="commands">COMMANDS</h2>
+<h3 id="duwatch-list">duwatch list</h3>
+<p><strong>duwatch list</strong> [--process=PID] [--host=HOST]
+[--human-readable] KIND... [PATH...]</p>
+<p>Print alerts, directory sizes or settings</p>
+<dl>
+<dt><strong>--process</strong> <em>&lt;PID&gt;</em></dt>
+<dd>
+<p>Only the io, memory and cpu alerts of the tree holding PID</p>
+</dd>
+<dt><strong>--host</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>The host of sizes; this machine without it</p>
+</dd>
+<dt><strong>--human-readable</strong></dt>
+<dd>
+<p>The bytes of sizes in IEC units in a pipe too</p>
+</dd>
+<dt>&lt;<em>KIND</em>&gt;</dt>
+<dd>
+<p>The kinds: alerts in any mix; the others alone</p>
+</dd>
+<dt>&lt;<em>PATH</em>&gt;</dt>
+<dd>
+<p>The folders of sizes; every scanned directory without it</p>
+</dd>
+</dl>
+<p><em>KIND</em> is one or more of:</p>
+<dl>
+<dt><strong>usage</strong></dt>
+<dd>
+<p>Every alert over its limit</p>
+</dd>
+<dt><strong>live</strong></dt>
+<dd>
+<p>Scratch folders of live sessions over their limit</p>
+</dd>
+<dt><strong>dead</strong></dt>
+<dd>
+<p>Scratch folders of ended sessions over their limit together</p>
+</dd>
+<dt><strong>places</strong></dt>
+<dd>
+<p>The alerts of the places read on stdin</p>
+</dd>
+<dt><strong>growth</strong></dt>
+<dd>
+<p>Directories and places that grew past the limit</p>
+</dd>
+<dt><strong>quota</strong></dt>
+<dd>
+<p>File systems and quotas near full</p>
+</dd>
+<dt><strong>hung</strong></dt>
+<dd>
+<p>Roots and network mounts that do not answer</p>
+</dd>
+<dt><strong>missing</strong></dt>
+<dd>
+<p>Roots and places that cannot be read</p>
+</dd>
+<dt><strong>loose</strong></dt>
+<dd>
+<p>Entries of the loose folders that are not allowed</p>
+</dd>
+<dt><strong>io</strong></dt>
+<dd>
+<p>Processes of a watched tree writing over the limits</p>
+</dd>
+<dt><strong>memory</strong></dt>
+<dd>
+<p>Watched trees over their memory limit</p>
+</dd>
+<dt><strong>cpu</strong></dt>
+<dd>
+<p>Watched trees over the cpu limit</p>
+</dd>
+<dt><strong>sizes</strong></dt>
+<dd>
+<p>Bytes, files and newest time of each scanned directory</p>
+</dd>
+<dt><strong>hosts</strong></dt>
+<dd>
+<p>The hosts of the places, this machine and the scanned hosts</p>
+</dd>
+<dt><strong>sessions</strong></dt>
+<dd>
+<p>The ids and names of the sessions and the ids show has served</p>
+</dd>
+<dt><strong>config</strong></dt>
+<dd>
+<p>Every setting and folder with its source</p>
+</dd>
+</dl>
+<h3 id="duwatch-export">duwatch export</h3>
+<p><strong>duwatch export</strong> --host=HOST [PATH]</p>
+<p>Print a host's last scan for ncdu -f</p>
+<dl>
+<dt><strong>--host</strong> <em>&lt;HOST&gt;</em></dt>
+<dd>
+<p>The host whose scan is printed</p>
+</dd>
+<dt>&lt;<em>PATH</em>&gt;</dt>
+<dd>
+<p>The top folder; the deepest folder over every scanned directory
+without it</p>
+</dd>
+</dl>
+<h3 id="duwatch-scan">duwatch scan</h3>
+<p><strong>duwatch scan</strong> [-n]</p>
+<p>Read disks and walk one step per host</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print where each step would start, write nothing</p>
+</dd>
+</dl>
+<h3 id="duwatch-notify">duwatch notify</h3>
+<p><strong>duwatch notify</strong> [-n]</p>
+<p>Send new alerts to the desktop</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would be sent, remember nothing</p>
+</dd>
+</dl>
+<h3 id="duwatch-show">duwatch show</h3>
+<p><strong>duwatch show</strong> [-n] [--cooldown=SECONDS] SESSION</p>
+<p>Print lines a session has not seen lately</p>
+<dl>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
+<dd>
+<p>Print what would be shown, remember nothing</p>
+</dd>
+<dt><strong>--cooldown</strong> <em>&lt;SECONDS&gt;</em></dt>
+<dd>
+<p>Seconds before a line is shown again; show_cooldown without it</p>
+</dd>
+<dt>&lt;<em>SESSION</em>&gt;</dt>
+<dd>
+<p>An agent or session id</p>
+</dd>
+</dl>
+<h2 id="records">RECORDS</h2>
+<p>stdout carries records only, one per line, the fields split by tabs.
+<strong>export</strong> alone prints JSON, which ncdu reads. A
+backslash, tab, newline and carriage return are written
+<strong>\\</strong>, <strong>\t</strong>, <strong>\n</strong> and
+<strong>\r</strong>. Other control bytes and bytes that are not UTF-8
+are written <strong>\xNN</strong>. No output means nothing was found.
+Messages go to stderr. On a terminal <strong>list</strong> aligns its
+records under a line of their field names. With align false it prints
+them as above there too. There <strong>list sizes</strong> prints its
+bytes in IEC units, as du -h does. 881567010501 bytes show as 822G. With
+human_readable false it prints bytes there too.
+<strong>--human-readable</strong> prints the units in a pipe as well,
+where sort -h orders them.</p>
+<dl>
+<dt><strong>alert</strong></dt>
+<dd>
+<p><em>id message</em>. The id joins the kind, the host and what the
+alert is about by colons. One condition keeps one id, so a notice is
+sent once. Process kinds are io, memory and cpu. Disk kinds are fs,
+hung, missing, growth, quota, busy, iowait and unreachable. Local kinds
+are live, dead and loose.</p>
+</dd>
+<dt><strong>place</strong></dt>
+<dd>
+<p><em>run host path</em>, read by <strong>list places</strong>.</p>
+</dd>
+<dt><strong>host</strong></dt>
+<dd>
+<p>Ten fields, read by <strong>scan</strong>. duwatch uses the first
+three: name, aliases joined by commas, and ssh destination. A dash
+stands for none.</p>
+</dd>
+<dt><strong>size</strong></dt>
+<dd>
+<p><em>path bytes files newest</em>, printed by <strong>list
+sizes</strong>.</p>
+</dd>
+<dt><strong>setting</strong></dt>
+<dd>
+<p><em>key value source</em>, printed by <strong>list
+config</strong>.</p>
+</dd>
+<dt><strong>step</strong></dt>
+<dd>
+<p><em>host pass added entries cursor</em>, printed by
+<strong>scan</strong>. The cursor is empty once the pass has ended.</p>
+</dd>
+</dl>
+<h2 id="hosts">HOSTS</h2>
+<p><strong>scan</strong> scans each host of its input that has a place
+table. The input is host records as <strong>tierctl list hosts</strong>
+prints them. Each record has a root field per tier that tiers_command
+prints. An empty tiers_command reads recordkit's five tiers. When
+tiers_command fails, no host is scanned. A host with an ssh destination
+is reached over ssh; the others run here. A place's ssh key, when set,
+names the destination of its disk reading and walk. It takes the place
+of the destination in the host record. Nothing is installed on a host.
+The disk reading is one sh script. The walk is one Python file sent on
+stdin. The walker takes io_class and nice from limits. It paces its
+calls and stops when its budget is spent. scan takes them first, and so
+does du of the scratch folders. A dry run keeps the priority it started
+with. Each step goes on where the last one stopped. Walks run at once;
+their tables are stored one host at a time. A step is stored a row at a
+time. scan_memory caps the records held in memory; more are sorted in
+temp files. A pass ends when every root has been walked. After a
+complete pass, a directory keeps its key of device, inode and mtime. A
+directory whose key is unchanged is not listed again. Its file sizes
+then come from that pass. When a step ends with budget left, it lists
+some unchanged directories again. Over restat refreshes every unchanged
+directory is listed again once. restat_share caps the share of the
+budget this takes. A host with slurm set walks as a daily batch job. It
+never walks on its login node. The job is submitted from log_dir by the
+submit command. Its files lie in job_dir. A place's every key spaces its
+passes. A new pass starts once the last complete pass began that long
+ago. A pass in progress goes on at each scan; the disks are read each
+time. With slurm set, every takes the place of the daily job. every 0s,
+the default, starts the next pass at once. <strong>list places</strong>
+reads the places of each host with one sh script. hosts_command gives
+each host name its ssh destination and its canonical name. Its records
+are read with the tiers of tiers_command. Runs at once give what they
+give one after another. A scan of a host waits for another scan of it.
+<strong>list places</strong> reads a host once while other runs wait for
+its readings. <strong>notify</strong> and <strong>show</strong> take
+their state in turn. Readers of a host's disks or growth wait while a
+scan writes them. A run that waits says so on stderr as <strong>duwatch:
+waiting for</strong> <em>FILE</em>.</p>
+<h2 id="settings">SETTINGS</h2>
+<p>Each settings file is read in three layers, a later layer winning key
+by key. First come the compiled defaults, then the shipped file, then
+the user's files. The user's files are the main file, then its drop-in
+folder in name order. The compiled defaults hold limits, bands and
+timeouts. Every host, path, mount, program and file name is empty there.
+An empty value turns its feature off. The shipped files give today's
+values, and <strong>make install</strong> replaces them. Edit the user's
+files instead. <strong>list config</strong> prints every key with the
+file that set it, or default. It also prints each folder duwatch uses
+and where that folder came from.</p>
+<dl>
+<dt><strong>limits</strong></dt>
+<dd>
+<p>The limits, bands and timeouts of the alerts and the notify command.
+Also align, human_readable, io_class and nice. A
+<strong>[[limit]]</strong> table sets limits for the folders its path or
+project names. path is a glob in which * crosses /. project is folder
+names that follow each other in a path, such as place/paper. An entry
+covers the shallowest folder it names and all below it. It may set
+growth_limit, growth_window, quota_free, fs_use, fs_band, io_util and
+io_band. It may also set io_rate, io_mib, memory and cpu_cores. For each
+key, the entry whose folder is deepest wins; of equals, the later one. A
+grown directory, a place, a disk root and a mount take these limits. A
+mount takes the largest quota_free of its places. growth_window is the
+oldest a place's base may be for a growth alert. Tree growth is what
+grew between the last two passes of a scan. It alerts only when those
+passes ended at most growth_window apart. An io alert takes io_rate and
+io_mib of the file its process writes. They win over io_rate_by_mount
+and io_mib_by_mount, which give them for a whole mount. Memory and cpu
+alerts take memory and cpu_cores of their tree head's working folder.
+<strong>list config</strong> prints each key of each entry as
+limit.N.KEY.</p>
+</dd>
+<dt><strong>places</strong></dt>
+<dd>
+<p>The hosts and tiers commands, the defaults of every place and one
+table per host. A host table names its roots, what to leave out and its
+walking pace.</p>
+</dd>
+<dt><strong>machine</strong></dt>
+<dd>
+<p>What belongs to this machine: its names, mounts, scratch folder and
+proc folder. It names the watched process, its session files and the
+keys they hold. session_forms gives the forms of session and agent ids
+that show takes unseen. It also lists the entries of the loose folders
+that are allowed.</p>
+</dd>
+</dl>
+<h2 id="files">FILES</h2>
+<p>Each folder below can be moved by its variable, such as
+DUWATCH_CACHE_DIR. Without one, the XDG variable of that folder decides,
+then the default shown.</p>
+<dl>
+<dt><em>~/.config/duwatch/limits.toml</em></dt>
+<dd>
+<p>The limits; <strong>limits.d</strong> holds drop-ins.</p>
+</dd>
+<dt><em>~/.config/duwatch/places.toml</em></dt>
+<dd>
+<p>The hosts and their places; <strong>places.d</strong> holds
+drop-ins.</p>
+</dd>
+<dt><em>~/.config/duwatch/defaults/</em></dt>
+<dd>
+<p>The shipped settings, which lie under the user's files.</p>
+</dd>
+<dt><em>~/.local/share/duwatch/machine.toml</em></dt>
+<dd>
+<p>The settings of this machine; <strong>machine.d</strong> holds
+drop-ins.</p>
+</dd>
+<dt><em>~/.cache/duwatch/scans/</em></dt>
+<dd>
+<p>The passes, directory tables and disk readings of each host, which a
+rescan rebuilds.</p>
+</dd>
+<dt><em>~/.local/state/duwatch/</em></dt>
+<dd>
+<p>The process samples, place readings, alerts sent and lines shown to
+each session. Writing one removes the temp files its killed writers left
+beside it.</p>
+</dd>
+<dt><em>~/.local/state/duwatch/scans/</em></dt>
+<dd>
+<p>The growth of each host between its last two passes, with their end
+times.</p>
+</dd>
+<dt><em>$XDG_RUNTIME_DIR/duwatch/</em></dt>
+<dd>
+<p>The locks; the state folder holds them without a runtime folder.</p>
+</dd>
+</dl>
+<h2 id="exit-status">EXIT STATUS</h2>
+<dl>
+<dt><strong>0</strong></dt>
+<dd>
+<p>Success, also when alerts were printed.</p>
+</dd>
+<dt><strong>1</strong></dt>
+<dd>
+<p>A failure, such as a bad setting value or a host that cannot be read.
+Also a session, process or path argument that matches nothing. The other
+arguments still act.</p>
+</dd>
+<dt><strong>2</strong></dt>
+<dd>
+<p>A usage error, such as a misspelt settings key, kind or host. The
+error names the closest valid spelling.</p>
+</dd>
+</dl>
+<h2 id="examples">EXAMPLES</h2>
+<pre><code>printf &#39;r1\tserver1\t/srv/data/run1\n&#39; | duwatch list places
+duwatch list io memory cpu --process $$
+duwatch list sizes --host server1 | sort -t &quot;$(printf &#39;\t&#39;)&quot; -k2,2nr | head
+duwatch list sizes --human-readable /data/scratch | sort -t &quot;$(printf &#39;\t&#39;)&quot; -k2,2hr
+duwatch list sizes --host server1 /srv/data/run1 /srv/data/run2
+duwatch export --host server1 /srv/data &gt; data.json &amp;&amp; ncdu -f data.json
+duwatch list live dead loose growth quota hung missing | duwatch notify -n
+duwatch scan -n &lt; hosts
+some-hook | duwatch show --cooldown 600 SESSION</code></pre>
+<h2 id="see-also">SEE ALSO</h2>
+<p><strong>tierctl</strong>(1), <strong>reconcile</strong>(1)</p>
+</main>
+<footer><span>duwatch
+0.1.0</span><span></span><span>duwatch(1)</span></footer>
+</body>
+</html>
