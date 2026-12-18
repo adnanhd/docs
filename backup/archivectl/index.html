@@ -1,503 +1,825 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>archivectl(1)</title>
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="backuplib" href="../backuplib/"><link rel="prev" title="backup" href="../">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>archivectl - docs</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=0fe8cfde" />
+    
+    
+
+
 <style>
-:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
-@media (prefers-color-scheme: dark) {
-  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
-}
-html { background: var(--page); color: var(--text); }
-body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
-header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
-header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
-footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
-header h1 { margin: 0; font: inherit; }
-h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
-h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
-p { margin: .5rem 0; }
-dt { margin-top: .75rem; }
-dd { margin: 0 0 0 2rem; }
-dd p { margin: .125rem 0; }
-code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
-pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
-</style>
-</head>
-<body>
-<header><h1>archivectl(1)</h1><span>General Commands Manual</span><span>archivectl(1)</span></header>
-<main>
-<h2 id="name">NAME</h2>
-<p>archivectl - one Borg repository as one logical archive shared by
-several hosts</p>
-<h2 id="synopsis">SYNOPSIS</h2>
-<p><strong>archivectl</strong> [<strong>-C</strong>
-<em>&lt;dir&gt;</em>] [<strong>-h</strong>] [<strong>-V</strong>]
-<em>COMMAND</em> [<em>ARG</em> ...]</p>
-<h2 id="description">DESCRIPTION</h2>
-<p><strong>archivectl</strong> keeps one encrypted Borg repository as
-one logical archive that several hosts store into, each keeping only a
-filtered view of it on its disk. <strong>init</strong> makes a directory
-a source; <strong>include</strong> and <strong>exclude</strong> edit the
-paths of its manifest, <em>.archivectl</em>; <strong>store</strong>
-archives what the manifest includes, from inside the source, so that
-every host stores the same relative paths whatever its home directory,
-and records the host in the archive's comment
-<strong>host=</strong><em>&lt;host&gt;</em>; a path included from
-outside the source is stored by its absolute path.</p>
-<p>The index holds every regular file of every archive: path, archive,
-host, mtime, size and SHA-256, from <strong>borg list
---json-lines</strong>. It is cached under <em>$XDG_STATE_HOME</em> and
-rebuilt from the repository when an archive is missing from it, or by
-<strong>index</strong>. The logical archive is the newest entry of each
-path for each host. <strong>list</strong> prints it,
-<strong>restore</strong> extracts from it, and <strong>release</strong>
-deletes the local files it holds, each only when its SHA-256 equals an
-index entry. A path two hosts stored with different content is restored
-twice, the newest at its name and the other at
-<em>&lt;name&gt;.&lt;host&gt;</em>. With no filter
-(<strong>--host</strong>, <strong>--within</strong>,
-<strong>--older</strong>, <strong>--max</strong> or paths), this host's
-<strong>FILTER</strong> lines in the manifest select.</p>
-<p>Records go to standard output, one per line, tab-separated, the id
-first; messages to standard error. Every writing command takes
-<strong>-n</strong> to only report what it would do. Run it in the
-source or below, or name that with <strong>-C</strong>. A file released
-here stays in the logical archive only while an archive holding it is
-kept: deleting archives can drop it.</p>
-<h2 id="examples">EXAMPLES</h2>
-<pre><code>archivectl init --repo ssh://host.example/srv/borg/papers
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">docs</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">docs</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Groups</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../rdm/">rdm</a><input aria-label="Toggle navigation of rdm" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/cratectl/">cratectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/duwatch/">duwatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/reconcile/">reconcile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/recordkit/">recordkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/recordview/">recordview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/research-hooks/">research-hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/schlenk/">schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/tierctl/">tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/trackctl/">trackctl</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../rdm/trainctl/">trainctl</a><input aria-label="Toggle navigation of trainctl" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/installation/">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/quickstart/">Quick Start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/torchfile_syntax/">Torchfile Syntax Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/config_system/">Config System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/slot_wiring/">Slot-Based Wiring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/registries/">Registries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/verification/">Verification System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/inheritance/">Config Inheritance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/custom_plugins/">Custom Plugins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/">Telemetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#built-in-sinks">Built-in sinks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#gpu-memory-and-per-op-timings">GPU memory and per-op timings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#choosing-a-sink">Choosing a sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#multiple-sinks-in-one-run">Multiple sinks in one run</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#event-taxonomy">Event taxonomy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#reproducibility-record">Reproducibility record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/launcher/">Launcher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/deployment/">Deployment: Docker, Apptainer, SLURM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/cli_reference/">CLI Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/remote_submission/">Submitting to a Remote Server (no source access needed)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/component_catalog/">Component Catalog (what you can put in a torchfile)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/client_server/">Client-Server Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/hub_cache/">Hub cache and layered storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/hub_uri/">hub:// URIs: named layers and remote parents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/front_ends/">Terminal and Web Front Ends</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/extensions/">Extensions: optimizers, losses, schedulers, hooks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/chain_caching/">Chain Caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/fabric/">Fabric Executor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">backup</a><input aria-label="Toggle navigation of backup" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">archivectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../backuplib/">backuplib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../borg-rsnap/">borg-rsnap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drive-sync/">drive-sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../snapshotctl/">snapshotctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../hpc/">hpc</a><input aria-label="Toggle navigation of hpc" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/resalloc/">resalloc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurm-dispatcher/">slurm-dispatcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurmctl/">slurmctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../pylibs/">pylibs</a><input aria-label="Toggle navigation of pylibs" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/callback/">callback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/coercion/">coercion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/demandflow/">demandflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/factory-pattern/">factory-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/observer-pattern/">observer-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/registry-pattern/">registry-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/typing-compat/">typing-compat</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="archivectl">
+<h1>archivectl<a class="headerlink" href="#archivectl" title="Link to this heading">¶</a></h1>
+<p class="lead">One Borg repository as one logical archive shared by several hosts</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
+<div class="synopsis docutils container">
+<p><strong>archivectl</strong> [<strong>-C</strong> <em>&lt;dir&gt;</em>] [<strong>-h</strong>] [<strong>-V</strong>] <em>COMMAND</em> [<em>ARG</em> ...]</p>
+</div>
+</section>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
+<p><strong>archivectl</strong> keeps one encrypted Borg repository as one logical archive that several hosts store into, each keeping
+only a filtered view of it on its disk.
+<strong>init</strong> makes a directory a source; <strong>include</strong> and <strong>exclude</strong> edit the paths of its manifest, <em>.archivectl</em>;
+<strong>store</strong> archives what the manifest includes, from inside the source, so that every host stores the same relative
+paths whatever its home directory, and records the host in the archive's comment <strong>host=</strong><em>&lt;host&gt;</em>; a path included
+from outside the source is stored by its absolute path.</p>
+<p>The index holds every regular file of every archive: path, archive, host, mtime, size and SHA-256, from <strong>borg list
+--json-lines</strong>.
+It is cached under <em>$XDG_STATE_HOME</em> and rebuilt from the repository when an archive is missing from it, or by
+<strong>index</strong>.
+The logical archive is the newest entry of each path for each host.
+<strong>list</strong> prints it, <strong>restore</strong> extracts from it, and <strong>release</strong> deletes the local files it holds, each only when its
+SHA-256 equals an index entry.
+A path two hosts stored with different content is restored twice, the newest at its name and the other at
+<em>&lt;name&gt;.&lt;host&gt;</em>.
+With no filter (<strong>--host</strong>, <strong>--within</strong>, <strong>--older</strong>, <strong>--max</strong> or paths), this host's <strong>FILTER</strong> lines in the
+manifest select.</p>
+<p>Records go to standard output, one per line, tab-separated, the id first; messages to standard error.
+Every writing command takes <strong>-n</strong> to only report what it would do.
+Run it in the source or below, or name that with <strong>-C</strong>.
+A file released here stays in the logical archive only while an archive holding it is kept: deleting archives can
+drop it.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>archivectl init --repo ssh://host.example/srv/borg/papers
 archivectl include notes papers &amp;&amp; archivectl exclude papers/tmp
 archivectl store
 archivectl list --within 30d | archivectl restore -n
 archivectl restore --host host1 --max 1G
 archivectl release -n
 archivectl list --older 180d | archivectl release -n
-archivectl list archives --older 90 | archivectl delete -n</code></pre>
-<h2 id="commands">COMMANDS</h2>
-<h3 id="init">archivectl init [-n] [--repo &lt;url&gt;] [--no-pass]
-[--store-passphrase] [&lt;path&gt;]</h3>
-<p>Make <code>&lt;path&gt;</code>, or the current directory, a backup
-source with an encrypted Borg repository under
-<code>$BORG_BACKUP_ROOT</code>, or at <code>&lt;url&gt;</code>, and keep
-its passphrase in pass. initialise is an alias.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be written and write nothing.</p>
+archivectl list archives --older 90 | archivectl delete -n
+</pre></div>
+</div>
+</section>
+<section id="commands">
+<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
+<section id="archivectl-init-n-repo-url-no-pass-store-passphrase-path">
+<span id="init"></span><h3>archivectl init [-n] [--repo &lt;url&gt;] [--no-pass] [--store-passphrase] [&lt;path&gt;]<a class="headerlink" href="#archivectl-init-n-repo-url-no-pass-store-passphrase-path" title="Link to this heading">¶</a></h3>
+<p>Make <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code>, or the current directory, a backup source with an encrypted Borg repository under
+<code class="docutils literal notranslate"><span class="pre">$BORG_BACKUP_ROOT</span></code>, or at <code class="docutils literal notranslate"><span class="pre">&lt;url&gt;</span></code>, and keep its passphrase in pass. initialise is an alias.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be written and write nothing.</p>
 </dd>
-<dt><strong>--repo</strong> <em>&lt;url&gt;</em></dt>
-<dd>
-<p>The repository at <code>&lt;url&gt;</code>, <code>ssh://</code> or
-<code>user@host:path</code>.</p>
+<dt><strong>--repo</strong> <em>&lt;url&gt;</em></dt><dd><p>The repository at <code class="docutils literal notranslate"><span class="pre">&lt;url&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">ssh://</span></code> or <code class="docutils literal notranslate"><span class="pre">user&#64;host:path</span></code>.</p>
 </dd>
-<dt><strong>--no-pass</strong></dt>
-<dd>
-<p>Keep the passphrase out of pass.</p>
+<dt><strong>--no-pass</strong></dt><dd><p>Keep the passphrase out of pass.</p>
 </dd>
-<dt><strong>--store-passphrase</strong></dt>
-<dd>
-<p>Keep the passphrase of an older source in pass.</p>
+<dt><strong>--store-passphrase</strong></dt><dd><p>Keep the passphrase of an older source in pass.</p>
 </dd>
 </dl>
-<h3 id="include">archivectl include [-n] &lt;path&gt;...</h3>
-<p>Add each <code>&lt;path&gt;</code> to the <code>INCLUDE</code> lines
-of the manifest, <code>.archivectl</code>, and drop it from its
-<code>EXCLUDE</code> lines. Only the manifest is read or written. A path
-inside the source narrows what store archives to the included paths; one
+</section>
+<section id="archivectl-include-n-path">
+<span id="include"></span><h3>archivectl include [-n] &lt;path&gt;...<a class="headerlink" href="#archivectl-include-n-path" title="Link to this heading">¶</a></h3>
+<p>Add each <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> to the <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> lines of the manifest, <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, and drop it from its <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> lines.
+Only the manifest is read or written. A path inside the source narrows what store archives to the included paths; one
 outside it is written absolute and stored beside the source.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be written and write nothing.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be written and write nothing.</p>
 </dd>
 </dl>
-<h3 id="exclude">archivectl exclude [-n] &lt;path&gt;...</h3>
-<p>Add each <code>&lt;path&gt;</code> to the <code>EXCLUDE</code> lines
-of the manifest, <code>.archivectl</code>, and drop it from its
-<code>INCLUDE</code> lines. Only the manifest is read or written. A path
-outside the source is written absolute.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be written and write nothing.</p>
+</section>
+<section id="archivectl-exclude-n-path">
+<span id="exclude"></span><h3>archivectl exclude [-n] &lt;path&gt;...<a class="headerlink" href="#archivectl-exclude-n-path" title="Link to this heading">¶</a></h3>
+<p>Add each <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> to the <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> lines of the manifest, <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, and drop it from its <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> lines.
+Only the manifest is read or written. A path outside the source is written absolute.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be written and write nothing.</p>
 </dd>
 </dl>
-<h3 id="store">archivectl store [-n] [--stats] [-m &lt;text&gt;]
-[--human-readable]</h3>
-<p>Store what the manifest includes, less what it excludes, as a new
-archive of this host, and print its record. borg runs in the source, so
-every host stores the same relative paths; a path included from outside
-the source is stored by its absolute path, less the leading
-<code>/</code>, whole but for the <code>EXCLUDE</code> paths, as
-<code>.archivectlignore</code> is the source's. With
-<code>STORE_WITHIN=&lt;days&gt;</code> in the config, only files changed
-within that many days are stored (find <code>-mtime</code>), and
-<code>.archivectlignore</code> is not read.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>List on standard error what would be stored.</p>
+</section>
+<section id="archivectl-store-n-stats-m-text-human-readable">
+<span id="store"></span><h3>archivectl store [-n] [--stats] [-m &lt;text&gt;] [--human-readable]<a class="headerlink" href="#archivectl-store-n-stats-m-text-human-readable" title="Link to this heading">¶</a></h3>
+<p>Store what the manifest includes, less what it excludes, as a new archive of this host, and print its record. borg
+runs in the source, so every host stores the same relative paths; a path included from outside the source is stored by
+its absolute path, less the leading <code class="docutils literal notranslate"><span class="pre">/</span></code>, whole but for the <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> paths, as <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> is the
+source's. With <code class="docutils literal notranslate"><span class="pre">STORE_WITHIN=&lt;days&gt;</span></code> in the config, only files changed within that many days are stored (find
+<code class="docutils literal notranslate"><span class="pre">-mtime</span></code>), and <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> is not read.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>List on standard error what would be stored.</p>
 </dd>
-<dt><strong>--stats</strong></dt>
-<dd>
-<p>Also print the statistics borg gives.</p>
+<dt><strong>--stats</strong></dt><dd><p>Also print the statistics borg gives.</p>
 </dd>
-<dt><strong>-m</strong>, <strong>--message</strong>
-<em>&lt;text&gt;</em></dt>
-<dd>
-<p>Keep <code>&lt;text&gt;</code> in the comment, after
-<code>host=&lt;host&gt;</code>.</p>
+<dt><strong>-m</strong>, <strong>--message</strong> <em>&lt;text&gt;</em></dt><dd><p>Keep <code class="docutils literal notranslate"><span class="pre">&lt;text&gt;</span></code> in the comment, after <code class="docutils literal notranslate"><span class="pre">host=&lt;host&gt;</span></code>.</p>
 </dd>
-<dt><strong>--human-readable</strong></dt>
-<dd>
-<p>Sizes in IEC units in a pipe too, as 822G.</p>
+<dt><strong>--human-readable</strong></dt><dd><p>Sizes in IEC units in a pipe too, as 822G.</p>
 </dd>
 </dl>
-<h3 id="list">archivectl list [--human-readable] [--host &lt;h&gt;]
-[--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;]
-[&lt;path&gt;...]</h3>
-<div class="line-block"><strong>archivectl list archives</strong>
-[<strong>--human-readable</strong>] [<strong>--older</strong>
-<em>N</em>] [<strong>--newer</strong> <em>N</em>]
-[<strong>--first</strong> <em>N</em>] [<strong>--last</strong>
-<em>N</em>] [<strong>--except-last</strong> <em>N</em>]<br />
-<strong>archivectl list archives</strong>
-<strong>--cached</strong><br />
-<strong>archivectl list entries</strong>
-[<strong>--human-readable</strong>]<br />
-<strong>archivectl list config</strong></div>
-<p>One record per file of the logical archive, the newest each host
-stored: path, host, archive, mtime, size, sha256, and yes when the file
-here has that content, else no. Content one host has twice is shown
-once. With no filter, the <code>FILTER</code> lines of this host select,
-or else every file. archives prints one record per archive, oldest
-first: number, date, size, files, the size deleting it frees, and its
-comment. entries prints the index: path, archive, host, mtime, size,
-sha256. config prints one record per directory archivectl keeps: config,
-data (the default backup root), state (logs, archive numbers, the index)
-and cache (what list archives <code>--cached</code> prints), its path,
-and env, xdg or default for its source, then
-<code>HUMAN_READABLE</code>, its value and source.</p>
-<dl>
-<dt><strong>--host</strong> <em>&lt;h&gt;</em></dt>
-<dd>
-<p>Only the files host <code>&lt;h&gt;</code> stored.</p>
+</section>
+<section id="archivectl-list-human-readable-host-h-within-days-d-older-days-d-max-size-path">
+<span id="list"></span><h3>archivectl list [--human-readable] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]<a class="headerlink" href="#archivectl-list-human-readable-host-h-within-days-d-older-days-d-max-size-path" title="Link to this heading">¶</a></h3>
+<div class="line-block">
+<div class="line"><strong>archivectl list archives</strong> [<strong>--human-readable</strong>] [<strong>--older</strong> <em>N</em>] [<strong>--newer</strong> <em>N</em>] [<strong>--first</strong> <em>N</em>] [<strong>--last</strong> <em>N</em>] [<strong>--except-last</strong> <em>N</em>]</div>
+<div class="line"><strong>archivectl list archives</strong> <strong>--cached</strong></div>
+<div class="line"><strong>archivectl list entries</strong> [<strong>--human-readable</strong>]</div>
+<div class="line"><strong>archivectl list config</strong></div>
+</div>
+<p>One record per file of the logical archive, the newest each host stored: path, host, archive, mtime, size, sha256, and
+yes when the file here has that content, else no. Content one host has twice is shown once. With no filter, the
+<code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of this host select, or else every file. archives prints one record per archive, oldest first:
+number, date, size, files, the size deleting it frees, and its comment. entries prints the index: path, archive, host,
+mtime, size, sha256. config prints one record per directory archivectl keeps: config, data (the default backup root),
+state (logs, archive numbers, the index) and cache (what list archives <code class="docutils literal notranslate"><span class="pre">--cached</span></code> prints), its path, and env, xdg or
+default for its source, then <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code>, its value and source.</p>
+<dl class="simple">
+<dt><strong>--host</strong> <em>&lt;h&gt;</em></dt><dd><p>Only the files host <code class="docutils literal notranslate"><span class="pre">&lt;h&gt;</span></code> stored.</p>
 </dd>
-<dt><strong>--within</strong> <em>&lt;days&gt;</em>d</dt>
-<dd>
-<p>Only the files changed in the last <code>&lt;days&gt;</code>
-days.</p>
+<dt><strong>--within</strong> <em>&lt;days&gt;</em>d</dt><dd><p>Only the files changed in the last <code class="docutils literal notranslate"><span class="pre">&lt;days&gt;</span></code> days.</p>
 </dd>
-<dt><strong>--older</strong> <em>&lt;days&gt;</em>d</dt>
-<dd>
-<p>Only the files unchanged in the last <code>&lt;days&gt;</code>
-days.</p>
+<dt><strong>--older</strong> <em>&lt;days&gt;</em>d</dt><dd><p>Only the files unchanged in the last <code class="docutils literal notranslate"><span class="pre">&lt;days&gt;</span></code> days.</p>
 </dd>
-<dt><strong>--max</strong> <em>&lt;size&gt;</em></dt>
-<dd>
-<p>Only the newest files, by mtime, up to <code>&lt;size&gt;</code>, as
-1G.</p>
+<dt><strong>--max</strong> <em>&lt;size&gt;</em></dt><dd><p>Only the newest files, by mtime, up to <code class="docutils literal notranslate"><span class="pre">&lt;size&gt;</span></code>, as 1G.</p>
 </dd>
-<dt><strong>--human-readable</strong></dt>
-<dd>
-<p>Sizes in IEC units in a pipe too, as 822G.</p>
+<dt><strong>--human-readable</strong></dt><dd><p>Sizes in IEC units in a pipe too, as 822G.</p>
 </dd>
-<dt><strong>--older</strong> <em>N</em></dt>
-<dd>
-<p>Only the archives older than N days.</p>
+<dt><strong>--older</strong> <em>N</em></dt><dd><p>Only the archives older than N days.</p>
 </dd>
-<dt><strong>--newer</strong> <em>N</em></dt>
-<dd>
-<p>Only the archives newer than N days.</p>
+<dt><strong>--newer</strong> <em>N</em></dt><dd><p>Only the archives newer than N days.</p>
 </dd>
-<dt><strong>--first</strong> <em>N</em></dt>
-<dd>
-<p>Then only the oldest N.</p>
+<dt><strong>--first</strong> <em>N</em></dt><dd><p>Then only the oldest N.</p>
 </dd>
-<dt><strong>--last</strong> <em>N</em></dt>
-<dd>
-<p>Then only the newest N.</p>
+<dt><strong>--last</strong> <em>N</em></dt><dd><p>Then only the newest N.</p>
 </dd>
-<dt><strong>--except-last</strong> <em>N</em></dt>
-<dd>
-<p>Then all but the newest N.</p>
+<dt><strong>--except-last</strong> <em>N</em></dt><dd><p>Then all but the newest N.</p>
 </dd>
-<dt><strong>--cached</strong></dt>
-<dd>
-<p>Only number and date, from the cache, without borg.</p>
+<dt><strong>--cached</strong></dt><dd><p>Only number and date, from the cache, without borg.</p>
 </dd>
 </dl>
-<h3 id="restore">archivectl restore [-n] [--to &lt;dir&gt;] [--host
-&lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max
-&lt;size&gt;] [&lt;path&gt;...]</h3>
-<p>Extract the newest version of each file the filters select, whichever
-host stored it, into the source, or the paths given or piped in, as list
-prints them. With no filter, the <code>FILTER</code> lines of this host
-select. A path two hosts stored with different content is written twice:
-the newest at its name, the other at
-<code>&lt;name&gt;.&lt;host&gt;</code>. A file here whose content the
-index does not hold is kept and not written over.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be extracted and write nothing.</p>
+</section>
+<section id="archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path">
+<span id="restore"></span><h3>archivectl restore [-n] [--to &lt;dir&gt;] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]<a class="headerlink" href="#archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path" title="Link to this heading">¶</a></h3>
+<p>Extract the newest version of each file the filters select, whichever host stored it, into the source, or the paths
+given or piped in, as list prints them. With no filter, the <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of this host select. A path two hosts
+stored with different content is written twice: the newest at its name, the other at <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>. A file here
+whose content the index does not hold is kept and not written over.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be extracted and write nothing.</p>
 </dd>
-<dt><strong>--to</strong> <em>&lt;dir&gt;</em></dt>
-<dd>
-<p>Extract into <code>&lt;dir&gt;</code> instead.</p>
+<dt><strong>--to</strong> <em>&lt;dir&gt;</em></dt><dd><p>Extract into <code class="docutils literal notranslate"><span class="pre">&lt;dir&gt;</span></code> instead.</p>
 </dd>
-<dt><strong>--host</strong> <em>&lt;h&gt;</em></dt>
-<dd>
-<p>Only the files host <code>&lt;h&gt;</code> stored.</p>
+<dt><strong>--host</strong> <em>&lt;h&gt;</em></dt><dd><p>Only the files host <code class="docutils literal notranslate"><span class="pre">&lt;h&gt;</span></code> stored.</p>
 </dd>
-<dt><strong>--within</strong> <em>&lt;days&gt;</em>d</dt>
-<dd>
-<p>Only the files changed in the last <code>&lt;days&gt;</code>
-days.</p>
+<dt><strong>--within</strong> <em>&lt;days&gt;</em>d</dt><dd><p>Only the files changed in the last <code class="docutils literal notranslate"><span class="pre">&lt;days&gt;</span></code> days.</p>
 </dd>
-<dt><strong>--older</strong> <em>&lt;days&gt;</em>d</dt>
-<dd>
-<p>Only the files unchanged in the last <code>&lt;days&gt;</code>
-days.</p>
+<dt><strong>--older</strong> <em>&lt;days&gt;</em>d</dt><dd><p>Only the files unchanged in the last <code class="docutils literal notranslate"><span class="pre">&lt;days&gt;</span></code> days.</p>
 </dd>
-<dt><strong>--max</strong> <em>&lt;size&gt;</em></dt>
-<dd>
-<p>Only the newest files, by mtime, up to <code>&lt;size&gt;</code>, as
-1G.</p>
+<dt><strong>--max</strong> <em>&lt;size&gt;</em></dt><dd><p>Only the newest files, by mtime, up to <code class="docutils literal notranslate"><span class="pre">&lt;size&gt;</span></code>, as 1G.</p>
 </dd>
 </dl>
-<h3 id="release">archivectl release [-n] [--host &lt;h&gt;] [--within
-&lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;]
-[&lt;path&gt;...]</h3>
-<p>Delete the files here at or below the paths given or piped in, as
-list prints them, or with none, the files the <code>FILTER</code> lines
-of this host leave out; with filter options, those they leave out. A
-file is deleted only when its SHA-256 equals one the index holds for its
-path; any other is kept. With neither paths nor filters nor
-<code>FILTER</code> lines it does nothing.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be deleted and delete nothing.</p>
+</section>
+<section id="archivectl-release-n-host-h-within-days-d-older-days-d-max-size-path">
+<span id="release"></span><h3>archivectl release [-n] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]<a class="headerlink" href="#archivectl-release-n-host-h-within-days-d-older-days-d-max-size-path" title="Link to this heading">¶</a></h3>
+<p>Delete the files here at or below the paths given or piped in, as list prints them, or with none, the files the
+<code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of this host leave out; with filter options, those they leave out. A file is deleted only when its
+SHA-256 equals one the index holds for its path; any other is kept. With neither paths nor filters nor <code class="docutils literal notranslate"><span class="pre">FILTER</span></code>
+lines it does nothing.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be deleted and delete nothing.</p>
 </dd>
-<dt><strong>--host</strong> <em>&lt;h&gt;</em></dt>
-<dd>
-<p>Keep the files host <code>&lt;h&gt;</code> stored, release the
-rest.</p>
+<dt><strong>--host</strong> <em>&lt;h&gt;</em></dt><dd><p>Keep the files host <code class="docutils literal notranslate"><span class="pre">&lt;h&gt;</span></code> stored, release the rest.</p>
 </dd>
-<dt><strong>--within</strong> <em>&lt;days&gt;</em>d</dt>
-<dd>
-<p>Keep the files changed in the last <code>&lt;days&gt;</code>
-days.</p>
+<dt><strong>--within</strong> <em>&lt;days&gt;</em>d</dt><dd><p>Keep the files changed in the last <code class="docutils literal notranslate"><span class="pre">&lt;days&gt;</span></code> days.</p>
 </dd>
-<dt><strong>--older</strong> <em>&lt;days&gt;</em>d</dt>
-<dd>
-<p>Keep the files unchanged in the last <code>&lt;days&gt;</code>
-days.</p>
+<dt><strong>--older</strong> <em>&lt;days&gt;</em>d</dt><dd><p>Keep the files unchanged in the last <code class="docutils literal notranslate"><span class="pre">&lt;days&gt;</span></code> days.</p>
 </dd>
-<dt><strong>--max</strong> <em>&lt;size&gt;</em></dt>
-<dd>
-<p>Keep the newest files, by mtime, up to <code>&lt;size&gt;</code>, as
-1G.</p>
+<dt><strong>--max</strong> <em>&lt;size&gt;</em></dt><dd><p>Keep the newest files, by mtime, up to <code class="docutils literal notranslate"><span class="pre">&lt;size&gt;</span></code>, as 1G.</p>
 </dd>
 </dl>
-<h3 id="index">archivectl index [-n]</h3>
-<p>Drop the cached index of the repository and build it again from borg
-list; it prints nothing. list entries prints it.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be rebuilt and write nothing.</p>
+</section>
+<section id="archivectl-index-n">
+<span id="index"></span><h3>archivectl index [-n]<a class="headerlink" href="#archivectl-index-n" title="Link to this heading">¶</a></h3>
+<p>Drop the cached index of the repository and build it again from borg list; it prints nothing. list entries prints it.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be rebuilt and write nothing.</p>
 </dd>
 </dl>
-<h3 id="status">archivectl status [--human-readable]</h3>
-<p>Print one record of the backup source here: source, repository,
-number of archives, number and date of the newest, and the bytes it
-takes.</p>
-<dl>
-<dt><strong>--human-readable</strong></dt>
-<dd>
-<p>Sizes in IEC units in a pipe too, as 822G.</p>
+</section>
+<section id="archivectl-status-human-readable">
+<span id="status"></span><h3>archivectl status [--human-readable]<a class="headerlink" href="#archivectl-status-human-readable" title="Link to this heading">¶</a></h3>
+<p>Print one record of the backup source here: source, repository, number of archives, number and date of the newest, and
+the bytes it takes.</p>
+<dl class="simple">
+<dt><strong>--human-readable</strong></dt><dd><p>Sizes in IEC units in a pipe too, as 822G.</p>
 </dd>
 </dl>
-<h3 id="delete">archivectl delete [-n] [&lt;id&gt;...]</h3>
-<p>Delete the archives given by number or name, or else those whose ids
-begin the lines on standard input, as list archives prints them. Ids and
-piped input together are refused. borg compact frees the space.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would be deleted and delete nothing.</p>
+</section>
+<section id="archivectl-delete-n-id">
+<span id="delete"></span><h3>archivectl delete [-n] [&lt;id&gt;...]<a class="headerlink" href="#archivectl-delete-n-id" title="Link to this heading">¶</a></h3>
+<p>Delete the archives given by number or name, or else those whose ids begin the lines on standard input, as list
+archives prints them. Ids and piped input together are refused. borg compact frees the space.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be deleted and delete nothing.</p>
 </dd>
 </dl>
-<h3 id="prune">archivectl prune [-n] [--keep-within &lt;i&gt;]</h3>
-<p>Delete the archives older than <code>&lt;i&gt;</code>; borg compact
-frees the space.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>List what borg would prune and delete nothing.</p>
+</section>
+<section id="archivectl-prune-n-keep-within-i">
+<span id="prune"></span><h3>archivectl prune [-n] [--keep-within &lt;i&gt;]<a class="headerlink" href="#archivectl-prune-n-keep-within-i" title="Link to this heading">¶</a></h3>
+<p>Delete the archives older than <code class="docutils literal notranslate"><span class="pre">&lt;i&gt;</span></code>; borg compact frees the space.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>List what borg would prune and delete nothing.</p>
 </dd>
-<dt><strong>--keep-within</strong> <em>&lt;i&gt;</em></dt>
-<dd>
-<p>A borg interval, as 30d; else <code>KEEP_WITHIN</code>, else 10y.</p>
+<dt><strong>--keep-within</strong> <em>&lt;i&gt;</em></dt><dd><p>A borg interval, as 30d; else <code class="docutils literal notranslate"><span class="pre">KEEP_WITHIN</span></code>, else 10y.</p>
 </dd>
 </dl>
-<h3 id="check">archivectl check [-n] [--max-duration
-&lt;seconds&gt;]</h3>
+</section>
+<section id="archivectl-check-n-max-duration-seconds">
+<span id="check"></span><h3>archivectl check [-n] [--max-duration &lt;seconds&gt;]<a class="headerlink" href="#archivectl-check-n-max-duration-seconds" title="Link to this heading">¶</a></h3>
 <p>Check the repository with borg check; the status is borg's.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Print the borg command and run nothing.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Print the borg command and run nothing.</p>
 </dd>
-<dt><strong>--max-duration</strong> <em>&lt;seconds&gt;</em></dt>
-<dd>
-<p>Check only the repository, for at most that long; the next run goes
-on from where this one stopped.</p>
+<dt><strong>--max-duration</strong> <em>&lt;seconds&gt;</em></dt><dd><p>Check only the repository, for at most that long; the next run goes on from where this one stopped.</p>
 </dd>
 </dl>
-<h3 id="export-key">archivectl export-key [--paper]</h3>
-<p>Print the key of the source's repository, for a copy kept away from
-it.</p>
-<dl>
-<dt><strong>--paper</strong></dt>
-<dd>
-<p>The form borg gives for typing the key back by hand.</p>
+</section>
+<section id="archivectl-export-key-paper">
+<span id="export-key"></span><h3>archivectl export-key [--paper]<a class="headerlink" href="#archivectl-export-key-paper" title="Link to this heading">¶</a></h3>
+<p>Print the key of the source's repository, for a copy kept away from it.</p>
+<dl class="simple">
+<dt><strong>--paper</strong></dt><dd><p>The form borg gives for typing the key back by hand.</p>
 </dd>
 </dl>
-<h3 id="change-passphrase">archivectl change-passphrase [-n]</h3>
-<p>Give the repository a new passphrase, typed twice or
-<code>BORG_NEW_PASSPHRASE</code>, in the pass entry the configuration
+</section>
+<section id="archivectl-change-passphrase-n">
+<span id="change-passphrase"></span><h3>archivectl change-passphrase [-n]<a class="headerlink" href="#archivectl-change-passphrase-n" title="Link to this heading">¶</a></h3>
+<p>Give the repository a new passphrase, typed twice or <code class="docutils literal notranslate"><span class="pre">BORG_NEW_PASSPHRASE</span></code>, in the pass entry the configuration
 reads too.</p>
-<dl>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Report what would change and change nothing.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would change and change nothing.</p>
 </dd>
 </dl>
-<h2 id="common-options">COMMON OPTIONS</h2>
-<dl>
-<dt><strong>-C</strong> <em>&lt;dir&gt;</em></dt>
-<dd>
-<p>Run in <code>&lt;dir&gt;</code>.</p>
+</section>
+</section>
+<section id="common-options">
+<h2>Common options<a class="headerlink" href="#common-options" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>-C</strong> <em>&lt;dir&gt;</em></dt><dd><p>Run in <code class="docutils literal notranslate"><span class="pre">&lt;dir&gt;</span></code>.</p>
 </dd>
-<dt><strong>-h</strong>, <strong>--help</strong></dt>
-<dd>
-<p>Print this help.</p>
+<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Print this help.</p>
 </dd>
-<dt><strong>-V</strong>, <strong>--version</strong></dt>
-<dd>
-<p>Print the version.</p>
+<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>Print the version.</p>
 </dd>
 </dl>
-<h2 id="exit-status">EXIT STATUS</h2>
-<dl>
-<dt><strong>0</strong></dt>
-<dd>
-<p>Success, also when there was nothing to do.</p>
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>0</strong></dt><dd><p>Success, also when there was nothing to do.</p>
 </dd>
-<dt><strong>1</strong></dt>
-<dd>
-<p>An error: no backup source here, a passphrase needed with no terminal
-to ask on, or a wrong one; or a path or id given that names nothing,
-said with the nearest one while the others still act.</p>
+<dt><strong>1</strong></dt><dd><p>An error: no backup source here, a passphrase needed with no terminal to ask on, or a wrong one; or a path or id
+given that names nothing, said with the nearest one while the others still act.</p>
 </dd>
-<dt><strong>2</strong></dt>
-<dd>
-<p>A wrong invocation: an unknown command, option or kind of list, a
-missing value or id, or ids given and piped in together; a misspelt one
-is named with the nearest spelling.</p>
+<dt><strong>2</strong></dt><dd><p>A wrong invocation: an unknown command, option or kind of list, a missing value or id, or ids given and piped in
+together; a misspelt one is named with the nearest spelling.</p>
 </dd>
-<dt><strong>3</strong></dt>
-<dd>
-<p>The <em>.archivectl</em> lacks a variable the command needs, or sets
-one or has a <strong>FILTER</strong> word that
-<strong>archivectl</strong>(5) does not name; the nearest one is
-named.</p>
+<dt><strong>3</strong></dt><dd><p>The <em>.archivectl</em> lacks a variable the command needs, or sets one or has a <strong>FILTER</strong> word that <strong>archivectl</strong>(5)
+does not name; the nearest one is named.</p>
 </dd>
 </dl>
-<p>Any other status is borg's. In <strong>store</strong>, borg's
-warnings, 1 and 100 to 127, keep the archive without the files borg
-could not read, which it names, and the status is 0.</p>
-<h2 id="environment">ENVIRONMENT</h2>
-<dl>
-<dt><strong>BORG_BACKUP_ROOT</strong></dt>
-<dd>
-<p>Where <strong>init</strong> puts repositories, here or on another
-host; default that of <em>&lt;config dir&gt;/config</em>, else the data
-dir. In that file <strong>HUMAN_READABLE=false</strong> keeps sizes on a
-terminal in bytes.</p>
+<p>Any other status is borg's.
+In <strong>store</strong>, borg's warnings, 1 and 100 to 127, keep the archive without the files borg could not read, which it
+names, and the status is 0.</p>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>BORG_BACKUP_ROOT</strong></dt><dd><p>Where <strong>init</strong> puts repositories, here or on another host; default that of <em>&lt;config dir&gt;/config</em>, else the data
+dir.
+In that file <strong>HUMAN_READABLE=false</strong> keeps sizes on a terminal in bytes.</p>
 </dd>
-<dt><strong>BORG_PASSPHRASE</strong>,
-<strong>BORG_PASSCOMMAND</strong></dt>
-<dd>
-<p>The passphrase, or a command that prints it; without either, here or
-in <em>.archivectl</em>, a command asks for it once.</p>
+<dt><strong>BORG_PASSPHRASE</strong>, <strong>BORG_PASSCOMMAND</strong></dt><dd><p>The passphrase, or a command that prints it; without either, here or in <em>.archivectl</em>, a command asks for it once.</p>
 </dd>
-<dt><strong>BORG_RSH</strong></dt>
-<dd>
-<p>What borg runs instead of ssh; <strong>init</strong> keeps it in
-<em>.archivectl</em>.</p>
+<dt><strong>BORG_RSH</strong></dt><dd><p>What borg runs instead of ssh; <strong>init</strong> keeps it in <em>.archivectl</em>.</p>
 </dd>
-<dt><strong>XDG_STATE_HOME</strong></dt>
-<dd>
-<p>Where logs, archive numbers and the index go; default
-<em>~/.local/state</em>.</p>
+<dt><strong>XDG_STATE_HOME</strong></dt><dd><p>Where logs, archive numbers and the index go; default <em>~/.local/state</em>.</p>
 </dd>
-<dt><strong>ARCHIVECTL_HOST</strong></dt>
-<dd>
-<p>The name this host stores under and filters by; default the short
-host name.</p>
+<dt><strong>ARCHIVECTL_HOST</strong></dt><dd><p>The name this host stores under and filters by; default the short host name.</p>
 </dd>
 </dl>
-<h2 id="files">FILES</h2>
-<dl>
-<dt><em>.archivectl</em></dt>
-<dd>
-<p>The configuration of a backup source, in its directory; see
-<strong>archivectl</strong>(5).</p>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><em>.archivectl</em></dt><dd><p>The configuration of a backup source, in its directory; see <strong>archivectl</strong>(5).</p>
 </dd>
-<dt><em>$BORG_BACKUP_ROOT/&lt;name&gt;/</em></dt>
-<dd>
-<p>The repository of a source, its archives named
-<em>&lt;N&gt;_&lt;YYYY-MM-DD_HHMMSS&gt;</em>, the host in the comment.
-<em>&lt;name&gt;</em> is the source's path with its leading
-<strong>/</strong> left out and every other one written
-<strong>__</strong>: <em>/srv/data/test</em> is kept in
-<em>srv__data__test</em>.</p>
+<dt><em>$BORG_BACKUP_ROOT/&lt;name&gt;/</em></dt><dd><p>The repository of a source, its archives named <em>&lt;N&gt;_&lt;YYYY-MM-DD_HHMMSS&gt;</em>, the host in the comment.
+<em>&lt;name&gt;</em> is the source's path with its leading <strong>/</strong> left out and every other one written <strong>__</strong>: <em>/srv/data/test</em>
+is kept in <em>srv__data__test</em>.</p>
 </dd>
-<dt><em>$XDG_STATE_HOME/archivectl/&lt;name&gt;.log</em>,
-<em>$XDG_STATE_HOME/archivectl/&lt;repo&gt;.sequence</em></dt>
-<dd>
-<p>What every writing command did, readable by you only, and the last
-number in the repository, &lt;repo&gt; written as &lt;name&gt; is.</p>
+<dt><em>$XDG_STATE_HOME/archivectl/&lt;name&gt;.log</em>, <em>$XDG_STATE_HOME/archivectl/&lt;repo&gt;.sequence</em></dt><dd><p>What every writing command did, readable by you only, and the last number in the repository, &lt;repo&gt; written as
+&lt;name&gt; is.</p>
 </dd>
-<dt><em>$XDG_STATE_HOME/archivectl/&lt;repo&gt;.index/&lt;archive&gt;.tsv</em></dt>
-<dd>
-<p>The index entries of an archive; removing them is always safe.</p>
+<dt><em>$XDG_STATE_HOME/archivectl/&lt;repo&gt;.index/&lt;archive&gt;.tsv</em></dt><dd><p>The index entries of an archive; removing them is always safe.</p>
 </dd>
-<dt><em>$XDG_CACHE_HOME/archivectl/&lt;repo&gt;.tsv</em></dt>
-<dd>
-<p>The number and date of each archive, which <strong>list archives
---cached</strong> prints and the completions offer.</p>
+<dt><em>$XDG_CACHE_HOME/archivectl/&lt;repo&gt;.tsv</em></dt><dd><p>The number and date of each archive, which <strong>list archives --cached</strong> prints and the completions offer.</p>
 </dd>
-<dt><em>$PASSWORD_STORE_DIR/archivectl/&lt;name&gt;.gpg</em></dt>
-<dd>
-<p>The passphrase of a repository, as <strong>pass show
-archivectl/&lt;name&gt;</strong> prints it;
-<strong>PASSWORD_STORE_DIR</strong> defaults to
+<dt><em>$PASSWORD_STORE_DIR/archivectl/&lt;name&gt;.gpg</em></dt><dd><p>The passphrase of a repository, as <strong>pass show archivectl/&lt;name&gt;</strong> prints it; <strong>PASSWORD_STORE_DIR</strong> defaults to
 <em>~/.password-store</em>.</p>
 </dd>
 </dl>
-<h2 id="see-also">SEE ALSO</h2>
-<p><strong>archivectl</strong>(5), <strong>borg</strong>(1),
-<strong>pass</strong>(1), <strong>snapshotctl</strong>(1)</p>
-</main>
-<footer><span>archivectl
-0.4.1</span><span></span><span>archivectl(1)</span></footer>
-</body>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p><strong>archivectl</strong>(5), <strong>borg</strong>(1), <strong>pass</strong>(1), <a class="reference internal" href="../snapshotctl/"><span class="doc">snapshotctl</span></a>(1)</p>
+</section>
+<section id="file-format-archivectl-archivectlignore">
+<span id="part-archivectl-5"></span><h2>File format: .archivectl, .archivectlignore<a class="headerlink" href="#file-format-archivectl-archivectlignore" title="Link to this heading">¶</a></h2>
+<p class="lead">Backup source configuration and ignore file for archivectl</p>
+<section id="id1">
+<h3>Synopsis<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<div class="synopsis docutils container">
+<div class="line-block">
+<div class="line"><em>&lt;directory&gt;/.archivectl</em></div>
+<div class="line"><em>&lt;directory&gt;/.archivectlignore</em></div>
+</div>
+</div>
+</section>
+<section id="id2">
+<h3>Description<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<p><strong>archivectl init</strong> writes <em>.archivectl</em> into the directory it is to back up.
+Every other command of <strong>archivectl</strong>(1) finds the nearest one in the current directory or its parents, changes into
+the directory that holds it, and reads it with the shell's <strong>source</strong> builtin: the file is a bash script, run with the
+user's rights.
+A line that sets a variable other than the ones below ends the command with status 3 and names the nearest of them.</p>
+<p>These variables are read:</p>
+<dl class="simple">
+<dt><strong>BORG_REPO</strong></dt><dd><p>The Borg repository, a local path or an <strong>ssh://</strong> or scp-style URL.
+Required by every command but <strong>init</strong>, which sets it to <em>$BORG_BACKUP_ROOT/&lt;name&gt;</em> or the location <strong>--repo</strong>
+gives.</p>
+</dd>
+<dt><strong>BORG_PASSCOMMAND</strong></dt><dd><p>The command that prints the passphrase, <strong>pass show archivectl/&lt;name&gt;</strong> as <strong>init</strong> writes it when it keeps the
+passphrase in <strong>pass</strong>(1); every command exports it for its borg calls.</p>
+</dd>
+<dt><strong>BORG_RSH</strong></dt><dd><p>The command borg reaches another host with, exported for borg when set; <strong>init</strong> writes the one set in its
+environment for a repository on another host.</p>
+</dd>
+<dt><strong>SOURCE_DIR</strong></dt><dd><p>What <strong>store</strong> archives, <strong>restore</strong> extracts into and <strong>release</strong> deletes from, relative to the directory of the
+file.
+Required by those; <strong>init</strong> sets it to <strong>./</strong>.</p>
+</dd>
+<dt><strong>KEEP_WITHIN</strong></dt><dd><p>The borg interval, as <strong>10y</strong>, <strong>6m</strong> or <strong>30d</strong>, past which <strong>prune</strong> deletes an archive when given no
+<strong>--keep-within</strong>; default <strong>10y</strong>.</p>
+</dd>
+<dt><strong>STORE_WITHIN</strong></dt><dd><p>A number of days: when set, <strong>store</strong> stores only the files changed within that many days, as <strong>find -mtime</strong>
+finds them, and does not read <em>.archivectlignore</em>.
+It refuses a changed file whose name holds a carriage return, which borg would read as a newline.</p>
+</dd>
+</dl>
+<p>When no directory at or above the current one holds the file, the command ends with status 1; a file that leaves a
+required variable empty ends it with status 3.
+<strong>init</strong> writes every value quoted for the shell (<strong>printf %q</strong>), so that a <strong>$</strong>, a backquote or a space in a path
+stays part of it.</p>
+</section>
+<section id="manifest">
+<h3>Manifest<a class="headerlink" href="#manifest" title="Link to this heading">¶</a></h3>
+<p>Three arrays of the file make the manifest.</p>
+<dl class="simple">
+<dt><strong>INCLUDE</strong></dt><dd><p>The paths, relative to the source, <strong>store</strong> archives, one line <strong>INCLUDE+=(&lt;path&gt;)</strong> each, as <strong>archivectl
+include</strong> writes it; with none, the whole source.
+A path outside the source is written absolute and archived beside the source, by its absolute path less the leading
+<strong>/</strong>, whole but for the <strong>EXCLUDE</strong> paths: the ignore file is the source's.</p>
+</dd>
+<dt><strong>EXCLUDE</strong></dt><dd><p>The paths <strong>store</strong> leaves out, <strong>EXCLUDE+=(&lt;path&gt;)</strong> each, as <strong>archivectl exclude</strong> writes it; one outside the
+source is written absolute.</p>
+</dd>
+<dt><strong>FILTER</strong></dt><dd><p>The view each host keeps, one line <strong>FILTER+=('&lt;host&gt; path=&lt;path&gt; within=&lt;days&gt;d max=&lt;size&gt;')</strong> per rule, every
+part after the host optional and <strong>path=</strong> given any number of times; any other word ends the command with status 3
+and names the nearest.
+A file is in a host's view when one of its rules selects it; <strong>list</strong> and <strong>restore</strong> select by them when given no
+filter, and <strong>release</strong> deletes what they leave out.</p>
+</dd>
+</dl>
+<p>The lines are plain bash, so that the file stays one any shell can source.</p>
+</section>
+<section id="ignore-file">
+<h3>Ignore file<a class="headerlink" href="#ignore-file" title="Link to this heading">¶</a></h3>
+<p><em>.archivectlignore</em> beside <em>.archivectl</em> lists what <strong>store</strong> leaves out, one pattern a line, read as <strong>gitignore</strong>(5)
+reads it: a blank line or one starting with <strong>#</strong> is skipped; a name with no <strong>/</strong> matches at any depth; a pattern with
+a <strong>/</strong> at the start or inside matches from the source's top; a trailing <strong>/</strong> is dropped.
+A line starting with a borg pattern style (<strong>sh:</strong>, <strong>fm:</strong>, <strong>re:</strong>, <strong>pp:</strong>, <strong>pf:</strong>) goes to borg as it is.
+Without the file the patterns are <strong>.cache</strong>, <strong>tmp</strong> and <strong>__pycache__</strong>.
+<strong>store</strong> and <strong>restore</strong> leave both files out.</p>
+</section>
+<section id="id3">
+<h3>Examples<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Backup repository configuration for /srv/data/papers
+SOURCE_DIR=./
+BORG_REPO=/srv/borg/srv__data__papers
+BORG_PASSCOMMAND=pass\ show\ \'archivectl/srv__data__papers\'
+INCLUDE+=(notes)
+INCLUDE+=(papers)
+EXCLUDE+=(papers/tmp)
+FILTER+=('host1 path=papers within=30d max=1G')
+FILTER+=('host2')
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># .archivectlignore
+.cache
+node_modules
+*.log
+/build/
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>See also<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p><strong>archivectl</strong>(1), <strong>borg</strong>(1), <strong>pass</strong>(1)</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../backuplib/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">backuplib</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">backup</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">archivectl</a><ul>
+<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#commands">Commands</a><ul>
+<li><a class="reference internal" href="#archivectl-init-n-repo-url-no-pass-store-passphrase-path">archivectl init [-n] [--repo &lt;url&gt;] [--no-pass] [--store-passphrase] [&lt;path&gt;]</a></li>
+<li><a class="reference internal" href="#archivectl-include-n-path">archivectl include [-n] &lt;path&gt;...</a></li>
+<li><a class="reference internal" href="#archivectl-exclude-n-path">archivectl exclude [-n] &lt;path&gt;...</a></li>
+<li><a class="reference internal" href="#archivectl-store-n-stats-m-text-human-readable">archivectl store [-n] [--stats] [-m &lt;text&gt;] [--human-readable]</a></li>
+<li><a class="reference internal" href="#archivectl-list-human-readable-host-h-within-days-d-older-days-d-max-size-path">archivectl list [--human-readable] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]</a></li>
+<li><a class="reference internal" href="#archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path">archivectl restore [-n] [--to &lt;dir&gt;] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]</a></li>
+<li><a class="reference internal" href="#archivectl-release-n-host-h-within-days-d-older-days-d-max-size-path">archivectl release [-n] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]</a></li>
+<li><a class="reference internal" href="#archivectl-index-n">archivectl index [-n]</a></li>
+<li><a class="reference internal" href="#archivectl-status-human-readable">archivectl status [--human-readable]</a></li>
+<li><a class="reference internal" href="#archivectl-delete-n-id">archivectl delete [-n] [&lt;id&gt;...]</a></li>
+<li><a class="reference internal" href="#archivectl-prune-n-keep-within-i">archivectl prune [-n] [--keep-within &lt;i&gt;]</a></li>
+<li><a class="reference internal" href="#archivectl-check-n-max-duration-seconds">archivectl check [-n] [--max-duration &lt;seconds&gt;]</a></li>
+<li><a class="reference internal" href="#archivectl-export-key-paper">archivectl export-key [--paper]</a></li>
+<li><a class="reference internal" href="#archivectl-change-passphrase-n">archivectl change-passphrase [-n]</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#common-options">Common options</a></li>
+<li><a class="reference internal" href="#exit-status">Exit status</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
+<li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#file-format-archivectl-archivectlignore">File format: .archivectl, .archivectlignore</a><ul>
+<li><a class="reference internal" href="#id1">Synopsis</a></li>
+<li><a class="reference internal" href="#id2">Description</a></li>
+<li><a class="reference internal" href="#manifest">Manifest</a></li>
+<li><a class="reference internal" href="#ignore-file">Ignore file</a></li>
+<li><a class="reference internal" href="#id3">Examples</a></li>
+<li><a class="reference internal" href="#id4">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
 </html>

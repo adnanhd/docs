@@ -1,272 +1,527 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>cratectl(1)</title>
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="duwatch" href="../duwatch/"><link rel="prev" title="rdm" href="../">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>cratectl - docs</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=0fe8cfde" />
+    
+    
+
+
 <style>
-:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
-@media (prefers-color-scheme: dark) {
-  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
-}
-html { background: var(--page); color: var(--text); }
-body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
-header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
-header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
-footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
-header h1 { margin: 0; font: inherit; }
-h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
-h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
-p { margin: .5rem 0; }
-dt { margin-top: .75rem; }
-dd { margin: 0 0 0 2rem; }
-dd p { margin: .125rem 0; }
-code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
-pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
-</style>
-</head>
-<body>
-<header><h1>CRATECTL(1)</h1><span>User Commands</span><span>CRATECTL(1)</span></header>
-<main>
-<h2 id="name">NAME</h2>
-<p>cratectl - print the run provenance of schlenk rows as an RO-Crate,
-and read one back</p>
-<h2 id="synopsis">SYNOPSIS</h2>
-<div class="line-block"><strong>cratectl</strong> [<em>OPTION</em>...]
-<strong>create</strong> [<strong>-i</strong> <em>FILE</em>]...
-[<strong>-d</strong> <em>FILE</em>]... [<strong>-p</strong>
-<em>FILE</em>]... [<strong>-u</strong> <em>FILE</em>]...
-[<em>PROJECT</em>]<br />
-<strong>cratectl</strong> <strong>list
-rows</strong>|<strong>items</strong>|<strong>deliverables</strong>|<strong>usage</strong><br />
-<strong>cratectl</strong> <strong>list config</strong></div>
-<h2 id="description">DESCRIPTION</h2>
-<p>create reads the rows of finished runs on stdin, as <strong>schlenk
-list rows</strong> prints them, and prints one ro-crate-metadata.json on
-stdout: RO-Crate 1.3, conforming to the Process Run Crate 0.6 profile.
-<em>PROJECT</em> names the crate; without it the
-<strong>crate.name</strong> setting does. Four more streams come from
-files, each as the tool that owns it prints it: items, as
-<strong>tierctl list items</strong> prints them (<strong>-i</strong>);
-deliverables, as <strong>reconcile list deliverables</strong> prints
-them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong>
-prints them (<strong>-p</strong>), which name the container image of a
-row (see <strong>container.slot</strong>); and usage facts of a row, as
-records of id, name and value (<strong>-u</strong>). An option may come
-several times; its <em>FILE</em> is never <strong>-</strong>, as stdin
-holds the rows. cratectl reads no other tool's config or state and
-writes nothing but stdout.</p>
-<p>Only rows in the state done or failed have a crate, as a missing
-actionStatus reads as success; a row in a state of the
-<strong>status.refused</strong> setting is refused, with a line on
-stderr, and the others go into the crate. So is a row whose time is not
-YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip,
-whose slot has no name, whose pin is not SLOT=REVISION of one of its
-slots, whose params are not KEY=VALUE pairs with each key once, whose id
-comes twice, or whose command names no program. A record that does not
-fit its layout is refused the same way, and so is one with a field that
-is not escaped as under OUTPUT; a \xNN of a byte that is no UTF-8 text
-is such a field, as a crate holds text.</p>
-<p>Each row becomes a CreateAction named #ID, with its name and command
-as name and description; start and end as startTime and endTime, in the
-<strong>zone</strong> setting's zone; a status; its host as a Place, its
-job as a PropertyValue; its slots as PropertyValues, each valued with
-its pin, and its params as PropertyValues named for the key, valued and
-numbered in order, as object; its VAR=value words in front of the
-program and its usage facts, such as the GPU, the CUDA version and the
-interpreter, as PropertyValues, as environment; its container image,
-when <strong>container.slot</strong> is set and the row pins that slot,
-as containerImage, a ContainerImage named for the path of the pin, with
-the sha256 and bytes of the pin and the type of the
-<strong>container.type</strong> setting; its tool as a
-SoftwareApplication, the first word of the command that is none of the
-<strong>launchers</strong>, an option or an assignment; and its output
-folder and the deliverables in it as result. The tool's url is the
-<strong>tool.url</strong> setting and its version the commit of the
-cells, else <strong>tool.version</strong>.</p>
-<p>The folder is a Dataset whose id is the address of the items that
-have the folder as source, else a local id, and whose alternateName is
-HOST:PATH; its sha256, contentSize and datePublished are the items'
-digest, bytes and promotion date, its commit, job and copies are
-PropertyValues, and its items are its variableMeasured. A cell, an item
-or a deliverable whose source is HOST:PATH of a row's output, is a
-PropertyValue with name, value, additionalType for its kind and category
-for its role; its tex <a href="FILE:LINE">FILE:LINE</a> is a
-CreativeWork named FILE it is the subject of, with LINE as its position.
-The cells of one folder must agree on commit and job, and its items on
-address, bytes, sha256, promoted and copies, as tierctl prints them once
-for a folder; a cell that does not is refused, and so is a folder whose
-address another folder has. A folder that two rows name gives its cells
-to the first. Items and deliverables of no folder of a row of the crate
-are counted on stderr and left out.</p>
-<p>list reads one crate on stdin and prints the records of a stream that
-it holds, in the layout and escapes the owning tool uses:
-<strong>cratectl create | cratectl list rows</strong> prints the rows
-create took, byte for byte and in their order, and <strong>cratectl list
-rows | schlenk add row</strong> can read them. list items, list
-deliverables and list usage print the records create took of their
-stream, those of a row together, in the order of the rows. The
-environment variables, the params and the image are not streams of their
-own: the params are the last field of a row, the variables are in its
-command, and the image is the pin the row names. A crate is read with
-the settings that made it.</p>
-<h2 id="options">OPTIONS</h2>
-<dl>
-<dt><strong>-i</strong>, <strong>--items</strong> <em>FILE</em></dt>
-<dd>
-<p>create: read items from FILE</p>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">docs</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">docs</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Groups</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">rdm</a><input aria-label="Toggle navigation of rdm" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">cratectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../duwatch/">duwatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reconcile/">reconcile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recordkit/">recordkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recordview/">recordview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../research-hooks/">research-hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../schlenk/">schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tierctl/">tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trackctl/">trackctl</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../trainctl/">trainctl</a><input aria-label="Toggle navigation of trainctl" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/installation/">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/quickstart/">Quick Start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/torchfile_syntax/">Torchfile Syntax Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/config_system/">Config System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/slot_wiring/">Slot-Based Wiring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/registries/">Registries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/verification/">Verification System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/inheritance/">Config Inheritance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/custom_plugins/">Custom Plugins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/">Telemetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#built-in-sinks">Built-in sinks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#gpu-memory-and-per-op-timings">GPU memory and per-op timings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#choosing-a-sink">Choosing a sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#multiple-sinks-in-one-run">Multiple sinks in one run</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#event-taxonomy">Event taxonomy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#reproducibility-record">Reproducibility record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/launcher/">Launcher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/deployment/">Deployment: Docker, Apptainer, SLURM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/cli_reference/">CLI Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/remote_submission/">Submitting to a Remote Server (no source access needed)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/component_catalog/">Component Catalog (what you can put in a torchfile)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/client_server/">Client-Server Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/hub_cache/">Hub cache and layered storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/hub_uri/">hub:// URIs: named layers and remote parents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/front_ends/">Terminal and Web Front Ends</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/extensions/">Extensions: optimizers, losses, schedulers, hooks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/chain_caching/">Chain Caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/fabric/">Fabric Executor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../backup/">backup</a><input aria-label="Toggle navigation of backup" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/archivectl/">archivectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/backuplib/">backuplib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/borg-rsnap/">borg-rsnap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/drive-sync/">drive-sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/snapshotctl/">snapshotctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../hpc/">hpc</a><input aria-label="Toggle navigation of hpc" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/resalloc/">resalloc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurm-dispatcher/">slurm-dispatcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurmctl/">slurmctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../pylibs/">pylibs</a><input aria-label="Toggle navigation of pylibs" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/callback/">callback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/coercion/">coercion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/demandflow/">demandflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/factory-pattern/">factory-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/observer-pattern/">observer-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/registry-pattern/">registry-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/typing-compat/">typing-compat</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="cratectl">
+<h1>cratectl<a class="headerlink" href="#cratectl" title="Link to this heading">¶</a></h1>
+<p class="lead">Print the run provenance of schlenk rows as an RO-Crate, and read one back</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
+<div class="synopsis docutils container">
+<div class="line-block">
+<div class="line"><strong>cratectl</strong> [<em>OPTION</em>...] <strong>create</strong> [<strong>-i</strong> <em>FILE</em>]... [<strong>-d</strong> <em>FILE</em>]... [<strong>-p</strong> <em>FILE</em>]... [<strong>-u</strong> <em>FILE</em>]... [<em>PROJECT</em>]</div>
+<div class="line"><strong>cratectl</strong> <strong>list rows</strong>|<strong>items</strong>|<strong>deliverables</strong>|<strong>usage</strong></div>
+<div class="line"><strong>cratectl</strong> <strong>list config</strong></div>
+</div>
+</div>
+</section>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
+<p>create reads the rows of finished runs on stdin, as <strong>schlenk list rows</strong> prints them, and prints one
+ro-crate-metadata.json on stdout: RO-Crate 1.3, conforming to the Process Run Crate 0.6 profile. <em>PROJECT</em> names the
+crate; without it the <strong>crate.name</strong> setting does. Four more streams come from files, each as the tool that owns it
+prints it: items, as <strong>tierctl list items</strong> prints them (<strong>-i</strong>); deliverables, as <strong>reconcile list deliverables</strong>
+prints them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong> prints them (<strong>-p</strong>), which name the container image of a row (see
+<strong>container.slot</strong>); and usage facts of a row, as records of id, name and value (<strong>-u</strong>). An option may come several
+times; its <em>FILE</em> is never <strong>-</strong>, as stdin holds the rows. cratectl reads no other tool's config or state and writes
+nothing but stdout.</p>
+<p>Only rows in the state done or failed have a crate, as a missing actionStatus reads as success; a row in a state of the
+<strong>status.refused</strong> setting is refused, with a line on stderr, and the others go into the crate. So is a row whose time
+is not YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip, whose slot has no name, whose pin is not
+SLOT=REVISION of one of its slots, whose params are not KEY=VALUE pairs with each key once, whose id comes twice, or
+whose command names no program. A record that does not fit its layout is refused the same way, and so is one with a
+field that is not escaped as under OUTPUT; a \xNN of a byte that is no UTF-8 text is such a field, as a crate holds
+text.</p>
+<p>Each row becomes a CreateAction named #ID, with its name and command as name and description; start and end as
+startTime and endTime, in the <strong>zone</strong> setting's zone; a status; its host as a Place, its job as a PropertyValue; its
+slots as PropertyValues, each valued with its pin, and its params as PropertyValues named for the key, valued and numbered
+in order, as object; its VAR=value words in front of the program and its usage facts, such as the GPU, the CUDA version
+and the interpreter, as PropertyValues, as environment; its container image, when <strong>container.slot</strong> is set and the row
+pins that slot, as containerImage, a ContainerImage named for the path of the pin, with the sha256 and bytes of the pin and
+the type of the <strong>container.type</strong> setting; its tool as a SoftwareApplication, the first word of the
+command that is none of the <strong>launchers</strong>, an option or an assignment; and its output folder and the deliverables in it
+as result. The tool's url is the <strong>tool.url</strong> setting and its version the commit of the cells, else <strong>tool.version</strong>.</p>
+<p>The folder is a Dataset whose id is the address of the items that have the folder as source, else a local id, and
+whose alternateName is HOST:PATH; its sha256, contentSize and datePublished are the items' digest, bytes and promotion
+date, its commit, job and copies are PropertyValues, and its items are its variableMeasured. A cell, an item or a
+deliverable whose source is HOST:PATH of a row's output, is a PropertyValue with name, value, additionalType for its
+kind and category for its role; its tex FILE:LINE is a CreativeWork named FILE it is the subject of, with LINE as its
+position. The cells of one folder must agree on commit and job, and its items on address, bytes, sha256, promoted and
+copies, as tierctl prints them once for a folder; a cell that does not is refused, and so is a folder whose address
+another folder has. A folder that two rows name gives its cells to the first. Items and deliverables of no folder of a
+row of the crate are counted on stderr and left out.</p>
+<p>list reads one crate on stdin and prints the records of a stream that it holds, in the layout and escapes the owning
+tool uses: <strong>cratectl create | cratectl list rows</strong> prints the rows create took, byte for byte and in their order, and
+<strong>cratectl list rows | schlenk add row</strong> can read them. list items, list deliverables and list usage print the records
+create took of their stream, those of a row together, in the order of the rows. The environment variables, the params
+and the image are not streams of their own: the params are the last field of a row, the variables are in its command,
+and the image is the pin the row names. A crate is read with the settings that made it.</p>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>-i</strong>, <strong>--items</strong> <em>FILE</em></dt><dd><p>create: read items from FILE</p>
 </dd>
-<dt><strong>-d</strong>, <strong>--deliverables</strong>
-<em>FILE</em></dt>
-<dd>
-<p>create: read deliverables from FILE</p>
+<dt><strong>-d</strong>, <strong>--deliverables</strong> <em>FILE</em></dt><dd><p>create: read deliverables from FILE</p>
 </dd>
-<dt><strong>-p</strong>, <strong>--pins</strong> <em>FILE</em></dt>
-<dd>
-<p>create: read pins from FILE; needed when
-<strong>container.slot</strong> is set, and refused when it is not</p>
+<dt><strong>-p</strong>, <strong>--pins</strong> <em>FILE</em></dt><dd><p>create: read pins from FILE; needed when <strong>container.slot</strong> is set, and refused when it is not</p>
 </dd>
-<dt><strong>-u</strong>, <strong>--usage</strong> <em>FILE</em></dt>
-<dd>
-<p>create: read usage facts from FILE</p>
+<dt><strong>-u</strong>, <strong>--usage</strong> <em>FILE</em></dt><dd><p>create: read usage facts from FILE</p>
 </dd>
-<dt><strong>-h</strong>, <strong>--help</strong></dt>
-<dd>
-<p>print the help</p>
+<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>print the help</p>
 </dd>
-<dt><strong>-V</strong>, <strong>--version</strong></dt>
-<dd>
-<p>print the version and the commit of the checkout cratectl runs
-from</p>
+<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>print the version and the commit of the checkout cratectl runs from</p>
 </dd>
 </dl>
-<h2 id="output">OUTPUT</h2>
-<p>create prints the crate as JSON, indented by the
-<strong>indent</strong> setting, and nothing else; every message goes to
-stderr. list prints one record a line, its fields separated by tabs with
-\\ \t \n \r escaped and \xNN, in lowercase, for each other control
-character, an empty one as the <strong>empty.</strong>* setting says. A
-row without params stops before that field, as schlenk prints it. list
-config prints each setting, its value and its origin.</p>
-<h2 id="settings">SETTINGS</h2>
-<p>defaults/cratectl.toml ships every key, and the files of
-~/.config/cratectl (or of $CRATECTL_CONFIG_DIR) override a key at a
-time. A key or a layout field cratectl does not know, or a value of the
-wrong type, is an error naming the file and the closest valid
-spelling.</p>
-<dl>
-<dt><strong>zone</strong></dt>
-<dd>
-<p>the zone of the ledger's times, such as Europe/Paris; unset, a time
-has no offset</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
+<p>create prints the crate as JSON, indented by the <strong>indent</strong> setting, and nothing else; every message goes to stderr.
+list prints one record a line, its fields separated by tabs with \\ \t \n \r escaped and \xNN, in lowercase, for
+each other control character, an empty one as the <strong>empty.</strong>* setting says. A row without params stops before that
+field, as schlenk prints it. list config prints each setting, its value and its origin.</p>
+</section>
+<section id="settings">
+<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
+<p>defaults/cratectl.toml ships every key, and the files of ~/.config/cratectl (or of $CRATECTL_CONFIG_DIR) override a key
+at a time. A key or a layout field cratectl does not know, or a value of the wrong type, is an error naming the file and
+the closest valid spelling.</p>
+<dl class="simple">
+<dt><strong>zone</strong></dt><dd><p>the zone of the ledger's times, such as Europe/Paris; unset, a time has no offset</p>
 </dd>
-<dt><strong>indent</strong></dt>
-<dd>
-<p>spaces to indent the JSON by; 0 prints it on one line</p>
+<dt><strong>indent</strong></dt><dd><p>spaces to indent the JSON by; 0 prints it on one line</p>
 </dd>
-<dt><strong>launchers</strong></dt>
-<dd>
-<p>the words a command starts with that are not its tool</p>
+<dt><strong>launchers</strong></dt><dd><p>the words a command starts with that are not its tool</p>
 </dd>
-<dt><strong>crate.name</strong>, <strong>crate.description</strong>,
-<strong>crate.license</strong>, <strong>crate.date</strong></dt>
-<dd>
-<p>the root entity, whose name is <em>PROJECT</em> when create has one;
-a license with :// is a URL, else a text on how the crate may be used;
-unset date is the day the last row ended, so that the same records print
-the same crate</p>
+<dt><strong>crate.name</strong>, <strong>crate.description</strong>, <strong>crate.license</strong>, <strong>crate.date</strong></dt><dd><p>the root entity, whose name is <em>PROJECT</em> when create has one; a license with :// is a URL, else a text on how the crate may be used; unset date is the day the
+last row ended, so that the same records print the same crate</p>
 </dd>
-<dt><strong>tool.url</strong>, <strong>tool.version</strong></dt>
-<dd>
-<p>the url and id of a tool, with {tool} and {commit} filled in, and the
-version of a tool whose cells carry no commit</p>
+<dt><strong>tool.url</strong>, <strong>tool.version</strong></dt><dd><p>the url and id of a tool, with {tool} and {commit} filled in, and the version of a tool whose cells carry no commit</p>
 </dd>
-<dt><strong>agent.id</strong>, <strong>agent.name</strong>,
-<strong>agent.type</strong></dt>
-<dd>
-<p>the Person or Organization that ran the rows; unset id leaves the
-agent out</p>
+<dt><strong>agent.id</strong>, <strong>agent.name</strong>, <strong>agent.type</strong></dt><dd><p>the Person or Organization that ran the rows; unset id leaves the agent out</p>
 </dd>
-<dt><strong>status.done</strong>, <strong>status.failed</strong></dt>
-<dd>
-<p>the actionStatus of a row in that state</p>
+<dt><strong>status.done</strong>, <strong>status.failed</strong></dt><dd><p>the actionStatus of a row in that state</p>
 </dd>
-<dt><strong>status.refused</strong></dt>
-<dd>
-<p>the states whose rows are left out</p>
+<dt><strong>status.refused</strong></dt><dd><p>the states whose rows are left out</p>
 </dd>
-<dt><strong>container.slot</strong></dt>
-<dd>
-<p>the slot of the lock that holds the container image, such as sif;
-unset, a crate names no image; set, create takes the pin records with
-<strong>-p</strong>, and a row that pins the slot names the record of
-that revision, or is refused</p>
+<dt><strong>container.slot</strong></dt><dd><p>the slot of the lock that holds the container image, such as sif; unset, a crate names no image; set, create takes
+the pin records with <strong>-p</strong>, and a row that pins the slot names the record of that revision, or is refused</p>
 </dd>
-<dt><strong>container.type</strong></dt>
-<dd>
-<p>SIFImage or DockerImage, the additionalType of the image; unset, the
-image has none</p>
+<dt><strong>container.type</strong></dt><dd><p>SIFImage or DockerImage, the additionalType of the image; unset, the image has none</p>
 </dd>
-<dt><strong>params.separator</strong></dt>
-<dd>
-<p>the text that sets the KEY=VALUE pairs of the params field of a row
-apart, a comma as in the slots and pins fields</p>
+<dt><strong>params.separator</strong></dt><dd><p>the text that sets the KEY=VALUE pairs of the params field of a row apart, a comma as in the slots and pins fields</p>
 </dd>
-<dt><strong>empty.rows</strong>, <strong>empty.items</strong>,
-<strong>empty.deliverables</strong>, <strong>empty.pins</strong>,
-<strong>empty.usage</strong></dt>
-<dd>
-<p>what a stream prints for an empty field</p>
+<dt><strong>empty.rows</strong>, <strong>empty.items</strong>, <strong>empty.deliverables</strong>, <strong>empty.pins</strong>, <strong>empty.usage</strong></dt><dd><p>what a stream prints for an empty field</p>
 </dd>
-<dt><strong>layout.rows</strong>, <strong>layout.items</strong>,
-<strong>layout.deliverables</strong>, <strong>layout.pins</strong>,
-<strong>layout.usage</strong></dt>
-<dd>
-<p>the fields of a stream, in the order it prints them; the layout of
-rows may leave out its last field, params, and a row that stops before
-it has no params</p>
+<dt><strong>layout.rows</strong>, <strong>layout.items</strong>, <strong>layout.deliverables</strong>, <strong>layout.pins</strong>, <strong>layout.usage</strong></dt><dd><p>the fields of a stream, in the order it prints them; the layout of rows may leave out its last field, params,
+and a row that stops before it has no params</p>
 </dd>
 </dl>
-<h2 id="exit-status">EXIT STATUS</h2>
-<dl>
-<dt>0</dt>
-<dd>
-<p>create: every record is in the crate; list: the records are printed,
-none when the crate holds none</p>
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>0</dt><dd><p>create: every record is in the crate; list: the records are printed, none when the crate holds none</p>
 </dd>
-<dt>1</dt>
-<dd>
-<p>create: a record was refused, each named on stderr, and the crate of
-the others is printed; or no row was left, and nothing is printed</p>
+<dt>1</dt><dd><p>create: a record was refused, each named on stderr, and the crate of the others is printed; or no row was left, and
+nothing is printed</p>
 </dd>
-<dt>2</dt>
-<dd>
-<p>a usage error, a file or stdin that cannot be read or is not UTF-8,
-stdin that is a terminal, a crate that list cannot read, or a bad
-settings file; nothing is printed</p>
+<dt>2</dt><dd><p>a usage error, a file or stdin that cannot be read or is not UTF-8, stdin that is a terminal, a crate that list
+cannot read, or a bad settings file; nothing is printed</p>
 </dd>
 </dl>
-<h2 id="validation">VALIDATION</h2>
-<p>The crate belongs at the root of the tree that the addresses of its
-folders are relative to. <strong>rocrate-validator validate
-ro-crate-metadata.json -p process-run-crate-0.6 -m --packaging-mode
-attached</strong> reports no failed requirement. The context of the
-crate lists the Process Run Crate vocabulary, <a
-href="https://w3id.org/ro/terms/workflow-run/context">https://w3id.org/ro/terms/workflow-run/context</a>,
-after the RO-Crate one, for containerImage, environment and sha256. At
-the optional level the validator still says a ContainerImage that is a
-file has no registry and no tag.</p>
-<h2 id="files">FILES</h2>
-<dl>
-<dt>~/.config/cratectl/*.toml</dt>
-<dd>
-<p>settings</p>
+</section>
+<section id="validation">
+<h2>Validation<a class="headerlink" href="#validation" title="Link to this heading">¶</a></h2>
+<p>The crate belongs at the root of the tree that the addresses of its folders are relative to. <strong>rocrate-validator
+validate ro-crate-metadata.json -p process-run-crate-0.6 -m --packaging-mode attached</strong> reports no failed requirement.
+The context of the crate lists the Process Run Crate vocabulary, <a class="reference external" href="https://w3id.org/ro/terms/workflow-run/context">https://w3id.org/ro/terms/workflow-run/context</a>, after the
+RO-Crate one, for containerImage, environment and sha256. At the optional level the validator still says a ContainerImage
+that is a file has no registry and no tag.</p>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>~/.config/cratectl/*.toml</dt><dd><p>settings</p>
 </dd>
 </dl>
-<h2 id="see-also">SEE ALSO</h2>
-<p>schlenk(1), tierctl(1), reconcile(1)</p>
-</main>
-<footer><span></span><span></span><span>CRATECTL(1)</span></footer>
-</body>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../schlenk/"><span class="doc">schlenk</span></a>(1), <a class="reference internal" href="../tierctl/"><span class="doc">tierctl</span></a>(1), <a class="reference internal" href="../reconcile/"><span class="doc">reconcile</span></a>(1)</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../duwatch/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">duwatch</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">rdm</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">cratectl</a><ul>
+<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#options">Options</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+<li><a class="reference internal" href="#settings">Settings</a></li>
+<li><a class="reference internal" href="#exit-status">Exit status</a></li>
+<li><a class="reference internal" href="#validation">Validation</a></li>
+<li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
 </html>

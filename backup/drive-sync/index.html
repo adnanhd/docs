@@ -1,240 +1,597 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>drive-sync(1)</title>
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="snapshotctl" href="../snapshotctl/"><link rel="prev" title="borg-rsnap" href="../borg-rsnap/">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>drive-sync - docs</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=0fe8cfde" />
+    
+    
+
+
 <style>
-:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
-@media (prefers-color-scheme: dark) {
-  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
-}
-html { background: var(--page); color: var(--text); }
-body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
-header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
-header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
-footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
-header h1 { margin: 0; font: inherit; }
-h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
-h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
-p { margin: .5rem 0; }
-dt { margin-top: .75rem; }
-dd { margin: 0 0 0 2rem; }
-dd p { margin: .125rem 0; }
-code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
-pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
-</style>
-</head>
-<body>
-<header><h1>DRIVE-SYNC(1)</h1><span>User Commands</span><span>DRIVE-SYNC(1)</span></header>
-<main>
-<h2 id="name">NAME</h2>
-<p>drive-sync - keep a local directory in two-way sync with an rclone
-remote</p>
-<h2 id="synopsis">SYNOPSIS</h2>
-<p><strong>drive-sync</strong> [<strong>-h</strong>]
-<em>PROFILE</em></p>
-<h2 id="options">OPTIONS</h2>
-<dl>
-<dt><strong>-h</strong>, <strong>--help</strong></dt>
-<dd>
-<p>Print the help text and exit.</p>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">docs</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">docs</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Groups</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../rdm/">rdm</a><input aria-label="Toggle navigation of rdm" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/cratectl/">cratectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/duwatch/">duwatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/reconcile/">reconcile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/recordkit/">recordkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/recordview/">recordview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/research-hooks/">research-hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/schlenk/">schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/tierctl/">tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rdm/trackctl/">trackctl</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../rdm/trainctl/">trainctl</a><input aria-label="Toggle navigation of trainctl" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/installation/">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/quickstart/">Quick Start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/torchfile_syntax/">Torchfile Syntax Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/config_system/">Config System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/slot_wiring/">Slot-Based Wiring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/registries/">Registries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/verification/">Verification System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/inheritance/">Config Inheritance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/custom_plugins/">Custom Plugins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/">Telemetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#built-in-sinks">Built-in sinks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#gpu-memory-and-per-op-timings">GPU memory and per-op timings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#choosing-a-sink">Choosing a sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#multiple-sinks-in-one-run">Multiple sinks in one run</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#event-taxonomy">Event taxonomy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/telemetry/#reproducibility-record">Reproducibility record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/launcher/">Launcher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/deployment/">Deployment: Docker, Apptainer, SLURM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/cli_reference/">CLI Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/remote_submission/">Submitting to a Remote Server (no source access needed)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/component_catalog/">Component Catalog (what you can put in a torchfile)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/client_server/">Client-Server Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/hub_cache/">Hub cache and layered storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/hub_uri/">hub:// URIs: named layers and remote parents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/front_ends/">Terminal and Web Front Ends</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/extensions/">Extensions: optimizers, losses, schedulers, hooks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/chain_caching/">Chain Caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rdm/trainctl/guides/fabric/">Fabric Executor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">backup</a><input aria-label="Toggle navigation of backup" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../archivectl/">archivectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../backuplib/">backuplib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../borg-rsnap/">borg-rsnap</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">drive-sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../snapshotctl/">snapshotctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../hpc/">hpc</a><input aria-label="Toggle navigation of hpc" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/resalloc/">resalloc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurm-dispatcher/">slurm-dispatcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurmctl/">slurmctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../pylibs/">pylibs</a><input aria-label="Toggle navigation of pylibs" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/callback/">callback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/coercion/">coercion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/demandflow/">demandflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/factory-pattern/">factory-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/observer-pattern/">observer-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/registry-pattern/">registry-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/typing-compat/">typing-compat</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="drive-sync">
+<h1>drive-sync<a class="headerlink" href="#drive-sync" title="Link to this heading">¶</a></h1>
+<p class="lead">Keep a local directory in two-way sync with an rclone remote</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
+<div class="synopsis docutils container">
+<p><strong>drive-sync</strong> [<strong>-h</strong>] <em>PROFILE</em></p>
+</div>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Print the help text and exit.</p>
 </dd>
 </dl>
-<p>Any other argument that starts with <strong>-</strong> is refused
-before anything runs.</p>
-<h2 id="description">DESCRIPTION</h2>
-<p><strong>drive-sync</strong> is a long-running daemon for one rclone
-remote, the <em>profile</em>. It reads <em>&lt;config
-directory&gt;/&lt;profile&gt;.conf</em>, see
-<strong>drive-sync.conf</strong>(5), and runs a round of <strong>rclone
-bisync</strong> between <strong>REMOTE</strong> and
-<strong>LOCAL</strong> at start, then <strong>INTERVAL</strong> seconds
-after each round, and sooner on a local or a remote change (see
-<strong>Local changes</strong> and <strong>Remote changes</strong>
-below), with <strong>--max-delete</strong>,
-<strong>--conflict-resolve</strong>, <strong>--transfers</strong>,
-<strong>--checkers</strong> and the filter file from the profile, and
-<strong>--recover --resilient --create-empty-src-dirs</strong> always. A
+<p>Any other argument that starts with <strong>-</strong> is refused before anything runs.</p>
+</section>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
+<p><strong>drive-sync</strong> is a long-running daemon for one rclone remote, the <em>profile</em>. It reads <em>&lt;config
+directory&gt;/&lt;profile&gt;.conf</em>, see <strong>drive-sync.conf</strong>(5), and runs a round of <strong>rclone bisync</strong> between <strong>REMOTE</strong> and
+<strong>LOCAL</strong> at start, then <strong>INTERVAL</strong> seconds after each round, and sooner on a local or a remote change (see <strong>Local
+changes</strong> and <strong>Remote changes</strong> below), with <strong>--max-delete</strong>, <strong>--conflict-resolve</strong>, <strong>--transfers</strong>,
+<strong>--checkers</strong> and the filter file from the profile, and <strong>--recover --resilient --create-empty-src-dirs</strong> always. A
 round is skipped while the remote cannot be listed.</p>
-<p>It is meant to run as the systemd user service
-<strong>drive-sync@&lt;profile&gt;.service</strong>, which runs it as
+<p>It is meant to run as the systemd user service <strong>drive-sync&#64;&lt;profile&gt;.service</strong>, which runs it as
 <em>~/.local/libexec/drive-sync &lt;profile&gt;</em>.</p>
-<h3 id="local-changes">Local changes</h3>
-<p>With <strong>WATCH=1</strong>, <strong>inotifywait</strong>(1)
-watches <strong>LOCAL</strong> and its subdirectories for files written,
-created, deleted, moved or touched, and writes each change to the
-control FIFO as <strong>changed</strong> <em>TIME PATH</em>. A round
-runs <strong>DEBOUNCE</strong> seconds after the last change, so that a
-burst of changes makes one round.</p>
-<p>A change made while a round ran counts only if it left a file written
-since that round began; the files a round fetches carry the remote's
-times, so its own changes start no further round. A change of that
-window that leaves no newer file, such as a delete, waits for the next
-change or round.</p>
-<p>Paths that the leading <strong>-</strong> rules of
-<strong>FILTER</strong> exclude, up to its first <strong>+</strong> or
-<strong>!</strong> rule, are passed to inotifywait as one
-<strong>--exclude</strong> regular expression; a rule with
-<strong>[</strong> or <strong>{</strong> is left out, so its paths can
-start a round that finds nothing to do. inotifywait needs one watch per
-directory, and the daemon leaves the watch off when
-<strong>LOCAL</strong> has more directories than
-<em>/proc/sys/fs/inotify/max_user_watches</em> allows; the log says so,
-as it does when inotifywait is missing.</p>
-<h3 id="remote-changes">Remote changes</h3>
-<p>With <strong>REMOTE_POLL</strong> set, every
-<strong>REMOTE_POLL</strong> seconds the daemon lists
-<strong>REMOTE</strong> with <strong>rclone lsf -R --fast-list --format
-pst</strong> under <strong>FILTER</strong> and
-<strong>EXTRA_ARGS</strong>, and runs a round only when the listing
-differs from the one the last round started from (the daemon keeps its
-md5). The listing holds the path, size and modification time of every
-file and directory, what bisync compares on the remote side, so a check
-sees a file added, changed, renamed, moved or deleted, whatever time the
-file carries; a query on modification times would cost less but misses
-deletions and files that keep an older time. Each check costs one
-recursive listing of <strong>REMOTE</strong>.</p>
-<p>A round that changes the remote, for instance by uploading local
-changes, is followed by one more round at the next check. A failed check
-runs nothing and is logged once until a check succeeds.</p>
-<h3 id="signals">Signals</h3>
-<dl>
-<dt><strong>SIGUSR1</strong></dt>
-<dd>
-<p>Run a round now, unless paused.</p>
+<section id="local-changes">
+<h3>Local changes<a class="headerlink" href="#local-changes" title="Link to this heading">¶</a></h3>
+<p>With <strong>WATCH=1</strong>, <strong>inotifywait</strong>(1) watches <strong>LOCAL</strong> and its subdirectories for files written, created, deleted,
+moved or touched, and writes each change to the control FIFO as <strong>changed</strong> <em>TIME PATH</em>. A round runs
+<strong>DEBOUNCE</strong> seconds after the last change, so that a burst of changes makes one round.</p>
+<p>A change made while a round ran counts only if it left a file written since that round began; the files a round
+fetches carry the remote's times, so its own changes start no further round. A change of that window that leaves no
+newer file, such as a delete, waits for the next change or round.</p>
+<p>Paths that the leading <strong>-</strong> rules of <strong>FILTER</strong> exclude, up to its first <strong>+</strong> or <strong>!</strong> rule, are passed to
+inotifywait as one <strong>--exclude</strong> regular expression; a rule with <strong>[</strong> or <strong>{</strong> is left out, so its paths can start a
+round that finds nothing to do. inotifywait needs one watch per directory, and the daemon leaves the watch off when
+<strong>LOCAL</strong> has more directories than <em>/proc/sys/fs/inotify/max_user_watches</em> allows; the log says so, as it does when
+inotifywait is missing.</p>
+</section>
+<section id="remote-changes">
+<h3>Remote changes<a class="headerlink" href="#remote-changes" title="Link to this heading">¶</a></h3>
+<p>With <strong>REMOTE_POLL</strong> set, every <strong>REMOTE_POLL</strong> seconds the daemon lists <strong>REMOTE</strong> with <strong>rclone lsf -R --fast-list
+--format pst</strong> under <strong>FILTER</strong> and <strong>EXTRA_ARGS</strong>, and runs a round only when the listing differs from the one the
+last round started from (the daemon keeps its md5). The listing holds the path, size and modification time of every
+file and directory, what bisync compares on the remote side, so a check sees a file added, changed, renamed, moved or
+deleted, whatever time the file carries; a query on modification times would cost less but misses deletions and files
+that keep an older time. Each check costs one recursive listing of <strong>REMOTE</strong>.</p>
+<p>A round that changes the remote, for instance by uploading local changes, is followed by one more round at the next
+check. A failed check runs nothing and is logged once until a check succeeds.</p>
+</section>
+<section id="signals">
+<h3>Signals<a class="headerlink" href="#signals" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>SIGUSR1</strong></dt><dd><p>Run a round now, unless paused.</p>
 </dd>
-<dt><strong>SIGUSR2</strong></dt>
-<dd>
-<p>Pause the scheduled rounds, or resume them.</p>
+<dt><strong>SIGUSR2</strong></dt><dd><p>Pause the scheduled rounds, or resume them.</p>
 </dd>
-<dt><strong>SIGHUP</strong></dt>
-<dd>
-<p>Read the profile again.</p>
+<dt><strong>SIGHUP</strong></dt><dd><p>Read the profile again.</p>
 </dd>
-<dt><strong>SIGTERM</strong>, <strong>SIGINT</strong></dt>
-<dd>
-<p>Shut down.</p>
+<dt><strong>SIGTERM</strong>, <strong>SIGINT</strong></dt><dd><p>Shut down.</p>
 </dd>
 </dl>
-<h3 id="control-fifo">Control FIFO</h3>
-<p>Each line written to the FIFO
-<em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em> is one of the
-commands <strong>drive-sync --help</strong> lists:</p>
-<dl>
-<dt><strong>sync</strong>, <strong>bisync</strong></dt>
-<dd>
-<p>Run a round now.</p>
+</section>
+<section id="control-fifo">
+<h3>Control FIFO<a class="headerlink" href="#control-fifo" title="Link to this heading">¶</a></h3>
+<p>Each line written to the FIFO <em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em> is one of the commands <strong>drive-sync --help</strong>
+lists:</p>
+<dl class="simple">
+<dt><strong>sync</strong>, <strong>bisync</strong></dt><dd><p>Run a round now.</p>
 </dd>
-<dt><strong>pull</strong></dt>
-<dd>
-<p>Copy the remote to the local directory.</p>
+<dt><strong>pull</strong></dt><dd><p>Copy the remote to the local directory.</p>
 </dd>
-<dt><strong>push</strong></dt>
-<dd>
-<p>Copy the local directory to the remote.</p>
+<dt><strong>push</strong></dt><dd><p>Copy the local directory to the remote.</p>
 </dd>
-<dt><strong>pause</strong></dt>
-<dd>
-<p>Stop the rounds.</p>
+<dt><strong>pause</strong></dt><dd><p>Stop the rounds.</p>
 </dd>
-<dt><strong>resume</strong></dt>
-<dd>
-<p>Restart the rounds.</p>
+<dt><strong>resume</strong></dt><dd><p>Restart the rounds.</p>
 </dd>
-<dt><strong>every</strong> <em>DUR</em></dt>
-<dd>
-<p>Set INTERVAL to DUR seconds, or N followed by s, m or h.</p>
+<dt><strong>every</strong> <em>DUR</em></dt><dd><p>Set INTERVAL to DUR seconds, or N followed by s, m or h.</p>
 </dd>
-<dt><strong>reload</strong></dt>
-<dd>
-<p>Read the profile again.</p>
+<dt><strong>reload</strong></dt><dd><p>Read the profile again.</p>
 </dd>
-<dt><strong>changed</strong> <em>TIME PATH</em></dt>
-<dd>
-<p>Note a local change, as WATCH does.</p>
+<dt><strong>changed</strong> <em>TIME PATH</em></dt><dd><p>Note a local change, as WATCH does.</p>
 </dd>
-<dt><strong>quit</strong></dt>
-<dd>
-<p>Shut down.</p>
+<dt><strong>quit</strong></dt><dd><p>Shut down.</p>
 </dd>
 </dl>
-<p><strong>pull</strong> and <strong>push</strong> use <strong>rclone
-copy</strong> and delete nothing. Every command but
-<strong>pause</strong>, <strong>changed</strong> and
-<strong>quit</strong> is followed by a round, unless paused;
-<strong>changed</strong> starts the <strong>DEBOUNCE</strong> wait.</p>
-<p>Any other line is logged and ignored. When the FIFO cannot be
-created, only the signals work, and the watch is off.</p>
-<h2 id="exit-status">EXIT STATUS</h2>
-<dl>
-<dt><strong>0</strong></dt>
-<dd>
-<p>Shut down by <strong>quit</strong>, <strong>SIGTERM</strong> or
-<strong>SIGINT</strong>. Also after <strong>-h</strong>,
-<strong>--help</strong>, which print the help.</p>
+<p><strong>pull</strong> and <strong>push</strong> use <strong>rclone copy</strong> and delete nothing. Every command but <strong>pause</strong>, <strong>changed</strong> and <strong>quit</strong> is
+followed by a round, unless paused; <strong>changed</strong> starts the <strong>DEBOUNCE</strong> wait.</p>
+<p>Any other line is logged and ignored. When the FIFO cannot be created, only the signals work, and the watch is off.</p>
+</section>
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>0</strong></dt><dd><p>Shut down by <strong>quit</strong>, <strong>SIGTERM</strong> or <strong>SIGINT</strong>. Also after <strong>-h</strong>, <strong>--help</strong>, which print the help.</p>
 </dd>
-<dt><strong>2</strong></dt>
-<dd>
-<p>No <em>profile</em>, or an unknown option, was given; the help is
-printed on stderr and nothing runs.</p>
+<dt><strong>2</strong></dt><dd><p>No <em>profile</em>, or an unknown option, was given; the help is printed on stderr and nothing runs.</p>
 </dd>
-<dt><strong>3</strong></dt>
-<dd>
-<p>The profile does not set <strong>LOCAL</strong>, or sets a key to a
-value it cannot use.</p>
+<dt><strong>3</strong></dt><dd><p>The profile does not set <strong>LOCAL</strong>, or sets a key to a value it cannot use.</p>
 </dd>
 </dl>
-<h2 id="environment">ENVIRONMENT</h2>
-<dl>
-<dt><strong>DRIVE_SYNC_CONFIG_DIR</strong></dt>
-<dd>
-<p>The config directory; default <em>$XDG_CONFIG_HOME/drive-sync</em>,
-else <em>~/.config/drive-sync</em>.</p>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>DRIVE_SYNC_CONFIG_DIR</strong></dt><dd><p>The config directory; default <em>$XDG_CONFIG_HOME/drive-sync</em>, else <em>~/.config/drive-sync</em>.</p>
 </dd>
-<dt><strong>DRIVE_SYNC_STATE_DIR</strong></dt>
-<dd>
-<p>The state directory, where the logs go; default
-<em>$XDG_STATE_HOME/drive-sync</em>, else
-<em>~/.local/state/drive-sync</em>. The daemon logs both at start with
-their source: env, xdg or default.</p>
+<dt><strong>DRIVE_SYNC_STATE_DIR</strong></dt><dd><p>The state directory, where the logs go; default <em>$XDG_STATE_HOME/drive-sync</em>, else <em>~/.local/state/drive-sync</em>. The
+daemon logs both at start with their source: env, xdg or default.</p>
 </dd>
-<dt><strong>XDG_RUNTIME_DIR</strong></dt>
-<dd>
-<p>Where the control FIFO is made; default
-<em>/run/user/&lt;uid&gt;</em>.</p>
+<dt><strong>XDG_RUNTIME_DIR</strong></dt><dd><p>Where the control FIFO is made; default <em>/run/user/&lt;uid&gt;</em>.</p>
 </dd>
 </dl>
-<h2 id="files">FILES</h2>
-<dl>
-<dt><em>&lt;config directory&gt;/&lt;profile&gt;.conf</em></dt>
-<dd>
-<p>The profile; see <strong>drive-sync.conf</strong>(5).</p>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><em>&lt;config directory&gt;/&lt;profile&gt;.conf</em></dt><dd><p>The profile; see <strong>drive-sync.conf</strong>(5).</p>
 </dd>
-<dt><em>&lt;state directory&gt;/&lt;profile&gt;.log</em></dt>
-<dd>
-<p>The daemon's log.</p>
+<dt><em>&lt;state directory&gt;/&lt;profile&gt;.log</em></dt><dd><p>The daemon's log.</p>
 </dd>
-<dt><em>&lt;state
-directory&gt;/&lt;profile&gt;-{bisync,pull,push,poll}.log</em></dt>
-<dd>
-<p>The rclone logs of each kind of run.</p>
+<dt><em>&lt;state directory&gt;/&lt;profile&gt;-{bisync,pull,push,poll}.log</em></dt><dd><p>The rclone logs of each kind of run.</p>
 </dd>
-<dt><em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em></dt>
-<dd>
-<p>The control FIFO.</p>
+<dt><em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em></dt><dd><p>The control FIFO.</p>
 </dd>
 </dl>
-<h2 id="examples">EXAMPLES</h2>
-<pre><code>systemctl --user enable --now drive-sync@&lt;profile&gt;.service
-echo sync &gt; &quot;$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl&quot;
-echo &quot;every 6h&quot; &gt; &quot;$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl&quot;
-systemctl --user kill -s USR1 drive-sync@&lt;profile&gt;.service</code></pre>
-<h2 id="see-also">SEE ALSO</h2>
-<p><strong>drive-sync.conf</strong>(5), <strong>rclone</strong>(1),
-<strong>systemctl</strong>(1), <strong>systemd.service</strong>(5)</p>
-</main>
-<footer><span>drive-sync</span><span>2026-12-14</span><span>DRIVE-SYNC(1)</span></footer>
-</body>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>systemctl --user enable --now drive-sync@&lt;profile&gt;.service
+echo sync &gt; "$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl"
+echo "every 6h" &gt; "$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl"
+systemctl --user kill -s USR1 drive-sync@&lt;profile&gt;.service
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p><strong>drive-sync.conf</strong>(5), <strong>rclone</strong>(1), <strong>systemctl</strong>(1), <strong>systemd.service</strong>(5)</p>
+</section>
+<section id="file-format-drive-sync-conf">
+<span id="part-drive-sync-conf-5"></span><h2>File format: drive-sync.conf<a class="headerlink" href="#file-format-drive-sync-conf" title="Link to this heading">¶</a></h2>
+<p class="lead">Profile of a drive-sync remote</p>
+<section id="id1">
+<h3>Synopsis<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<div class="synopsis docutils container">
+<p><em>&lt;config directory&gt;/&lt;profile&gt;.conf</em></p>
+</div>
+</section>
+<section id="id2">
+<h3>Description<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<p><strong>drive-sync</strong>(1) reads the file of its <em>profile</em> at start and again on <strong>SIGHUP</strong> or the <strong>reload</strong> command, with
+the shell's <strong>.</strong> builtin: the file is a bash script, run with the user's rights. The config directory is
+<strong>DRIVE_SYNC_CONFIG_DIR</strong>, else <em>$XDG_CONFIG_HOME/drive-sync</em>, else <em>~/.config/drive-sync</em>. <strong>LOCAL</strong> is required, and
+drive-sync exits with status 3 without it or with a key it cannot use; every other variable is optional, and one the
+file does not set keeps its default.</p>
+<dl class="simple">
+<dt><strong>REMOTE</strong></dt><dd><p>The rclone remote and path; default <em>&lt;profile&gt;:</em>.</p>
+</dd>
+<dt><strong>LOCAL</strong></dt><dd><p>The local directory, created when missing; no default.</p>
+</dd>
+<dt><strong>INTERVAL</strong></dt><dd><p>Seconds from the end of a round to the next round, at least 1; default 3600.</p>
+</dd>
+<dt><strong>MAX_DELETE</strong></dt><dd><p><strong>rclone bisync --max-delete</strong> value; default 100.</p>
+</dd>
+<dt><strong>CONFLICT_RESOLVE</strong></dt><dd><p><strong>rclone bisync --conflict-resolve</strong> value; default <strong>newer</strong>.</p>
+</dd>
+<dt><strong>TRANSFERS</strong></dt><dd><p><strong>--transfers</strong> value; default 8.</p>
+</dd>
+<dt><strong>CHECKERS</strong></dt><dd><p><strong>--checkers</strong> value; default 16.</p>
+</dd>
+<dt><strong>FILTER</strong></dt><dd><p>A filter file, when it exists: bisync gets it as <strong>--filters-file</strong>, every other rclone command as
+<strong>--filter-from</strong>; default none.</p>
+</dd>
+<dt><strong>EXTRA_ARGS</strong></dt><dd><p>A bash array of further rclone arguments, for bisync and the one-way copies alike; default empty.</p>
+</dd>
+<dt><strong>WATCH</strong></dt><dd><p><strong>1</strong> watches <strong>LOCAL</strong> with <strong>inotifywait</strong>(1) and runs a round <strong>DEBOUNCE</strong> seconds after the last local
+change; empty or <strong>0</strong> is off; default empty. See <strong>Local changes</strong> in <strong>drive-sync</strong>(1).</p>
+</dd>
+<dt><strong>DEBOUNCE</strong></dt><dd><p>Seconds without a local change before that round, at least 0; default 30. Used only with <strong>WATCH=1</strong>.</p>
+</dd>
+<dt><strong>REMOTE_POLL</strong></dt><dd><p>Seconds between checks of the remote listing, which run a round when it changed since the last round; empty or
+<strong>0</strong> is off; default empty. See <strong>Remote changes</strong> in <strong>drive-sync</strong>(1).</p>
+</dd>
+</dl>
+</section>
+<section id="id3">
+<h3>Examples<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>REMOTE="gdrive:"
+LOCAL="$HOME/gdrive"
+INTERVAL=3600
+WATCH=1
+REMOTE_POLL=300
+EXTRA_ARGS=( --drive-skip-shortcuts )
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>See also<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p><strong>drive-sync</strong>(1), <strong>rclone</strong>(1)</p>
+<p><em>config-examples/*.conf</em> in the source tree.</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../snapshotctl/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">snapshotctl</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../borg-rsnap/">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">borg-rsnap</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">drive-sync</a><ul>
+<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#options">Options</a></li>
+<li><a class="reference internal" href="#description">Description</a><ul>
+<li><a class="reference internal" href="#local-changes">Local changes</a></li>
+<li><a class="reference internal" href="#remote-changes">Remote changes</a></li>
+<li><a class="reference internal" href="#signals">Signals</a></li>
+<li><a class="reference internal" href="#control-fifo">Control FIFO</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#exit-status">Exit status</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
+<li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#file-format-drive-sync-conf">File format: drive-sync.conf</a><ul>
+<li><a class="reference internal" href="#id1">Synopsis</a></li>
+<li><a class="reference internal" href="#id2">Description</a></li>
+<li><a class="reference internal" href="#id3">Examples</a></li>
+<li><a class="reference internal" href="#id4">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
 </html>

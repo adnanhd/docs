@@ -1,1143 +1,939 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>schlenk(1)</title>
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="tierctl" href="../tierctl/"><link rel="prev" title="research-hooks" href="../research-hooks/">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>schlenk - docs</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=0fe8cfde" />
+    
+    
+
+
 <style>
-:root { --text: #222; --page: #fdfdfd; --dim: #666; --box: #f2f2f2; --rule: #ddd; }
-@media (prefers-color-scheme: dark) {
-  :root { --text: #ddd; --page: #181a1b; --dim: #999; --box: #232527; --rule: #3a3d40; }
-}
-html { background: var(--page); color: var(--text); }
-body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: break-word; }
-header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; color: var(--dim); font-size: .875rem; }
-header { padding-bottom: .5rem; border-bottom: 1px solid var(--rule); }
-footer { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
-header h1 { margin: 0; font: inherit; }
-h2 { margin: 2rem 0 .5rem; font-size: 1rem; letter-spacing: .05em; }
-h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
-p { margin: .5rem 0; }
-dt { margin-top: .75rem; }
-dd { margin: 0 0 0 2rem; }
-dd p { margin: .125rem 0; }
-code, pre { font-family: ui-monospace, monospace; font-size: .875rem; }
-pre { padding: .75rem 1rem; overflow-x: auto; background: var(--box); line-height: 1.4; }
-</style>
-</head>
-<body>
-<header><h1>SCHLENK(1)</h1><span>User Commands</span><span>SCHLENK(1)</span></header>
-<main>
-<h2 id="name">NAME</h2>
-<p>schlenk - revisioned squashfs images of code, data and checkpoints,
-mounted into slots</p>
-<h2 id="synopsis">SYNOPSIS</h2>
-<div class="line-block"><strong>schlenk</strong> [<strong>-C</strong>
-<em>DIR</em>] <em>verb</em> [<em>args</em>] [<strong>-n</strong>]<br />
-<strong>schlenk-tui</strong> [<em>DIR</em>]</div>
-<h2 id="description">DESCRIPTION</h2>
-<p><strong>schlenk</strong> keeps each revision of a tree as one
-squashfs image, so a tree of any size costs one inode, and mounts the
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">docs</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">docs</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Groups</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">rdm</a><input aria-label="Toggle navigation of rdm" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../cratectl/">cratectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../duwatch/">duwatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reconcile/">reconcile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recordkit/">recordkit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recordview/">recordview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../research-hooks/">research-hooks</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tierctl/">tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trackctl/">trackctl</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../trainctl/">trainctl</a><input aria-label="Toggle navigation of trainctl" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/installation/">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/quickstart/">Quick Start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/torchfile_syntax/">Torchfile Syntax Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/config_system/">Config System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/slot_wiring/">Slot-Based Wiring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/registries/">Registries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/verification/">Verification System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/inheritance/">Config Inheritance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/custom_plugins/">Custom Plugins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/">Telemetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#built-in-sinks">Built-in sinks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#gpu-memory-and-per-op-timings">GPU memory and per-op timings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#choosing-a-sink">Choosing a sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#multiple-sinks-in-one-run">Multiple sinks in one run</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#event-taxonomy">Event taxonomy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/telemetry/#reproducibility-record">Reproducibility record</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/launcher/">Launcher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/deployment/">Deployment: Docker, Apptainer, SLURM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/cli_reference/">CLI Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/remote_submission/">Submitting to a Remote Server (no source access needed)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/component_catalog/">Component Catalog (what you can put in a torchfile)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/client_server/">Client-Server Architecture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/hub_cache/">Hub cache and layered storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/hub_uri/">hub:// URIs: named layers and remote parents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/front_ends/">Terminal and Web Front Ends</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/extensions/">Extensions: optimizers, losses, schedulers, hooks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/chain_caching/">Chain Caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../trainctl/guides/fabric/">Fabric Executor</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../backup/">backup</a><input aria-label="Toggle navigation of backup" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/archivectl/">archivectl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/backuplib/">backuplib</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/borg-rsnap/">borg-rsnap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/drive-sync/">drive-sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../backup/snapshotctl/">snapshotctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../hpc/">hpc</a><input aria-label="Toggle navigation of hpc" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/resalloc/">resalloc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurm-dispatcher/">slurm-dispatcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../hpc/slurmctl/">slurmctl</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../pylibs/">pylibs</a><input aria-label="Toggle navigation of pylibs" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/callback/">callback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/coercion/">coercion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/demandflow/">demandflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/factory-pattern/">factory-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/observer-pattern/">observer-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/registry-pattern/">registry-pattern</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pylibs/typing-compat/">typing-compat</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="schlenk">
+<h1>schlenk<a class="headerlink" href="#schlenk" title="Link to this heading">¶</a></h1>
+<p class="lead">Revisioned squashfs images of code, data and checkpoints, mounted into slots</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
+<div class="synopsis docutils container">
+<div class="line-block">
+<div class="line"><strong>schlenk</strong> [<strong>-C</strong> <em>DIR</em>] <em>verb</em> [<em>args</em>] [<strong>-n</strong>]</div>
+<div class="line"><strong>schlenk-tui</strong> [<em>DIR</em>]</div>
+</div>
+</div>
+</section>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
+<p><strong>schlenk</strong> keeps each revision of a tree as one squashfs image, so a tree of any size costs one inode, and mounts the
 images where a run needs them. It is one bash script.</p>
-<p>A store is where trees come from. Its type says how a tree is kept:
-git (a commit), hg (a changeset id), svn (a revision number), hf (a
-Hugging Face revision), borg (an archivectl archive), tree (a plain
-directory), oci (an image in an OCI registry, through oras), url (a file
-under an http(s) base URL, always ro); a cache store only holds images.
-Its location is a local path, ssh://HOST/DIR, https://REGISTRY/NAMESPACE
-for oci, or rclone://REMOTE:PATH for a tree store. A store is rw (the
-default) or ro; nothing is pushed to a ro store. A store's name and
-location hold no control byte, nor does the folder a local location
-resolves to, the current folder or HOME included.</p>
-<p>A path is one tree in a store, STORE:PATH. A slot is a directory a
-path is mounted at,
-<em>STORE</em>:<em>PATH</em>[@<em>REV</em>][:<em>DIR</em>][:ro|:rw], or
-the two words REF DIR. DIR defaults to the last part of PATH and the
-mode to ro; only rw slots get an overlay and are pushed. Without slot
-words, slots are read from stdin as REF TAB DIR [TAB MODE]. A slot, its
-path and its folder, and a lock's slot name, hold no control byte and no
-comma, since the slots and pins fields of a row are comma lists; a lock
-with such a name is refused, naming its line.</p>
-<p>Fetch and push pin each slot in a lock, a TSV file whose header gives
-its columns (#slot path revision sha256 mode bytes tree; a root lock
-puts checkout first and names its slots CHECKOUT/SLOT). With a lock,
-slots are its slot names, as arguments or as the first field on stdin.
-init makes a lock of the header alone and the rows folder beside it in
-DIR, here without DIR, and refuses where a lock is.</p>
-<p>The sha256 of a lock line is the sha256 of the image file and checks
-a transfer. The tree column is the tree digest of what the image holds,
-tree1:sha256: and 64 hex digits, the same for a folder, a squashfs image
-and a tar of one tree: the names, modes and bytes of its entries, as the
-TREE DIGEST section of tierctl(1) defines it. A push of a tree and a
-pack of a tree path take it from the source tree; any other image is
-mounted once and read. mount and run refuse a mount of an image that
-holds another tree, naming both digests, unless check_tree is false;
-bind and a slot on a box mount nothing here and are not checked. A line
-without the column, or with it empty, is not checked and gains it when
-fetch <em>SLOT</em>@<em>REV</em> pins the slot again. A row id does not
-depend on the column. A lock line has 7 fields at most, 7 after the
-checkout in a root lock; a line of 8 or 9 fields is a pins record as
-list pins prints it (location, lock and, in 9, the tree last), so a
-saved $SCHLENK_PINS read with -l gives the same slots and trees. A line
-of any other width is an error that names the lock and the line.</p>
-<p>With the lock_top setting, a lock also has the slots of the locks in
-the folders above it, up to the lock_top folder and across git and
-submodule tops, so a place lock in a superrepo lends its slots to the
-projects below it. The nearest definition of a slot wins. An inherited
-slot is a folder beside the lock, as the lock's own slots are, and fetch
-and push pin it in the lock it comes from. A root lock above lends its
-lines whose checkout is the lock's folder, as plain slots. Without
-lock_top, a lock has its own slots only.</p>
-<p>list pins prints the pin of each slot of the lock, every checkout of
-a root lock, with the place its store keeps the path, the lock the slot
-comes from and, last, its tree digest, so another tool can map a pin to
-its own addresses without reading the state of schlenk. A slot read from
-a cache store on a host (BOX:STORE:PATH) is listed as STORE:PATH. With
---stale it prints only the pins of tree paths whose store no longer
-holds the pinned revision, with the revision the path has now before the
-lock: a tree changed in place after it was pinned shows there.</p>
-<p>fetch puts the image of each slot's revision into a cache store and
-pins it: without @REV the pinned revision, else the newest. When the
-store of a slot's path is not registered on the host, fetch, mount and
-run take the pinned revision from the image <a
-href="mailto:STORE/PATH@REV.sqfs">STORE/PATH@REV.sqfs</a> (<a
-href="mailto:scratch/code/STORE/PATH@REV.sqfs">scratch/code/STORE/PATH@REV.sqfs</a>
-for git, hg and svn) of any local cache store, a ro one too, refuse it
-when its sha256 is not the one the lock pins, and pin it; a ro cache
-store is never written to, so an images folder restored from an archive
-serves a host that has none of the project's stores. It refuses a
-revision whose bytes the cache lacks room for. The revision of a tree
-path is computed from its folder: its paths, sizes and mtimes. fetch and
-mount accept a folder that has the pinned revision, or whose tree digest
-is the one the lock holds for it, so that a copy made with cp -r, whose
-mtimes differ, passes: the content wins over the mtimes. They refuse any
-other, saying which check failed: the mtime revision the folder has now,
-and its tree digest beside the pinned one, or that the lock holds no
-digest of the revision. fetch <em>SLOT</em>@<em>REV</em> pins the
-revision the folder has now. Under a lock, fetch
-<em>STORE</em>:<em>PATH</em>[@<em>REV</em>]:<em>SLOT</em>[:ro|:rw]
-points slot <em>SLOT</em> at another path, such as another repository:
-it pins <em>REV</em>, else the newest revision of that path, never the
-pin of the path the slot had, in the lock the slot comes from; a
-<em>SLOT</em> that no lock has gets a line in the lock schlenk works in.
-Under a lock the word needs its <em>SLOT</em>. evict deletes cached
-images the origin still has; it skips a mounted one or one the origin
-cannot confirm. bind --docker prints the docker -v arguments of mounted
-slots.</p>
-<p>images.tsv keeps the day each image was last used: by a fetch, push,
-mount, unmount or bind, never under -n. list images --unused-for
-<em>DAYS</em> prints only the cached images last used <em>DAYS</em> or
-more days ago, or with no recorded use; piped to evict, they free the
-cache stores of a host.</p>
-<p>run mounts the slots, fetching what is missing, runs CMD in the env
-its repo defines, pushes the rw slots when CMD exits 0, always unmounts,
-and exits with CMD's status; without slots it uses every slot of the
-lock. CMD's env comes from ./ or a slot dir: uv.lock or pyproject.toml,
-environment.yml, requirements.txt, Dockerfile or Containerfile; a lock
-line env IMAGE|FILE names a prebuilt image (.sif or a ref) or one file.
-CMD sees $SCHLENK_PINS, a file with the pins of the slots run mounted
-under the lock's header without tree, then a location, a lock and a tree
-column, as list pins prints them; run removes it when it ends, so a job
-that keeps its pins copies it into its run folder under a name of its
-own. CMD reads slot SLOT as $SCHLENK_SLOTS/SLOT from any folder, so that
-the pins a row records are what it read.</p>
-<p>A ro slot is a read-only squashfs mount and is never written. A run
-writes its outputs to a folder outside its slots; an rw slot holds a
-tree its store keeps, and run pushes it as a new revision.</p>
-<p>A row is a recorded run call. When a rows folder, .schlenk/rows, sits
-beside the lock (init or mkdir -p .schlenk/rows makes it), run -- CMD
-also appends the call to this host's file in it as a row: its slots, the
-revisions it mounted (its pins), CMD, the host, the job the caller names
-in $SCHLENK_JOB, its start and end, its output folder and whether CMD
-exited 0, with --name NAME when given. CMD sees $SCHLENK_OUT, the row's
-output folder $SCHLENK_RUNS/<em>ID</em>, which also keeps the row's
-records, what CMD printed (stdout and stderr, still shown as it runs)
-and what it used (usage). Without a rows folder, run records nothing and
-needs no run root; with one, a run takes the run root from
-$SCHLENK_RUNS, else from the runs.HOST key, which .schlenk/config.toml
-sets for each host, and refuses without one. ROWS below gives the
-records. The output folder also keeps what the run was run with:
-command, the command as it ran, its {KEY} words filled from the row's
-params, and environment, NAME TAB VALUE records of the interpreter
-(python3), each GPU (gpu), the driver and CUDA version (driver, cuda)
-when nvidia-smi is here, and the variables the record_env key names. A
-row added or run under a lock with an env line that names a file pins
-that file too, as env=SHA256, its sha256, read whole at each add row,
-run and move rows, with no cache; a container or SIF the command runs
-otherwise belongs in a pinned slot, so that the row's pins hold it; else
-the row records the call, and the image that ran is not part of it.</p>
-<p>add row records a call as a planned row without running it: -- CMD
-with lock slot names before it (every slot of the lock without them), or
-row records on stdin, as list rows prints them, whose ids it computes
-anew. A record's pin is kept, made exact from the revisions the lock and
-the ledger know or else by its store; a slot pinned - takes the lock's
-revision, and the env pin of a record is kept, else the env line's file
-gives it. A row whose pins, command and params the ledger has adds
-nothing, named on stderr when it has another name, and so does a call
-whose row the ledger has from before the name left the id, its pins less
-the env pin; add row prints the rows it adds. --param KEY=VALUE,
-repeatable, sets a param of the row, such as a mu or a lambda, and a
-word {KEY} of CMD takes its value when the row runs; write it outside
-quotes, as the value comes quoted. Row records on stdin with --param
-make the same rows anew with those params, under --name when given, so
-that a reproduction is one step: list rows ID | add row --name NEW
---param seed=2; under a new name alone it is the same row. A record on
-stdin whose name, pins and command the ledger has without params, a row
-from before rows had them, is left as it is and named on stderr, so that
-a table of scripts/rows adds no duplicate of an old row; a new --name
-makes the row. Rows are frozen: a changed lock changes no row, only the
-rows added after it. update rows appends the records of runs on stdin
-that the ledger lacks, such as those of output folders pulled from
-another host: running without an end, done or failed with one, each with
-its host, start and output. Any other record that the ledger lacks is
-refused, as is one whose id is neither that of its pins, command and
-params nor that of its name, pins, command and params, or whose start or
-end is not a time YYYY-MM-DD HH:MM. With state=STATE it moves the rows
-it names, or those whose ids are on stdin, to STATE as far as ROWS
-allows, and prints the records it appends.</p>
-<p>move rows moves the rows it names, or those whose ids are on stdin,
-to the pins the lock has now. A row that is not dropped and whose pins
-are not those add row records for its slots now, inherited slots
-included, is added planned at those pins, its id computed as add row
-computes it, and then dropped as update rows drops it, so that the
-records of list outputs --state dropped name its output folder. A row
-record on stdin gives its row's slots and command, so a slot the lock
-gained joins the rows whose records name it, with a command that reads
-it; a record whose name or pins is not its row's is refused. A queued or
-running row is refused, named on stderr, and stays as it is, as does a
-row that at those pins is a dropped row, such as the row it was moved
-from once the lock is back at its pins, named with the update rows that
-undoes that drop; a row at the lock's pins is left alone, so a second
-move rows changes nothing; a row without an env pin is at the lock's
-pins when its slots are. It prints the rows it adds. The tags of a row
-it drops move to the row that replaces it, so that list rows --tag names
-the new rows.</p>
-<p>A run is one attempt of a row: the records of a row that share its
-job, or without a job its host and start (RUNS). list runs prints the
-runs of the chosen rows, one record each, rows in ledger order and runs
-in the order their first record appears; a row that never ran has
-none.</p>
-<p>A tag is an alias of rows, such as tab:main/dyvit,G=2 for the rows
-behind one cell of a table. add tag sets a tag on the rows it names, or
-on those whose ids are on stdin, and remove tag clears it; each prints
-tag, row and since of the pairs it changes. add tag leaves a dropped row
-and a row that has the tag, remove tag a row that lacks it. list tags
-prints the tags the rows have now, a word naming the tags it is or
-matches as a shell glob. The records are only appended (TAGS), so the
-row a tag named before stays in the file with its since and until. A tag
-is not empty and starts with neither # nor -.</p>
-<p>A report is a figure or table made from rows. add report --select SEL
---script <a href="mailto:REPO@COMMIT">REPO@COMMIT</a> -- CMD records a
-report of kind script: the ids of the rows list rows gives for the SEL
-words at that moment, a NAME|ID word or a KEY=VALUE param as list rows
-takes them (--select repeats, as the words of list rows do), the script
-<a href="mailto:REPO@COMMIT">REPO@COMMIT</a> that makes it and CMD,
-shell-quoted as a row's. add report PATH [ID...] records a report of
-kind manual: a file already made, such as one an agent drew, by its
-absolute path and sha256, linked to the rows whose ids are given or are
-first on the lines of stdin, as list rows prints them; it carries no
-reproduction claim. A word that names no row, a param no row has and a
-missing file are named on stderr, exit 1, and nothing is written. The
-same report again appends nothing. Each prints the record it appends
-(REPORTS); a report is no row, and list rows does not print it.</p>
-<p>list refs prints what each row and report points to, id, kind and
-ref: a row's revision STORE:PATH@REVISION for each pin, the path from
-the row's slot as list inputs finds it, and <a
-href="mailto:env@SHA256">env@SHA256</a> for the env pin; a report's row
-ROW for each of its rows, and the revision <a
-href="mailto:REPO@COMMIT">REPO@COMMIT</a> of its script. Its words are a
-report's id or a NAME|ID word of list rows; without words it prints
-every row, then every report. list live prints id and kind (row, report
-or revision) of what the roots reach, each once, sorted: the roots are
-the rows that have a tag now, the kept reports, and the ids first on the
-lines of --roots FILE, - for stdin, such as the rows another tool lists
-for an archive tier; a report reaches its rows and its script, a row the
-revisions of its pins. A root that is no row, report or revision of the
-ledger is named with the closest, exit 1, and the others still print. A
-pin whose slot no lock has has no path: list refs names it, exit 1, and
-so does list live for a row it reaches. list live | list live --roots -
-prints what list live prints.</p>
-<p>run with row names or ids and no -- runs the chosen rows that are
-planned or queued, each here as its recorded call: its slots mounted
-where the lock puts them, at its pins, from a lock in its output folder
-that also keeps them; the project's lock is not written. It prints each
-chosen row's output folder, so a row with an output shows where it is,
-and exits 1 when a row failed. Named rows pass stdin to CMD; without
-names, stdin holds row ids, as list rows prints them, and CMD reads
-nothing. A file that changes the result belongs in a pinned slot, so
-that the recipe holds it. --force also runs failed, done and running
-rows; a dropped row never runs. A failed row run skips, or a dropped one
---force skips, is named on stderr. A done row whose output folder is
-gone, removed or demoted to an archive, stays done: run does not run it
-again by itself. It names the folder on stderr, prints nothing and exits
-1, so that a missing folder is not taken for a result; list rows with
-test -e on its output field picks the rows whose folder on this host is
-gone (EXAMPLES). --force writes into a fresh folder and keeps the folder
-the row had beside it, as ID.prev-TIME, TIME in UTC as YYYYMMDDTHHMMSSZ,
-with -N after it when a second run of the same second took that name;
-nothing is overwritten, so a file of the earlier run that the new one
-does not write stays in the kept folder and not in the new. With -n it
-says that the folder would stay.</p>
-<p>list rows prints each row as its latest record. Names are labels
-schlenk never reads into; a word selects the rows with that id or with a
-name it matches as a shell glob, --tag TAG those with a tag that is TAG
-or matches it as a shell glob, --state those in a state, --pin SLOT=REV
-those whose SLOT is at REV or at a revision REV starts, --param
-KEY=VALUE those that have that param, repeatable, all of them required;
-a KEY=VALUE that matches no row, or a TAG that names no tag, is named on
-stderr with the closest, exit 1. list params prints, for the same rows,
-the id, the name and one KEY=VALUE column per param key of them, - for a
-key a row lacks, so that a table of runs reads at once. list outputs
-prints the output folders the runs of the chosen rows recorded, the path
-first, so the records feed any tool that reads paths; a row run on
-another host is HOST:/PATH. A row run on this host whose folder is gone
-is not printed, as its recorded path leads nowhere: it is named on
-stderr, with the exit status 1. list inputs prints, for each pin of the
-chosen rows, where its store keeps it, as list pins locates it.</p>
-<p>list events prints each run of the chosen rows that is running, done
-or failed as OpenLineage run events, one JSON object a line (OUTPUT): a
-START event at the run's start and, for a done or failed run, a COMPLETE
-or FAIL event at its end, so that a tool that sends runs to a tracking
-server reads them, the row's params in the run facet schlenk; a queued
-run and a row that never ran print nothing, and the same ledger prints
-the same events. A run of a row with a rows folder appends the START
-event as it starts and the COMPLETE or FAIL event as it ends to this
-host's file of the events folder, as list events prints them, when the
-job namespace is known (events.namespace or lock_top); without it the
-run writes no event. --digests FILE reads PATH TAB SHA256 records, a
-path as list outputs prints it, and gives each output folder named there
-its sha256 as its version; - reads them on stdin. A row whose start or
-end is no time as the rows write one is named on stderr, and list events
-exits 1.</p>
-<h2 id="commands">COMMANDS</h2>
-<h3 id="project-commands">Project Commands</h3>
-<dl>
-<dt><strong>init</strong> [<em>DIR</em>] [-n]</dt>
-<dd>
-<p>Make an empty Schlenk.lock and the rows folder in DIR, else here</p>
+<p>A store is where trees come from. Its type says how a tree is kept: git (a commit), hg (a changeset id), svn (a
+revision number), hf (a Hugging Face revision), borg (an archivectl archive), tree (a plain directory), oci (an image
+in an OCI registry, through oras), url (a file under an http(s) base URL, always ro); a cache store only holds
+images. Its location is a local path, ssh://HOST/DIR, https://REGISTRY/NAMESPACE for oci, or rclone://REMOTE:PATH
+for a tree store. A store is rw (the default) or ro; nothing is pushed to a ro store. A store's name and location
+hold no control byte, nor does the folder a local location resolves to, the current folder or HOME included.</p>
+<p>A path is one tree in a store, STORE:PATH. A slot is a directory a path is mounted at,
+<em>STORE</em>:<em>PATH</em>[&#64;<em>REV</em>][:<em>DIR</em>][:ro|:rw], or the two words REF DIR. DIR defaults to the last part of
+PATH and the mode to ro; only rw slots get an overlay and are pushed. Without slot words, slots are read from
+stdin as REF TAB DIR [TAB MODE]. A slot, its path and its folder, and a lock's slot name, hold no control byte and
+no comma, since the slots and pins fields of a row are comma lists; a lock with such a name is refused, naming its
+line.</p>
+<p>Fetch and push pin each slot in a lock, a TSV file whose header gives its columns (#slot path revision sha256 mode
+bytes tree; a root lock puts checkout first and names its slots CHECKOUT/SLOT). With a lock, slots are its slot names, as
+arguments or as the first field on stdin. init makes a lock of the header alone and the rows folder beside it in DIR,
+here without DIR, and refuses where a lock is.</p>
+<p>The sha256 of a lock line is the sha256 of the image file and checks a transfer. The tree column is the tree digest of
+what the image holds, tree1:sha256: and 64 hex digits, the same for a folder, a squashfs image and a tar of one tree: the
+names, modes and bytes of its entries, as the TREE DIGEST section of <a class="reference internal" href="../tierctl/"><span class="doc">tierctl</span></a>(1) defines it. A push of a tree and a pack
+of a tree path take it from the source tree; any other image is mounted once and read. mount and run refuse a mount of
+an image that holds another tree, naming both digests, unless check_tree is false; bind and a slot on a box mount
+nothing here and are not checked. A line without the column, or with it empty, is not checked and gains it when fetch
+<em>SLOT</em>&#64;<em>REV</em> pins the slot again. A row id does not depend on the column.
+A lock line has 7 fields at most, 7 after the checkout in a root lock; a line of 8 or 9 fields is a pins record as list
+pins prints it (location, lock and, in 9, the tree last), so a saved $SCHLENK_PINS read with -l gives the same slots and
+trees. A line of any other width is an error that names the lock and the line.</p>
+<p>With the lock_top setting, a lock also has the slots of the locks in the folders above it, up to the lock_top folder
+and across git and submodule tops, so a place lock in a superrepo lends its slots to the projects below it. The
+nearest definition of a slot wins. An inherited slot is a folder beside the lock, as the lock's own slots are, and
+fetch and push pin it in the lock it comes from. A root lock above lends its lines whose checkout is the lock's
+folder, as plain slots. Without lock_top, a lock has its own slots only.</p>
+<p>list pins prints the pin of each slot of the lock, every checkout of a root lock, with the place its store keeps
+the path, the lock the slot comes from and, last, its tree digest, so another tool can map a pin to its own addresses without reading
+the state of schlenk. A slot read from a cache store on a host (BOX:STORE:PATH) is listed as STORE:PATH. With --stale
+it prints only the pins of tree paths whose store no longer holds the pinned revision, with the revision the path has
+now before the lock: a tree changed in place after it was pinned shows there.</p>
+<p>fetch puts the image of each slot's revision into a cache store and pins it: without &#64;REV the pinned revision, else
+the newest. When the store of a slot's path is not registered on the host, fetch, mount and run take the pinned
+revision from the image <a class="reference external" href="mailto:STORE/PATH&#37;&#52;&#48;REV&#46;sqfs">STORE/PATH<span>&#64;</span>REV<span>&#46;</span>sqfs</a> (<a class="reference external" href="mailto:scratch/code/STORE/PATH&#37;&#52;&#48;REV&#46;sqfs">scratch/code/STORE/PATH<span>&#64;</span>REV<span>&#46;</span>sqfs</a> for git, hg and svn) of any local
+cache store, a ro one too, refuse it when its sha256 is not the one the lock pins, and pin it; a ro cache store is
+never written to, so an images folder restored from an archive serves a host that has none of the project's stores.
+It refuses a revision whose bytes the cache lacks room for. The revision of a tree path is computed from
+its folder: its paths, sizes and mtimes. fetch and mount accept a folder that has the pinned revision, or whose tree
+digest is the one the lock holds for it, so that a copy made with cp -r, whose mtimes differ, passes: the content wins
+over the mtimes. They refuse any other, saying which check failed: the mtime revision the folder has now, and its tree digest
+beside the pinned one, or that the lock holds no digest of the revision. fetch <em>SLOT</em>&#64;<em>REV</em> pins the revision the
+folder has now. Under a lock, fetch <em>STORE</em>:<em>PATH</em>[&#64;<em>REV</em>]:<em>SLOT</em>[:ro|:rw] points
+slot <em>SLOT</em> at another path, such as another repository: it pins <em>REV</em>, else the newest revision of that path, never
+the pin of the path the slot had, in the lock the slot comes from; a <em>SLOT</em> that no lock has gets a line in the lock
+schlenk works in. Under a lock the word needs its <em>SLOT</em>. evict deletes cached images the origin still has; it
+skips a mounted one or one the origin cannot confirm. bind --docker prints the docker -v arguments of mounted slots.</p>
+<p>images.tsv keeps the day each image was last used: by a fetch, push, mount, unmount or bind, never under -n. list
+images --unused-for <em>DAYS</em> prints only the cached images last used <em>DAYS</em> or more days ago, or with no
+recorded use; piped to evict, they free the cache stores of a host.</p>
+<p>run mounts the slots, fetching what is missing, runs CMD in the env its repo defines, pushes the rw slots when CMD
+exits 0, always unmounts, and exits with CMD's status; without slots it uses every slot of the lock. CMD's env comes
+from ./ or a slot dir: uv.lock or pyproject.toml, environment.yml, requirements.txt, Dockerfile or Containerfile; a
+lock line env IMAGE|FILE names a prebuilt image (.sif or a ref) or one file. CMD sees $SCHLENK_PINS, a file with the
+pins of the slots run mounted under the lock's header without tree, then a location, a lock and a tree column, as list pins prints them; run
+removes it when it ends, so a job that keeps its pins copies it into its run folder under a name of its own. CMD
+reads slot SLOT as $SCHLENK_SLOTS/SLOT from any folder, so that the pins a row records are what it read.</p>
+<p>A ro slot is a read-only squashfs mount and is never written. A run writes its outputs to a folder outside its
+slots; an rw slot holds a tree its store keeps, and run pushes it as a new revision.</p>
+<p>A row is a recorded run call. When a rows folder, .schlenk/rows, sits beside the lock (init or
+mkdir -p .schlenk/rows makes it), run -- CMD also appends the call to this host's file in it as a row: its slots, the
+revisions it mounted (its pins), CMD, the host, the job the caller names in $SCHLENK_JOB, its start and end, its
+output folder and whether CMD exited 0, with --name NAME when given. CMD sees $SCHLENK_OUT, the row's output folder
+$SCHLENK_RUNS/<em>ID</em>, which also keeps the row's records, what CMD printed (stdout and stderr, still shown as it
+runs) and what it used (usage). Without a rows folder, run records nothing and needs no run root; with one, a run
+takes the run root from $SCHLENK_RUNS, else from the runs.HOST key, which .schlenk/config.toml sets for each host,
+and refuses without one. ROWS below gives the records. The output folder also keeps what the run was run with:
+command, the command as it ran, its {KEY} words filled from the row's params, and environment, NAME TAB VALUE records
+of the interpreter (python3), each GPU (gpu), the driver and CUDA version (driver, cuda) when nvidia-smi is here, and
+the variables the record_env key names. A row added or run under a lock with an env line that names a file pins
+that file too, as env=SHA256, its sha256, read whole at each add row, run and move rows, with no cache; a container or SIF the command runs otherwise belongs in a pinned slot, so
+that the row's pins hold it; else the row records the call, and the image that ran is not part of it.</p>
+<p>add row records a call as a planned row without running it: -- CMD with lock slot names before it (every slot of
+the lock without them), or row records on stdin, as list rows prints them, whose ids it computes anew. A record's pin
+is kept, made exact from the revisions the lock and the ledger know or else by its store; a slot pinned - takes the
+lock's revision, and the env pin of a record is kept, else the env line's file gives it. A row whose pins, command and
+params the ledger has adds nothing, named on stderr when it has another name, and so does a call whose row the ledger
+has from before the name left the id, its pins less the env pin; add row prints the rows it adds. --param KEY=VALUE, repeatable, sets a param of the row, such as a mu or a lambda, and a word {KEY} of CMD takes its value when
+the row runs; write it outside quotes, as the value comes quoted. Row records on stdin with --param make the
+same rows anew with those params, under --name when given, so that a reproduction is one step:
+list rows ID | add row --name NEW --param seed=2; under a new name alone it is the same row. A record on stdin whose name, pins and command the ledger has without params, a row
+from before rows had them, is left as it is and named on stderr, so that a table of scripts/rows adds no duplicate of an
+old row; a new --name makes the row.
+Rows are frozen: a changed lock changes no row, only the rows added after it. update rows appends the records of runs
+on stdin that the ledger lacks, such as those of output folders pulled from another host: running without an end,
+done or failed with one, each with its host, start and output. Any other record that the ledger lacks is refused, as
+is one whose id is neither that of its pins, command and params nor that of its name, pins, command and params, or
+whose start or end is not a time YYYY-MM-DD HH:MM.
+With state=STATE it moves the
+rows it names, or those whose ids are on stdin, to STATE as far as ROWS allows, and prints the records it appends.</p>
+<p>move rows moves the rows it names, or those whose ids are on stdin, to the pins the lock has now. A row that is not
+dropped and whose pins are not those add row records for its slots now, inherited slots included, is added planned at
+those pins, its id computed as add row computes it, and then dropped as update rows drops it, so that the records of
+list outputs --state dropped name its output folder. A row record on stdin gives its row's slots and command, so a
+slot the lock gained joins the rows whose records name it, with a command that reads it; a record whose name or pins
+is not its row's is refused. A queued or running row is refused, named on stderr, and stays as it is, as does a row
+that at those pins is a dropped row, such as the row it was moved from once the lock is back at its pins, named with
+the update rows that undoes that drop; a row at the lock's pins is left alone, so a second move rows changes
+nothing; a row without an env pin is at the lock's pins when its slots are. It prints the rows it adds. The tags of a row it drops move to the row that replaces it, so that list rows
+--tag names the new rows.</p>
+<p>A run is one attempt of a row: the records of a row that share its job, or without a job its host and start (RUNS).
+list runs prints the runs of the chosen rows, one record each, rows in ledger order and runs in the order their first
+record appears; a row that never ran has none.</p>
+<p>A tag is an alias of rows, such as tab:main/dyvit,G=2 for the rows behind one cell of a table. add tag sets a tag on
+the rows it names, or on those whose ids are on stdin, and remove tag clears it; each prints tag, row and since of
+the pairs it changes. add tag leaves a dropped row and a row that has the tag, remove tag a row that lacks it. list
+tags prints the tags the rows have now, a word naming the tags it is or matches as a shell glob. The records are
+only appended (TAGS), so the row a tag named before stays in the file with its since and until. A tag is not empty
+and starts with neither # nor -.</p>
+<p>A report is a figure or table made from rows. add report --select SEL --script <a class="reference external" href="mailto:REPO&#37;&#52;&#48;COMMIT">REPO<span>&#64;</span>COMMIT</a> -- CMD records a report of
+kind script: the ids of the rows list rows gives for the SEL words at that moment, a NAME|ID word or a KEY=VALUE
+param as list rows takes them (--select repeats, as the words of list rows do), the script <a class="reference external" href="mailto:REPO&#37;&#52;&#48;COMMIT">REPO<span>&#64;</span>COMMIT</a> that makes it
+and CMD, shell-quoted as a row's. add report PATH [ID...] records a report of kind manual: a file already made, such
+as one an agent drew, by its absolute path and sha256, linked to the rows whose ids are given or are first on the
+lines of stdin, as list rows prints them; it carries no reproduction claim. A word that names no row, a param no row
+has and a missing file are named on stderr, exit 1, and nothing is written. The same report again appends nothing.
+Each prints the record it appends (REPORTS); a report is no row, and list rows does not print it.</p>
+<p>list refs prints what each row and report points to, id, kind and ref: a row's revision STORE:PATH&#64;REVISION for each
+pin, the path from the row's slot as list inputs finds it, and env&#64;SHA256 for the env pin; a report's row ROW for each of its
+rows, and the revision REPO&#64;COMMIT of its script. Its words are a report's id or a NAME|ID word of list rows; without
+words it prints every row, then every report. list live prints id and kind (row, report or revision) of what the
+roots reach, each once, sorted: the roots are the rows that have a tag now, the kept reports, and the ids first on
+the lines of --roots FILE, - for stdin, such as the rows another tool lists for an archive tier; a report reaches its
+rows and its script, a row the revisions of its pins. A root that is no row, report or revision of the ledger is named
+with the closest, exit 1, and the others still print. A pin whose slot no lock has has no path: list refs names
+it, exit 1, and so does list live for a row it reaches. list live | list live --roots - prints what list live prints.</p>
+<p>run with row names or ids and no -- runs the chosen rows that are planned or queued, each here as its recorded
+call: its slots mounted where the lock puts them, at its pins, from a lock in its output folder that also keeps them;
+the project's lock is not written. It prints each chosen row's output folder, so a row with an output shows where it
+is, and exits 1 when a row failed. Named rows pass stdin to CMD; without names, stdin holds row ids, as list rows
+prints them, and CMD reads nothing. A file that changes the result belongs in a pinned slot, so that the recipe holds
+it. --force also runs failed, done and running rows; a dropped row never runs. A failed row run skips, or a dropped
+one --force skips, is named on stderr. A done row whose output folder is gone, removed or demoted to an archive,
+stays done: run does not run it again by itself. It names the folder on stderr, prints nothing and exits 1, so that
+a missing folder is not taken for a result; list rows with test -e on its output field picks the rows whose folder on
+this host is gone (EXAMPLES). --force writes into a fresh folder and keeps the folder the row had beside it, as
+ID.prev-TIME, TIME in UTC as YYYYMMDDTHHMMSSZ, with -N after it when a second run of the same second took that name; nothing
+is overwritten, so a file of the earlier run that the new one does not write stays in the kept folder and not in the
+new. With -n it says that the folder would stay.</p>
+<p>list rows prints each row as its latest record. Names are labels schlenk never reads into; a word selects the rows
+with that id or with a name it matches as a shell glob, --tag TAG those with a tag that is TAG or matches it as a
+shell glob, --state those in a state, --pin SLOT=REV those whose SLOT
+is at REV or at a revision REV starts, --param KEY=VALUE those that have that param, repeatable, all of them required;
+a KEY=VALUE that matches no row, or a TAG that names no tag, is named on stderr with the closest, exit 1. list params prints, for the same
+rows, the id, the name and one KEY=VALUE column per param key of them, - for a key a row lacks, so that a table of runs
+reads at once. list outputs prints the output folders the runs of the chosen rows recorded,
+the path first, so the records feed any tool that reads paths; a row run on another host is HOST:/PATH. A row run on
+this host whose folder is gone is not printed, as its recorded path leads nowhere: it is named on stderr, with the
+exit status 1. list inputs
+prints, for each pin of the chosen rows, where its store keeps it, as list pins locates it.</p>
+<p>list events prints each run of the chosen rows that is running, done or failed as OpenLineage run events, one JSON
+object a line (OUTPUT): a START event at the run's start and, for a done or failed run, a COMPLETE or FAIL event at its
+end, so that a tool that sends runs to a tracking server reads them, the row's params in the run facet schlenk; a
+queued run and a row that never ran print nothing, and the same ledger prints the same events. A run of a row with
+a rows folder appends the START event as it starts and the COMPLETE or FAIL event as it ends to this host's file of
+the events folder, as list events prints them, when the job namespace is known (events.namespace or lock_top);
+without it the run writes no event. --digests FILE reads PATH TAB SHA256 records, a path as list outputs prints
+it, and gives each output folder named there its sha256 as its version; - reads them on stdin. A row whose start or
+end is no time as the rows write one is named on stderr, and list events exits 1.</p>
+</section>
+<section id="commands">
+<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
+<section id="project-commands">
+<h3>Project Commands<a class="headerlink" href="#project-commands" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>init</strong> [<em>DIR</em>] [-n]</dt><dd><p>Make an empty Schlenk.lock and the rows folder in DIR, else here</p>
 </dd>
 </dl>
-<h3 id="list-commands">List Commands</h3>
-<dl>
-<dt><strong>list images</strong> [--unused-for <em>DAYS</em>]
-[--human-readable]</dt>
-<dd>
-<p>Print the cached images, their bytes and last use</p>
+</section>
+<section id="list-commands">
+<h3>List Commands<a class="headerlink" href="#list-commands" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>list images</strong> [--unused-for <em>DAYS</em>] [--human-readable]</dt><dd><p>Print the cached images, their bytes and last use</p>
 </dd>
-<dt><strong>list stores</strong></dt>
-<dd>
-<p>Print the stores</p>
+<dt><strong>list stores</strong></dt><dd><p>Print the stores</p>
 </dd>
-<dt><strong>list tools</strong></dt>
-<dd>
-<p>Print the env backends</p>
+<dt><strong>list tools</strong></dt><dd><p>Print the env backends</p>
 </dd>
-<dt><strong>list mounts</strong> [--human-readable]</dt>
-<dd>
-<p>Print the mounted slots</p>
+<dt><strong>list mounts</strong> [--human-readable]</dt><dd><p>Print the mounted slots</p>
 </dd>
-<dt><strong>list pins</strong> [--human-readable]
-[<em>SLOT</em>...]</dt>
-<dd>
-<p>Print the slots' pins, where their stores keep them and the lock each
-comes from</p>
+<dt><strong>list pins</strong> [--human-readable] [<em>SLOT</em>...]</dt><dd><p>Print the slots' pins, where their stores keep them and the lock each comes from</p>
 </dd>
-<dt><strong>list rows</strong> [--state <em>STATE</em>] [--pin
-<em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>]
-[--outside] [--tag <em>TAG</em>] [<em>NAME</em>|<em>ID</em>...]</dt>
-<dd>
-<p>Print the rows of the ledger, each as its latest record</p>
+<dt><strong>list rows</strong> [--state <em>STATE</em>] [--pin <em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>] [--outside] [--tag <em>TAG</em>] [<em>NAME</em>|<em>ID</em>...]</dt><dd><p>Print the rows of the ledger, each as its latest record</p>
 </dd>
-<dt><strong>list tags</strong> [<em>TAG</em>...]</dt>
-<dd>
-<p>Print the tags the rows have now: tag, row and the time it was
-set</p>
+<dt><strong>list tags</strong> [<em>TAG</em>...]</dt><dd><p>Print the tags the rows have now: tag, row and the time it was set</p>
 </dd>
-<dt><strong>list runs</strong> [<em>NAME</em>|<em>ID</em>...]</dt>
-<dd>
-<p>Print the runs of the rows, one record per attempt</p>
+<dt><strong>list runs</strong> [<em>NAME</em>|<em>ID</em>...]</dt><dd><p>Print the runs of the rows, one record per attempt</p>
 </dd>
-<dt><strong>list refs</strong> [<em>ID</em>...]</dt>
-<dd>
-<p>Print what each row and report points to: its revisions, its rows</p>
+<dt><strong>list refs</strong> [<em>ID</em>...]</dt><dd><p>Print what each row and report points to: its revisions, its rows</p>
 </dd>
-<dt><strong>list live</strong> [--roots <em>FILE</em>]</dt>
-<dd>
-<p>Print the rows, reports and revisions the tags, the kept reports and
-FILE reach</p>
+<dt><strong>list live</strong> [--roots <em>FILE</em>]</dt><dd><p>Print the rows, reports and revisions the tags, the kept reports and FILE reach</p>
 </dd>
-<dt><strong>list outputs</strong> [--state <em>STATE</em>] [--pin
-<em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>]
-[--outside] [<em>NAME</em>|<em>ID</em>...]</dt>
-<dd>
-<p>Print the output folders of the rows that ran</p>
+<dt><strong>list outputs</strong> [--state <em>STATE</em>] [--pin <em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>] [--outside] [<em>NAME</em>|<em>ID</em>...]</dt><dd><p>Print the output folders of the rows that ran</p>
 </dd>
-<dt><strong>list inputs</strong> [--state <em>STATE</em>] [--pin
-<em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>]
-[--outside] [<em>NAME</em>|<em>ID</em>...]</dt>
-<dd>
-<p>Print where the stores keep the rows' pins</p>
+<dt><strong>list inputs</strong> [--state <em>STATE</em>] [--pin <em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>] [--outside] [<em>NAME</em>|<em>ID</em>...]</dt><dd><p>Print where the stores keep the rows' pins</p>
 </dd>
-<dt><strong>list params</strong> [--state <em>STATE</em>] [--pin
-<em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>]
-[--outside] [<em>NAME</em>|<em>ID</em>...]</dt>
-<dd>
-<p>Print each row's id, name and a KEY=VALUE column for each param
-key</p>
+<dt><strong>list params</strong> [--state <em>STATE</em>] [--pin <em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>] [--outside] [<em>NAME</em>|<em>ID</em>...]</dt><dd><p>Print each row's id, name and a KEY=VALUE column for each param key</p>
 </dd>
-<dt><strong>list events</strong> [--state <em>STATE</em>] [--pin
-<em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>]
-[--outside] [--digests <em>FILE</em>]
-[<em>NAME</em>|<em>ID</em>...]</dt>
-<dd>
-<p>Print the OpenLineage run events of the rows' runs, one JSON object a
-line</p>
+<dt><strong>list events</strong> [--state <em>STATE</em>] [--pin <em>SLOT</em>=<em>REV</em>] [--param <em>KEY</em>=<em>VALUE</em>] [--outside] [--digests <em>FILE</em>] [<em>NAME</em>|<em>ID</em>...]</dt><dd><p>Print the OpenLineage run events of the rows' runs, one JSON object a line</p>
 </dd>
-<dt><strong>list config</strong></dt>
-<dd>
-<p>Print the settings and where each comes from</p>
+<dt><strong>list config</strong></dt><dd><p>Print the settings and where each comes from</p>
 </dd>
-<dt><strong>list paths</strong> <em>STORE</em></dt>
-<dd>
-<p>Print the paths of a store</p>
+<dt><strong>list paths</strong> <em>STORE</em></dt><dd><p>Print the paths of a store</p>
 </dd>
-<dt><strong>list revisions</strong> <em>STORE</em>:<em>PATH</em></dt>
-<dd>
-<p>Print the revisions of a borg or url path</p>
+<dt><strong>list revisions</strong> <em>STORE</em>:<em>PATH</em></dt><dd><p>Print the revisions of a borg or url path</p>
 </dd>
 </dl>
-<h3 id="store-commands">Store Commands</h3>
-<dl>
-<dt><strong>create store</strong> <em>NAME</em>
-<em>PATH</em>|ssh://<em>HOST</em>/<em>PATH</em>|rclone://<em>REMOTE</em>:<em>PATH</em>|<em>URL</em>
-[--type <em>TYPE</em>] [--access rw|ro] [-n]</dt>
-<dd>
-<p>Add a store</p>
+</section>
+<section id="store-commands">
+<h3>Store Commands<a class="headerlink" href="#store-commands" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>create store</strong> <em>NAME</em> <em>PATH</em>|ssh://<em>HOST</em>/<em>PATH</em>|rclone://<em>REMOTE</em>:<em>PATH</em>|<em>URL</em> [--type <em>TYPE</em>] [--access rw|ro] [-n]</dt><dd><p>Add a store</p>
 </dd>
-<dt><strong>delete store</strong> <em>STORE</em>... [-n]</dt>
-<dd>
-<p>Drop stores, their pins and images rows; data stays</p>
+<dt><strong>delete store</strong> <em>STORE</em>... [-n]</dt><dd><p>Drop stores, their pins and images rows; data stays</p>
 </dd>
 </dl>
-<h3 id="image-commands">Image Commands</h3>
-<dl>
-<dt><strong>fetch</strong> <em>SLOT</em>... [-n]</dt>
-<dd>
-<p>Image into a cache store, slot pinned</p>
+</section>
+<section id="image-commands">
+<h3>Image Commands<a class="headerlink" href="#image-commands" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>fetch</strong> <em>SLOT</em>... [-n]</dt><dd><p>Image into a cache store, slot pinned</p>
 </dd>
-<dt><strong>push</strong> <em>SLOT</em>... [-n]</dt>
-<dd>
-<p>Pack the slot tree, upload a new revision</p>
+<dt><strong>push</strong> <em>SLOT</em>... [-n]</dt><dd><p>Pack the slot tree, upload a new revision</p>
 </dd>
-<dt><strong>evict</strong> <em>REF</em>... [-n]</dt>
-<dd>
-<p>Delete cached images the origin verifies</p>
+<dt><strong>evict</strong> <em>REF</em>... [-n]</dt><dd><p>Delete cached images the origin verifies</p>
 </dd>
 </dl>
-<h3 id="mount-commands">Mount Commands</h3>
-<dl>
-<dt><strong>mount</strong> <em>SLOT</em>... [-n]</dt>
-<dd>
-<p>Mount slots, fetching what is missing</p>
+</section>
+<section id="mount-commands">
+<h3>Mount Commands<a class="headerlink" href="#mount-commands" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>mount</strong> <em>SLOT</em>... [-n]</dt><dd><p>Mount slots, fetching what is missing</p>
 </dd>
-<dt><strong>unmount</strong> <em>SLOT</em>... [-n]</dt>
-<dd>
-<p>Unmount slots; list mounts | schlenk unmount takes every one</p>
+<dt><strong>unmount</strong> <em>SLOT</em>... [-n]</dt><dd><p>Unmount slots; list mounts | schlenk unmount takes every one</p>
 </dd>
-<dt><strong>bind</strong> [--docker] <em>SLOT</em>...</dt>
-<dd>
-<p>Print apptainer arguments, or docker -v arguments</p>
+<dt><strong>bind</strong> [--docker] <em>SLOT</em>...</dt><dd><p>Print apptainer arguments, or docker -v arguments</p>
 </dd>
-<dt><strong>run</strong> [-t] [--name <em>NAME</em>] [--param
-<em>KEY</em>=<em>VALUE</em>...] [<em>SLOT</em>...] [-n] --
-<em>CMD</em>...</dt>
-<dd>
-<p>Mount, run CMD, push rw slots if it exits 0, unmount</p>
+<dt><strong>run</strong> [-t] [--name <em>NAME</em>] [--param <em>KEY</em>=<em>VALUE</em>...] [<em>SLOT</em>...] [-n] -- <em>CMD</em>...</dt><dd><p>Mount, run CMD, push rw slots if it exits 0, unmount</p>
 </dd>
 </dl>
-<h3 id="row-commands">Row Commands</h3>
-<dl>
-<dt><strong>add row</strong> [--name <em>NAME</em>] [--param
-<em>KEY</em>=<em>VALUE</em>...] [<em>SLOT</em>...] [-n] --
-<em>CMD</em>...</dt>
-<dd>
-<p>Record a run call as a row without running it</p>
+</section>
+<section id="row-commands">
+<h3>Row Commands<a class="headerlink" href="#row-commands" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><strong>add row</strong> [--name <em>NAME</em>] [--param <em>KEY</em>=<em>VALUE</em>...] [<em>SLOT</em>...] [-n] -- <em>CMD</em>...</dt><dd><p>Record a run call as a row without running it</p>
 </dd>
-<dt><strong>add row</strong> [--name <em>NAME</em>] [--param
-<em>KEY</em>=<em>VALUE</em>...] [-n]</dt>
-<dd>
-<p>the params set when given: a reproduction</p>
+<dt><strong>add row</strong> [--name <em>NAME</em>] [--param <em>KEY</em>=<em>VALUE</em>...] [-n]</dt><dd><p>the params set when given: a reproduction</p>
 </dd>
-<dt><strong>update rows</strong> [-n]</dt>
-<dd>
-<p>Append the records of runs read on stdin that the ledger lacks, each
-to its host's file</p>
+<dt><strong>update rows</strong> [-n]</dt><dd><p>Append the records of runs read on stdin that the ledger lacks, each to its host's file</p>
 </dd>
-<dt><strong>update rows</strong> [<em>NAME</em>|<em>ID</em>...]
-state=<em>STATE</em> [job=<em>JOB</em>
-[output=<em>HOST</em>:|<em>HOST</em>:/<em>PATH</em>]] [-n]</dt>
-<dd>
-<p>Move the chosen rows, or those read on stdin, to STATE; a queued row
-with its JOB</p>
+<dt><strong>update rows</strong> [<em>NAME</em>|<em>ID</em>...] state=<em>STATE</em> [job=<em>JOB</em> [output=<em>HOST</em>:|<em>HOST</em>:/<em>PATH</em>]] [-n]</dt><dd><p>Move the chosen rows, or those read on stdin, to STATE; a queued row with its JOB</p>
 </dd>
-<dt><strong>update rows</strong> [<em>NAME</em>|<em>ID</em>...]
-state=<em>STATE</em> end=<em>TIME</em> [start=<em>TIME</em>] [-n]</dt>
-<dd>
-<p>End the chosen rows that a job of their own runs, done or failed at
-TIME</p>
+<dt><strong>update rows</strong> [<em>NAME</em>|<em>ID</em>...] state=<em>STATE</em> end=<em>TIME</em> [start=<em>TIME</em>] [-n]</dt><dd><p>End the chosen rows that a job of their own runs, done or failed at TIME</p>
 </dd>
-<dt><strong>add tag</strong> <em>TAG</em> [<em>NAME</em>|<em>ID</em>...]
-[-n]</dt>
-<dd>
-<p>Set TAG on the chosen rows, or on those read on stdin</p>
+<dt><strong>add tag</strong> <em>TAG</em> [<em>NAME</em>|<em>ID</em>...] [-n]</dt><dd><p>Set TAG on the chosen rows, or on those read on stdin</p>
 </dd>
-<dt><strong>remove tag</strong> <em>TAG</em>
-[<em>NAME</em>|<em>ID</em>...] [-n]</dt>
-<dd>
-<p>Clear TAG from the chosen rows, or from those read on stdin</p>
+<dt><strong>remove tag</strong> <em>TAG</em> [<em>NAME</em>|<em>ID</em>...] [-n]</dt><dd><p>Clear TAG from the chosen rows, or from those read on stdin</p>
 </dd>
-<dt><strong>add report</strong> --select <em>SEL</em> --script
-<em>REPO</em>@<em>COMMIT</em> [-n] -- <em>CMD</em>...</dt>
-<dd>
-<p>Record a report over the rows list rows gives for SEL, made by CMD at
-REPO@COMMIT</p>
+<dt><strong>add report</strong> --select <em>SEL</em> --script <em>REPO</em>&#64;<em>COMMIT</em> [-n] -- <em>CMD</em>...</dt><dd><p>Record a report over the rows list rows gives for SEL, made by CMD at REPO&#64;COMMIT</p>
 </dd>
-<dt><strong>add report</strong> <em>PATH</em> [<em>ID</em>...] [-n]</dt>
-<dd>
-<p>Record the file PATH as a report over the rows given, or read on
-stdin</p>
+<dt><strong>add report</strong> <em>PATH</em> [<em>ID</em>...] [-n]</dt><dd><p>Record the file PATH as a report over the rows given, or read on stdin</p>
 </dd>
-<dt><strong>move rows</strong> [<em>NAME</em>|<em>ID</em>...] [-n]</dt>
-<dd>
-<p>Plan the chosen rows, or those read on stdin, anew at the lock's pins
-and drop the old ones</p>
+<dt><strong>move rows</strong> [<em>NAME</em>|<em>ID</em>...] [-n]</dt><dd><p>Plan the chosen rows, or those read on stdin, anew at the lock's pins and drop the old ones</p>
 </dd>
-<dt><strong>run</strong> [-t] [--force] <em>NAME</em>|<em>ID</em>...
-[-n]</dt>
-<dd>
-<p>Run the planned and queued rows, each as recorded, at its pins</p>
+<dt><strong>run</strong> [-t] [--force] <em>NAME</em>|<em>ID</em>... [-n]</dt><dd><p>Run the planned and queued rows, each as recorded, at its pins</p>
 </dd>
 </dl>
-<h2 id="options">OPTIONS</h2>
-<dl>
-<dt><strong>-C</strong> <em>DIR</em></dt>
-<dd>
-<p>Work in DIR as if started there: its lock, .schlenk/ and slots</p>
+</section>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>-C</strong> <em>DIR</em></dt><dd><p>Work in DIR as if started there: its lock, .schlenk/ and slots</p>
 </dd>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt>
-<dd>
-<p>Print what would be done and do nothing</p>
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Print what would be done and do nothing</p>
 </dd>
-<dt><strong>-t</strong>, <strong>--temp</strong></dt>
-<dd>
-<p>run: in a fresh temporary folder with its own cache</p>
+<dt><strong>-t</strong>, <strong>--temp</strong></dt><dd><p>run: in a fresh temporary folder with its own cache</p>
 </dd>
-<dt><strong>--docker</strong></dt>
-<dd>
-<p>bind: print docker -v arguments</p>
+<dt><strong>--docker</strong></dt><dd><p>bind: print docker -v arguments</p>
 </dd>
-<dt><strong>--type</strong> <em>TYPE</em></dt>
-<dd>
-<p>create: hf, git, hg, svn, tree, borg, oci, url or cache</p>
+<dt><strong>--type</strong> <em>TYPE</em></dt><dd><p>create: hf, git, hg, svn, tree, borg, oci, url or cache</p>
 </dd>
-<dt><strong>--access</strong> rw|ro</dt>
-<dd>
-<p>create: the access of the new store</p>
+<dt><strong>--access</strong> rw|ro</dt><dd><p>create: the access of the new store</p>
 </dd>
-<dt><strong>--stale</strong></dt>
-<dd>
-<p>list pins: only tree pins whose tree changed, with its revision
-now</p>
+<dt><strong>--stale</strong></dt><dd><p>list pins: only tree pins whose tree changed, with its revision now</p>
 </dd>
-<dt><strong>--unused-for</strong> <em>DAYS</em></dt>
-<dd>
-<p>list images: only those not used for DAYS days</p>
+<dt><strong>--unused-for</strong> <em>DAYS</em></dt><dd><p>list images: only those not used for DAYS days</p>
 </dd>
-<dt><strong>--human-readable</strong></dt>
-<dd>
-<p>list images, mounts, pins: bytes in IEC units in a pipe too</p>
+<dt><strong>--human-readable</strong></dt><dd><p>list images, mounts, pins: bytes in IEC units in a pipe too</p>
 </dd>
-<dt><strong>--name</strong> <em>NAME</em></dt>
-<dd>
-<p>the name of the row a run or add records</p>
+<dt><strong>--name</strong> <em>NAME</em></dt><dd><p>the name of the row a run or add records</p>
 </dd>
-<dt><strong>--param</strong> <em>KEY</em>=<em>VALUE</em></dt>
-<dd>
-<p>list: only rows with it; add row, run --: set it, and {KEY} in CMD
-takes VALUE</p>
+<dt><strong>--param</strong> <em>KEY</em>=<em>VALUE</em></dt><dd><p>list: only rows with it; add row, run --: set it, and {KEY} in CMD takes VALUE</p>
 </dd>
-<dt><strong>--force</strong></dt>
-<dd>
-<p>run: rows that are failed, done or running too</p>
+<dt><strong>--force</strong></dt><dd><p>run: rows that are failed, done or running too</p>
 </dd>
-<dt><strong>--tag</strong> <em>TAG</em></dt>
-<dd>
-<p>list rows: only rows with a tag that is TAG or matches it as a
-glob</p>
+<dt><strong>--tag</strong> <em>TAG</em></dt><dd><p>list rows: only rows with a tag that is TAG or matches it as a glob</p>
 </dd>
-<dt><strong>--state</strong> <em>STATE</em></dt>
-<dd>
-<p>only rows in STATE: planned, queued, running, done, failed or
-dropped</p>
+<dt><strong>--state</strong> <em>STATE</em></dt><dd><p>only rows in STATE: planned, queued, running, done, failed or dropped</p>
 </dd>
-<dt><strong>--pin</strong> <em>SLOT</em>=<em>REV</em></dt>
-<dd>
-<p>list rows, outputs, inputs, events: only rows with SLOT at REV, or at
-a revision REV starts</p>
+<dt><strong>--pin</strong> <em>SLOT</em>=<em>REV</em></dt><dd><p>list rows, outputs, inputs, events: only rows with SLOT at REV, or at a revision REV starts</p>
 </dd>
-<dt><strong>--outside</strong></dt>
-<dd>
-<p>list rows, outputs, inputs, events: only rows a job of their own
-runs, outside run</p>
+<dt><strong>--outside</strong></dt><dd><p>list rows, outputs, inputs, events: only rows a job of their own runs, outside run</p>
 </dd>
-<dt><strong>--digests</strong> <em>FILE</em></dt>
-<dd>
-<p>list events: PATH TAB SHA256 records of output folders, - for
-stdin</p>
+<dt><strong>--digests</strong> <em>FILE</em></dt><dd><p>list events: PATH TAB SHA256 records of output folders, - for stdin</p>
 </dd>
-<dt><strong>--roots</strong> <em>FILE</em></dt>
-<dd>
-<p>list live: more roots, an id first on each line, - for stdin</p>
+<dt><strong>--roots</strong> <em>FILE</em></dt><dd><p>list live: more roots, an id first on each line, - for stdin</p>
 </dd>
-<dt><strong>--select</strong> <em>SEL</em></dt>
-<dd>
-<p>add report: rows, by a NAME|ID word or a KEY=VALUE param as list rows
-takes them</p>
+<dt><strong>--select</strong> <em>SEL</em></dt><dd><p>add report: rows, by a NAME|ID word or a KEY=VALUE param as list rows takes them</p>
 </dd>
-<dt><strong>--script</strong> <em>REPO</em>@<em>COMMIT</em></dt>
-<dd>
-<p>add report: the script that makes the report, at a commit</p>
+<dt><strong>--script</strong> <em>REPO</em>&#64;<em>COMMIT</em></dt><dd><p>add report: the script that makes the report, at a commit</p>
 </dd>
-<dt><strong>-V</strong>, <strong>--version</strong></dt>
-<dd>
-<p>Print the version and the commit</p>
+<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>Print the version and the commit</p>
 </dd>
-<dt><strong>-h</strong>, <strong>--help</strong></dt>
-<dd>
-<p>Print this help</p>
+<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Print this help</p>
 </dd>
 </dl>
-<h2 id="environment">ENVIRONMENT</h2>
-<dl>
-<dt><strong>SCHLENK_HOME</strong></dt>
-<dd>
-<p>the state folder, ~/.local/share/schlenk by default</p>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>SCHLENK_HOME</strong></dt><dd><p>the state folder, ~/.local/share/schlenk by default</p>
 </dd>
-<dt><strong>SCHLENK_CACHE</strong></dt>
-<dd>
-<p>where the first fetch adds a cache store when there is none,
-${XDG_CACHE_HOME:-~/.cache}/schlenk by default</p>
+<dt><strong>SCHLENK_CACHE</strong></dt><dd><p>where the first fetch adds a cache store when there is none, ${XDG_CACHE_HOME:-~/.cache}/schlenk by default</p>
 </dd>
-<dt><strong>SCHLENK_LOCK</strong></dt>
-<dd>
-<p>the lock file instead of the Schlenk.lock schlenk finds</p>
+<dt><strong>SCHLENK_LOCK</strong></dt><dd><p>the lock file instead of the Schlenk.lock schlenk finds</p>
 </dd>
-<dt><strong>SCHLENK_SBATCH</strong></dt>
-<dd>
-<p>more arguments for the slurm job a pack runs as on a host with
-slurmctl</p>
+<dt><strong>SCHLENK_SBATCH</strong></dt><dd><p>more arguments for the slurm job a pack runs as on a host with slurmctl</p>
 </dd>
-<dt><strong>SCHLENK_SIF</strong></dt>
-<dd>
-<p>a sif with mksquashfs, for a host without it</p>
+<dt><strong>SCHLENK_SIF</strong></dt><dd><p>a sif with mksquashfs, for a host without it</p>
 </dd>
-<dt><strong>SCHLENK_CONFIG_DIR</strong></dt>
-<dd>
-<p>the settings folder, ${XDG_CONFIG_HOME:-~/.config}/schlenk by
+<dt><strong>SCHLENK_CONFIG_DIR</strong></dt><dd><p>the settings folder, ${XDG_CONFIG_HOME:-~/.config}/schlenk by default</p>
+</dd>
+<dt><strong>SCHLENK_ROWS</strong></dt><dd><p>the rows folder, the rows key beside the lock by default</p>
+</dd>
+<dt><strong>SCHLENK_RUNS</strong></dt><dd><p>the run root: row <em>ID</em> writes to $SCHLENK_RUNS/<em>ID</em>; the runs.HOST or runs key when unset, and a row run refuses
+without one</p>
+</dd>
+<dt><strong>SCHLENK_JOB</strong></dt><dd><p>the job a run records in its row, set by the caller, such as server1:12345; run refuses a job that ends in
+:pid and the pid of the shell that called schlenk, since every run from that shell would record it</p>
+</dd>
+<dt><strong>SCHLENK_WORK</strong>, <strong>SCHLENK_BIND</strong>, <strong>SCHLENK_DOCKER</strong>, <strong>SCHLENK_PINS</strong>, <strong>SCHLENK_OUT</strong>, <strong>SCHLENK_SLOTS</strong></dt><dd><p>set for the command of run: its work folder, the apptainer --bind arguments, the docker -v arguments, the file
+with the pins of the mounted slots, with a rows folder the row's output folder, and the folder of the slots,
+where CMD reads slot SLOT as $SCHLENK_SLOTS/SLOT: the lock's folder, /work in a container under a lock, without
+a lock the folder the command starts in, where a relative DIR lies</p>
+</dd>
+</dl>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>$SCHLENK_HOME/stores.tsv</dt><dd><p>the stores: name, type, location, access</p>
+</dd>
+<dt>$SCHLENK_HOME/images.tsv</dt><dd><p>the cached images: ref, sha256 and the day of their last use</p>
+</dd>
+<dt>$SCHLENK_HOME/slots.lock</dt><dd><p>the pins of slots given as STORE:PATH:DIR words where there is no lock</p>
+</dd>
+<dt>$SCHLENK_HOME/reserve/<em>PID</em></dt><dd><p>the bytes a running fetch holds on its filesystem</p>
+</dd>
+<dt>$SCHLENK_HOME/locks/<em>SHA1</em></dt><dd><p>one lock per file, image, mirror, ledger or output folder that runs at the same time share, named by the sha1 of
+its path, so that they act one after another: a run that waits for one says so on stderr as
+<code class="docutils literal notranslate"><span class="pre">schlenk:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">PATH</span></code>. A run claims each row it runs, and another run leaves a claimed row to it</p>
+</dd>
+<dt>Schlenk.lock</dt><dd><p>the lock of the folder schlenk works in, the DIR of -C DIR, or else of its nearest parent up to the top of its git
+repository, as git finds .git: a submodule is its own top, and outside git the search ends at /. With lock_top,
+the search goes on past that top up to the lock_top folder and passes over a root lock. Its slots are
+folders beside it, and slot words name them. A folder with only schlenk.lock, the old name, has that file read, with
+a note on stderr to rename it; a folder with both is an error</p>
+</dd>
+<dt>.schlenk/rows/<em>HOST</em>.tsv</dt><dd><p>this host's file of the ledger beside the lock; in an output folder, the records of its row</p>
+</dd>
+<dt>.schlenk/tags/<em>HOST</em>.tsv</dt><dd><p>this host's file of the tags, in the folder tags beside the rows folder</p>
+</dd>
+<dt>.schlenk/events/<em>HOST</em>.jsonl</dt><dd><p>the run events this host's runs wrote, in the folder events beside the rows folder</p>
+</dd>
+<dt>.schlenk/config.toml</dt><dd><p>the project's settings, beside the lock</p>
+</dd>
+</dl>
+</section>
+<section id="settings">
+<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
+<p>TOML files in the settings folder, then in $SCHLENK_HOME for what depends on the machine, then the project's
+.schlenk/config.toml beside the lock, a later file winning; list config prints each key that has a value, its value
+and where it comes from. An empty key turns its feature off. A key schlenk does not know is an error that names
+the file and the closest key.</p>
+<dl class="simple">
+<dt><strong>rows</strong></dt><dd><p>the rows folder beside the lock, .schlenk/rows; empty, runs record no rows</p>
+</dd>
+<dt><strong>runs.</strong><em>HOST</em>, <strong>runs</strong></dt><dd><p>the run root of host HOST, else of any host, such as runs.server1 = &quot;/scratch/runs/proj&quot;; a relative one beside the
+lock. Both are unset by default; $SCHLENK_RUNS overrides them, and a row run without any refuses</p>
+</dd>
+<dt><strong>host</strong></dt><dd><p>the host a run records, the host name without its domain</p>
+</dd>
+<dt><strong>record_env</strong></dt><dd><p>a space-separated list of environment variable names whose values each run writes into the environment file of its
+output folder, such as record_env = &quot;OMP_NUM_THREADS CUDA_VISIBLE_DEVICES&quot;; a variable that is not set is recorded
+as - and named on stderr. Unset by default, no variable is recorded. A name that is no
+variable name is an error</p>
+</dd>
+<dt><strong>compare.files</strong></dt><dd><p>the result files scripts/compare compares, a space-separated list of globs relative to the output folder, ** crossing
+folders, such as compare.files = &quot;results.json out/*.npy&quot;; unset by default, compare does nothing and says so</p>
+</dd>
+<dt><strong>compare.exclude</strong></dt><dd><p>the names or globs scripts/compare leaves out of compare.files: stdout stderr usage command environment Schlenk.lock
+by default, the files a run writes itself</p>
+</dd>
+<dt><strong>zone</strong></dt><dd><p>the time zone of the start and end times a run records, a name of the zone files such as Europe/Istanbul, so that
+the files of hosts in other zones compare; unset by default, the local zone. A name with no zone file is an error</p>
+</dd>
+<dt><strong>lock_top</strong></dt><dd><p>the top folder of lock inheritance, such as lock_top = &quot;~/src&quot;: a lock also has the slots of the locks in the
+folders above it up to this folder, the nearest definition winning; a relative one beside the lock. The search
+for the lock goes on past the top of a git repository up to this folder. Unset by default, a lock has its own
+slots only. A folder that is not there is an error naming the closest</p>
+</dd>
+<dt><strong>events.namespace</strong></dt><dd><p>the job namespace of list events and of the events a run writes, such as events.namespace =
+&quot;uni__lab__alice/sandbox-alpha&quot;; unset by default, the lock's folder below the lock_top folder, and list events
+refuses without either, and a run writes no event</p>
+</dd>
+<dt><strong>events.depth</strong></dt><dd><p>how many folders below the lock_top folder make that job namespace, such as events.depth = 2 for PLACE/PROJECT when
+the lock lies in a repository of the project; unset by default, all of them</p>
+</dd>
+<dt><strong>states.planned</strong>, <strong>states.queued</strong>, <strong>states.running</strong>, <strong>states.done</strong>, <strong>states.failed</strong>, <strong>states.dropped</strong></dt><dd><p>the names of the six states a row record holds: planned, queued, running, done, failed, dropped</p>
+</dd>
+<dt><strong>human_readable</strong></dt><dd><p>true, the default, prints the bytes of list images, mounts and pins in IEC units on a terminal; false keeps bytes</p>
+</dd>
+<dt><strong>check_tree</strong></dt><dd><p>true, the default, makes mount and run compare the tree an image holds with the tree column of the lock before the
+slot is used; false skips the comparison</p>
+</dd>
+<dt><strong>queue.cap</strong>, <strong>queue.batch</strong>, <strong>queue.pack</strong></dt><dd><p>for scripts/queue: at most queue.cap (100) of our tasks running, queue.batch (20) tasks sent at once, queue.pack (1)
+rows per task</p>
+</dd>
+<dt><strong>queue.pending</strong></dt><dd><p>for scripts/queue: true counts our pending tasks toward queue.cap too, for a host whose rule counts them; false by
 default</p>
 </dd>
-<dt><strong>SCHLENK_ROWS</strong></dt>
-<dd>
-<p>the rows folder, the rows key beside the lock by default</p>
+<dt><strong>queue.options</strong>, <strong>queue.free</strong>, <strong>queue.ours</strong></dt><dd><p>for scripts/queue: the sbatch options of its array jobs, and the first field of the submit and GrpJobs rows of
+slurmctl list allocation that it counts with when there are several (of the GrpSubmitJobs rows with queue.pending
+true); unset by default</p>
 </dd>
-<dt><strong>SCHLENK_RUNS</strong></dt>
-<dd>
-<p>the run root: row <em>ID</em> writes to $SCHLENK_RUNS/<em>ID</em>;
-the runs.HOST or runs key when unset, and a row run refuses without
-one</p>
+<dt><strong>queue.options.</strong><em>HOST</em>, <strong>queue.free.</strong><em>HOST</em>, <strong>queue.ours.</strong><em>HOST</em>, <strong>queue.cap.</strong><em>HOST</em></dt><dd><p>the value of that key on host HOST, such as queue.cap.server1 = 50; when set, even to empty, scripts/queue takes it
+there instead of the plain key</p>
 </dd>
-<dt><strong>SCHLENK_JOB</strong></dt>
-<dd>
-<p>the job a run records in its row, set by the caller, such as
-server1:12345</p>
-</dd>
-<dt><strong>SCHLENK_WORK</strong>, <strong>SCHLENK_BIND</strong>,
-<strong>SCHLENK_DOCKER</strong>, <strong>SCHLENK_PINS</strong>,
-<strong>SCHLENK_OUT</strong>, <strong>SCHLENK_SLOTS</strong></dt>
-<dd>
-<p>set for the command of run: its work folder, the apptainer --bind
-arguments, the docker -v arguments, the file with the pins of the
-mounted slots, with a rows folder the row's output folder, and the
-folder of the slots, where CMD reads slot SLOT as $SCHLENK_SLOTS/SLOT:
-the lock's folder, /work in a container under a lock, without a lock the
-folder the command starts in, where a relative DIR lies</p>
+<dt><strong>ssh.</strong><em>HOST</em></dt><dd><p>for scripts/track: the name ssh reaches host HOST by, such as ssh.server1 = &quot;server1-login&quot;; unset or empty,
+HOST</p>
 </dd>
 </dl>
-<h2 id="files">FILES</h2>
-<dl>
-<dt>$SCHLENK_HOME/stores.tsv</dt>
-<dd>
-<p>the stores: name, type, location, access</p>
+</section>
+<section id="rows">
+<h2>Rows<a class="headerlink" href="#rows" title="Link to this heading">¶</a></h2>
+<p>The ledger is the rows folder: one file per host, <em>HOST</em>.tsv after the host key, that only that host's add row
+and run append to, so the files of several hosts never conflict in git; update rows appends a record to the file of
+its host, one of no host, and a queued one whose host it took from its job, to this host's file. Every reader reads
+all files. A file is TSV: UTF-8, LF, a header line, one record per line, each field escaped as stdout's (see
+OUTPUT), - for an empty field, times as YYYY-MM-DD HH:MM in
+the zone key's zone, else in local time. Records are only appended (merge=union in .gitattributes keeps both sides
+of a fold). A row's state is its latest record: of its last records in the files, the one with the latest start or
+end, then the one furthest along planned, queued, dropped, running, done or failed, then the one of the file named
+last. The fields:</p>
+<dl class="simple">
+<dt><strong>id</strong></dt><dd><p>the first 12 hex digits of the sha256 of the pins, command and, when the row has params, the params fields, joined
+by tabs, with a newline; the name is not hashed, so rows of one recipe under two names are one row. A row added
+before keeps the id it has, the sha256 of the name, pins, command and params; a call of its name at its pins, the
+env pin left out, is that row</p>
 </dd>
-<dt>$SCHLENK_HOME/images.tsv</dt>
-<dd>
-<p>the cached images: ref, sha256 and the day of their last use</p>
+<dt><strong>name</strong></dt><dd><p>the --name of the call, - for none; rows sharing a name are repeats of one experiment</p>
 </dd>
-<dt>$SCHLENK_HOME/slots.lock</dt>
-<dd>
-<p>the pins of slots given as STORE:PATH:DIR words where there is no
-lock</p>
+<dt><strong>state</strong></dt><dd><p>planned, queued, running, done, failed or dropped. add row writes planned; run writes running, then done when CMD
+exits 0 and failed when it does not. update rows NAME|ID state=STATE makes only these moves: planned or failed to
+queued, with job=JOB, right after the caller submits the job; running to failed, for a row whose job died; planned,
+queued, failed or done to dropped, when the caller gives the row up; and a dropped row back to the state it was
+dropped from. Its record keeps every other field of the row's latest record, so a dropped row keeps its output
+folder; a row without a host that is queued with job=HOST:ID takes HOST as its host, its record still going to
+this host's file. A done row is not queued again, since it would rerun into its own folder;
+run --force reruns it. A move that a later record in another host's file would hide is refused, naming that
+host. With job=HOST:ID, output=HOST:/PATH queues the row for a job of its own that runs it outside run and
+writes into PATH on HOST (output=HOST: is the row's folder in the run root runs.HOST); run leaves such a row to
+that job unless --force, and scripts/track records the job's start and end. Such a row, queued or running, also
+moves to done or failed with end=TIME, the end of its job, and start=TIME too when it is queued, both times as the
+ledger writes them, and moves there only so: its record is the one a run writes, with the job's host as its host
+and the folder of output= as its output, and goes to that host's file. scripts/track reads a job pidN, on a host
+without Slurm, as process N in ps, which gives no end: it names the row whose process is gone with the update rows
+call that records the end. A queued one also takes a new job with state=queued job=JOB, a restart: its output
+stays unless output= names another, which a job on another host needs, and its record goes to the file of the
+record it follows, so that it decides the row's state. A running one is queued again once its end is recorded.
+move rows writes planned for the row it adds at the lock's pins, then dropped, as update rows writes it, for the
+planned, failed or done row it replaces; a drop another host's record would hide refuses both.</p>
 </dd>
-<dt>$SCHLENK_HOME/reserve/<em>PID</em></dt>
-<dd>
-<p>the bytes a running fetch holds on its filesystem</p>
+<dt><strong>slots</strong></dt><dd><p>the call's slots, comma-separated: lock slot names, or STORE:PATH:DIR:MODE without a lock</p>
 </dd>
-<dt>$SCHLENK_HOME/locks/<em>SHA1</em></dt>
-<dd>
-<p>one lock per file, image, mirror, ledger or output folder that runs
-at the same time share, named by the sha1 of its path, so that they act
-one after another: a run that waits for one says so on stderr as
-<code>schlenk: waiting for PATH</code>. A run claims each row it runs,
-and another run leaves a claimed row to it</p>
+<dt><strong>pins</strong></dt><dd><p>the revision of each slot, SLOT=REVISION comma-separated, sorted, and env=SHA256 for the file of the lock's env line;
+env names no slot, as a lock line that starts with env is the env line</p>
 </dd>
-<dt>Schlenk.lock</dt>
-<dd>
-<p>the lock of the folder schlenk works in, the DIR of -C DIR, or else
-of its nearest parent up to the top of its git repository, as git finds
-.git: a submodule is its own top, and outside git the search ends at /.
-With lock_top, the search goes on past that top up to the lock_top
-folder and passes over a root lock. Its slots are folders beside it, and
-slot words name them. A folder with only schlenk.lock, the old name, has
-that file read, with a note on stderr to rename it; a folder with both
-is an error</p>
+<dt><strong>host</strong>, <strong>job</strong>, <strong>start</strong>, <strong>end</strong></dt><dd><p>where and when the run ran, the job from $SCHLENK_JOB</p>
 </dd>
-<dt>.schlenk/rows/<em>HOST</em>.tsv</dt>
-<dd>
-<p>this host's file of the ledger beside the lock; in an output folder,
-the records of its row</p>
+<dt><strong>output</strong></dt><dd><p>the output folder as the host that ran the row saw it, an absolute path; - until the row runs, and HOST:/PATH in
+the record of a row queued with output=, the folder its own job writes into</p>
 </dd>
-<dt>.schlenk/tags/<em>HOST</em>.tsv</dt>
-<dd>
-<p>this host's file of the tags, in the folder tags beside the rows
-folder</p>
+<dt><strong>command</strong></dt><dd><p>CMD, shell-quoted. A {KEY} word of a row with params stays in it as written, shell-escaped like the rest of the
+field, and is filled when the row runs</p>
 </dd>
-<dt>.schlenk/events/<em>HOST</em>.jsonl</dt>
-<dd>
-<p>the run events this host's runs wrote, in the folder events beside
-the rows folder</p>
-</dd>
-<dt>.schlenk/config.toml</dt>
-<dd>
-<p>the project's settings, beside the lock</p>
-</dd>
-</dl>
-<h2 id="settings">SETTINGS</h2>
-<p>TOML files in the settings folder, then in $SCHLENK_HOME for what
-depends on the machine, then the project's .schlenk/config.toml beside
-the lock, a later file winning; list config prints each key that has a
-value, its value and where it comes from. An empty key turns its feature
-off. A key schlenk does not know is an error that names the file and the
-closest key.</p>
-<dl>
-<dt><strong>rows</strong></dt>
-<dd>
-<p>the rows folder beside the lock, .schlenk/rows; empty, runs record no
-rows</p>
-</dd>
-<dt><strong>runs.</strong><em>HOST</em>, <strong>runs</strong></dt>
-<dd>
-<p>the run root of host HOST, else of any host, such as runs.server1 =
-"/scratch/runs/proj"; a relative one beside the lock. Both are unset by
-default; $SCHLENK_RUNS overrides them, and a row run without any
-refuses</p>
-</dd>
-<dt><strong>host</strong></dt>
-<dd>
-<p>the host a run records, the host name without its domain</p>
-</dd>
-<dt><strong>record_env</strong></dt>
-<dd>
-<p>a space-separated list of environment variable names whose values
-each run writes into the environment file of its output folder, such as
-record_env = "OMP_NUM_THREADS CUDA_VISIBLE_DEVICES"; a variable that is
-not set is recorded as - and named on stderr. Unset by default, no
-variable is recorded. A name that is no variable name is an error</p>
-</dd>
-<dt><strong>compare.files</strong></dt>
-<dd>
-<p>the result files scripts/compare compares, a space-separated list of
-globs relative to the output folder, ** crossing folders, such as
-compare.files = "results.json out/*.npy"; unset by default, compare does
-nothing and says so</p>
-</dd>
-<dt><strong>compare.exclude</strong></dt>
-<dd>
-<p>the names or globs scripts/compare leaves out of compare.files:
-stdout stderr usage command environment Schlenk.lock by default, the
-files a run writes itself</p>
-</dd>
-<dt><strong>zone</strong></dt>
-<dd>
-<p>the time zone of the start and end times a run records, a name of the
-zone files such as Europe/Istanbul, so that the files of hosts in other
-zones compare; unset by default, the local zone. A name with no zone
-file is an error</p>
-</dd>
-<dt><strong>lock_top</strong></dt>
-<dd>
-<p>the top folder of lock inheritance, such as lock_top = "~/src": a
-lock also has the slots of the locks in the folders above it up to this
-folder, the nearest definition winning; a relative one beside the lock.
-The search for the lock goes on past the top of a git repository up to
-this folder. Unset by default, a lock has its own slots only. A folder
-that is not there is an error naming the closest</p>
-</dd>
-<dt><strong>events.namespace</strong></dt>
-<dd>
-<p>the job namespace of list events and of the events a run writes, such
-as events.namespace = "uni__lab__alice/sandbox-alpha"; unset by default,
-the lock's folder below the lock_top folder, and list events refuses
-without either, and a run writes no event</p>
-</dd>
-<dt><strong>events.depth</strong></dt>
-<dd>
-<p>how many folders below the lock_top folder make that job namespace,
-such as events.depth = 2 for PLACE/PROJECT when the lock lies in a
-repository of the project; unset by default, all of them</p>
-</dd>
-<dt><strong>states.planned</strong>, <strong>states.queued</strong>,
-<strong>states.running</strong>, <strong>states.done</strong>,
-<strong>states.failed</strong>, <strong>states.dropped</strong></dt>
-<dd>
-<p>the names of the six states a row record holds: planned, queued,
-running, done, failed, dropped</p>
-</dd>
-<dt><strong>human_readable</strong></dt>
-<dd>
-<p>true, the default, prints the bytes of list images, mounts and pins
-in IEC units on a terminal; false keeps bytes</p>
-</dd>
-<dt><strong>check_tree</strong></dt>
-<dd>
-<p>true, the default, makes mount and run compare the tree an image
-holds with the tree column of the lock before the slot is used; false
-skips the comparison</p>
-</dd>
-<dt><strong>queue.cap</strong>, <strong>queue.batch</strong>,
-<strong>queue.pack</strong></dt>
-<dd>
-<p>for scripts/queue: at most queue.cap (100) of our tasks running,
-queue.batch (20) tasks sent at once, queue.pack (1) rows per task</p>
-</dd>
-<dt><strong>queue.pending</strong></dt>
-<dd>
-<p>for scripts/queue: true counts our pending tasks toward queue.cap
-too, for a host whose rule counts them; false by default</p>
-</dd>
-<dt><strong>queue.options</strong>, <strong>queue.free</strong>,
-<strong>queue.ours</strong></dt>
-<dd>
-<p>for scripts/queue: the sbatch options of its array jobs, and the
-first field of the submit and GrpJobs rows of slurmctl list allocation
-that it counts with when there are several (of the GrpSubmitJobs rows
-with queue.pending true); unset by default</p>
-</dd>
-<dt><strong>queue.options.</strong><em>HOST</em>,
-<strong>queue.free.</strong><em>HOST</em>,
-<strong>queue.ours.</strong><em>HOST</em>,
-<strong>queue.cap.</strong><em>HOST</em></dt>
-<dd>
-<p>the value of that key on host HOST, such as queue.cap.server1 = 50;
-when set, even to empty, scripts/queue takes it there instead of the
-plain key</p>
-</dd>
-<dt><strong>ssh.</strong><em>HOST</em></dt>
-<dd>
-<p>for scripts/track: the name ssh reaches host HOST by, such as
-ssh.server1 = "server1-login"; unset or empty, HOST</p>
+<dt><strong>params</strong></dt><dd><p>the row's hyperparameters, KEY=VALUE pairs, comma-separated and sorted by key, each value escaped as a field is; the
+last field, and there only when the row has params, so that a record of 11 fields is a row without, and a reader of
+them reads an old ledger as before. A KEY starts with a letter or an underscore and goes on with letters, digits, _, .
+and -; a comma in a value, a repeated KEY or a bad one is refused, exit 2. The id hashes the params after the pins
+and command, joined by tabs, when there are any</p>
 </dd>
 </dl>
-<h2 id="rows">ROWS</h2>
-<p>The ledger is the rows folder: one file per host, <em>HOST</em>.tsv
-after the host key, that only that host's add row and run append to, so
-the files of several hosts never conflict in git; update rows appends a
-record to the file of its host, one of no host, and a queued one whose
-host it took from its job, to this host's file. Every reader reads all
-files. A file is TSV: UTF-8, LF, a header line, one record per line,
-each field escaped as stdout's (see OUTPUT), - for an empty field, times
-as YYYY-MM-DD HH:MM in the zone key's zone, else in local time. Records
-are only appended (merge=union in .gitattributes keeps both sides of a
-fold). A row's state is its latest record: of its last records in the
-files, the one with the latest start or end, then the one furthest along
-planned, queued, dropped, running, done or failed, then the one of the
-file named last. The fields:</p>
-<dl>
-<dt><strong>id</strong></dt>
-<dd>
-<p>the first 12 hex digits of the sha256 of the pins, command and, when
-the row has params, the params fields, joined by tabs, with a newline;
-the name is not hashed, so rows of one recipe under two names are one
-row. A row added before keeps the id it has, the sha256 of the name,
-pins, command and params; a call of its name at its pins, the env pin
-left out, is that row</p>
+<p>The output folder of a row holds Schlenk.lock (its pins, for a row run by name), stdout and stderr (what CMD
+printed), usage (one record of the id, the wall time and the user and system CPU time in seconds, the max RSS and
+the bytes read from and written to storage, in bytes, of CMD's process tree) and .schlenk/rows/<em>HOST</em>.tsv, the
+records of its runs, which cat $SCHLENK_RUNS/*/.schlenk/rows/*.tsv | schlenk update rows folds into the ledger.</p>
+</section>
+<section id="tags">
+<h2>Tags<a class="headerlink" href="#tags" title="Link to this heading">¶</a></h2>
+<p>The tags are kept in the folder tags beside the rows folder, .schlenk/tags, one file per host as the ledger has, and
+every reader reads all files. A file is TSV with a header line and the fields tag, row, since and until, each escaped
+as stdout's, times as the ledger writes them. Records are only appended: add tag writes the tag, the row's id, the
+time and - for the until; remove tag writes the pair again with the since it had and the time as its until; move rows
+writes both for each tag of a row it drops, the second for the row that replaces it. Of the records of a tag and a
+row the one with the latest since or until decides, then the later line of a file, then the file named last, and the
+row has the tag when that record has no until. A line that is not those four fields is an error that names the file
+and the line.</p>
+</section>
+<section id="reports">
+<h2>Reports<a class="headerlink" href="#reports" title="Link to this heading">¶</a></h2>
+<p>The reports are kept in the folder reports beside the rows folder, .schlenk/reports, one file per host, <em>HOST</em>.tsv,
+and every reader reads all files. A file is TSV with a header line and the fields id, kind, rows, script, command,
+path, sha256 and time, each escaped as stdout's, - for an empty field: kind script or manual; rows the report's row
+ids, sorted, comma-separated; script <a class="reference external" href="mailto:REPO&#37;&#52;&#48;COMMIT">REPO<span>&#64;</span>COMMIT</a> and command CMD of a report of kind script; path and sha256 of the
+file of one of kind manual; time when it was added, as the ledger writes times. The id is the first 12 hex digits of
+the sha256 of kind, rows, script, command, path and sha256, joined by tabs, with a newline. Records are only
+appended, one per report. A report is kept while one of its rows is not dropped. A line that is not those eight
+fields is an error that names the file and the line.</p>
+</section>
+<section id="runs">
+<h2>Runs<a class="headerlink" href="#runs" title="Link to this heading">¶</a></h2>
+<p>A run is read from the row records, so the runs of a ledger written before runs had ids, of a job started by hand
+and recorded with update rows, and of a run root folded in with update rows read the same way. Its key is the job of
+a record, else its host and start. The queued, running, done and failed records of a row with one key make one run;
+planned and dropped records make none, and a running record that follows a done or failed one of the same key, a
+second run --force in the same job or minute, starts the next run of that key. The run id is the version 5 UUID, in
+the RFC 4122 URL namespace, of ROW TAB KEY, with TAB N after it for the Nth run of one key, N 2 or more, KEY the job
+or HOST TAB START: the same at every listing. A run's state, host, job, start and end are those of its latest
+record, chosen as a row's latest record is.</p>
+<p>A run of a row appends to the events folder beside the rows folder, .schlenk/events, a file per host,
+.schlenk/events/<em>HOST</em>.jsonl, the line list events prints for its START event as it starts and for its COMPLETE or
+FAIL event as it ends, under the ledger's lock. Lines are only appended.</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
+<p>stdout is one tab-separated record per line, its id first; messages go to stderr. Each field is escaped as
+tierctl writes one: a backslash, tab, newline and carriage return as <code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code>, <code class="docutils literal notranslate"><span class="pre">\n</span></code> and <code class="docutils literal notranslate"><span class="pre">\r</span></code>, another
+control byte and each byte of no UTF-8 character as <code class="docutils literal notranslate"><span class="pre">\xNN</span></code>. A writing verb takes its ids as arguments or as such
+records on stdin, whose escapes it undoes, and does nothing without them. schlenk-tui and schlenk-gui show a field
+as the text it stands for, a control byte as its Unicode control picture and a byte of no UTF-8 character as the
+replacement character, and pass it back as those bytes; the completions offer it as those bytes, and offer no word
+that holds a control byte. On a terminal list aligns the fields in
+columns, and list images, mounts and pins print their bytes in IEC units as du -h does, 822G for 881567010501,
+unless human_readable is false; --human-readable prints the units in a pipe too, where sort -h orders them. The
+records of each list:</p>
+<dl class="simple">
+<dt><strong>images</strong></dt><dd><p>ref, sha256, file (missing when no cache store here holds it), bytes, last use: the day a fetch, push, mount, unmount
+or bind last used the image, - when images.tsv records none</p>
 </dd>
-<dt><strong>name</strong></dt>
-<dd>
-<p>the --name of the call, - for none; rows sharing a name are repeats
-of one experiment</p>
+<dt><strong>stores</strong></dt><dd><p>name, type, location, access</p>
 </dd>
-<dt><strong>state</strong></dt>
-<dd>
-<p>planned, queued, running, done, failed or dropped. add row writes
-planned; run writes running, then done when CMD exits 0 and failed when
-it does not. update rows NAME|ID state=STATE makes only these moves:
-planned or failed to queued, with job=JOB, right after the caller
-submits the job; running to failed, for a row whose job died; planned,
-queued, failed or done to dropped, when the caller gives the row up; and
-a dropped row back to the state it was dropped from. Its record keeps
-every other field of the row's latest record, so a dropped row keeps its
-output folder; a row without a host that is queued with job=HOST:ID
-takes HOST as its host, its record still going to this host's file. A
-done row is not queued again, since it would rerun into its own folder;
-run --force reruns it. A move that a later record in another host's file
-would hide is refused, naming that host. With job=HOST:ID,
-output=HOST:/PATH queues the row for a job of its own that runs it
-outside run and writes into PATH on HOST (output=HOST: is the row's
-folder in the run root runs.HOST); run leaves such a row to that job
-unless --force, and scripts/track records the job's start and end. Such
-a row, queued or running, also moves to done or failed with end=TIME,
-the end of its job, and start=TIME too when it is queued, both times as
-the ledger writes them, and moves there only so: its record is the one a
-run writes, with the job's host as its host and the folder of output= as
-its output, and goes to that host's file. scripts/track reads a job
-pidN, on a host without Slurm, as process N in ps, which gives no end:
-it names the row whose process is gone with the update rows call that
-records the end. A queued one also takes a new job with state=queued
-job=JOB, a restart: its output stays unless output= names another, which
-a job on another host needs, and its record goes to the file of the
-record it follows, so that it decides the row's state. A running one is
-queued again once its end is recorded. move rows writes planned for the
-row it adds at the lock's pins, then dropped, as update rows writes it,
-for the planned, failed or done row it replaces; a drop another host's
-record would hide refuses both.</p>
+<dt><strong>tools</strong></dt><dd><p>name, path, version</p>
 </dd>
-<dt><strong>slots</strong></dt>
-<dd>
-<p>the call's slots, comma-separated: lock slot names, or
-STORE:PATH:DIR:MODE without a lock</p>
+<dt><strong>mounts</strong></dt><dd><p>ref (the slot name under a lock), dir, mode, bytes, as unmount and bind read them</p>
 </dd>
-<dt><strong>pins</strong></dt>
-<dd>
-<p>the revision of each slot, SLOT=REVISION comma-separated, sorted, and
-env=SHA256 for the file of the lock's env line; env names no slot, as a
-lock line that starts with env is the env line</p>
+<dt><strong>pins</strong></dt><dd><p>slot, STORE:PATH, revision, sha256, mode, bytes, location, the lock the slot comes from, and last the tree digest, - for
+a line of the lock without one. The location is
+DIR/PATH for a local store, HOST:DIR/PATH over ssh, the image REMOTE:DIR/PATH&#64;REV.sqfs of an rclone store,
+hf://datasets/NS/REPO, REGISTRY/NAMESPACE/PATH for oci, the URL of an svn, url, or git or hg path at a URL, and -
+for a store not added here. --stale adds before the lock the revision the tree path has now, - when it has none.</p>
 </dd>
-<dt><strong>host</strong>, <strong>job</strong>, <strong>start</strong>,
-<strong>end</strong></dt>
-<dd>
-<p>where and when the run ran, the job from $SCHLENK_JOB</p>
+<dt><strong>rows</strong></dt><dd><p>the row record of ROWS, the latest one of each row, rows in the order the files first record them; add row reads it
+back. --outside keeps the rows a job of their own runs or ran: those whose latest record carries the job of a
+queued record with an output= folder</p>
 </dd>
-<dt><strong>output</strong></dt>
-<dd>
-<p>the output folder as the host that ran the row saw it, an absolute
-path; - until the row runs, and HOST:/PATH in the record of a row queued
-with output=, the folder its own job writes into</p>
+<dt><strong>tags</strong></dt><dd><p>tag, row, since: a tag a row has now, the row's id and the time the tag was set, sorted by tag, then row. add tag
+and remove tag print that record for each pair they set or end</p>
 </dd>
-<dt><strong>command</strong></dt>
-<dd>
-<p>CMD, shell-quoted. A {KEY} word of a row with params stays in it as
-written, shell-escaped like the rest of the field, and is filled when
-the row runs</p>
+<dt><strong>runs</strong></dt><dd><p>run, row, host, job, state, start, end: the run id (RUNS), the row's id, and the host, job, state, start and end of
+the run's latest record; start and end are - for a queued run</p>
 </dd>
-<dt><strong>params</strong></dt>
-<dd>
-<p>the row's hyperparameters, KEY=VALUE pairs, comma-separated and
-sorted by key, each value escaped as a field is; the last field, and
-there only when the row has params, so that a record of 11 fields is a
-row without, and a reader of them reads an old ledger as before. A KEY
-starts with a letter or an underscore and goes on with letters, digits,
-_, . and -; a comma in a value, a repeated KEY or a bad one is refused,
-exit 2. The id hashes the params after the pins and command, joined by
-tabs, when there are any</p>
+<dt><strong>outputs</strong></dt><dd><p>the output folder the row's run recorded, HOST:/PATH for a row run on another host, and the id; only rows that ran</p>
 </dd>
-</dl>
-<p>The output folder of a row holds Schlenk.lock (its pins, for a row
-run by name), stdout and stderr (what CMD printed), usage (one record of
-the id, the wall time and the user and system CPU time in seconds, the
-max RSS and the bytes read from and written to storage, in bytes, of
-CMD's process tree) and .schlenk/rows/<em>HOST</em>.tsv, the records of
-its runs, which cat $SCHLENK_RUNS/*/.schlenk/rows/*.tsv | schlenk update
-rows folds into the ledger.</p>
-<h2 id="tags">TAGS</h2>
-<p>The tags are kept in the folder tags beside the rows folder,
-.schlenk/tags, one file per host as the ledger has, and every reader
-reads all files. A file is TSV with a header line and the fields tag,
-row, since and until, each escaped as stdout's, times as the ledger
-writes them. Records are only appended: add tag writes the tag, the
-row's id, the time and - for the until; remove tag writes the pair again
-with the since it had and the time as its until; move rows writes both
-for each tag of a row it drops, the second for the row that replaces it.
-Of the records of a tag and a row the one with the latest since or until
-decides, then the later line of a file, then the file named last, and
-the row has the tag when that record has no until. A line that is not
-those four fields is an error that names the file and the line.</p>
-<h2 id="reports">REPORTS</h2>
-<p>The reports are kept in the folder reports beside the rows folder,
-.schlenk/reports, one file per host, <em>HOST</em>.tsv, and every reader
-reads all files. A file is TSV with a header line and the fields id,
-kind, rows, script, command, path, sha256 and time, each escaped as
-stdout's, - for an empty field: kind script or manual; rows the report's
-row ids, sorted, comma-separated; script <a
-href="mailto:REPO@COMMIT">REPO@COMMIT</a> and command CMD of a report of
-kind script; path and sha256 of the file of one of kind manual; time
-when it was added, as the ledger writes times. The id is the first 12
-hex digits of the sha256 of kind, rows, script, command, path and
-sha256, joined by tabs, with a newline. Records are only appended, one
-per report. A report is kept while one of its rows is not dropped. A
-line that is not those eight fields is an error that names the file and
-the line.</p>
-<h2 id="runs">RUNS</h2>
-<p>A run is read from the row records, so the runs of a ledger written
-before runs had ids, of a job started by hand and recorded with update
-rows, and of a run root folded in with update rows read the same way.
-Its key is the job of a record, else its host and start. The queued,
-running, done and failed records of a row with one key make one run;
-planned and dropped records make none, and a running record that follows
-a done or failed one of the same key, a second run --force in the same
-job or minute, starts the next run of that key. The run id is the
-version 5 UUID, in the RFC 4122 URL namespace, of ROW TAB KEY, with TAB
-N after it for the Nth run of one key, N 2 or more, KEY the job or HOST
-TAB START: the same at every listing. A run's state, host, job, start
-and end are those of its latest record, chosen as a row's latest record
-is.</p>
-<p>A run of a row appends to the events folder beside the rows folder,
-.schlenk/events, a file per host, .schlenk/events/<em>HOST</em>.jsonl,
-the line list events prints for its START event as it starts and for its
-COMPLETE or FAIL event as it ends, under the ledger's lock. Lines are
-only appended.</p>
-<h2 id="output">OUTPUT</h2>
-<p>stdout is one tab-separated record per line, its id first; messages
-go to stderr. Each field is escaped as tierctl writes one: a backslash,
-tab, newline and carriage return as <code>\\</code>, <code>\t</code>,
-<code>\n</code> and <code>\r</code>, another control byte and each byte
-of no UTF-8 character as <code>\xNN</code>. A writing verb takes its ids
-as arguments or as such records on stdin, whose escapes it undoes, and
-does nothing without them. schlenk-tui and schlenk-gui show a field as
-the text it stands for, a control byte as its Unicode control picture
-and a byte of no UTF-8 character as the replacement character, and pass
-it back as those bytes; the completions offer it as those bytes, and
-offer no word that holds a control byte. On a terminal list aligns the
-fields in columns, and list images, mounts and pins print their bytes in
-IEC units as du -h does, 822G for 881567010501, unless human_readable is
-false; --human-readable prints the units in a pipe too, where sort -h
-orders them. The records of each list:</p>
-<dl>
-<dt><strong>images</strong></dt>
-<dd>
-<p>ref, sha256, file (missing when no cache store here holds it), bytes,
-last use: the day a fetch, push, mount, unmount or bind last used the
-image, - when images.tsv records none</p>
+<dt><strong>inputs</strong></dt><dd><p>where the store keeps each pin of a row, as in pins, and the id; a slot the lock no longer has is named on stderr</p>
 </dd>
-<dt><strong>stores</strong></dt>
-<dd>
-<p>name, type, location, access</p>
-</dd>
-<dt><strong>tools</strong></dt>
-<dd>
-<p>name, path, version</p>
-</dd>
-<dt><strong>mounts</strong></dt>
-<dd>
-<p>ref (the slot name under a lock), dir, mode, bytes, as unmount and
-bind read them</p>
-</dd>
-<dt><strong>pins</strong></dt>
-<dd>
-<p>slot, STORE:PATH, revision, sha256, mode, bytes, location, the lock
-the slot comes from, and last the tree digest, - for a line of the lock
-without one. The location is DIR/PATH for a local store, HOST:DIR/PATH
-over ssh, the image REMOTE:DIR/PATH@REV.sqfs of an rclone store,
-hf://datasets/NS/REPO, REGISTRY/NAMESPACE/PATH for oci, the URL of an
-svn, url, or git or hg path at a URL, and - for a store not added here.
---stale adds before the lock the revision the tree path has now, - when
-it has none.</p>
-</dd>
-<dt><strong>rows</strong></dt>
-<dd>
-<p>the row record of ROWS, the latest one of each row, rows in the order
-the files first record them; add row reads it back. --outside keeps the
-rows a job of their own runs or ran: those whose latest record carries
-the job of a queued record with an output= folder</p>
-</dd>
-<dt><strong>tags</strong></dt>
-<dd>
-<p>tag, row, since: a tag a row has now, the row's id and the time the
-tag was set, sorted by tag, then row. add tag and remove tag print that
-record for each pair they set or end</p>
-</dd>
-<dt><strong>runs</strong></dt>
-<dd>
-<p>run, row, host, job, state, start, end: the run id (RUNS), the row's
-id, and the host, job, state, start and end of the run's latest record;
-start and end are - for a queued run</p>
-</dd>
-<dt><strong>outputs</strong></dt>
-<dd>
-<p>the output folder the row's run recorded, HOST:/PATH for a row run on
-another host, and the id; only rows that ran</p>
-</dd>
-<dt><strong>inputs</strong></dt>
-<dd>
-<p>where the store keeps each pin of a row, as in pins, and the id; a
-slot the lock no longer has is named on stderr</p>
-</dd>
-<dt><strong>events</strong></dt>
-<dd>
-<p>one OpenLineage RunEvent a line, as JSON, valid against the RunEvent
-schema of OpenLineage 2-0-2: eventType START, COMPLETE or FAIL;
-eventTime, the run's start or end in the zone key's zone with its
-offset, such as 2026-12-06T09:30:00+03:00; producer <a
-href="urn:schlenk:\">urn:schlenk:\</a> <em>VERSION</em>; run.runId, the
-run id (RUNS), the same at every listing; run.facets.schlenk, the row's
-row_id and name and the run's host, job, command, output and params, an
-object of the KEY=VALUE pairs, null for a name or job of -, and the
-object empty without params; job.namespace, the events.namespace key,
-else the lock's folder below the lock_top folder, its first events.depth
-folders when that key is set; job.name, the row's id;
-job.facets.sourceCodeLocation for a row with one pin of a git store:
-type git, url, repoUrl (the clone URL of a store at a URL, else the
-origin of the checkout, else its folder, url as a URI) and version, the
-commit; inputs, a dataset for each pin, namespace its store and name its
-path, with facets.version holding datasetVersion, the revision, and
-sha256, the image's where the lock has that revision or images.tsv
-records it, and facets.schlenk holding the slot and the location, as in
-pins; outputs, the output folder, namespace the host and name the path,
-with facets.version where --digests gives its sha256. A slot the lock no
+<dt><strong>events</strong></dt><dd><p>one OpenLineage RunEvent a line, as JSON, valid against the RunEvent schema of OpenLineage 2-0-2: eventType START,
+COMPLETE or FAIL; eventTime, the run's start or end in the zone key's zone with its offset, such as
+2026-12-06T09:30:00+03:00; producer <a class="reference external" href="urn:schlenk">urn:schlenk</a>:<em>VERSION</em>; run.runId, the run id (RUNS), the same at every
+listing; run.facets.schlenk, the row's row_id and name and the run's host, job, command,
+output and params, an object of the KEY=VALUE pairs, null for a name or job of -, and the object empty without params; job.namespace, the events.namespace key, else the lock's folder below the
+lock_top folder, its first events.depth folders when that key is set; job.name, the row's id; job.facets.sourceCodeLocation for a row with one pin of a
+git store: type git, url, repoUrl (the clone URL of a store at a URL, else the origin of the checkout, else its
+folder, url as a URI) and version, the commit; inputs, a dataset for each pin, namespace its store and name its path,
+with facets.version holding datasetVersion, the revision, and sha256, the image's where the lock has that revision or
+images.tsv records it, and facets.schlenk holding the slot and the location, as in pins; outputs, the output folder,
+namespace the host and name the path, with facets.version where --digests gives its sha256. A slot the lock no
 longer has is named on stderr and left out</p>
 </dd>
-<dt><strong>paths</strong></dt>
-<dd>
-<p>the path</p>
+<dt><strong>paths</strong></dt><dd><p>the path</p>
 </dd>
-<dt><strong>revisions</strong></dt>
-<dd>
-<p>ref@revision and date for a borg path; ref@revision and sha256 for
-each pinned or cached revision of a url path</p>
+<dt><strong>revisions</strong></dt><dd><p>ref&#64;revision and date for a borg path; ref&#64;revision and sha256 for each pinned or cached revision of a url path</p>
 </dd>
 </dl>
-<h2 id="exit-status">EXIT STATUS</h2>
-<p>0 on success, an empty answer of a filter among them; 1 when part of
-the work failed and the rest was done: evict kept an image, a row run by
-name failed, update rows or move rows refused a row, run or list outputs
-found the output folder of a done row gone from this host, or a row,
-tag, slot, store or image named matched none, each named on stderr with
-the closest that exists; 2 on a usage error, such as a misspelt command,
-option, option value, KEY of a KEY=VALUE or settings key, named with the
-closest valid one, and on any other error; run -- CMD exits with CMD's
-status.</p>
-<h2 id="examples">EXAMPLES</h2>
-<pre><code>schlenk create store hf &lt;hf-user&gt; --type hf
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<p>0 on success, an empty answer of a filter among them; 1 when part of the work failed and the rest was done: evict
+kept an image, a row run by name failed, update rows or move rows refused a row, run or list outputs found the output
+folder of a done row gone from this host, or a row, tag, slot, store or image named matched none, each named on stderr with the closest that exists; 2 on a usage error, such as a misspelt
+command, option, option value, KEY of a KEY=VALUE or settings key, named with the closest valid one, and on any other
+error; run -- CMD exits with CMD's status.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>schlenk create store hf &lt;hf-user&gt; --type hf
 schlenk fetch hf:data/tic@&lt;rev&gt;:data
 schlenk mount git:model:code hf:data/tic:data
 schlenk run -t git:model@&lt;commit&gt;:code hf:data/tic:data hf:results/model/run1:out:rw -- python code/train.py
@@ -1147,29 +943,124 @@ schlenk list images | schlenk evict -n
 schlenk list images --unused-for 14 | schlenk evict
 schlenk -C &lt;project&gt; list pins --stale
 schlenk init &lt;project&gt;
-schlenk run --name I2.1 -- sh -c &#39;python train.py --seed 1 --out &quot;$SCHLENK_OUT&quot;&#39;
+schlenk run --name I2.1 -- sh -c 'python train.py --seed 1 --out "$SCHLENK_OUT"'
 schlenk update rows I2.2 state=queued job=server1:4242
-schlenk update rows I2.3 state=done end=&#39;2026-12-06 14:00&#39; start=&#39;2026-12-06 09:30&#39;
-schlenk list rows --pin code=&lt;old&gt; &#39;I2.*&#39; | schlenk update rows state=dropped
+schlenk update rows I2.3 state=done end='2026-12-06 14:00' start='2026-12-06 09:30'
+schlenk list rows --pin code=&lt;old&gt; 'I2.*' | schlenk update rows state=dropped
 schlenk fetch git:model-v2@&lt;commit&gt;:code
-schlenk list rows --pin code=&lt;old&gt; &#39;I2.*&#39; | schlenk move rows
-schlenk list rows &#39;I2.*&#39; | awk -F&#39;\t&#39; -v OFS=&#39;\t&#39; &#39;{ $4 = &quot;code,&quot; $4 } 1&#39; | schlenk move rows
-schlenk list rows &#39;I2.*&#39; | schlenk add tag tab:main/I2
-schlenk list tags &#39;tab:main/*&#39;
-schlenk list runs &#39;I2.*&#39;
+schlenk list rows --pin code=&lt;old&gt; 'I2.*' | schlenk move rows
+schlenk list rows 'I2.*' | awk -F'\t' -v OFS='\t' '{ $4 = "code," $4 } 1' | schlenk move rows
+schlenk list rows 'I2.*' | schlenk add tag tab:main/I2
+schlenk list tags 'tab:main/*'
+schlenk list runs 'I2.*'
 schlenk list rows --tag tab:main/I2 | schlenk move rows
-cat &quot;$SCHLENK_RUNS&quot;/*/.schlenk/rows/*.tsv | schlenk update rows
+cat "$SCHLENK_RUNS"/*/.schlenk/rows/*.tsv | schlenk update rows
 schlenk add row --name mu-0.1 --param mu=0.1 --param seed=1 -- python train.py --mu {mu} --seed {seed}
 schlenk list rows --param mu=0.1
-schlenk list params &#39;mu-*&#39;
+schlenk list params 'mu-*'
 schlenk list rows mu-0.1 | schlenk add row --name mu-0.1b --param seed=2
 scripts/compare &lt;id|folder&gt; &lt;id|folder&gt;
-schlenk list rows --state done &#39;I2.*&#39; | awk -F&#39;\t&#39; &#39;$10 ~ /^\// &amp;&amp; system(&quot;test -e &quot; $10) {print $1}&#39; | schlenk run --force
-schlenk list events --state done &#39;I2.*&#39; | jq -c &#39;select(.eventType == &quot;COMPLETE&quot;) | [.run.runId, .eventTime]&#39;
-tierctl list items | cut -f6,11 | schlenk list events --digests -</code></pre>
-<h2 id="see-also">SEE ALSO</h2>
-<p>archivectl(1), tierctl(1), repos(1), apptainer(1), oras(1)</p>
-</main>
-<footer><span>schlenk</span><span>2026-12-04</span><span>SCHLENK(1)</span></footer>
-</body>
+schlenk list rows --state done 'I2.*' | awk -F'\t' '$10 ~ /^\// &amp;&amp; system("test -e " $10) {print $1}' | schlenk run --force
+schlenk list events --state done 'I2.*' | jq -c 'select(.eventType == "COMPLETE") | [.run.runId, .eventTime]'
+tierctl list items | cut -f6,11 | schlenk list events --digests -
+</pre></div>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../../backup/archivectl/"><span class="doc">archivectl</span></a>(1), <a class="reference internal" href="../tierctl/"><span class="doc">tierctl</span></a>(1), repos(1), apptainer(1), oras(1)</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../tierctl/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">tierctl</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../research-hooks/">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">research-hooks</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">schlenk</a><ul>
+<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#commands">Commands</a><ul>
+<li><a class="reference internal" href="#project-commands">Project Commands</a></li>
+<li><a class="reference internal" href="#list-commands">List Commands</a></li>
+<li><a class="reference internal" href="#store-commands">Store Commands</a></li>
+<li><a class="reference internal" href="#image-commands">Image Commands</a></li>
+<li><a class="reference internal" href="#mount-commands">Mount Commands</a></li>
+<li><a class="reference internal" href="#row-commands">Row Commands</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#options">Options</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
+<li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#settings">Settings</a></li>
+<li><a class="reference internal" href="#rows">Rows</a></li>
+<li><a class="reference internal" href="#tags">Tags</a></li>
+<li><a class="reference internal" href="#reports">Reports</a></li>
+<li><a class="reference internal" href="#runs">Runs</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+<li><a class="reference internal" href="#exit-status">Exit status</a></li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
 </html>
