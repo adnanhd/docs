@@ -262,6 +262,117 @@
 <span id="demandflow-concepts"></span><h1>Concepts<a class="headerlink" href="#concepts" title="Link to this heading">¶</a></h1>
 <p>A <code class="docutils literal notranslate"><span class="pre">DemandGraph</span></code> holds producers and consumers of named topics. <code class="docutils literal notranslate"><span class="pre">demand()</span></code> and <code class="docutils literal notranslate"><span class="pre">flow()</span></code> run the same graph in
 two ways. This page explains the parts, the two ways, and how results are cached.</p>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
+<p>The diagram shows the demand graph with its sources, recurrences and memo store, and the node, context, publisher, subscriber, timer and executor classes of the communication layer.</p>
+<pre  class="mermaid">
+        classDiagram
+  class DemandGraph {
+    +source(name, pull) Source
+    +node(name, inputs, fn)
+    +recurrence()
+    +compute(fn)
+    +demand(target, policy) Any
+    +inject(topic, value)
+    +subscribe(topic, callback) DemandHandler
+    +unsubscribe(hdlr)
+    +flow() bool
+    +run_recurrences()
+  }
+  class Source {
+    +str name
+    +outs
+    +pull
+  }
+  class Recurrence {
+    +str name
+    +inputs
+    +outs
+    +fn
+    +int iterations
+    +feedback
+  }
+  class DemandHandler {
+    +str topic
+    +callback
+  }
+  class MemoStore {
+    +get(key)
+    +put(key, value)
+    +has(key) bool
+    +clear()
+    +keys() list
+  }
+  class CachePolicy {
+    +str mode
+    +float tolerance
+    +comparator
+    +diverged(cached, fresh) bool
+  }
+  class Context {
+    +publish(topic, data)
+    +subscribe(topic, callback, qos)
+    +declare_queryable()
+    +query(key, request, timeout_s) Any
+    +close()
+  }
+  class Node {
+    +str name
+    +create_publisher(topic, qos) Publisher
+    +create_subscription()
+    +create_service()
+    +create_timer()
+    +destroy()
+  }
+  class LifecycleNode {
+    +configure()
+    +activate()
+    +deactivate()
+    +cleanup()
+    +shutdown()
+  }
+  class Publisher {
+    +publish(data)
+  }
+  class Subscriber {
+    +take() Any
+    +take_all() list
+    +has_data() bool
+  }
+  class Timer {
+    +ready() bool
+    +fire()
+    +reset()
+  }
+  class Executor {
+    +add_node(node)
+    +remove_node(node)
+    +spin()
+    +spin_once(timeout_s)
+    +shutdown()
+  }
+  class SingleThreadedExecutor {
+    +spin_once(timeout_s)
+  }
+  class MultiThreadedExecutor {
+    +spin()
+    +spin_once(timeout_s)
+  }
+  DemandGraph *-- Source
+  DemandGraph *-- Recurrence
+  DemandGraph *-- MemoStore
+  DemandGraph --&gt; DemandHandler : subscribe returns
+  DemandGraph ..&gt; CachePolicy : demand takes
+  Node --&gt; Context
+  Node *-- Publisher
+  Node *-- Subscriber
+  Node *-- Timer
+  Node &lt;|-- LifecycleNode
+  Executor o-- Node
+  Executor &lt;|-- SingleThreadedExecutor
+  Executor &lt;|-- MultiThreadedExecutor
+    </pre><p>Left out: QoS, ResourcePolicy, the service and action classes, LifecycleState, TransitionError, MultiProcessExecutor (it does not extend Executor), and the dataflow Node of demandflow.demand, which shares its name with the communication Node drawn here.</p>
+</section>
 <section id="graph-parts">
 <h2>Graph parts<a class="headerlink" href="#graph-parts" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -579,6 +690,7 @@ pickled.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concepts</a><ul>
+<li><a class="reference internal" href="#classes">Classes</a></li>
 <li><a class="reference internal" href="#graph-parts">Graph parts</a></li>
 <li><a class="reference internal" href="#two-ways-to-run">Two ways to run</a></li>
 <li><a class="reference internal" href="#demanded-topics">Demanded topics</a></li>

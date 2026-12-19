@@ -257,6 +257,124 @@
 <span id="recordkit-concepts"></span><h1>Concepts<a class="headerlink" href="#concepts" title="Link to this heading">¶</a></h1>
 <p>recordkit gives every tool the same records, the same settings layers, the same folders and one hash cache. This
 page explains each; <a class="reference internal" href="../api/#recordkit-api-index"><span class="std std-ref">API reference</span></a> gives the calls.</p>
+<section id="types">
+<h2>Types<a class="headerlink" href="#types" title="Link to this heading">¶</a></h2>
+<p>The diagram shows every public struct and enum of recordkit and the references between them. Error is the error type of every call that can fail.</p>
+<pre  class="mermaid">
+        classDiagram
+  class Error {
+    &lt;&lt;enumeration&gt;&gt;
+    Usage
+    Failure
+    +usage(message) Error
+    +failure(message) Error
+    +io(path, error) Error
+    +code() u8
+  }
+  class Records~W~ {
+    +new(out, fields, aligned) Records
+    +human_readable(bytes, table, pipe) Records
+    +write(record)
+    +write_line(line)
+    +finish()
+  }
+  class Table {
+    +header
+    +rows
+    +new(header) Table
+    +column(name) Option
+    +render() String
+    +parse(text, source) Table
+    +read(path) Table
+    +write(path)
+  }
+  class RowReader~R~ {
+    +header
+    +new(reader, source) RowReader
+  }
+  class RowWriter {
+    +create(path, header) RowWriter
+    +write(row)
+    +finish()
+  }
+  class Mode {
+    &lt;&lt;enumeration&gt;&gt;
+    Shared
+    Exclusive
+  }
+  class Lock
+  class Config {
+    +table
+    +origin
+    +load(dir, name, defaults) Config
+    +merge(table, origin)
+    +parse() T
+    +records() Vec
+    +lines() Vec
+    +check_keys(known)
+  }
+  class Source {
+    &lt;&lt;enumeration&gt;&gt;
+    Env
+    Sdmr
+    Xdg
+    Default
+    +name() str
+  }
+  class Dirs {
+    +config
+    +data
+    +state
+    +cache
+    +runtime
+    +sources
+    +of(tool) Dirs
+    +from_env(tool, get) Dirs
+    +records() Vec
+  }
+  class Settings {
+    +keep_after
+    +merge_bytes
+    +merge_lines
+    +warm_after
+  }
+  class Hashes {
+    +new(cache, locks, settings) Hashes
+    +script(tool) String
+    +set_deep(deep)
+    +reads() u64
+    +cache_bytes() u64
+    +disk_lock(tool, dev) Option
+    +sha256(tool, path, meta) Result
+  }
+  class Host {
+    +name
+    +aliases
+    +ssh
+    +kind
+    +roots
+    +purge
+    +root(tier) Option
+    +answers_to(name) bool
+    +to_line() String
+    +from_line(line) Host
+    +from_line_with(line, tiers) Host
+  }
+  class Tiers {
+    +from_config(config) Tiers
+    +names() slice
+    +contains(tier) bool
+    +fields() Vec
+    +roots(root) Vec
+  }
+  Dirs *-- Source : sources
+  Hashes *-- Settings
+  Hashes ..&gt; Lock : disk_lock returns
+  Lock ..&gt; Mode : lock and try_lock take a Mode
+  Tiers ..&gt; Config : from_config reads
+  Host ..&gt; Tiers : from_line_with checks
+    </pre><p>Left out: the type alias Result, the free functions of every module (priority and version hold only functions), and the private types of the hash cache. recordkit defines no public trait.</p>
+</section>
 <section id="records">
 <h2>Records<a class="headerlink" href="#records" title="Link to this heading">¶</a></h2>
 <p>A record is one line of fields separated by tabs, its id first. A list command prints one record a line on stdout;
@@ -550,6 +668,7 @@ sorted part. The settings are in <a class="reference internal" href="../api/hash
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concepts</a><ul>
+<li><a class="reference internal" href="#types">Types</a></li>
 <li><a class="reference internal" href="#records">Records</a></li>
 <li><a class="reference internal" href="#tables">Tables</a></li>
 <li><a class="reference internal" href="#settings-layers">Settings layers</a></li>

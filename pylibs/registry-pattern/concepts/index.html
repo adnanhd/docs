@@ -267,6 +267,84 @@
 <span id="registry-pattern-concepts"></span><h1>Concepts<a class="headerlink" href="#concepts" title="Link to this heading">¶</a></h1>
 <p>registry-pattern works on two things: registries, which map names to classes or functions, and envelopes, the plain
 data that <code class="docutils literal notranslate"><span class="pre">build</span></code> turns into objects. This page explains both and the steps of a build.</p>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
+<p>The diagram shows the registry classes with their base mixins, the envelope and type-guard classes, the meter and reporter base classes, and the error hierarchy.</p>
+<pre  class="mermaid">
+        classDiagram
+  class ImmutableValidatorMixin {
+    +get_artifact(key) ValType
+    +has_identifier(key) bool
+    +has_artifact(item) bool
+    +iter_identifiers() Iterator
+    +validate_artifact(item) ValType
+  }
+  class MutableValidatorMixin {
+    +register_artifact(key, item) ValType
+    +unregister_identifier(key)
+    +unregister_artifact(item)
+    +clear_artifacts()
+    +batch_validate(items)
+    +safe_register_batch(items)
+  }
+  class TypeRegistry~Cls~ {
+    +str repo
+    +register_artifact(key, item) Type
+    +unregister_identifier(key)
+    +register_module_subclasses(module) ModuleType
+  }
+  class FunctionalRegistry {
+    +str repo
+    +register_artifact(key, item) Callable
+    +unregister_identifier(key)
+    +register_module_functions(module) ModuleType
+  }
+  class BuildCfg {
+    +str type
+    +str repo
+    +Dict data
+    +Dict meta
+    +with_unused_data(unused) BuildCfg
+  }
+  class Buildable~T~
+  class BuildableValidator~T~ {
+    +expected_type
+    +validate(value) T
+  }
+  class FactoryMeter {
+    +str name
+    +on_build_start()
+    +on_validated()
+    +on_built()
+    +on_error()
+  }
+  class FactoryReporter {
+    +str name
+    +on_build_start()
+    +on_validated()
+    +on_built()
+    +on_error()
+  }
+  class ValidationError {
+    +message
+    +suggestions
+    +context
+  }
+  class CoercionError
+  class ConformanceError
+  class InheritanceError
+  class RegistryError
+  ImmutableValidatorMixin &lt;|-- MutableValidatorMixin
+  MutableValidatorMixin &lt;|-- TypeRegistry
+  MutableValidatorMixin &lt;|-- FunctionalRegistry
+  ValidationError &lt;|-- CoercionError
+  ValidationError &lt;|-- ConformanceError
+  ValidationError &lt;|-- InheritanceError
+  ValidationError &lt;|-- RegistryError
+  BuildableValidator ..&gt; BuildCfg : builds from
+  Buildable ..&gt; BuildCfg : accepts
+    </pre><p>Left out: RegistryAccessorMixin and RegistryMutatorMixin (the other two mixins), the seven built-in meters, the three built-in reporters, and the pipeline registries ValidatorRegistry and SerializerRegistry.</p>
+</section>
 <section id="envelopes">
 <h2>Envelopes<a class="headerlink" href="#envelopes" title="Link to this heading">¶</a></h2>
 <p>An envelope is a mapping, or a <a class="reference internal" href="../api/container/#registry.container.BuildCfg" title="registry.container.BuildCfg"><code class="xref py py-class docutils literal notranslate"><span class="pre">BuildCfg</span></code></a>, with these keys:</p>
@@ -645,6 +723,7 @@ same name get one success and one <code class="docutils literal notranslate"><sp
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concepts</a><ul>
+<li><a class="reference internal" href="#classes">Classes</a></li>
 <li><a class="reference internal" href="#envelopes">Envelopes</a></li>
 <li><a class="reference internal" href="#registries">Registries</a></li>
 <li><a class="reference internal" href="#name-lookup">Name lookup</a></li>

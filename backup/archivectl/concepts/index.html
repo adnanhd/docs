@@ -374,6 +374,36 @@ and every other <code class="docutils literal notranslate"><span class="pre">/</
 </div>
 <p>An archive named in another form is not archivectl's: the lists and the index leave it out.</p>
 </section>
+<section id="sequence-storing-an-archive">
+<h2>Sequence: storing an archive<a class="headerlink" href="#sequence-storing-an-archive" title="Link to this heading">¶</a></h2>
+<p>The diagram follows one <code class="docutils literal notranslate"><span class="pre">store</span></code> from host1 into a Borg repository on host2, which borg reaches over ssh, and the two
+ways it ends.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant archivectl
+  participant source as source folder
+  participant borg
+  participant pass
+  participant repo as Borg repository on host2
+
+  you-&gt;&gt;archivectl: store -n, then store -m TEXT
+  archivectl-&gt;&gt;source: hold it under a shared lock, change into it
+  archivectl-&gt;&gt;borg: info REPO (asks for the passphrase)
+  borg-&gt;&gt;pass: BORG_PASSCOMMAND, entry archivectl/NAME
+  archivectl-&gt;&gt;borg: list REPO (to take the next number)
+  archivectl-&gt;&gt;borg: create REPO::NAME paths, comment host=host1
+  borg-&gt;&gt;source: read the files
+  borg-&gt;&gt;repo: write the archive, over ssh
+  borg--&gt;&gt;archivectl: status
+  alt status 0, or a warning
+    archivectl-&gt;&gt;borg: list REPO (the record of the archive)
+    archivectl--&gt;&gt;you: stored archive N of ROOT for host1, with its record
+  else error
+    archivectl-&gt;&gt;borg: delete REPO::NAME (only this run's archive)
+    archivectl--&gt;&gt;you: failed (borg status N)
+  end
+    </pre></section>
 <section id="index">
 <h2>Index<a class="headerlink" href="#index" title="Link to this heading">¶</a></h2>
 <p>The index holds one entry per regular file of every archive: path, archive, host, mtime, size and SHA-256, from
@@ -527,6 +557,7 @@ lock.</p>
 <li><a class="reference internal" href="#manifest">Manifest</a></li>
 <li><a class="reference internal" href="#repository">Repository</a></li>
 <li><a class="reference internal" href="#archives">Archives</a></li>
+<li><a class="reference internal" href="#sequence-storing-an-archive">Sequence: storing an archive</a></li>
 <li><a class="reference internal" href="#index">Index</a></li>
 <li><a class="reference internal" href="#logical-archive-and-views">Logical archive and views</a></li>
 <li><a class="reference internal" href="#delete-safety">Delete safety</a></li>

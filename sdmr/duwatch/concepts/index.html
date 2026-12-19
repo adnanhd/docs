@@ -427,6 +427,44 @@ progress goes on at each scan, and the disks are read each time.</p></li>
   L -- alerts --&gt; W[duwatch show]
   C --&gt; Z[list sizes, export]
     </pre></section>
+<section id="sequence-a-scan-of-one-host">
+<h2>Sequence: a scan of one host<a class="headerlink" href="#sequence-a-scan-of-one-host" title="Link to this heading">¶</a></h2>
+<p>The diagram follows <code class="docutils literal notranslate"><span class="pre">scan</span></code> for one host over ssh: the disk reading, then a walk step on the host itself, or a batch
+job for a host with <code class="docutils literal notranslate"><span class="pre">slurm</span> <span class="pre">=</span> <span class="pre">true</span></code>. The hosts are scanned in parallel, each under its own lock.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant tierctl
+  participant duwatch
+  participant host1 as scanned host
+  participant cache as cache folder
+
+  tierctl-&gt;&gt;duwatch: list hosts (host records on stdin)
+  you-&gt;&gt;duwatch: scan -n, then scan
+  duwatch-&gt;&gt;host1: sh -s, the disk-reading script on stdin (over ssh)
+  host1--&gt;&gt;duwatch: statfs, device, Lustre quota, io load, hung mounts
+  duwatch-&gt;&gt;cache: the disks and the problems of the host
+  alt slurm is not set
+    duwatch-&gt;&gt;host1: python -I -, the walk script on stdin, with a time budget
+    host1--&gt;&gt;duwatch: the directories walked, from the cursor
+    duwatch-&gt;&gt;cache: directory tables, growth, the cursor of the pass
+    duwatch--&gt;&gt;you: host, pass, added, entries, cursor
+  else slurm = true
+    opt a job was submitted
+      duwatch-&gt;&gt;host1: read started-ID and exit-ID
+      duwatch-&gt;&gt;host1: if the job ended, cat records-ID.tsv.gz, then rm -f its files
+      duwatch-&gt;&gt;cache: directory tables and growth of the pass
+    end
+    opt a new pass is due
+      duwatch-&gt;&gt;host1: mkdir -p the job and log folders
+      duwatch-&gt;&gt;host1: cat &gt; walk.py and job.slurm
+      duwatch-&gt;&gt;host1: cd the log folder, submit job.slurm
+      host1--&gt;&gt;duwatch: job id
+      duwatch-&gt;&gt;cache: the job id into the state of the host
+    end
+    duwatch--&gt;&gt;you: host, pass, added, entries, cursor
+  end
+    </pre></section>
 <section id="sessions-and-process-trees">
 <h2>Sessions and process trees<a class="headerlink" href="#sessions-and-process-trees" title="Link to this heading">¶</a></h2>
 <p>The settings of <code class="docutils literal notranslate"><span class="pre">machine.toml</span></code> say what a session is. The shipped file watches Claude Code sessions.</p>
@@ -543,6 +581,7 @@ two samples <code class="docutils literal notranslate"><span class="pre">sample_
 <li><a class="reference internal" href="#alerts">Alerts</a></li>
 <li><a class="reference internal" href="#hosts-and-places">Hosts and places</a></li>
 <li><a class="reference internal" href="#scans">Scans</a></li>
+<li><a class="reference internal" href="#sequence-a-scan-of-one-host">Sequence: a scan of one host</a></li>
 <li><a class="reference internal" href="#sessions-and-process-trees">Sessions and process trees</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
 </ul>

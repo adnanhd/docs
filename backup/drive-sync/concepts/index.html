@@ -372,6 +372,36 @@ rule with <code class="docutils literal notranslate"><span class="pre">[</span><
 <li><p>A failed check runs nothing and is logged once until a check succeeds.</p></li>
 </ul>
 </section>
+<section id="sequence-a-round-against-the-remote">
+<h2>Sequence: a round against the remote<a class="headerlink" href="#sequence-a-round-against-the-remote" title="Link to this heading">¶</a></h2>
+<p>The diagram follows one round of a profile's daemon, from a trigger to the log line, with the check of the remote
+before it.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant inotify as inotifywait
+  participant daemon as drive-sync
+  participant rclone
+  participant remote as rclone remote
+  participant local as LOCAL directory
+
+  inotify-&gt;&gt;daemon: changed TIME PATH (WATCH=1)
+  you-&gt;&gt;daemon: sync (a line on the control FIFO)
+  Note over daemon: a round is due: start, request, local, interval or remote
+  daemon-&gt;&gt;rclone: lsjson REMOTE --max-depth 1
+  rclone-&gt;&gt;remote: list the top of the remote
+  remote--&gt;&gt;rclone: listing
+  rclone--&gt;&gt;daemon: exit status
+  alt the remote does not answer
+    daemon-&gt;&gt;daemon: log offline, skipping bisync
+  else
+    daemon-&gt;&gt;rclone: bisync REMOTE LOCAL
+    rclone-&gt;&gt;remote: read and write the changed files
+    rclone-&gt;&gt;local: read and write the changed files
+    rclone--&gt;&gt;daemon: exit status
+    daemon-&gt;&gt;daemon: log bisync done, or bisync failed
+  end
+    </pre></section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -467,6 +497,7 @@ environment says otherwise (<a class="reference internal" href="../configuration
 <li><a class="reference internal" href="#round-triggers">Round triggers</a></li>
 <li><a class="reference internal" href="#local-changes">Local changes</a></li>
 <li><a class="reference internal" href="#remote-changes">Remote changes</a></li>
+<li><a class="reference internal" href="#sequence-a-round-against-the-remote">Sequence: a round against the remote</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
 </ul>
 </li>

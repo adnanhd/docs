@@ -448,6 +448,39 @@ the journal.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">commit</span></code> turns the journal into git commits, one per change kind, without touching the work tree or the index.</p></li>
 </ul>
 </section>
+<section id="sequence-from-a-conflict-to-a-commit">
+<h2>Sequence: from a conflict to a commit<a class="headerlink" href="#sequence-from-a-conflict-to-a-commit" title="Link to this heading">¶</a></h2>
+<p>The diagram follows a domain whose sources are <code class="docutils literal notranslate"><span class="pre">RUNS.md</span></code>, <code class="docutils literal notranslate"><span class="pre">jobs.org</span></code> and the scheduler of host1 (read over ssh)
+through <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">conflicts</span></code>, <code class="docutils literal notranslate"><span class="pre">apply</span></code> and <code class="docutils literal notranslate"><span class="pre">commit</span></code>.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant reconcile
+  participant host1 as host1 scheduler
+  participant runs as RUNS.md
+  participant jobs as jobs.org
+  participant journal as journal.jsonl
+  participant repo as git repository
+
+  you-&gt;&gt;reconcile: list conflicts
+  reconcile-&gt;&gt;runs: read under a shared lock
+  reconcile-&gt;&gt;jobs: read under a shared lock
+  reconcile-&gt;&gt;host1: sacct, over ssh
+  host1--&gt;&gt;reconcile: job states
+  Note over reconcile: reads again after settle seconds
+  reconcile--&gt;&gt;you: key, field, source=value (conflicts both reads show)
+  you-&gt;&gt;reconcile: apply -n DOMAIN -, then apply DOMAIN - (conflicts on stdin)
+  reconcile-&gt;&gt;runs: exclusive lock, read again
+  reconcile-&gt;&gt;jobs: exclusive lock, read again
+  reconcile-&gt;&gt;journal: append the edits
+  reconcile-&gt;&gt;runs: write the truth value
+  reconcile-&gt;&gt;jobs: write the truth value
+  reconcile--&gt;&gt;you: path:line kind key field old new
+  you-&gt;&gt;reconcile: commit -n, then commit
+  reconcile-&gt;&gt;journal: read the edits
+  reconcile-&gt;&gt;repo: one commit per change kind
+  reconcile-&gt;&gt;journal: drop the committed edits
+    </pre></section>
 <section id="settings-layers">
 <h2>Settings layers<a class="headerlink" href="#settings-layers" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -540,6 +573,7 @@ the journal.</p></li>
 <li><a class="reference internal" href="#run-states">Run states</a></li>
 <li><a class="reference internal" href="#checks">Checks</a></li>
 <li><a class="reference internal" href="#domains">Domains</a></li>
+<li><a class="reference internal" href="#sequence-from-a-conflict-to-a-commit">Sequence: from a conflict to a commit</a></li>
 <li><a class="reference internal" href="#settings-layers">Settings layers</a></li>
 </ul>
 </li>

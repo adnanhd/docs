@@ -397,6 +397,31 @@ settings, case aside, several separated by commas:</p>
   I -- list logs, cat&lt;br&gt;via unsquashfs --&gt; R
   I -- older than keep_months&lt;br&gt;or over keep_logs --&gt; X[deleted]
     </pre></section>
+<section id="sequence-submitting-a-job">
+<h2>Sequence: submitting a job<a class="headerlink" href="#sequence-submitting-a-job" title="Link to this heading">¶</a></h2>
+<p>The diagram follows one <code class="docutils literal notranslate"><span class="pre">submit</span></code> on the cluster host, from the command to the job id, and shows where the comment and
+the log folder come from.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant slurmctl
+  participant sbatch
+  participant cache as cache folder
+  participant git
+  participant logs as logs day folder
+
+  you-&gt;&gt;slurmctl: submit -n, then submit -- CMD
+  slurmctl-&gt;&gt;sbatch: --help (the options it takes)
+  slurmctl-&gt;&gt;cache: keep them as options.tsv
+  slurmctl-&gt;&gt;git: commit, branch, remote, project
+  git--&gt;&gt;slurmctl: the items of the comment
+  slurmctl-&gt;&gt;logs: hold .days.lock shared, make the day folder
+  slurmctl-&gt;&gt;sbatch: --parsable --comment --output --error --wrap
+  sbatch--&gt;&gt;slurmctl: job id
+  slurmctl--&gt;&gt;you: job id
+  slurmctl-&gt;&gt;logs: release .days.lock
+  Note over sbatch,logs: later the job writes its .out and .err files there
+    </pre></section>
 <section id="cache">
 <h2>Cache<a class="headerlink" href="#cache" title="Link to this heading">¶</a></h2>
 <p>Each <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">KIND</span></code> keeps the records it printed in the cache folder as <code class="docutils literal notranslate"><span class="pre">KIND.tsv</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">nodes</span></code> only when it
@@ -493,6 +518,7 @@ queued; the packer takes it before it removes emptied day folders.</p></li>
 <li><a class="reference internal" href="#the-comment">The comment</a></li>
 <li><a class="reference internal" href="#states">States</a></li>
 <li><a class="reference internal" href="#logs">Logs</a></li>
+<li><a class="reference internal" href="#sequence-submitting-a-job">Sequence: submitting a job</a></li>
 <li><a class="reference internal" href="#cache">Cache</a></li>
 <li><a class="reference internal" href="#typos">Typos</a></li>
 <li><a class="reference internal" href="#concurrent-runs">Concurrent runs</a></li>

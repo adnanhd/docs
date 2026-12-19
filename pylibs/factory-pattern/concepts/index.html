@@ -252,6 +252,57 @@
 <p>Every prototype of factory-pattern does the same three things: it looks a key up in a registry, checks the
 arguments with pydantic, and builds the object or calls the function. They differ in where the argument schema
 comes from and what they return.</p>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
+<p>The diagram shows the classes of the runnable new-test prototype (TypeRegistry, ConfigInterfaceMixin, Factory) and of the factory modules (TypeFactory, FunctionalFactory, FunctionFactory); the two groups do not import each other.</p>
+<pre  class="mermaid">
+        classDiagram
+  class TypeRegistry {
+    +register(name, cls)
+    +get(name) Type
+    +all() Dict
+  }
+  class ConfigInterfaceMixin {
+    &lt;&lt;abstract&gt;&gt;
+    +str type
+    +instantiate()
+    +validate(obj) bool
+    +serialize(obj) dict
+  }
+  class ResNet18Config {
+    +str type
+    +bool pretrained
+    +int layers
+    +instantiate()
+    +validate(obj)
+  }
+  class Factory {
+    +TypeRegistry registry
+    +validators
+    +constructors
+    +register_validator(name, validator)
+    +register_constructor(name, constructor)
+    +create_base_model(typ)
+  }
+  class TypeFactory~Obj~ {
+    +registry
+    +bool coercion
+    +validate_builder(type)
+    +validate_instance(type)
+  }
+  class FunctionalFactory {
+    +registry
+    +bool coercion
+    +validate_functional(type)
+  }
+  class FunctionFactory {
+    +execute_artifact(key)
+  }
+  ConfigInterfaceMixin &lt;|-- ResNet18Config
+  Factory --&gt; TypeRegistry : registry
+  Factory ..&gt; ConfigInterfaceMixin : generated config classes mix it in
+    </pre><p>Left out: the TypeFactory of first_example (same name as typ_factory.TypeFactory), the copies of TypeRegistry, ConfigInterfaceMixin and Factory in training_pipeline, and the registry-pattern base classes ObjectConfigMap, TypeRegistry and FunctionalRegistry that the factory modules import.</p>
+</section>
 <section id="the-config-mapping">
 <h2>The config mapping<a class="headerlink" href="#the-config-mapping" title="Link to this heading">¶</a></h2>
 <p>A config is one flat mapping: <code class="docutils literal notranslate"><span class="pre">type</span></code> names the target, every other entry is an argument.</p>
@@ -437,6 +488,7 @@ plus the <code class="docutils literal notranslate"><span class="pre">type</span
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concepts</a><ul>
+<li><a class="reference internal" href="#classes">Classes</a></li>
 <li><a class="reference internal" href="#the-config-mapping">The config mapping</a></li>
 <li><a class="reference internal" href="#the-new-test-factory">The new-test factory</a></li>
 <li><a class="reference internal" href="#config-object-construction">Config object construction</a></li>

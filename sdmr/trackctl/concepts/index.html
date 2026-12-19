@@ -384,6 +384,42 @@ takes is cut to the <code class="docutils literal notranslate"><span class="pre"
 the key.</p></li>
 </ul>
 </section>
+<section id="sequence-pushing-runs-to-a-tracker">
+<h2>Sequence: pushing runs to a tracker<a class="headerlink" href="#sequence-pushing-runs-to-a-tracker" title="Link to this heading">¶</a></h2>
+<p>The diagram follows <code class="docutils literal notranslate"><span class="pre">push</span></code> from the run events to the runs on an MLflow server, with the files of an output host read
+over ssh. A wandb tracker takes the same steps through its own client, which the diagram leaves out.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant schlenk
+  participant trackctl
+  participant host1 as output host
+  participant tracker as MLflow server
+
+  you-&gt;&gt;schlenk: list events
+  schlenk--&gt;&gt;trackctl: run events on stdin
+  you-&gt;&gt;trackctl: push -n, then push
+  trackctl-&gt;&gt;trackctl: group the events by experiment and key
+  trackctl-&gt;&gt;host1: find the files that the files patterns name (over ssh)
+  host1--&gt;&gt;trackctl: names and sizes
+  Note over trackctl,host1: a file of the host setting is read in place
+  alt push -n
+    trackctl--&gt;&gt;you: one record for each file it would send, no tracker reached
+  else
+    trackctl-&gt;&gt;host1: tar of the files, one ssh stream for each host
+    host1--&gt;&gt;trackctl: the files, into a spool folder
+    loop each run, by key
+      trackctl-&gt;&gt;tracker: GET experiments/get-by-name, or POST experiments/create
+      trackctl-&gt;&gt;tracker: POST runs/search
+      trackctl-&gt;&gt;tracker: POST runs/create, when the run is absent
+      trackctl-&gt;&gt;tracker: POST runs/log-batch
+      trackctl-&gt;&gt;tracker: POST runs/log-inputs
+      trackctl-&gt;&gt;tracker: PUT the output files as artifacts
+      trackctl-&gt;&gt;tracker: POST runs/update, on COMPLETE, FAIL or ABORT
+      trackctl--&gt;&gt;you: the run record
+    end
+  end
+    </pre></section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <p>An output dataset is a path on a host. Which files of it are sent:</p>
@@ -487,6 +523,7 @@ for a missing key; a missing login is an error.</p>
 <li><a class="reference internal" href="#run-events">Run events</a></li>
 <li><a class="reference internal" href="#keys">Keys</a></li>
 <li><a class="reference internal" href="#push-mapping">Push mapping</a></li>
+<li><a class="reference internal" href="#sequence-pushing-runs-to-a-tracker">Sequence: pushing runs to a tracker</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
 <li><a class="reference internal" href="#credentials">Credentials</a></li>
 </ul>

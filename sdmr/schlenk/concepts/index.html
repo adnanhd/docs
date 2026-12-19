@@ -540,6 +540,45 @@ already made.</p></li>
 </ul>
 <p>Both are kept beside the ledger, in <code class="docutils literal notranslate"><span class="pre">.schlenk/tags/HOST.tsv</span></code> and <code class="docutils literal notranslate"><span class="pre">.schlenk/reports/HOST.tsv</span></code>.</p>
 </section>
+<section id="sequence-a-row-run-on-a-cluster">
+<h2>Sequence: a row run on a cluster<a class="headerlink" href="#sequence-a-row-run-on-a-cluster" title="Link to this heading">¶</a></h2>
+<p>The diagram follows one planned row through <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> on the cluster host, its run in an array task, and the
+fold of its records into the ledger of the laptop.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  participant schlenk
+  participant queue as scripts/queue
+  participant slurmctl
+  participant slurm as Slurm
+  participant task as array task
+  participant ledger as host1 ledger
+  participant out as output folder
+  participant laptop
+  participant lledger as laptop ledger
+
+  Note over schlenk,out: on host1, in the project checkout
+  schlenk-&gt;&gt;queue: list rows --state planned (records on stdin)
+  queue-&gt;&gt;schlenk: list config
+  queue-&gt;&gt;slurmctl: list allocation
+  slurmctl--&gt;&gt;queue: free submit slots and own tasks
+  queue-&gt;&gt;schlenk: list rows --state planned ID... (rows still planned)
+  queue-&gt;&gt;schlenk: run ID... -n (the output folders)
+  queue-&gt;&gt;out: mkdir -p, one folder per row
+  queue-&gt;&gt;slurmctl: submit -J NAME (one line per task on stdin)
+  slurmctl-&gt;&gt;slurm: sbatch --parsable --array
+  slurm--&gt;&gt;slurmctl: job id
+  slurmctl--&gt;&gt;queue: job id
+  queue-&gt;&gt;schlenk: update rows ID... state=queued job=host1:ARRAY_i
+  schlenk-&gt;&gt;ledger: queued record
+  Note over slurm,out: later, on a node of the cluster
+  slurm-&gt;&gt;task: start task i, run ID... with SCHLENK_JOB=host1:ARRAY_i
+  task-&gt;&gt;ledger: running record
+  task-&gt;&gt;out: records, command, environment, stdout, stderr, usage
+  task-&gt;&gt;ledger: done record, or failed record
+  Note over laptop,lledger: later, on the laptop
+  laptop-&gt;&gt;out: tierctl pull
+  laptop-&gt;&gt;lledger: update rows -n, then update rows (records of the pulled folders)
+    </pre></section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -648,6 +687,7 @@ already made.</p></li>
 <li><a class="reference internal" href="#row-states">Row states</a></li>
 <li><a class="reference internal" href="#runs">Runs</a></li>
 <li><a class="reference internal" href="#tags-and-reports">Tags and reports</a></li>
+<li><a class="reference internal" href="#sequence-a-row-run-on-a-cluster">Sequence: a row run on a cluster</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
 </ul>
 </li>

@@ -267,6 +267,112 @@
 <p>eventforge is built from three layers. A transport carries <a class="reference internal" href="../api/types/#eventforge.types.Message" title="eventforge.types.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> objects, a queue
 keeps one channel per topic on top of it, and a channel hands each event to its subscribers through a dispatcher.
 Tasks, RPC and meters are built from the same channels.</p>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
+<p>The diagram shows the event model (Observable, Eventful, Dispatcher), the meters and reporters built on it, the task runner and executor, and the queue classes with their transports.</p>
+<pre  class="mermaid">
+        classDiagram
+  class Observable {
+    +on(event, fn)
+    +fire(event)
+    +hook(fn)
+    +events() List
+  }
+  class Eventful {
+    +hook(fn)
+    +subscribe(fn)
+    +unsubscribe(fn) bool
+    +fire()
+    +set_dispatcher(dispatcher)
+  }
+  class Dispatcher {
+    &lt;&lt;abstract&gt;&gt;
+    +dispatch()
+  }
+  class BroadcastDispatcher
+  class Meter {
+    +str name
+    +reset()
+    +update(val, n)
+    +measure(ctx)
+    +stats() Dict
+    +attach(source) Meter
+  }
+  class Reporter
+  class TaskRunner {
+    +run()
+  }
+  class TaskContext {
+    +str task_id
+    +str func_name
+    +result
+    +error
+  }
+  class Executor {
+    +start()
+    +stop(wait)
+    +submit()
+    +result(task_id, timeout)
+    +map()
+  }
+  class ExecutionMode {
+    &lt;&lt;enumeration&gt;&gt;
+    SEQUENTIAL
+    THREAD
+    PROCESS
+  }
+  class MessageQueue {
+    +topic(name, dispatcher) Eventful
+    +publish(topic, payload)
+    +subscribe(topic, fn) str
+    +unsubscribe(handler_id) bool
+    +receive(topic, timeout)
+    +request()
+    +reply(original, payload)
+    +close()
+  }
+  class WorkQueue {
+    +enqueue()
+    +consume()
+    +dequeue()
+    +ack(delivery_id) bool
+    +nack()
+    +pending_count(topic) int
+  }
+  class Transport {
+    &lt;&lt;abstract&gt;&gt;
+    +send(message)
+    +receive(topic, timeout)
+    +subscribe(topic, callback) str
+    +unsubscribe(subscription_id) bool
+    +close()
+  }
+  class MemoryTransport
+  class RemoteQueue {
+    +connect(node_id, host, port)
+    +disconnect(node_id) bool
+    +send(node_id, topic, payload) str
+    +broadcast(topic, payload)
+    +close()
+  }
+  Observable &lt;|-- Meter
+  Observable &lt;|-- Reporter
+  Observable &lt;|-- TaskRunner
+  Observable &lt;|-- MessageQueue
+  MessageQueue &lt;|-- WorkQueue
+  Dispatcher &lt;|-- BroadcastDispatcher
+  Transport &lt;|-- MemoryTransport
+  Observable *-- Eventful : channels
+  Eventful --&gt; Dispatcher : routes through
+  MessageQueue *-- Eventful : one per topic
+  MessageQueue --&gt; Transport : carries messages
+  RemoteQueue o-- MessageQueue : local and peers
+  TaskRunner --&gt; Executor : runs on
+  Executor --&gt; ExecutionMode : mode
+  TaskRunner ..&gt; TaskContext : fires with
+  Reporter ..&gt; Meter : observes
+    </pre><p>Left out: the other three dispatchers, DispatchInterceptor, EventfulQoS, the built-in meters and LoggingReporter, TaskPool, the TCP transports, the RPC classes, the message and task data classes, and the annotation markers.</p>
+</section>
 <section id="messages-and-topics">
 <h2>Messages and topics<a class="headerlink" href="#messages-and-topics" title="Link to this heading">¶</a></h2>
 <p>A <a class="reference internal" href="../api/types/#eventforge.types.Message" title="eventforge.types.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> is a pydantic model:</p>
@@ -639,6 +745,7 @@ unsubscribed (<a class="reference internal" href="../troubleshooting/#observer-p
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concepts</a><ul>
+<li><a class="reference internal" href="#classes">Classes</a></li>
 <li><a class="reference internal" href="#messages-and-topics">Messages and topics</a></li>
 <li><a class="reference internal" href="#transports">Transports</a></li>
 <li><a class="reference internal" href="#channels-and-dispatchers">Channels and dispatchers</a></li>

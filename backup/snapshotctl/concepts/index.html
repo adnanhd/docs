@@ -374,6 +374,37 @@ rsync names them, and the status of <code class="docutils literal notranslate"><
 same options. Its record goes to stderr.</p></li>
 </ul>
 </section>
+<section id="sequence-creating-a-snapshot">
+<h2>Sequence: creating a snapshot<a class="headerlink" href="#sequence-creating-a-snapshot" title="Link to this heading">¶</a></h2>
+<p>The diagram follows one <code class="docutils literal notranslate"><span class="pre">create</span></code>, from the lock on the source to the record, and the two ways it ends.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant snapshotctl
+  participant source as source folder
+  participant rsync
+  participant data as snapshot folder data/
+
+  you-&gt;&gt;snapshotctl: create -m TEXT --expires WHEN
+  snapshotctl-&gt;&gt;source: hold it under a shared lock
+  snapshotctl-&gt;&gt;data: lock sequence, take the next number
+  snapshotctl-&gt;&gt;data: make data/.partial-NAME
+  snapshotctl-&gt;&gt;rsync: --archive --link-dest=data/latest SOURCE/ data/.partial-NAME
+  rsync-&gt;&gt;source: read the files
+  rsync-&gt;&gt;data: copy the changed files, hard-link the rest
+  rsync--&gt;&gt;snapshotctl: status
+  alt status 0, 23 or 24
+    snapshotctl-&gt;&gt;data: write comment, expiry and excludes
+    snapshotctl-&gt;&gt;data: rename to data/NAME, point data/latest at it
+    snapshotctl--&gt;&gt;you: created snapshot N, with its record
+  else other status
+    snapshotctl-&gt;&gt;data: remove the partial copy
+    snapshotctl--&gt;&gt;you: failed (rsync status N), so none is kept
+  end
+  opt a folder above the source holds a .snapshotctl
+    snapshotctl-&gt;&gt;snapshotctl: create with the same options, its record to stderr
+  end
+    </pre></section>
 <section id="choosing-what-to-delete">
 <h2>Choosing what to delete<a class="headerlink" href="#choosing-what-to-delete" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">delete</span></code> removes the snapshots whose numbers it reads. <code class="docutils literal notranslate"><span class="pre">list</span></code> picks them:</p>
@@ -486,6 +517,7 @@ the patterns: it brings back what the snapshot holds. <a class="reference intern
 <li><a class="reference internal" href="#snapshot-ids">Snapshot ids</a></li>
 <li><a class="reference internal" href="#hard-links-and-sizes">Hard links and sizes</a></li>
 <li><a class="reference internal" href="#snapshot-creation">Snapshot creation</a></li>
+<li><a class="reference internal" href="#sequence-creating-a-snapshot">Sequence: creating a snapshot</a></li>
 <li><a class="reference internal" href="#choosing-what-to-delete">Choosing what to delete</a></li>
 <li><a class="reference internal" href="#ignored-paths">Ignored paths</a></li>
 <li><a class="reference internal" href="#runs-at-once">Runs at once</a></li>

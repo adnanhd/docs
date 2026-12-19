@@ -496,6 +496,62 @@ does (<code class="docutils literal notranslate"><span class="pre">align</span><
 it prints what it would do.</p></li>
 </ul>
 </section>
+<section id="sequence-promote-then-push">
+<h2>Sequence: promote, then push<a class="headerlink" href="#sequence-promote-then-push" title="Link to this heading">¶</a></h2>
+<p>The diagram records an item where it lies with <code class="docutils literal notranslate"><span class="pre">promote</span></code>, which moves no bytes, then copies it from host1 to host2
+with <code class="docutils literal notranslate"><span class="pre">push</span></code>, as the plan of its tier asks.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant tierctl
+  participant records as record files
+  participant host1 as host1 (source)
+  participant host2 as host2 (target)
+  participant log as transfer log
+
+  you-&gt;&gt;tierctl: promote -n, then promote (addresses, paths or HOST:PATH)
+  tierctl-&gt;&gt;host1: read the digest of the source, over ssh
+  host1--&gt;&gt;tierctl: digest
+  tierctl-&gt;&gt;records: write the item's record, where it lies
+  tierctl--&gt;&gt;you: record, at HOST:PATH (no bytes moved)
+  you-&gt;&gt;tierctl: list plan, then push -n, then push (plan records on stdin)
+  tierctl-&gt;&gt;host2: form check, room check, is the item there already
+  tierctl-&gt;&gt;host1: read the digest of the source
+  tierctl-&gt;&gt;host2: rsync from host1 into a work folder beside the target
+  tierctl-&gt;&gt;host2: check the digest of the copy, then rename it to the target
+  tierctl-&gt;&gt;records: record the copy and the date it was checked
+  tierctl-&gt;&gt;log: log the transfer
+  tierctl--&gt;&gt;you: record of the copy
+    </pre></section>
+<section id="sequence-pull-of-a-row-s-output-folder">
+<h2>Sequence: pull of a row's output folder<a class="headerlink" href="#sequence-pull-of-a-row-s-output-folder" title="Link to this heading">¶</a></h2>
+<p>The diagram brings the output folder of a row from host1 into the same tier here, with the records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code>
+as input.</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  actor you
+  participant schlenk
+  participant tierctl
+  participant records as record files
+  participant host1
+  participant here as this host, same tier
+  participant log as transfer log
+
+  you-&gt;&gt;schlenk: list outputs
+  schlenk-&gt;&gt;tierctl: pull -n, then pull (HOST:PATH records on stdin)
+  tierctl-&gt;&gt;records: find a copy another host holds
+  tierctl-&gt;&gt;here: room check, refused when there is no room
+  alt the item is here already
+    tierctl--&gt;&gt;you: pulled already, or record in place
+  else
+    tierctl-&gt;&gt;host1: read the digest of the output folder, over ssh
+    host1-&gt;&gt;here: rsync over ssh
+    tierctl-&gt;&gt;here: check the digest of the copy
+    tierctl-&gt;&gt;records: record the copy
+    tierctl-&gt;&gt;log: log the pull
+    tierctl--&gt;&gt;you: path of the copy here, the first field
+  end
+    </pre></section>
 <section id="settings-layers">
 <h2>Settings layers<a class="headerlink" href="#settings-layers" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -596,6 +652,8 @@ file that set it (<a class="reference internal" href="../configuration/#tierctl-
 <li><a class="reference internal" href="#locations-and-forms">Locations and forms</a></li>
 <li><a class="reference internal" href="#hosts">Hosts</a></li>
 <li><a class="reference internal" href="#records-on-stdout">Records on stdout</a></li>
+<li><a class="reference internal" href="#sequence-promote-then-push">Sequence: promote, then push</a></li>
+<li><a class="reference internal" href="#sequence-pull-of-a-row-s-output-folder">Sequence: pull of a row's output folder</a></li>
 <li><a class="reference internal" href="#settings-layers">Settings layers</a></li>
 </ul>
 </li>
