@@ -304,7 +304,8 @@ takes no record into a file over it.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tiers_command</span></code></p></td>
 <td><p>list</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[&quot;tierctl&quot;,</span> <span class="pre">&quot;list&quot;,</span> <span class="pre">&quot;tiers&quot;]</span></code></p></td>
-<td><p>Program that prints the tiers of the host records. Empty: recordkit's five.</p></td>
+<td><p>Program that prints the tiers of the host records, a record per tier in the order of their root fields. Empty:
+recordkit's five.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hosts_timeout</span></code></p></td>
 <td><p>seconds</p></td>
@@ -314,7 +315,7 @@ takes no record into a file over it.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hosts_cache</span></code></p></td>
 <td><p>seconds</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">300</span></code></p></td>
-<td><p>How long their output is reused; <code class="docutils literal notranslate"><span class="pre">0</span></code> runs them every time.</p></td>
+<td><p>How long their output is reused from the cache folder; <code class="docutils literal notranslate"><span class="pre">0</span></code> runs them every time.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lock_wait</span></code></p></td>
 <td><p>seconds</p></td>
@@ -340,8 +341,8 @@ needed. Writes always wait.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">io_class</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;idle&quot;</span></code></p></td>
-<td><p>IO class of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code>, <code class="docutils literal notranslate"><span class="pre">stale</span></code>, <code class="docutils literal notranslate"><span class="pre">missing</span></code>: <code class="docutils literal notranslate"><span class="pre">idle</span></code>, <code class="docutils literal notranslate"><span class="pre">be</span></code>, <code class="docutils literal notranslate"><span class="pre">be:0</span></code> to <code class="docutils literal notranslate"><span class="pre">be:7</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code>,
-<code class="docutils literal notranslate"><span class="pre">off</span></code>.</p></td>
+<td><p>IO class of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code>, <code class="docutils literal notranslate"><span class="pre">stale</span></code>, <code class="docutils literal notranslate"><span class="pre">missing</span></code>, which read every org or tex file: <code class="docutils literal notranslate"><span class="pre">idle</span></code>, <code class="docutils literal notranslate"><span class="pre">be</span></code>,
+<code class="docutils literal notranslate"><span class="pre">be:0</span></code> to <code class="docutils literal notranslate"><span class="pre">be:7</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code>, <code class="docutils literal notranslate"><span class="pre">off</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nice</span></code></p></td>
 <td><p>integer or <code class="docutils literal notranslate"><span class="pre">&quot;off&quot;</span></code></p></td>
@@ -579,8 +580,9 @@ needed. Writes always wait.</p></td>
 </table>
 </div>
 </section>
-<section id="plan-plan-section-evidence">
-<h2>[plan], [plan.section], [evidence]<a class="headerlink" href="#plan-plan-section-evidence" title="Link to this heading">¶</a></h2>
+<section id="plan">
+<h2>[plan]<a class="headerlink" href="#plan" title="Link to this heading">¶</a></h2>
+<p>The keys of <code class="docutils literal notranslate"><span class="pre">[plan]</span></code>; <code class="docutils literal notranslate"><span class="pre">section.&lt;role&gt;</span></code> is the table <code class="docutils literal notranslate"><span class="pre">[plan.section]</span></code>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -643,19 +645,43 @@ needed. Writes always wait.</p></td>
 <td><p>regex</p></td>
 <td><p>Parts of an understood loss.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss_kinds</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss_answered</span></code></p></td>
+<td><p>regex</p></td>
+<td><p>The next part of a loss whose proposal the owner answered, so that <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">loss</span></code> takes it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss_kinds</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
 <td><p>Evidence kinds an understood loss names.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss_detail</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss_detail</span></code></p></td>
 <td><p>string</p></td>
 <td><p>Detail of <code class="docutils literal notranslate"><span class="pre">loss-form</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">section.&lt;role&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">section.&lt;role&gt;</span></code></p></td>
 <td><p>goal Goal, project Project, doing Doing, todo To do, could Could do, done Done, dropped Dropped</p></td>
 <td><p>Heading of each section role.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evidence.&lt;kind&gt;</span></code></p></td>
+</tbody>
+</table>
+</div>
+</section>
+<section id="evidence">
+<h2>[evidence]<a class="headerlink" href="#evidence" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 30.0%" />
+<col style="width: 44.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evidence.&lt;kind&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">logs</span></code>, <code class="docutils literal notranslate"><span class="pre">code</span></code>, <code class="docutils literal notranslate"><span class="pre">literature</span></code>, <code class="docutils literal notranslate"><span class="pre">toy</span></code></p></td>
 <td><p>Regex of each evidence kind; a new key adds a kind.</p></td>
 </tr>
@@ -842,11 +868,20 @@ needed. Writes always wait.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">table.&lt;kind&gt;.history_except</span></code></p></td>
 <td><p>Checks the history rows are spared; <code class="docutils literal notranslate"><span class="pre">&quot;*&quot;</span></code> spares all.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">table.cells.file</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code>, <code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cells.tsv</span></code>, <code class="docutils literal notranslate"><span class="pre">[&quot;done&quot;]</span></code>, <code class="docutils literal notranslate"><span class="pre">60</span></code>: defaults of a <code class="docutils literal notranslate"><span class="pre">[[cells]]</span></code> entry.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">table.cells.file</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cells.tsv</span></code>: default <code class="docutils literal notranslate"><span class="pre">file</span></code> of a <code class="docutils literal notranslate"><span class="pre">[[cells]]</span></code> entry.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">table.cells.done</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[&quot;done&quot;]</span></code>: default <code class="docutils literal notranslate"><span class="pre">done</span></code> of a <code class="docutils literal notranslate"><span class="pre">[[cells]]</span></code> entry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">table.cells.timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">60</span></code>: seconds a <code class="docutils literal notranslate"><span class="pre">command</span></code> of a <code class="docutils literal notranslate"><span class="pre">[[cells]]</span></code> entry may run.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">table.cells.role.*</span></code></p></td>
 <td><p>id <code class="docutils literal notranslate"><span class="pre">cell</span></code>, state <code class="docutils literal notranslate"><span class="pre">state</span></code>, job <code class="docutils literal notranslate"><span class="pre">job</span></code>, host <code class="docutils literal notranslate"><span class="pre">host</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cells</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">[[cells]]</span></code> entries, one per session folder with a cells table. None by default.</p></td>
 </tr>
 </tbody>
 </table>
@@ -895,61 +930,161 @@ needed. Writes always wait.</p></td>
 </pre></div>
 </div>
 </section>
-<section id="slurm-capacity">
-<h2>[slurm], [capacity]<a class="headerlink" href="#slurm-capacity" title="Link to this heading">¶</a></h2>
+<section id="slurm">
+<h2>[slurm]<a class="headerlink" href="#slurm" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
-<col style="width: 32.0%" />
-<col style="width: 68.0%" />
+<col style="width: 22.0%" />
+<col style="width: 26.0%" />
+<col style="width: 52.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">ssh_timeout</span></code></p></td>
-<td><p>ssh options (<code class="docutils literal notranslate"><span class="pre">BatchMode=yes</span></code>, <code class="docutils literal notranslate"><span class="pre">ConnectTimeout=10</span></code>); seconds one ssh may take (<code class="docutils literal notranslate"><span class="pre">20</span></code>).</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ssh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[&quot;-o&quot;,</span> <span class="pre">&quot;BatchMode=yes&quot;,</span> <span class="pre">&quot;-o&quot;,</span> <span class="pre">&quot;ConnectTimeout=10&quot;]</span></code></p></td>
+<td><p>ssh options of a call to a scheduler host.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">failure_cache</span></code>, <code class="docutils literal notranslate"><span class="pre">cache_prune</span></code></p></td>
-<td><p>Seconds an answer is reused (<code class="docutils literal notranslate"><span class="pre">120</span></code>); age at which cached answers are removed (<code class="docutils literal notranslate"><span class="pre">86400</span></code>).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ssh_timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
+<td><p>Seconds one ssh to a scheduler may take.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">failure_cache</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">120</span></code></p></td>
+<td><p>Seconds a host's answer, or its failure, is reused.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache_prune</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">86400</span></code></p></td>
+<td><p>Age in seconds at which cached answers are removed.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">split</span></code></p></td>
-<td><p>Line that parts two outputs in one ssh (<code class="docutils literal notranslate"><span class="pre">--squeue--</span></code>).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;--squeue--&quot;</span></code></p></td>
+<td><p>Line that parts two outputs in one ssh.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">failures_command</span></code>, <code class="docutils literal notranslate"><span class="pre">queue_command</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sacct</span></code> and <code class="docutils literal notranslate"><span class="pre">squeue</span></code> commands of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">failures</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code>.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">failures_command</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sacct</span></code> and <code class="docutils literal notranslate"><span class="pre">squeue</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it in full</p></td>
+<td><p>Command of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">failures</span></code>, with <code class="docutils literal notranslate"><span class="pre">{ids}</span></code> and <code class="docutils literal notranslate"><span class="pre">{split}</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stuck</span></code></p></td>
-<td><p>Pending reasons of a job that never starts (<code class="docutils literal notranslate"><span class="pre">DependencyNeverSatisfied</span></code>).</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue_command</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">squeue</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it in full</p></td>
+<td><p>Command of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code>, with <code class="docutils literal notranslate"><span class="pre">{split}</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiet</span></code></p></td>
-<td><p>End states that are no failure (COMPLETED, CANCELLED).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stuck</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[&quot;DependencyNeverSatisfied&quot;]</span></code></p></td>
+<td><p>Pending reasons of a job that never starts.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alive</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiet</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[&quot;COMPLETED&quot;,</span> <span class="pre">&quot;CANCELLED&quot;]</span></code></p></td>
+<td><p>End states that are no failure; a state starting with one of these counts, as <code class="docutils literal notranslate"><span class="pre">CANCELLED</span> <span class="pre">by</span> <span class="pre">1</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alive</span></code></p></td>
+<td><p>PENDING RUNNING COMPLETED REQUEUED SUSPENDED CONFIGURING COMPLETING RESIZING</p></td>
 <td><p>States of a job that is not lost.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">running</span></code>, <code class="docutils literal notranslate"><span class="pre">pending</span></code></p></td>
-<td><p>squeue states of a running and a pending job.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">running</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;RUNNING&quot;</span></code></p></td>
+<td><p>The squeue state of a running job.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">movable_qos</span></code>, <code class="docutils literal notranslate"><span class="pre">movable_limit</span></code>, <code class="docutils literal notranslate"><span class="pre">move_command</span></code></p></td>
-<td><p>Low-priority QOS (<code class="docutils literal notranslate"><span class="pre">short</span></code>), its time limit (<code class="docutils literal notranslate"><span class="pre">21600</span></code> s), and the move command <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> suggests.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pending</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;PENDING&quot;</span></code></p></td>
+<td><p>The squeue state of a pending job.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage_command</span></code>, <code class="docutils literal notranslate"><span class="pre">pending_command</span></code></p></td>
-<td><p>What <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">capacity</span></code> runs on a host.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">movable_qos</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;short&quot;</span></code></p></td>
+<td><p>The low-priority QOS that takes jobs of at most <code class="docutils literal notranslate"><span class="pre">movable_limit</span></code> seconds beyond the account's own CPUs.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage_scope</span></code>, <code class="docutils literal notranslate"><span class="pre">usage_limit</span></code>, <code class="docutils literal notranslate"><span class="pre">usage_cpus</span></code>, <code class="docutils literal notranslate"><span class="pre">usage_gpus</span></code></p></td>
-<td><p>How usage records are read (<code class="docutils literal notranslate"><span class="pre">qos:{name}/</span></code>, <code class="docutils literal notranslate"><span class="pre">MaxTRESPU</span></code>, <code class="docutils literal notranslate"><span class="pre">cpu</span></code>, <code class="docutils literal notranslate"><span class="pre">gres/gpu</span></code>).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">movable_limit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">21600</span></code></p></td>
+<td><p>Seconds of time limit a job moved to <code class="docutils literal notranslate"><span class="pre">movable_qos</span></code> may have.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">move_command</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;scontrol</span> <span class="pre">update</span> <span class="pre">jobid=&lt;id&gt;</span> <span class="pre">qos={qos}</span> <span class="pre">timelimit={limit}&quot;</span></code></p></td>
+<td><p>The command <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> gives to move a job to <code class="docutils literal notranslate"><span class="pre">movable_qos</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage_command</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it in full</p></td>
+<td><p>What <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">capacity</span></code> runs on a host: the use of the user's QOS, one <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> record a line
+(scope, limit, resource, used, limit, free), then <code class="docutils literal notranslate"><span class="pre">{split}</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pending_command</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">squeue</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it in full</p></td>
+<td><p>Run in the same ssh after <code class="docutils literal notranslate"><span class="pre">usage_command</span></code>: the QOS and reason of each pending job of the user as
+<code class="docutils literal notranslate"><span class="pre">QOS|REASON</span></code>, one a line, after the split line. Empty reads no pending job.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage_scope</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;qos:{name}/&quot;</span></code></p></td>
+<td><p>The scope of a share's records of <code class="docutils literal notranslate"><span class="pre">usage_command</span></code>; <code class="docutils literal notranslate"><span class="pre">{name}</span></code> is its QOS.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage_limit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;MaxTRESPU&quot;</span></code></p></td>
+<td><p>The limit whose used is the user's use.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage_cpus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;cpu&quot;</span></code></p></td>
+<td><p>The resource of the use of CPUs.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage_gpus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;gres/gpu&quot;</span></code></p></td>
+<td><p>The resource of the use of GPUs.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">full_reasons</span></code></p></td>
-<td><p>Pending reasons that mean a share is full; a trailing <code class="docutils literal notranslate"><span class="pre">*</span></code> matches any ending.</p></td>
+<td><p>MaxCpuPerAccount AssocGrp* AssocMax* QOSGrp* QOSMax* Resources Priority</p></td>
+<td><p>Pending reasons that say a share of a QOS is used up: a share in which a job of the user pends for one has no CPU
+or GPU free, whatever the table and the use say. A trailing <code class="docutils literal notranslate"><span class="pre">*</span></code> matches any ending. Dependency, a hold and
+BeginTime are not among them.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">free_cpus</span></code>, <code class="docutils literal notranslate"><span class="pre">free_gpus</span></code></p></td>
-<td><p>Free amount at which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> names a share (<code class="docutils literal notranslate"><span class="pre">1</span></code>); <code class="docutils literal notranslate"><span class="pre">0</span></code> never.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">free_cpus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Free CPUs of a share at which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> names it for a session with an open step; <code class="docutils literal notranslate"><span class="pre">0</span></code> never.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">capacity.&lt;host&gt;.&lt;share&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cpus</span></code>, <code class="docutils literal notranslate"><span class="pre">gpus</span></code>, <code class="docutils literal notranslate"><span class="pre">counts</span></code> (QOS counted against the share), <code class="docutils literal notranslate"><span class="pre">source</span></code> (note line). None by default.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">free_gpus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Free GPUs of a share at which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> names it for a session with an open step; <code class="docutils literal notranslate"><span class="pre">0</span></code> never.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="capacity-host-share">
+<h2>[capacity.&lt;host&gt;.&lt;share&gt;]<a class="headerlink" href="#capacity-host-share" title="Link to this heading">¶</a></h2>
+<p>The CPUs and GPUs that are ours, one table per QOS or partition <code class="docutils literal notranslate"><span class="pre">&lt;share&gt;</span></code> of a host (a name of <code class="docutils literal notranslate"><span class="pre">hosts_command</span></code> or
+an ssh alias), in a drop-in of its own. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">capacity</span></code> prints each with what the user's jobs hold of it and what is
+free; a number left out prints as not found. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> names a free share, at <code class="docutils literal notranslate"><span class="pre">free_cpus</span></code> or <code class="docutils literal notranslate"><span class="pre">free_gpus</span></code>, for
+each session with an open step whose runs file names the host. None by default, and then no share is checked.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 26.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpus</span></code></p></td>
+<td><p>none</p></td>
+<td><p>CPUs of the share; left out when not known.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpus</span></code></p></td>
+<td><p>none</p></td>
+<td><p>GPUs of the share; left out when not known.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">counts</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>The QOS whose use counts against the share when one cap is shared by several; <code class="docutils literal notranslate"><span class="pre">&lt;share&gt;</span></code> alone when left out.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">source</span></code></p></td>
+<td><p>required</p></td>
+<td><p>The line that states the cap.</p></td>
 </tr>
 </tbody>
 </table>
@@ -964,6 +1099,7 @@ needed. Writes always wait.</p></td>
 </section>
 <section id="latex-deliverables-problems">
 <h2>[latex], [deliverables], [problems]<a class="headerlink" href="#latex-deliverables-problems" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">latex</span></code> keys set how the tex tree is read for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">missing</span></code>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -982,17 +1118,18 @@ needed. Writes always wait.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">latex.drop</span></code></p></td>
 <td><p>Text removed from a line before numbers are read.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">latex.document_begin</span></code>, <code class="docutils literal notranslate"><span class="pre">document_end</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">latex.document_begin</span></code>, <code class="docutils literal notranslate"><span class="pre">latex.document_end</span></code></p></td>
 <td><p>Lines outside them are preamble.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">latex.root</span></code>, <code class="docutils literal notranslate"><span class="pre">document_class</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">latex.root</span></code>, <code class="docutils literal notranslate"><span class="pre">latex.document_class</span></code></p></td>
 <td><p>Root file under TEXDIR; when empty, files with <code class="docutils literal notranslate"><span class="pre">\documentclass</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">latex.inputs</span></code></p></td>
 <td><p>Commands that pull a file in (input, include, subfile).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">latex.skip_envs</span></code>, <code class="docutils literal notranslate"><span class="pre">skip_kinds</span></code></p></td>
-<td><p>Environments not read; item kinds not checked (<code class="docutils literal notranslate"><span class="pre">figure</span></code>).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">latex.skip_envs</span></code>, <code class="docutils literal notranslate"><span class="pre">latex.skip_kinds</span></code></p></td>
+<td><p>Environments not read; item kinds not checked (<code class="docutils literal notranslate"><span class="pre">figure</span></code>). An item of a kind in <code class="docutils literal notranslate"><span class="pre">latex.skip_kinds</span></code>, or with
+an empty value, is not checked.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deliverables.domain</span></code></p></td>
 <td><p>The domain of the deliverable lists (<code class="docutils literal notranslate"><span class="pre">deliverables</span></code>).</p></td>
@@ -1001,9 +1138,10 @@ needed. Writes always wait.</p></td>
 <td><p>Fields <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">deliverables</span></code> prints.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deliverables.covered</span></code></p></td>
-<td><p>A job a run row names beside its job cell (<code class="docutils literal notranslate"><span class="pre">\b(pid\d+)\b</span></code>).</p></td>
+<td><p>A job a run row names beside its job cell (<code class="docutils literal notranslate"><span class="pre">\b(pid\d+)\b</span></code>); <code class="docutils literal notranslate"><span class="pre">--ended</span></code> keeps the items of such a job with
+that row.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deliverables.claims</span></code>, <code class="docutils literal notranslate"><span class="pre">columns</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deliverables.claims</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverables.columns</span></code></p></td>
 <td><p>Claims and fields of a project repo's deliverables file.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deliverables.role.*</span></code></p></td>
@@ -1078,12 +1216,14 @@ needed. Writes always wait.</p></td>
 <li><a class="reference internal" href="#files">[files]</a></li>
 <li><a class="reference internal" href="#patterns">[patterns]</a></li>
 <li><a class="reference internal" href="#target">[target]</a></li>
-<li><a class="reference internal" href="#plan-plan-section-evidence">[plan], [plan.section], [evidence]</a></li>
+<li><a class="reference internal" href="#plan">[plan]</a></li>
+<li><a class="reference internal" href="#evidence">[evidence]</a></li>
 <li><a class="reference internal" href="#prereg">[prereg]</a></li>
 <li><a class="reference internal" href="#roadmap">[roadmap]</a></li>
 <li><a class="reference internal" href="#todo-repos-links">[todo], [repos], [links]</a></li>
 <li><a class="reference internal" href="#table-cells">[table.*], [[cells]]</a></li>
-<li><a class="reference internal" href="#slurm-capacity">[slurm], [capacity]</a></li>
+<li><a class="reference internal" href="#slurm">[slurm]</a></li>
+<li><a class="reference internal" href="#capacity-host-share">[capacity.&lt;host&gt;.&lt;share&gt;]</a></li>
 <li><a class="reference internal" href="#latex-deliverables-problems">[latex], [deliverables], [problems]</a></li>
 </ul>
 </li>

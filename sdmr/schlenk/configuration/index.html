@@ -358,51 +358,59 @@ the lock. A row run without one is refused.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zone</span></code></p></td>
 <td><p>zone name</p></td>
 <td><p>unset, the local zone</p></td>
-<td><p>The time zone of the times a run records, such as <code class="docutils literal notranslate"><span class="pre">Europe/Berlin</span></code>. A name with no zone file is an error.</p></td>
+<td><p>The time zone of the start and end times a run records, such as <code class="docutils literal notranslate"><span class="pre">Europe/Berlin</span></code>, so that the files of hosts in
+other zones compare. A name with no zone file is an error.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lock_top</span></code></p></td>
 <td><p>path</p></td>
 <td><p>unset</p></td>
-<td><p>The top folder of lock inheritance, such as <code class="docutils literal notranslate"><span class="pre">~/src</span></code>: a lock also has the slots of the locks above it, and
-the search for the lock goes past the git top up to this folder. A missing folder is an error.</p></td>
+<td><p>The top folder of lock inheritance, such as <code class="docutils literal notranslate"><span class="pre">~/src</span></code>: a lock also has the slots of the locks in the folders
+above it up to this folder, the nearest definition winning; a relative one is beside the lock. The search for
+the lock goes past the git top up to this folder. Unset: a lock has its own slots only. A missing folder is an
+error naming the closest.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">events.namespace</span></code></p></td>
 <td><p>word</p></td>
 <td><p>unset</p></td>
-<td><p>The job namespace of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code>, such as <code class="docutils literal notranslate"><span class="pre">my-lab/my-project</span></code>. Unset: the lock's folder below
-<code class="docutils literal notranslate"><span class="pre">lock_top</span></code>.</p></td>
+<td><p>The job namespace of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> and of the events a run writes, such as <code class="docutils literal notranslate"><span class="pre">my-lab/my-project</span></code>. Unset: the
+lock's folder below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> refuses without either, and a run writes no event.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">events.depth</span></code></p></td>
 <td><p>integer</p></td>
 <td><p>unset, all</p></td>
-<td><p>How many folders below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code> make the namespace, such as <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p></td>
+<td><p>How many folders below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code> make the namespace, such as <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">PLACE/PROJECT</span></code> when the lock lies
+in a repository of the project.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">states.planned</span></code> ... <code class="docutils literal notranslate"><span class="pre">states.dropped</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">states.planned</span></code>, <code class="docutils literal notranslate"><span class="pre">states.queued</span></code>, <code class="docutils literal notranslate"><span class="pre">states.running</span></code>, <code class="docutils literal notranslate"><span class="pre">states.done</span></code>, <code class="docutils literal notranslate"><span class="pre">states.failed</span></code>,
+<code class="docutils literal notranslate"><span class="pre">states.dropped</span></code></p></td>
 <td><p>word</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">dropped</span></code></p></td>
-<td><p>The words of the six states.</p></td>
+<td><p>The names of the six states a row record holds.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">human_readable</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p>Print the bytes of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code>, <code class="docutils literal notranslate"><span class="pre">mounts</span></code> and <code class="docutils literal notranslate"><span class="pre">pins</span></code> in IEC units on a terminal.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> prints the bytes of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code>, <code class="docutils literal notranslate"><span class="pre">mounts</span></code> and <code class="docutils literal notranslate"><span class="pre">pins</span></code> in IEC units on a terminal, as <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code>
+does; <code class="docutils literal notranslate"><span class="pre">false</span></code> keeps bytes; <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> prints the units in a pipe too.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check_tree</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p>Make <code class="docutils literal notranslate"><span class="pre">mount</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> compare the tree an image holds with the lock's <code class="docutils literal notranslate"><span class="pre">tree</span></code> column.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> makes <code class="docutils literal notranslate"><span class="pre">mount</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> compare the tree an image holds with the lock's <code class="docutils literal notranslate"><span class="pre">tree</span></code> column before the
+slot is used; <code class="docutils literal notranslate"><span class="pre">false</span></code> skips the comparison.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">record_env</span></code></p></td>
 <td><p>names</p></td>
 <td><p>unset</p></td>
-<td><p>Environment variables whose values each run writes into the <code class="docutils literal notranslate"><span class="pre">environment</span></code> file of its output folder, such
-as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_THREADS</span> <span class="pre">CUDA_VISIBLE_DEVICES&quot;</span></code>.</p></td>
+<td><p>A space-separated list of environment variable names whose values each run writes into the <code class="docutils literal notranslate"><span class="pre">environment</span></code> file
+of its output folder, such as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_THREADS</span> <span class="pre">CUDA_VISIBLE_DEVICES&quot;</span></code>; a variable that is not set is recorded
+as <code class="docutils literal notranslate"><span class="pre">-</span></code> and named on stderr. A name that is no variable name is an error.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare.files</span></code></p></td>
 <td><p>globs</p></td>
 <td><p>unset</p></td>
-<td><p>The result files <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> compares, relative to the output folder, <code class="docutils literal notranslate"><span class="pre">**</span></code> crossing folders, such as
-<code class="docutils literal notranslate"><span class="pre">&quot;metrics.json</span> <span class="pre">out/*.npy&quot;</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">compare</span></code> exits 2.</p></td>
+<td><p>The result files <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> compares, a space-separated list of globs relative to the output folder,
+<code class="docutils literal notranslate"><span class="pre">**</span></code> crossing folders, such as <code class="docutils literal notranslate"><span class="pre">&quot;metrics.json</span> <span class="pre">out/*.npy&quot;</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">compare</span></code> says so and exits 2.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare.exclude</span></code></p></td>
 <td><p>globs</p></td>
@@ -427,7 +435,7 @@ as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_TH
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: count our pending tasks toward <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> too.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: count our pending tasks toward <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> too, for a host whose rule counts them.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code></p></td>
 <td><p>sbatch options</p></td>
@@ -438,12 +446,12 @@ as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_TH
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code></p></td>
 <td><p>word</p></td>
 <td><p>unset</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the first field of the submit and the GrpJobs (or GrpSubmitJobs) rows of
-<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> to count with, when there are several.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the first field of the submit and the GrpJobs rows of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> to count
+with, when there are several; with <code class="docutils literal notranslate"><span class="pre">queue.pending</span></code> true, of the GrpSubmitJobs rows.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code></p></td>
 <td><p>word</p></td>
-<td><p>unset, <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
+<td><p>unset or empty, <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/track</span></code>: the name ssh reaches host <code class="docutils literal notranslate"><span class="pre">HOST</span></code> by.</p></td>
 </tr>
 </tbody>

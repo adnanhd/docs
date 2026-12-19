@@ -678,64 +678,8 @@ a note on stderr to rename it; a folder with both is an error</p>
 .schlenk/config.toml beside the lock, a later file winning; list config prints each key that has a value, its value
 and where it comes from. An empty key turns its feature off. A key schlenk does not know is an error that names
 the file and the closest key.</p>
-<dl class="simple">
-<dt><strong>rows</strong></dt><dd><p>the rows folder beside the lock, .schlenk/rows; empty, runs record no rows</p>
-</dd>
-<dt><strong>runs.</strong><em>HOST</em>, <strong>runs</strong></dt><dd><p>the run root of host HOST, else of any host, such as runs.server1 = &quot;/scratch/runs/proj&quot;; a relative one beside the
-lock. Both are unset by default; $SCHLENK_RUNS overrides them, and a row run without any refuses</p>
-</dd>
-<dt><strong>host</strong></dt><dd><p>the host a run records, the host name without its domain</p>
-</dd>
-<dt><strong>record_env</strong></dt><dd><p>a space-separated list of environment variable names whose values each run writes into the environment file of its
-output folder, such as record_env = &quot;OMP_NUM_THREADS CUDA_VISIBLE_DEVICES&quot;; a variable that is not set is recorded
-as - and named on stderr. Unset by default, no variable is recorded. A name that is no
-variable name is an error</p>
-</dd>
-<dt><strong>compare.files</strong></dt><dd><p>the result files scripts/compare compares, a space-separated list of globs relative to the output folder, ** crossing
-folders, such as compare.files = &quot;results.json out/*.npy&quot;; unset by default, compare does nothing and says so</p>
-</dd>
-<dt><strong>compare.exclude</strong></dt><dd><p>the names or globs scripts/compare leaves out of compare.files: stdout stderr usage command environment Schlenk.lock
-by default, the files a run writes itself</p>
-</dd>
-<dt><strong>zone</strong></dt><dd><p>the time zone of the start and end times a run records, a name of the zone files such as Europe/Istanbul, so that
-the files of hosts in other zones compare; unset by default, the local zone. A name with no zone file is an error</p>
-</dd>
-<dt><strong>lock_top</strong></dt><dd><p>the top folder of lock inheritance, such as lock_top = &quot;~/src&quot;: a lock also has the slots of the locks in the
-folders above it up to this folder, the nearest definition winning; a relative one beside the lock. The search
-for the lock goes on past the top of a git repository up to this folder. Unset by default, a lock has its own
-slots only. A folder that is not there is an error naming the closest</p>
-</dd>
-<dt><strong>events.namespace</strong></dt><dd><p>the job namespace of list events and of the events a run writes, such as events.namespace =
-&quot;uni__lab__alice/sandbox-alpha&quot;; unset by default, the lock's folder below the lock_top folder, and list events
-refuses without either, and a run writes no event</p>
-</dd>
-<dt><strong>events.depth</strong></dt><dd><p>how many folders below the lock_top folder make that job namespace, such as events.depth = 2 for PLACE/PROJECT when
-the lock lies in a repository of the project; unset by default, all of them</p>
-</dd>
-<dt><strong>states.planned</strong>, <strong>states.queued</strong>, <strong>states.running</strong>, <strong>states.done</strong>, <strong>states.failed</strong>, <strong>states.dropped</strong></dt><dd><p>the names of the six states a row record holds: planned, queued, running, done, failed, dropped</p>
-</dd>
-<dt><strong>human_readable</strong></dt><dd><p>true, the default, prints the bytes of list images, mounts and pins in IEC units on a terminal; false keeps bytes</p>
-</dd>
-<dt><strong>check_tree</strong></dt><dd><p>true, the default, makes mount and run compare the tree an image holds with the tree column of the lock before the
-slot is used; false skips the comparison</p>
-</dd>
-<dt><strong>queue.cap</strong>, <strong>queue.batch</strong>, <strong>queue.pack</strong></dt><dd><p>for scripts/queue: at most queue.cap (100) of our tasks running, queue.batch (20) tasks sent at once, queue.pack (1)
-rows per task</p>
-</dd>
-<dt><strong>queue.pending</strong></dt><dd><p>for scripts/queue: true counts our pending tasks toward queue.cap too, for a host whose rule counts them; false by
-default</p>
-</dd>
-<dt><strong>queue.options</strong>, <strong>queue.free</strong>, <strong>queue.ours</strong></dt><dd><p>for scripts/queue: the sbatch options of its array jobs, and the first field of the submit and GrpJobs rows of
-slurmctl list allocation that it counts with when there are several (of the GrpSubmitJobs rows with queue.pending
-true); unset by default</p>
-</dd>
-<dt><strong>queue.options.</strong><em>HOST</em>, <strong>queue.free.</strong><em>HOST</em>, <strong>queue.ours.</strong><em>HOST</em>, <strong>queue.cap.</strong><em>HOST</em></dt><dd><p>the value of that key on host HOST, such as queue.cap.server1 = 50; when set, even to empty, scripts/queue takes it
-there instead of the plain key</p>
-</dd>
-<dt><strong>ssh.</strong><em>HOST</em></dt><dd><p>for scripts/track: the name ssh reaches host HOST by, such as ssh.server1 = &quot;server1-login&quot;; unset or empty,
-HOST</p>
-</dd>
-</dl>
+<p>The full list of keys, with the type, default and effect of each, is the page Configuration of the schlenk
+documentation.</p>
 </section>
 <section id="rows">
 <h2>Rows<a class="headerlink" href="#rows" title="Link to this heading">¶</a></h2>
@@ -767,7 +711,9 @@ this host's file. A done row is not queued again, since it would rerun into its 
 run --force reruns it. A move that a later record in another host's file would hide is refused, naming that
 host. With job=HOST:ID, output=HOST:/PATH queues the row for a job of its own that runs it outside run and
 writes into PATH on HOST (output=HOST: is the row's folder in the run root runs.HOST); run leaves such a row to
-that job unless --force, and scripts/track records the job's start and end. Such a row, queued or running, also
+that job unless --force, and scripts/track records the job's start and end; an array job ID, listed as its tasks
+ID_N, is one job, done when every task completed, from the first start to the last end. Such a row, queued or
+running, also
 moves to done or failed with end=TIME, the end of its job, and start=TIME too when it is queued, both times as the
 ledger writes them, and moves there only so: its record is the one a run writes, with the job's host as its host
 and the folder of output= as its output, and goes to that host's file. scripts/track reads a job pidN, on a host

@@ -381,7 +381,8 @@ records tier once one is.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare_sizes</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p>Count a copy only when its size is the item's; <code class="docutils literal notranslate"><span class="pre">false</span></code> counts by existence.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">violations</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span></code> count a copy only when its size is the item's; <code class="docutils literal notranslate"><span class="pre">false</span></code> counts by
+existence.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">progress_every</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">30</span></code></p></td>
@@ -510,7 +511,7 @@ refuses.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpg_recipient</span></code></p></td>
 <td><p>unset</p></td>
-<td><p>The gpg key a gpg-form location without its own <code class="docutils literal notranslate"><span class="pre">recipient</span></code> encrypts to.</p></td>
+<td><p>The gpg key a gpg-form location without its own <code class="docutils literal notranslate"><span class="pre">recipient</span></code> encrypts to; unset, such a location is refused.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">crate_command</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
@@ -519,7 +520,8 @@ its words. Empty: tierctl writes its own.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crate_rows_command</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
-<td><p>A command whose output is <code class="docutils literal notranslate"><span class="pre">crate_command</span></code>'s stdin. Set without <code class="docutils literal notranslate"><span class="pre">crate_command</span></code>, it is refused.</p></td>
+<td><p>A command whose output is <code class="docutils literal notranslate"><span class="pre">crate_command</span></code>'s stdin, its words given the same. Empty: <code class="docutils literal notranslate"><span class="pre">crate_command</span></code> reads
+nothing. Set without <code class="docutils literal notranslate"><span class="pre">crate_command</span></code>, it is refused.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bundle_grain</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
@@ -528,16 +530,19 @@ its words. Empty: tierctl writes its own.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grain_levels</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
-<td><p>Names of the parts of an id, top first, such as <code class="docutils literal notranslate"><span class="pre">[&quot;program&quot;,</span> <span class="pre">&quot;course&quot;,</span> <span class="pre">&quot;term&quot;]</span></code>.</p></td>
+<td><p>Names of the parts of an id, top first, such as <code class="docutils literal notranslate"><span class="pre">[&quot;program&quot;,</span> <span class="pre">&quot;course&quot;,</span> <span class="pre">&quot;term&quot;,</span> <span class="pre">&quot;deliverable&quot;]</span></code>:
+<code class="docutils literal notranslate"><span class="pre">bundle_grain</span></code> may name one, and a layer's <code class="docutils literal notranslate"><span class="pre">path</span></code> puts them in.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">part_image</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;{rest}/{name}&quot;</span></code></p></td>
-<td><p>Where the image of a part goes below a location's root: <code class="docutils literal notranslate"><span class="pre">{rest}</span></code> the covered parts, <code class="docutils literal notranslate"><span class="pre">{place}</span></code>,
-<code class="docutils literal notranslate"><span class="pre">{project}</span></code>, <code class="docutils literal notranslate"><span class="pre">{name}</span></code>.</p></td>
+<td><p>Where below a location's root the image of a part of a bundle goes, before the form's suffix: <code class="docutils literal notranslate"><span class="pre">{rest}</span></code> the
+covered parts, <code class="docutils literal notranslate"><span class="pre">{place}</span></code> those before the last, <code class="docutils literal notranslate"><span class="pre">{project}</span></code> the last, <code class="docutils literal notranslate"><span class="pre">{name}</span></code> the part's name.
+<code class="docutils literal notranslate"><span class="pre">{place}/{project}__{name}</span></code> puts it beside the folder.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">store_dir</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;.store&quot;</span></code></p></td>
-<td><p>The content store below each layer root.</p></td>
+<td><p>The content store below each root a tier gives a layer: an entry per revision, which the layer's views link
+to.</p></td>
 </tr>
 </tbody>
 </table>
@@ -622,7 +627,8 @@ priority it started with.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">record_every</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">60</span></code></p></td>
-<td><p>Seconds a writing verb runs before it writes the record files it changed; <code class="docutils literal notranslate"><span class="pre">0</span></code> writes after every input.</p></td>
+<td><p>Seconds a writing verb runs before it writes the record files it changed, so a stopped run keeps what it
+finished; <code class="docutils literal notranslate"><span class="pre">0</span></code> writes after every input.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch_debounce</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">30</span></code></p></td>
@@ -638,8 +644,8 @@ priority it started with.</p>
 </section>
 <section id="file-names">
 <h2>File names<a class="headerlink" href="#file-names" title="Link to this heading">¶</a></h2>
-<p>Each is a plain file name. Every node of a tree keeps the same names; a file written under one name is not read
-under another.</p>
+<p>Each is a plain file name, and all are apart. Every node of a tree keeps the same names; a file written under one name
+is not read under another.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
