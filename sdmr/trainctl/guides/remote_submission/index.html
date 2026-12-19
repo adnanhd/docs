@@ -1,0 +1,797 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Component Catalog (what you can put in a torchfile)" href="../component_catalog/"><link rel="prev" title="CLI Reference" href="../cli_reference/">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Submitting to a Remote Server (no source access needed) - trainctl</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=d6e48d42" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">trainctl</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-home" href="../../../../">docs: all packages</a><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">trainctl</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../torchfile_syntax/">Torchfile Syntax Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Core Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../config_system/">Config System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../slot_wiring/">Slot-Based Wiring</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../registries/">Registries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../verification/">Verification System</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Advanced Usage</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../inheritance/">Config Inheritance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../custom_plugins/">Custom Plugins</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/">Telemetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#built-in-sinks">Built-in sinks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#gpu-memory-and-per-op-timings">GPU memory and per-op timings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#choosing-a-sink">Choosing a sink</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#multiple-sinks-in-one-run">Multiple sinks in one run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../launcher/">Launcher</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/">Deployment: Docker, Apptainer, SLURM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli_reference/">CLI Reference</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Submitting to a Remote Server (no source access needed)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../component_catalog/">Component Catalog (what you can put in a torchfile)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../client_server/">Client-Server Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hub_cache/">Hub cache and layered storage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hub_uri/">hub:// URIs: named layers and remote parents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../front_ends/">Terminal and Web Front Ends</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../extensions/">Extensions: optimizers, losses, schedulers, hooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chain_caching/">Chain Caching</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="submitting-to-a-remote-server-no-source-access-needed">
+<h1>Submitting to a Remote Server (no source access needed)<a class="headerlink" href="#submitting-to-a-remote-server-no-source-access-needed" title="Link to this heading">¶</a></h1>
+<p>This is the end-to-end guide for running experiments on a machine you do
+<strong>not</strong> administer. Follow it top to bottom: install a client, open a secure
+channel, describe an experiment in a Torchfile, validate it locally, submit
+it, watch it run, and pull the results back.</p>
+<section id="who-this-is-for">
+<h2>1. Who this is for<a class="headerlink" href="#who-this-is-for" title="Link to this heading">¶</a></h2>
+<p>You have a login (or a host and port) for a server or cluster where
+trainctl is <strong>already installed and running as an RPC server</strong>. Someone
+else, the site admin, started it. You never read the server's source, you
+never touch its filesystem, and you never install anything on it. Your only
+job is to author a Torchfile and drive it remotely.</p>
+<p>This is different from local execution. When you run</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w"> </span>run<span class="w"> </span>mnist.torchfile
+</pre></div>
+</div>
+<p>the installed <code class="docutils literal notranslate"><span class="pre">trainctl</span></code> command builds and trains the experiment <strong>on
+your own machine</strong>, in-process. That is the path covered by <a class="reference internal" href="../quickstart/"><span class="doc">Quick Start</span></a>.</p>
+<p>Remote submission is a separate code path. The installed <code class="docutils literal notranslate"><span class="pre">trainctl</span></code>
+command is the <em>local</em> runner: it does <strong>not</strong> submit to a server. The only
+two ways to reach a remote server are:</p>
+<ul class="simple">
+<li><p>the <code class="docutils literal notranslate"><span class="pre">torchestrator-client</span></code> command of the <code class="docutils literal notranslate"><span class="pre">torchestrator-public-client</span></code>
+package: <code class="docutils literal notranslate"><span class="pre">torchestrator-client</span> <span class="pre">--server</span> <span class="pre">...</span> <span class="pre">SUBCOMMAND</span></code></p></li>
+<li><p>the Python client: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">trainctl.client</span> <span class="pre">import</span> <span class="pre">TrainctlClient</span></code></p></li>
+</ul>
+<p>Both forms are covered below.</p>
+</section>
+<section id="the-mental-model">
+<h2>2. The mental model<a class="headerlink" href="#the-mental-model" title="Link to this heading">¶</a></h2>
+<p>You describe the experiment; the server builds and runs it; you poll for
+status and pull results. Nothing about the model, dataset, or training loop
+executes on your machine.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>your machine                          the server
+------------                          ----------
+write exp.torchfile
+validate locally      (schema + wiring, no network)
+submit  --------------&gt;  build experiment from the config
+                         run training loop on the GPU
+poll status  &lt;--------&gt;  epoch progress, timestamps
+fetch results  &lt;---------  metrics + verifications over RPC
+                         (checkpoints/artifacts stay server-side)
+</pre></div>
+</div>
+<p>The one subtlety worth internalising now: the config you submit is
+<strong>self-contained</strong>. Your client flattens any <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chain into a single
+config dict before sending, so the server never needs your parent Torchfiles.
+But local Python files do <strong>not</strong> travel: see
+<a class="reference internal" href="#what-travels-and-what-doesn-t">12. What travels and what doesn't</a>.</p>
+</section>
+<section id="install-the-client">
+<h2>3. Install the client<a class="headerlink" href="#install-the-client" title="Link to this heading">¶</a></h2>
+<p>On <strong>your</strong> machine (not the server):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/adnanhd/trainctl
+</pre></div>
+</div>
+<p>The client is not a thin wire wrapper. Before anything is sent, it does real
+work locally:</p>
+<ul class="simple">
+<li><p>it resolves your Torchfile, flattening <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chains client-side into
+one config dict; and</p></li>
+<li><p>it validates that config against the schema and checks slot wiring.</p></li>
+</ul>
+<p>Both require the trainctl package to be importable on your machine, and
+importing it pulls PyTorch: there is no client-only install. See
+<a class="reference internal" href="../installation/"><span class="doc">Installation</span></a> for what the base install brings with it.</p>
+</section>
+<section id="open-a-secure-channel">
+<h2>4. Open a secure channel<a class="headerlink" href="#open-a-secure-channel" title="Link to this heading">¶</a></h2>
+<p>The transport is plain TCP. <strong>There is no authentication and no encryption.</strong>
+Never point the client at a raw remote port over an untrusted network.</p>
+<p>The recommended pattern is an SSH tunnel: forward a local port to the server's
+loopback, then talk to <code class="docutils literal notranslate"><span class="pre">localhost</span></code>. Servers commonly bind <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> on
+purpose so that <em>only</em> tunneled clients can reach them.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Forward local port 9090 to the server's 127.0.0.1:9090, in the background</span>
+ssh<span class="w"> </span>-f<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">9090</span>:127.0.0.1:9090<span class="w"> </span>SERVER
+</pre></div>
+</div>
+<p>Now every client command targets <code class="docutils literal notranslate"><span class="pre">localhost</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>ping
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">--server</span> <span class="pre">localhost</span></code> and <code class="docutils literal notranslate"><span class="pre">--port</span> <span class="pre">9090</span></code> are the client defaults, so once
+the tunnel is up you can usually drop them. This guide keeps them explicit
+for clarity.</p>
+</div>
+<p>To tear the tunnel down later, find and kill the forwarding process (for
+example <code class="docutils literal notranslate"><span class="pre">pkill</span> <span class="pre">-f</span> <span class="pre">&quot;ssh</span> <span class="pre">-f</span> <span class="pre">-N</span> <span class="pre">-L</span> <span class="pre">9090&quot;</span></code>).</p>
+</section>
+<section id="check-the-connection">
+<h2>5. Check the connection<a class="headerlink" href="#check-the-connection" title="Link to this heading">¶</a></h2>
+<p>Before writing an experiment, confirm the server is reachable and see what it
+has. Note that <code class="docutils literal notranslate"><span class="pre">--server</span></code> and <code class="docutils literal notranslate"><span class="pre">--port</span></code> are <strong>global</strong> flags: they come
+<em>before</em> the subcommand.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Liveness check -- prints "Server response: pong"</span>
+torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>ping
+
+<span class="c1"># GPUs the server can see</span>
+torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>gpus
+</pre></div>
+</div>
+<p>Typical <code class="docutils literal notranslate"><span class="pre">gpus</span></code> output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>GPUs on localhost:9090:
+  [0] NVIDIA A100-SXM4-40GB (39.6 GB, CC 8.0)
+  [1] NVIDIA A100-SXM4-40GB (39.6 GB, CC 8.0)
+</pre></div>
+</div>
+<p>The equivalent through the Python client:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">trainctl.client</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrainctlClient</span>
+
+<span class="k">with</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">9090</span><span class="p">)</span> <span class="k">as</span> <span class="n">c</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">ping</span><span class="p">())</span>        <span class="c1"># "pong"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">list_gpus</span><span class="p">())</span>   <span class="c1"># [{"index": 0, "name": ..., ...}, ...]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">load</span><span class="p">())</span>        <span class="c1"># {"active": 1, "queued": 0, "capacity": 2}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">load()</span></code> reports the server's live scheduling state: <code class="docutils literal notranslate"><span class="pre">active</span></code> (running
+now), <code class="docutils literal notranslate"><span class="pre">queued</span></code> (submitted but not yet started), and <code class="docutils literal notranslate"><span class="pre">capacity</span></code> (max
+concurrent experiments). It is exposed through the Python client only; there
+is no <code class="docutils literal notranslate"><span class="pre">load</span></code> CLI subcommand.</p>
+</section>
+<section id="write-a-torchfile">
+<h2>6. Write a Torchfile<a class="headerlink" href="#write-a-torchfile" title="Link to this heading">¶</a></h2>
+<p>A Torchfile is a small declarative description of the experiment. See
+<a class="reference internal" href="../torchfile_syntax/"><span class="doc">Torchfile Syntax Reference</span></a> for the full language.</p>
+<p>Because you cannot ship local code to the server (see
+<a class="reference internal" href="#what-travels-and-what-doesn-t">12. What travels and what doesn't</a>), the cleanest remote experiment uses a
+model that is <strong>already registered</strong> on any trainctl install, for
+example <code class="docutils literal notranslate"><span class="pre">ResNet18</span></code> from the built-in roster, rather than a hand-built
+architecture that would depend on parent files. Save this as
+<code class="docutils literal notranslate"><span class="pre">exp.torchfile</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MODEL:
+  type: ResNet18
+  data:
+    num_classes: 10
+  call:
+    input: image
+  outs: [logits]
+
+DATA:
+  dataset:
+    type: CIFAR10
+    root: ./data
+    train: true
+    download: true
+  batch_size: 64
+  num_workers: 0
+  outs: [image, label]
+
+TRAIN:
+  epochs: 5
+  optimizer:
+    type: Adam
+    data:
+      lr: 0.001
+  loss:
+    type: CrossEntropyLoss
+    call:
+      input: logits
+      target: label
+    outs: [loss]
+
+EVAL:
+  metrics:
+    - type: MulticlassAccuracy
+      call:
+        input: logits
+        target: label
+      outs: [accuracy]
+
+ENV:
+  seed: 42
+</pre></div>
+</div>
+<p>Two recurring keys are worth calling out:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type:</span></code> names a component in a registry: <code class="docutils literal notranslate"><span class="pre">ResNet18</span></code>, <code class="docutils literal notranslate"><span class="pre">CIFAR10</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Adam</span></code>, <code class="docutils literal notranslate"><span class="pre">CrossEntropyLoss</span></code>, <code class="docutils literal notranslate"><span class="pre">MulticlassAccuracy</span></code>. Every <code class="docutils literal notranslate"><span class="pre">type</span></code> in
+your Torchfile must be resolvable <strong>on the server</strong>. See
+<a class="reference internal" href="../component_catalog/"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a> for the built-in roster.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data:</span></code> is the keyword arguments passed to that component's constructor:
+<code class="docutils literal notranslate"><span class="pre">data:</span> <span class="pre">{</span> <span class="pre">lr:</span> <span class="pre">0.001</span> <span class="pre">}</span></code> under an <code class="docutils literal notranslate"><span class="pre">Adam</span></code> optimizer becomes
+<code class="docutils literal notranslate"><span class="pre">Adam(...,</span> <span class="pre">lr=0.001)</span></code>. Wiring keys (<code class="docutils literal notranslate"><span class="pre">call</span></code>, <code class="docutils literal notranslate"><span class="pre">outs</span></code>) say how the
+component reads and writes slots; <a class="reference internal" href="../slot_wiring/"><span class="doc">Slot-Based Wiring</span></a> covers those.</p></li>
+</ul>
+<p>If you prefer to build on a shared base Torchfile with <code class="docutils literal notranslate"><span class="pre">FROM</span></code>, that still
+works remotely: your client flattens the chain before sending (see
+<a class="reference internal" href="#what-travels-and-what-doesn-t">12. What travels and what doesn't</a>). A directly-registered model just avoids
+depending on files the server has never seen.</p>
+</section>
+<section id="validate-locally">
+<h2>7. Validate locally<a class="headerlink" href="#validate-locally" title="Link to this heading">¶</a></h2>
+<p>Catch mistakes before you spend a round trip. <code class="docutils literal notranslate"><span class="pre">validate</span></code> runs entirely on
+your machine, and never contacts the server:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>validate<span class="w"> </span>exp.torchfile
+</pre></div>
+</div>
+<p>Expected output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Config is valid.
+  Model:  ResNet18
+    call: {'input': 'image'}
+    outs: ['logits']
+  Data:   CIFAR10
+    batch_size: 64
+    outs: ['image', 'label']
+  Train:  5 epochs
+  Eval:   1 metrics
+</pre></div>
+</div>
+<p>What <code class="docutils literal notranslate"><span class="pre">validate</span></code> checks:</p>
+<ul class="simple">
+<li><p><strong>Schema</strong>: the config parses into a valid <code class="docutils literal notranslate"><span class="pre">TorchfileConfig</span></code> (required
+sections present, field types correct).</p></li>
+<li><p><strong>Wiring</strong>: slots line up. Every input a component reads is produced
+somewhere, and outputs are declared.</p></li>
+</ul>
+<p>What <code class="docutils literal notranslate"><span class="pre">validate</span></code> does <strong>not</strong> check:</p>
+<ul class="simple">
+<li><p>Whether each <code class="docutils literal notranslate"><span class="pre">type:</span></code> is actually registered <strong>on the server</strong>. There is no
+RPC to query the server's component roster, so an unknown type passes local
+validation and only fails later, at server build time (see
+<a class="reference internal" href="#what-travels-and-what-doesn-t">12. What travels and what doesn't</a>).</p></li>
+</ul>
+</section>
+<section id="submit">
+<h2>8. Submit<a class="headerlink" href="#submit" title="Link to this heading">¶</a></h2>
+<p>Submit with <code class="docutils literal notranslate"><span class="pre">run</span></code>. Add <code class="docutils literal notranslate"><span class="pre">--wait</span></code> (or <code class="docutils literal notranslate"><span class="pre">-w</span></code>) to block until the experiment
+reaches a terminal state, streaming epoch progress as it goes:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>run<span class="w"> </span>exp.torchfile<span class="w"> </span>--wait
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Experiment submitted: a1b2c3d4
+Waiting for completion...
+  Status: running | Epoch: 5/5
+Completed! Status: completed
+</pre></div>
+</div>
+<p>The 8-character ID (<code class="docutils literal notranslate"><span class="pre">a1b2c3d4</span></code> above) is how you refer to the experiment in
+every later command. Without <code class="docutils literal notranslate"><span class="pre">--wait</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code> prints the ID and returns
+immediately so you can monitor it yourself.</p>
+<p>The Python client equivalent:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">trainctl.client</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrainctlClient</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">on_status</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span><span class="si">}</span><span class="s2"> - epoch </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'current_epoch'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'total_epochs'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">9090</span><span class="p">)</span> <span class="k">as</span> <span class="n">c</span><span class="p">:</span>
+    <span class="n">exp_id</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="s2">"./exp.torchfile"</span><span class="p">)</span>      <span class="c1"># path or a resolved config dict</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">exp_id</span><span class="p">,</span> <span class="n">callback</span><span class="o">=</span><span class="n">on_status</span><span class="p">)</span>  <span class="c1"># polls until terminal</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"status"</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">submit</span></code> resolves the Torchfile locally and ships the flattened config;
+<code class="docutils literal notranslate"><span class="pre">wait</span></code> polls <code class="docutils literal notranslate"><span class="pre">get_status</span></code> on an interval (default 2 s, tunable via
+<code class="docutils literal notranslate"><span class="pre">poll_interval</span></code>) and returns the full result once the experiment finishes.</p>
+</section>
+<section id="monitor">
+<h2>9. Monitor<a class="headerlink" href="#monitor" title="Link to this heading">¶</a></h2>
+<p>List everything the server is tracking with <code class="docutils literal notranslate"><span class="pre">ps</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>ps
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ID         STATUS          EPOCH/TOTAL  SUBMITTED
+--------------------------------------------------
+a1b2c3d4   running            3/5       14:22:01
+</pre></div>
+</div>
+<p>Inspect one experiment with <code class="docutils literal notranslate"><span class="pre">status</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>status<span class="w"> </span>a1b2c3d4
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Experiment: a1b2c3d4
+Status:     running
+Progress:   3/5 epochs
+Submitted:  14:22:01
+Started:    14:22:03
+Completed:  -
+</pre></div>
+</div>
+<p>Every field in the status dict:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">id</span></code>: the experiment ID.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span></code>: current lifecycle state (see below).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">current_epoch</span></code> / <code class="docutils literal notranslate"><span class="pre">total_epochs</span></code>: training progress.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">submitted_at</span></code>: when the server accepted the submission.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">started_at</span></code>: when a worker picked it up (<code class="docutils literal notranslate"><span class="pre">-</span></code> while still pending).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">completed_at</span></code>: when it reached a terminal state (<code class="docutils literal notranslate"><span class="pre">-</span></code> until then).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">error</span></code>: the failure message when <code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">failed</span></code>; otherwise
+empty.</p></li>
+</ul>
+<p>The lifecycle:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pending --&gt; running --&gt; completed
+   |           |
+   |           |---&gt; failed
+   |           |
+   `------------+--&gt; cancelled
+</pre></div>
+</div>
+<p>The <strong>terminal</strong> states, where the experiment stops changing, are
+<code class="docutils literal notranslate"><span class="pre">completed</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, and <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>. A <code class="docutils literal notranslate"><span class="pre">completed</span></code> run finished
+training even if some verifications failed; <code class="docutils literal notranslate"><span class="pre">failed</span></code> means an error occurred
+while building or training (its message is in <code class="docutils literal notranslate"><span class="pre">error</span></code>).</p>
+<p>The Python equivalents are <code class="docutils literal notranslate"><span class="pre">c.status(exp_id)</span></code> and <code class="docutils literal notranslate"><span class="pre">c.list_experiments()</span></code>.</p>
+</section>
+<section id="fetch-results">
+<h2>10. Fetch results<a class="headerlink" href="#fetch-results" title="Link to this heading">¶</a></h2>
+<p>Once an experiment has finished (<code class="docutils literal notranslate"><span class="pre">completed</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>), pull its
+metrics with <code class="docutils literal notranslate"><span class="pre">results</span></code> (a <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> run never exposes results):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>results<span class="w"> </span>a1b2c3d4
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Experiment: a1b2c3d4
+Status:     completed
+
+Epochs (5 total):
+  Epoch 4: loss=0.1287, accuracy=0.9534
+
+Verifications:
+  [PASS] dataset.num_samples: expected=50000, actual=50000
+</pre></div>
+</div>
+<p>Add <code class="docutils literal notranslate"><span class="pre">--json</span></code> for the raw, machine-readable result:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>results<span class="w"> </span>a1b2c3d4<span class="w"> </span>--json
+</pre></div>
+</div>
+<p>The result dict has <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, and a nested <code class="docutils literal notranslate"><span class="pre">result</span></code>
+with two lists:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">epochs[]</span></code>: one entry per training epoch. Each has <code class="docutils literal notranslate"><span class="pre">epoch</span></code> (index),
+<code class="docutils literal notranslate"><span class="pre">train_loss</span></code>, and <code class="docutils literal notranslate"><span class="pre">metrics</span></code> (a dict of the <code class="docutils literal notranslate"><span class="pre">EVAL</span></code> metric outputs, e.g.
+<code class="docutils literal notranslate"><span class="pre">{&quot;accuracy&quot;:</span> <span class="pre">0.9534}</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verifications[]</span></code>: one entry per assertion that ran, with <code class="docutils literal notranslate"><span class="pre">component</span></code>,
+<code class="docutils literal notranslate"><span class="pre">key</span></code>, <code class="docutils literal notranslate"><span class="pre">expected</span></code>, <code class="docutils literal notranslate"><span class="pre">actual</span></code>, <code class="docutils literal notranslate"><span class="pre">passed</span></code>, and the <code class="docutils literal notranslate"><span class="pre">phase</span></code> it ran in.
+See <a class="reference internal" href="../verification/"><span class="doc">Verification System</span></a> for how to add these.</p></li>
+</ul>
+<p>From Python, <code class="docutils literal notranslate"><span class="pre">c.results(exp_id)</span></code> returns the same dict.</p>
+</section>
+<section id="cancel">
+<h2>11. Cancel<a class="headerlink" href="#cancel" title="Link to this heading">¶</a></h2>
+<p>Stop a pending or running experiment by ID:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>cancel<span class="w"> </span>a1b2c3d4
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Experiment a1b2c3d4 cancelled.
+</pre></div>
+</div>
+<p>It moves to the <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> terminal state. Cancelling an ID that does not
+exist or has already finished reports that it could not be cancelled. The
+Python equivalent is <code class="docutils literal notranslate"><span class="pre">c.cancel(exp_id)</span></code>.</p>
+</section>
+<section id="what-travels-and-what-doesn-t">
+<h2>12. What travels and what doesn't<a class="headerlink" href="#what-travels-and-what-doesn-t" title="Link to this heading">¶</a></h2>
+<p>This is the single most common source of remote surprises, so read it before
+your first real submission.</p>
+<p><strong>FROM chains travel.</strong> When you submit, the client calls
+<code class="docutils literal notranslate"><span class="pre">resolve_torchfile()</span></code> on your machine and flattens the entire <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chain
+into <strong>one</strong> config dict. That dict is what gets shipped. The server does not
+need, and never sees, your parent Torchfiles on disk.</p>
+<p><strong>Local Python does NOT travel.</strong> Only the resolved config dict crosses the
+wire. A component you defined in a local <code class="docutils literal notranslate"><span class="pre">.py</span></code> file (auto-registered, or via
+a <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive) exists only on your machine. Its <strong>name</strong> ends up in
+the shipped config, but its <strong>code</strong> does not. So a code-less remote submitter
+must build experiments from one of:</p>
+<ul class="simple">
+<li><p>the <strong>built-in roster</strong>: everything in <a class="reference internal" href="../component_catalog/"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a>
+(<code class="docutils literal notranslate"><span class="pre">ResNet18</span></code>, <code class="docutils literal notranslate"><span class="pre">CIFAR10</span></code>, <code class="docutils literal notranslate"><span class="pre">Adam</span></code>, torcheval metrics, and so on); or</p></li>
+<li><p><strong>site components the admin pre-registered</strong> on the server itself.</p></li>
+</ul>
+<p><strong>Unknown types fail late.</strong> An unregistered <code class="docutils literal notranslate"><span class="pre">type:</span></code> is <em>not</em> caught at
+submit time: local validation only checks schema and wiring. It fails when
+the server tries to <strong>build</strong> the experiment: the status goes to <code class="docutils literal notranslate"><span class="pre">failed</span></code>
+and the <code class="docutils literal notranslate"><span class="pre">error</span></code> field names the missing component.</p>
+<p>Because there is no RPC to list the server's registered components, you cannot
+discover the site roster programmatically. <strong>Ask your admin which site
+components are registered</strong>, and lean on <a class="reference internal" href="../component_catalog/"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a> for the
+built-ins.</p>
+</section>
+<section id="where-outputs-live">
+<h2>13. Where outputs live<a class="headerlink" href="#where-outputs-live" title="Link to this heading">¶</a></h2>
+<p>The experiment runs on the server, so its outputs live there. The
+content-addressed hub layers and all checkpoints are written under the
+server's checkpoint root <strong>on the server</strong>, not on your machine. That root
+is the <code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code> setting: it defaults to <code class="docutils literal notranslate"><span class="pre">~/.trainctl/hub</span></code>,
+and an admin may override it via <code class="docutils literal notranslate"><span class="pre">TRAINCTL_CKPT_ROOT</span></code> or the
+settings TOML. Ask your admin where that is if you need the files.</p>
+<p>What comes back to you is exactly the <code class="docutils literal notranslate"><span class="pre">results</span></code> payload above: epoch
+metrics and verifications, delivered over RPC. Large artifacts (checkpoints,
+cached datasets, model weights) stay server-side. If you need those files,
+that is a question for your admin, not something the client pulls.</p>
+</section>
+<section id="troubleshooting">
+<h2>14. Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Symptom</p></th>
+<th class="head"><p>Likely cause and fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Connection</span> <span class="pre">error</span></code> / connection refused</p></td>
+<td><p>The client cannot reach the server. Check that your SSH tunnel is up
+(<code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">-f</span> <span class="pre">-N</span> <span class="pre">-L</span> <span class="pre">9090:127.0.0.1:9090</span> <span class="pre">SERVER</span></code>), and that <code class="docutils literal notranslate"><span class="pre">--server</span></code> /
+<code class="docutils literal notranslate"><span class="pre">--port</span></code> point at the tunnel's local end. A raw remote host/port with
+no tunnel will also fail if the server binds loopback only.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ping</span></code> hangs or times out</p></td>
+<td><p>Wrong port, or the server is not running. Confirm the port with your
+admin and re-check the tunnel.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status</span></code> shows <code class="docutils literal notranslate"><span class="pre">failed</span></code> with an &quot;unknown&quot;/&quot;unregistered type&quot; error</p></td>
+<td><p>That <code class="docutils literal notranslate"><span class="pre">type:</span></code> is not registered <strong>on this server</strong>. It is either a
+local <code class="docutils literal notranslate"><span class="pre">.py</span></code> component (which does not travel) or a name the site does
+not have. Switch to a built-in (<a class="reference internal" href="../component_catalog/"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a>) or ask the
+admin to register it. Local <code class="docutils literal notranslate"><span class="pre">validate</span></code> cannot catch this.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Local validation error (<code class="docutils literal notranslate"><span class="pre">Config</span> <span class="pre">validation</span> <span class="pre">error</span></code> / <code class="docutils literal notranslate"><span class="pre">Wiring</span> <span class="pre">errors</span></code>)</p></td>
+<td><p>A schema or slot-wiring problem in your Torchfile, caught before
+anything was sent. Fix it locally and resubmit; nothing reached the
+server. See <a class="reference internal" href="../slot_wiring/"><span class="doc">Slot-Based Wiring</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results</span></code> says the experiment is not finished</p></td>
+<td><p>Results are only available once <code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">completed</span></code> or
+<code class="docutils literal notranslate"><span class="pre">failed</span></code>. Poll <code class="docutils literal notranslate"><span class="pre">status</span></code> (or submit with <code class="docutils literal notranslate"><span class="pre">--wait</span></code>) until then; a
+<code class="docutils literal notranslate"><span class="pre">cancelled</span></code> run never exposes results.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../quickstart/"><span class="doc">Quick Start</span></a>: run experiments locally, without a server.</p></li>
+<li><p><a class="reference internal" href="../torchfile_syntax/"><span class="doc">Torchfile Syntax Reference</span></a>: the full Torchfile language.</p></li>
+<li><p><a class="reference internal" href="../component_catalog/"><span class="doc">Component Catalog (what you can put in a torchfile)</span></a>: every built-in <code class="docutils literal notranslate"><span class="pre">type:</span></code> you can name remotely.</p></li>
+<li><p><a class="reference internal" href="../client_server/"><span class="doc">Client-Server Architecture</span></a>: the server side, for admins standing one up.</p></li>
+<li><p><a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>: run on an HPC cluster (Docker / Apptainer / SLURM) instead of a server.</p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../component_catalog/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Component Catalog (what you can put in a torchfile)</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../cli_reference/">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">CLI Reference</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Submitting to a Remote Server (no source access needed)</a><ul>
+<li><a class="reference internal" href="#who-this-is-for">1. Who this is for</a></li>
+<li><a class="reference internal" href="#the-mental-model">2. The mental model</a></li>
+<li><a class="reference internal" href="#install-the-client">3. Install the client</a></li>
+<li><a class="reference internal" href="#open-a-secure-channel">4. Open a secure channel</a></li>
+<li><a class="reference internal" href="#check-the-connection">5. Check the connection</a></li>
+<li><a class="reference internal" href="#write-a-torchfile">6. Write a Torchfile</a></li>
+<li><a class="reference internal" href="#validate-locally">7. Validate locally</a></li>
+<li><a class="reference internal" href="#submit">8. Submit</a></li>
+<li><a class="reference internal" href="#monitor">9. Monitor</a></li>
+<li><a class="reference internal" href="#fetch-results">10. Fetch results</a></li>
+<li><a class="reference internal" href="#cancel">11. Cancel</a></li>
+<li><a class="reference internal" href="#what-travels-and-what-doesn-t">12. What travels and what doesn't</a></li>
+<li><a class="reference internal" href="#where-outputs-live">13. Where outputs live</a></li>
+<li><a class="reference internal" href="#troubleshooting">14. Troubleshooting</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>

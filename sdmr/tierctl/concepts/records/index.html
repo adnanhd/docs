@@ -1,0 +1,618 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Levels and layers" href="../levels/"><link rel="prev" title="Concepts" href="../">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Records and digests - tierctl</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=d6e48d42" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">tierctl</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-home" href="../../../../">docs: all packages</a><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">tierctl</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">Concepts</a><input aria-label="Toggle navigation of Concepts" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Records and digests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../levels/">Levels and layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../bundles/">Bundles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../placement/">Placement</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/add-host/">Add a server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/server-key/">Let servers copy between themselves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/add-hook/">Run a command around a verb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/promote-results/">Record a run's results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/pull-outputs/">Bring run outputs here to read</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/new-commit/">Retire old outputs after a new commit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/delete-scratch/">Delete a project's scratch safely</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/free-space/">Free space on a host</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/change-form/">Move a location to another form</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/pack-project/">Pack a project into cold storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/restore-bundle/">Restore a bundle on a new machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/sync-cloud/">Send a tier to a cloud remote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/backup-tier/">Back up and restore a tier</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/list-items/">Item lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/list-health/">Health lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/list-deliverables/">Deliverable lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/promote/">promote, demote, unrecord, convert</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/copy/">pull, push, drop, remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/bundles/">pack, unpack, repack, cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/config/">add, update, remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library trees</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../configuration/">Configuration</a><input aria-label="Toggle navigation of Configuration" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/hosts/">hosts.toml keys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/tree/">Tree keys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/tiers/">Tier, bundle and provenance tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/zotero/">[zotero] keys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/environment/">Environment and files</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="records-and-digests">
+<span id="tierctl-concepts-records"></span><h1>Records and digests<a class="headerlink" href="#records-and-digests" title="Link to this heading">¶</a></h1>
+<p>The records tier keeps what tierctl knows about each item: its sources, their digests and the hosts holding a
+checked copy. This page describes the record file, the record formats on stdout, provenance and how copies are
+checked.</p>
+<section id="the-record-file">
+<h2>The record file<a class="headerlink" href="#the-record-file" title="Link to this heading">¶</a></h2>
+<p>Each project of the records tier has one record file, <code class="docutils literal notranslate"><span class="pre">.results.json</span></code> in <code class="docutils literal notranslate"><span class="pre">PLACE/PROJECT</span></code> (<code class="docutils literal notranslate"><span class="pre">record_file</span></code>).
+tierctl owns it; nobody edits it by hand.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Holds</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>item</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">value</span></code>, <code class="docutils literal notranslate"><span class="pre">tex</span></code>, and its sources</p></td>
+</tr>
+<tr class="row-odd"><td><p>source</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">role</span></code>, <code class="docutils literal notranslate"><span class="pre">address</span></code>, <code class="docutils literal notranslate"><span class="pre">copied_from</span></code>, <code class="docutils literal notranslate"><span class="pre">commit</span></code>, <code class="docutils literal notranslate"><span class="pre">job</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="docutils literal notranslate"><span class="pre">sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">promoted</span></code>, <code class="docutils literal notranslate"><span class="pre">copies</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>copy</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">host</span></code>, and <code class="docutils literal notranslate"><span class="pre">checked</span></code>: the UTC time of its last check, such as <code class="docutils literal notranslate"><span class="pre">2026-12-12T02:57:31Z</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">promote</span></code> writes a source where it lies, and <code class="docutils literal notranslate"><span class="pre">demote</span></code> takes it out. Neither moves a byte.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">push</span></code>, <code class="docutils literal notranslate"><span class="pre">pull</span></code> and <code class="docutils literal notranslate"><span class="pre">drop</span></code> add and remove copies.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">.git</span></code> folder and every path inside one are left out of the records.</p></li>
+<li><p>A writing verb writes the record files it changed at its end, and between inputs once <code class="docutils literal notranslate"><span class="pre">record_every</span></code> seconds
+passed, so a stopped run keeps what it finished.</p></li>
+</ul>
+</section>
+<section id="item-and-deliverable-records">
+<h2>Item and deliverable records<a class="headerlink" href="#item-and-deliverable-records" title="Link to this heading">¶</a></h2>
+<p>A deliverable record is what <a class="reference external" href="../../../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a> prints and <code class="docutils literal notranslate"><span class="pre">promote</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code> read: 8
+fields. An item record, as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">items</span></code> prints it, adds 5.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 8.0%" />
+<col style="width: 18.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>id</p></td>
+<td><p>The item's id in its project, such as <code class="docutils literal notranslate"><span class="pre">tab-main/lr0.01</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>kind</p></td>
+<td><p>What the item is, such as <code class="docutils literal notranslate"><span class="pre">cell</span></code>; <code class="docutils literal notranslate"><span class="pre">run</span></code> for a run folder's item.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>role</p></td>
+<td><p>The source's role, such as <code class="docutils literal notranslate"><span class="pre">eval</span></code>; <code class="docutils literal notranslate"><span class="pre">provenance:ROLE</span></code> for a provenance file.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>value</p></td>
+<td><p>The value the item states.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>tex</p></td>
+<td><p>Where the value is used, such as <code class="docutils literal notranslate"><span class="pre">paper/results.tex:42</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>source</p></td>
+<td><p>Where the source was recorded from, <code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>commit</p></td>
+<td><p>The commit that made it, a hash or <code class="docutils literal notranslate"><span class="pre">REPO&#64;HASH</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>job</p></td>
+<td><p>The job that made it, <code class="docutils literal notranslate"><span class="pre">HOST:ID</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>address</p></td>
+<td><p>The source's address in the records tier.</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>bytes</p></td>
+<td><p>Its size.</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>sha256</p></td>
+<td><p>Its tree digest, <code class="docutils literal notranslate"><span class="pre">tree1:sha256:HEX</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>promoted</p></td>
+<td><p>The day it was promoted.</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>copies</p></td>
+<td><p>The hosts holding a checked copy, comma-separated.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span>results/my-lab/my-project
+<span class="go">tab-main/lr0.01      cell    eval    0.231   paper/results.tex:42    laptop:~/data/scratch/my-lab/my-project/run-lr0.01/metrics.json a1b2c3d host1:123456    results/my-lab/my-project/run-lr0.01/metrics.json       16      tree1:sha256:c9e08e47...        2026-12-19      laptop</span>
+</pre></div>
+</div>
+<p>Other record formats:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Record</p></th>
+<th class="head"><p>Fields</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>plan of a writing verb (<code class="docutils literal notranslate"><span class="pre">-n</span></code>)</p></td>
+<td><p>address, packer, unpacker, what it does</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pull</span></code> result</p></td>
+<td><p>path here, address, packer, unpacker, what was done</p></td>
+</tr>
+<tr class="row-even"><td><p>damaged, judged by a label or bundle</p></td>
+<td><p>address, host, sha256, by, reason</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span></code> step</p></td>
+<td><p>address, step, from, to, bytes, newest, why</p></td>
+</tr>
+<tr class="row-even"><td><p>watch</p></td>
+<td><p>time, count, address</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="provenance">
+<h2>Provenance<a class="headerlink" href="#provenance" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">promote</span></code> records the files of a run folder that show how a result was made, once per run however many records
+point into the folder.</p>
+<ul class="simple">
+<li><p>The run folder is the nearest folder at or above a source, below its project folder, that holds a file matching
+<code class="docutils literal notranslate"><span class="pre">provenance.run_root</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">provenance.roles</span></code> names the roles in order; each role's patterns are the key of its name. A file two roles
+match is of the first.</p></li>
+<li><p>The files are recorded as the sources of the run folder's own item: its id is the folder's address in the records
+tier, its kind <code class="docutils literal notranslate"><span class="pre">run</span></code>, each file's role <code class="docutils literal notranslate"><span class="pre">provenance:ROLE</span></code>.</p></li>
+<li><p>A file over <code class="docutils literal notranslate"><span class="pre">provenance.max_bytes</span></code> is refused and listed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[provenance.project.&quot;PLACE/PROJECT&quot;]</span></code> sets other patterns for one project.</p></li>
+</ul>
+<p>Provenance is recorded only for what <code class="docutils literal notranslate"><span class="pre">promote</span></code> puts into the records tier. Keys:
+<a class="reference internal" href="../../configuration/tiers/#tierctl-configuration-tiers"><span class="std std-ref">Tier, bundle and provenance tables</span></a>.</p>
+</section>
+<section id="tree-digest">
+<h2>Tree digest<a class="headerlink" href="#tree-digest" title="Link to this heading">¶</a></h2>
+<p>The digest of an item names its tree, whatever form holds it: a folder, a squashfs image and a tar of the same tree
+have the same digest. It is written <code class="docutils literal notranslate"><span class="pre">tree1:sha256:HEX</span></code>.</p>
+<ul class="simple">
+<li><p>The manifest has one record per file, folder and symlink below the item: path, type (<code class="docutils literal notranslate"><span class="pre">f</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span></code>, <code class="docutils literal notranslate"><span class="pre">l</span></code>), mode,
+size and hash, sorted by path. The digest is the sha256 of the manifest.</p></li>
+<li><p>Owner, group, times, extended attributes and hard links are not part of it.</p></li>
+<li><p>A fifo, socket or device refuses the item.</p></li>
+<li><p>A record written before the tag holds the 64 hex digits alone and reads as the same digest.</p></li>
+</ul>
+<p>schlenk writes the same digest in its lock. The full grammar is in the TREE DIGEST section of
+<a class="reference internal" href="../../reference/#tierctl-reference"><span class="std std-ref">Reference</span></a>.</p>
+</section>
+<section id="checking-copies">
+<h2>Checking copies<a class="headerlink" href="#checking-copies" title="Link to this heading">¶</a></h2>
+<p>tierctl reads a file's contents only to check its sha256.</p>
+<ul class="simple">
+<li><p>With <code class="docutils literal notranslate"><span class="pre">hash_cache</span></code>, each sha256 is kept by inode, size, mtime and ctime in a cache that other tools share, so an
+unchanged file is read once. <code class="docutils literal notranslate"><span class="pre">--deep</span></code> reads every file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">damaged</span></code> compares each copy with its recorded digest, on this host and on every other host that holds a
+recorded copy.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">check</span></code> reads copies again in full and records the time in <code class="docutils literal notranslate"><span class="pre">checked</span></code>. With <code class="docutils literal notranslate"><span class="pre">copy_ttl</span></code> set, a copy checked
+longer ago counts toward no floor.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">damaged</span></code> reasons:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 82.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Reason</p></th>
+<th class="head"><p>The copy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missing</span></code></p></td>
+<td><p>is not there</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">moved</span></code></p></td>
+<td><p>is not there, and <code class="docutils literal notranslate"><span class="pre">moves.tsv</span></code> shows the move that took it away: the record lags that move</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unrecorded</span></code></p></td>
+<td><p>is there, but its source is recorded without a sha256</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">edited</span></code></p></td>
+<td><p>has another sha256, and a file in it has an mtime on a day after the copy was checked, or after the source
+was promoted</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>has another sha256, and nothing in it has such an mtime</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">symlink</span></code></p></td>
+<td><p>is a symlink, holds a special file, or cannot be read</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">leftover</span></code></p></td>
+<td><p>is the work folder of a killed push or pull, unchanged for <code class="docutils literal notranslate"><span class="pre">work_stale_after</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">leaving</span></code></p></td>
+<td><p>is a copy a killed drop renamed; it may be the last copy</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="symlinks-in-an-item">
+<h2>Symlinks in an item<a class="headerlink" href="#symlinks-in-an-item" title="Link to this heading">¶</a></h2>
+<p>Before <code class="docutils literal notranslate"><span class="pre">promote</span></code>, <code class="docutils literal notranslate"><span class="pre">demote</span></code>, <code class="docutils literal notranslate"><span class="pre">pull</span></code>, <code class="docutils literal notranslate"><span class="pre">push</span></code>, <code class="docutils literal notranslate"><span class="pre">sync</span></code>, <code class="docutils literal notranslate"><span class="pre">backup</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code> and <code class="docutils literal notranslate"><span class="pre">convert</span></code> act on an item,
+they class each link in it:</p>
+<ul class="simple">
+<li><p>a relative link whose target lies inside the item is carried as a link;</p></li>
+<li><p>a relative link that leaves the item, or an absolute link, refuses the item and prints <code class="docutils literal notranslate"><span class="pre">ADDRESS</span> <span class="pre">TAB</span> <span class="pre">link</span> <span class="pre">TAB</span>
+<span class="pre">target</span></code>;</p></li>
+<li><p>a dangling link is carried as it is, with a note on stderr.</p></li>
+</ul>
+</section>
+<section id="runs-at-once">
+<h2>Runs at once<a class="headerlink" href="#runs-at-once" title="Link to this heading">¶</a></h2>
+<p>Several tierctl runs at once act as they would one after another. A run that copies, moves, labels, removes or
+unrecords an item holds its project until it turns to another project or ends; another run waits and prints
+<code class="docutils literal notranslate"><span class="pre">tierctl:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">TIER/PLACE/PROJECT</span></code>. A dry run takes no lock.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../levels/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Levels and layers</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Concepts</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Records and digests</a><ul>
+<li><a class="reference internal" href="#the-record-file">The record file</a></li>
+<li><a class="reference internal" href="#item-and-deliverable-records">Item and deliverable records</a></li>
+<li><a class="reference internal" href="#provenance">Provenance</a></li>
+<li><a class="reference internal" href="#tree-digest">Tree digest</a></li>
+<li><a class="reference internal" href="#checking-copies">Checking copies</a></li>
+<li><a class="reference internal" href="#symlinks-in-an-item">Symlinks in an item</a></li>
+<li><a class="reference internal" href="#runs-at-once">Runs at once</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
