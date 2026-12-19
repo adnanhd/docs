@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>cratectl</title>
@@ -191,7 +191,38 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-cells/">Add the numbers of a paper and the archived folders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/container/">Record the container image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/usage/">Record the GPU and library versions of a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/describe/">Name the author, license and code links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/restore/">Restore rows from a crate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/validate/">Validate a crate</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/create/">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/list/">list</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,151 +255,118 @@
         <article role="main" id="furo-main-content">
           <section id="cratectl">
 <span id="cratectl-index"></span><h1>cratectl<a class="headerlink" href="#cratectl" title="Link to this heading">¶</a></h1>
-<p class="lead">Print the run provenance of schlenk rows as an RO-Crate, and read one back</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<div class="line-block">
-<div class="line"><strong>cratectl</strong> [<em>OPTION</em>...] <strong>create</strong> [<strong>-i</strong> <em>FILE</em>]... [<strong>-d</strong> <em>FILE</em>]... [<strong>-p</strong> <em>FILE</em>]... [<strong>-u</strong> <em>FILE</em>]... [<em>PROJECT</em>]</div>
-<div class="line"><strong>cratectl</strong> <strong>list rows</strong>|<strong>items</strong>|<strong>deliverables</strong>|<strong>usage</strong></div>
-<div class="line"><strong>cratectl</strong> <strong>list config</strong></div>
+<p>cratectl writes down how your results were made, in a standard file others can read: an RO-Crate.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">create</span></code> reads the rows of finished runs, as <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code> prints them, and prints one
+<code class="docutils literal notranslate"><span class="pre">ro-crate-metadata.json</span></code>: RO-Crate 1.3, conforming to the Process Run Crate 0.6 profile.</p></li>
+<li><p>Each run becomes an action with its command, inputs and their revisions, parameters, host, job, times, state,
+container image and output folder. The numbers of a paper and the archived run folders can join it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">list</span></code> reads a crate back and prints the records that went in, so a crate can restore a ledger.</p></li>
+<li><p>It reads no other tool's config or state, and writes nothing but stdout.</p></li>
+</ul>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Reads</p></th>
+<th class="head"><p>Writes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rows on stdin; items, deliverables, pins and usage facts from files; a crate on stdin for <code class="docutils literal notranslate"><span class="pre">list</span></code>; the
+settings in <code class="docutils literal notranslate"><span class="pre">~/.config/cratectl</span></code></p></td>
+<td><p>the crate on stdout, or records on stdout; messages on stderr</p></td>
+</tr>
+</tbody>
+</table>
 </div>
+<p>Related tools in SDM&amp;R (scientific data management and reproducibility):</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span>schlenk</span></a> prints the rows (<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code>) and the pins (<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">pins</span></code>), and reads rows
+back (<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">add</span> <span class="pre">row</span></code>).</p></li>
+<li><p><a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a> prints the items of the archived run folders (<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code>).</p></li>
+<li><p><a class="reference external" href="../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span>reconcile</span></a> prints the deliverables, the numbers of a paper and their tex lines
+(<code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code>).</p></li>
+</ul>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>cratectl needs Python 3.11 or later and nothing outside its standard library.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>cratectl
+<span class="gp">$ </span>make<span class="w"> </span>install
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> installs the checkout with <code class="docutils literal notranslate"><span class="pre">pipx</span> <span class="pre">install</span> <span class="pre">-e</span></code>, and puts the man page and the fish and bash
+completions in place. The shipped settings stay in the checkout's <code class="docutils literal notranslate"><span class="pre">defaults/</span></code>.</p>
+<p>Check it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>-V
+<span class="go">cratectl 0.1.0 2f1e1d3d6e8c</span>
+</pre></div>
 </div>
 </section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>create reads the rows of finished runs on stdin, as <strong>schlenk list rows</strong> prints them, and prints one
-ro-crate-metadata.json on stdout: RO-Crate 1.3, conforming to the Process Run Crate 0.6 profile. <em>PROJECT</em> names the
-crate; without it the <strong>crate.name</strong> setting does. Four more streams come from files, each as the tool that owns it
-prints it: items, as <strong>tierctl list items</strong> prints them (<strong>-i</strong>); deliverables, as <strong>reconcile list deliverables</strong>
-prints them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong> prints them (<strong>-p</strong>), which name the container image of a row (see
-<strong>container.slot</strong>); and usage facts of a row, as records of id, name and value (<strong>-u</strong>). An option may come several
-times; its <em>FILE</em> is never <strong>-</strong>, as stdin holds the rows. cratectl reads no other tool's config or state and writes
-nothing but stdout.</p>
-<p>Only rows in the state done or failed have a crate, as a missing actionStatus reads as success; a row in a state of the
-<strong>status.refused</strong> setting is refused, with a line on stderr, and the others go into the crate. So is a row whose time
-is not YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip, whose slot has no name, whose pin is not
-SLOT=REVISION of one of its slots, whose params are not KEY=VALUE pairs with each key once, whose id comes twice, or
-whose command names no program. A record that does not fit its layout is refused the same way, and so is one with a
-field that is not escaped as under OUTPUT; a \xNN of a byte that is no UTF-8 text is such a field, as a crate holds
-text.</p>
-<p>Each row becomes a CreateAction named #ID, with its name and command as name and description; start and end as
-startTime and endTime, in the <strong>zone</strong> setting's zone; a status; its host as a Place, its job as a PropertyValue; its
-slots as PropertyValues, each valued with its pin, and its params as PropertyValues named for the key, valued and numbered
-in order, as object; its VAR=value words in front of the program and its usage facts, such as the GPU, the CUDA version
-and the interpreter, as PropertyValues, as environment; its container image, when <strong>container.slot</strong> is set and the row
-pins that slot, as containerImage, a ContainerImage named for the path of the pin, with the sha256 and bytes of the pin and
-the type of the <strong>container.type</strong> setting; its tool as a SoftwareApplication, the first word of the
-command that is none of the <strong>launchers</strong>, an option or an assignment; and its output folder and the deliverables in it
-as result. The tool's url is the <strong>tool.url</strong> setting and its version the commit of the cells, else <strong>tool.version</strong>.</p>
-<p>The folder is a Dataset whose id is the address of the items that have the folder as source, else a local id, and
-whose alternateName is HOST:PATH; its sha256, contentSize and datePublished are the items' digest, bytes and promotion
-date, its commit, job and copies are PropertyValues, and its items are its variableMeasured. A cell, an item or a
-deliverable whose source is HOST:PATH of a row's output, is a PropertyValue with name, value, additionalType for its
-kind and category for its role; its tex FILE:LINE is a CreativeWork named FILE it is the subject of, with LINE as its
-position. The cells of one folder must agree on commit and job, and its items on address, bytes, sha256, promoted and
-copies, as tierctl prints them once for a folder; a cell that does not is refused, and so is a folder whose address
-another folder has. A folder that two rows name gives its cells to the first. Items and deliverables of no folder of a
-row of the crate are counted on stderr and left out.</p>
-<p>list reads one crate on stdin and prints the records of a stream that it holds, in the layout and escapes the owning
-tool uses: <strong>cratectl create | cratectl list rows</strong> prints the rows create took, byte for byte and in their order, and
-<strong>cratectl list rows | schlenk add row</strong> can read them. list items, list deliverables and list usage print the records
-create took of their stream, those of a row together, in the order of the rows. The environment variables, the params
-and the image are not streams of their own: the params are the last field of a row, the variables are in its command,
-and the image is the pin the row names. A crate is read with the settings that made it.</p>
-</section>
-<section id="options">
-<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>-i</strong>, <strong>--items</strong> <em>FILE</em></dt><dd><p>create: read items from FILE</p>
-</dd>
-<dt><strong>-d</strong>, <strong>--deliverables</strong> <em>FILE</em></dt><dd><p>create: read deliverables from FILE</p>
-</dd>
-<dt><strong>-p</strong>, <strong>--pins</strong> <em>FILE</em></dt><dd><p>create: read pins from FILE; needed when <strong>container.slot</strong> is set, and refused when it is not</p>
-</dd>
-<dt><strong>-u</strong>, <strong>--usage</strong> <em>FILE</em></dt><dd><p>create: read usage facts from FILE</p>
-</dd>
-<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>print the help</p>
-</dd>
-<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>print the version and the commit of the checkout cratectl runs from</p>
-</dd>
-</dl>
-</section>
-<section id="output">
-<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
-<p>create prints the crate as JSON, indented by the <strong>indent</strong> setting, and nothing else; every message goes to stderr.
-list prints one record a line, its fields separated by tabs with \\ \t \n \r escaped and \xNN, in lowercase, for
-each other control character, an empty one as the <strong>empty.</strong>* setting says. A row without params stops before that
-field, as schlenk prints it. list config prints each setting, its value and its origin.</p>
-</section>
-<section id="settings">
-<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
-<p>defaults/cratectl.toml ships every key, and the files of ~/.config/cratectl (or of $CRATECTL_CONFIG_DIR) override a key
-at a time. A key or a layout field cratectl does not know, or a value of the wrong type, is an error naming the file and
-the closest valid spelling.</p>
-<dl class="simple">
-<dt><strong>zone</strong></dt><dd><p>the zone of the ledger's times, such as Europe/Paris; unset, a time has no offset</p>
-</dd>
-<dt><strong>indent</strong></dt><dd><p>spaces to indent the JSON by; 0 prints it on one line</p>
-</dd>
-<dt><strong>launchers</strong></dt><dd><p>the words a command starts with that are not its tool</p>
-</dd>
-<dt><strong>crate.name</strong>, <strong>crate.description</strong>, <strong>crate.license</strong>, <strong>crate.date</strong></dt><dd><p>the root entity, whose name is <em>PROJECT</em> when create has one; a license with :// is a URL, else a text on how the crate may be used; unset date is the day the
-last row ended, so that the same records print the same crate</p>
-</dd>
-<dt><strong>tool.url</strong>, <strong>tool.version</strong></dt><dd><p>the url and id of a tool, with {tool} and {commit} filled in, and the version of a tool whose cells carry no commit</p>
-</dd>
-<dt><strong>agent.id</strong>, <strong>agent.name</strong>, <strong>agent.type</strong></dt><dd><p>the Person or Organization that ran the rows; unset id leaves the agent out</p>
-</dd>
-<dt><strong>status.done</strong>, <strong>status.failed</strong></dt><dd><p>the actionStatus of a row in that state</p>
-</dd>
-<dt><strong>status.refused</strong></dt><dd><p>the states whose rows are left out</p>
-</dd>
-<dt><strong>container.slot</strong></dt><dd><p>the slot of the lock that holds the container image, such as sif; unset, a crate names no image; set, create takes
-the pin records with <strong>-p</strong>, and a row that pins the slot names the record of that revision, or is refused</p>
-</dd>
-<dt><strong>container.type</strong></dt><dd><p>SIFImage or DockerImage, the additionalType of the image; unset, the image has none</p>
-</dd>
-<dt><strong>params.separator</strong></dt><dd><p>the text that sets the KEY=VALUE pairs of the params field of a row apart, a comma as in the slots and pins fields</p>
-</dd>
-<dt><strong>empty.rows</strong>, <strong>empty.items</strong>, <strong>empty.deliverables</strong>, <strong>empty.pins</strong>, <strong>empty.usage</strong></dt><dd><p>what a stream prints for an empty field</p>
-</dd>
-<dt><strong>layout.rows</strong>, <strong>layout.items</strong>, <strong>layout.deliverables</strong>, <strong>layout.pins</strong>, <strong>layout.usage</strong></dt><dd><p>the fields of a stream, in the order it prints them; the layout of rows may leave out its last field, params,
-and a row that stops before it has no params</p>
-</dd>
-</dl>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt>0</dt><dd><p>create: every record is in the crate; list: the records are printed, none when the crate holds none</p>
-</dd>
-<dt>1</dt><dd><p>create: a record was refused, each named on stderr, and the crate of the others is printed; or no row was left, and
-nothing is printed</p>
-</dd>
-<dt>2</dt><dd><p>a usage error, a file or stdin that cannot be read or is not UTF-8, stdin that is a terminal, a crate that list
-cannot read, or a bad settings file; nothing is printed</p>
-</dd>
-</dl>
-</section>
-<section id="validation">
-<h2>Validation<a class="headerlink" href="#validation" title="Link to this heading">¶</a></h2>
-<p>The crate belongs at the root of the tree that the addresses of its folders are relative to. <strong>rocrate-validator
-validate ro-crate-metadata.json -p process-run-crate-0.6 -m --packaging-mode attached</strong> reports no failed requirement.
-The context of the crate lists the Process Run Crate vocabulary, <a class="reference external" href="https://w3id.org/ro/terms/workflow-run/context">https://w3id.org/ro/terms/workflow-run/context</a>, after the
-RO-Crate one, for containerImage, environment and sha256. At the optional level the validator still says a ContainerImage
-that is a file has no registry and no tag.</p>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt>~/.config/cratectl/*.toml</dt><dd><p>settings</p>
-</dd>
-</dl>
-</section>
-<section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>(1), <a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1), <a class="reference external" href="../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1)</p>
+<section id="a-short-session">
+<h2>A short session<a class="headerlink" href="#a-short-session" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>ro-crate-metadata.json
+<span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">3c81f0a9d2e4 lr-0.01 done</span>
+</pre></div>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="commands/">Commands</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#exit-status">Exit status</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#files-and-order">Files and order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#keys">Keys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#show-the-settings">Show the settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#change-a-key">Change a key</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#usage-errors-exit-2">Usage errors (exit 2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#settings-errors-exit-2">Settings errors (exit 2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#refused-records-exit-1">Refused records (exit 1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#counts">Counts</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#settings">Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#validation">Validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#files">Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -377,7 +375,15 @@ that is a file has no registry and no tag.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -406,15 +412,10 @@ that is a file has no registry and no tag.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">cratectl</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#description">Description</a></li>
-<li><a class="reference internal" href="#options">Options</a></li>
-<li><a class="reference internal" href="#output">Output</a></li>
-<li><a class="reference internal" href="#settings">Settings</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#validation">Validation</a></li>
-<li><a class="reference internal" href="#files">Files</a></li>
-<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#a-short-session">A short session</a><ul>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

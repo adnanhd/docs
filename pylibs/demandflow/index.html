@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>demandflow</title>
@@ -191,7 +191,50 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/cache/">Reuse results across graphs and check them</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/stream/">Stream records through a graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/trigger/">Run a node only on an event</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/relation/">Resolve a chain of stages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/schema/">Validate the values of a topic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/time-nodes/">Time each node and source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/messaging/">Send messages between processes</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/demand/">demandflow.demand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/memo/">demandflow.memo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/hasher/">demandflow.hasher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/policy/">demandflow.policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/annotations/">demandflow.annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/qos/">demandflow.qos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/context/">demandflow.context</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/topic/">demandflow.topic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/service/">demandflow.service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/action/">demandflow.action</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/timer/">demandflow.timer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/node/">demandflow.node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/executor/">demandflow.executor</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,32 +267,53 @@
         <article role="main" id="furo-main-content">
           <section id="demandflow">
 <span id="demandflow-index"></span><h1>demandflow<a class="headerlink" href="#demandflow" title="Link to this heading">¶</a></h1>
-<p class="lead">A pull-mode dataflow engine with content-addressed memoization</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span><span class="p">,</span> <span class="n">MemoStore</span><span class="p">,</span> <span class="n">CachePolicy</span><span class="p">,</span> <span class="n">ResourcePolicy</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">Context</span>
+<p>demandflow runs Python functions as a dataflow graph, and runs a function only when something needs its result.
+You register functions as nodes connected by named topics, then either demand one result or stream values through
+the graph. Each result is cached under a hash of the node's name and its inputs, so a repeated demand with the
+same inputs reuses it.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>What it gives</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the graph (<code class="docutils literal notranslate"><span class="pre">DemandGraph</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">**inputs)</span></code> computes one target and the nodes it needs, with a cache. <code class="docutils literal notranslate"><span class="pre">flow()</span></code> pulls
+sources one round and passes the values through the nodes to subscribers. Triggers, loops, parametric
+relations, topic schemas and hooks around each node.</p></td>
+</tr>
+<tr class="row-odd"><td><p>messaging over zenoh</p></td>
+<td><p>ROS2-style nodes, lifecycle nodes, publishers, subscribers, services, actions, timers and executors,
+between threads or processes.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>demandflow has no command and reads no file and no environment variable. The graph imports no zenoh; only the
+messaging part needs it. <a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span class="xref std std-ref">observer-pattern</span></a> (eventforge) is the push-mode
+counterpart on this site.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>demandflow declares Python 3.8 or later and one dependency, <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh&gt;=1.0</span></code>. Topic schemas need
+<code class="docutils literal notranslate"><span class="pre">pydantic</span></code>, which is not a declared dependency.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span></code> fails on the current checkout (<a class="reference internal" href="troubleshooting/#demandflow-issue-pip-install"><span class="std std-ref">pip install fails</span></a>). Install the dependency and
+put the checkout on the import path:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"eclipse-zenoh&gt;=1.0"</span>
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>/path/to/demandflow
+<span class="gp">$ </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import demandflow; print(demandflow.__version__)'</span>
+<span class="go">0.1.0</span>
 </pre></div>
 </div>
-</div>
 </section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>Nothing runs unless something demands it.
-A <code class="docutils literal notranslate"><span class="pre">DemandGraph</span></code> wires functions as nodes, connected by named topics, and has two ways to run them.
-<code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">**kwargs)</span></code> resolves the graph once, from the target back, computes each node once and caches the
-results in a <code class="docutils literal notranslate"><span class="pre">MemoStore</span></code>, so a later demand that shares a subgraph hits the cache.
-<code class="docutils literal notranslate"><span class="pre">flow()</span></code> is the streaming mode: a source is pulled only when a subscriber demands its output, a node fires once all
-its input topics are fresh, and the subscribers then fire.
-<code class="docutils literal notranslate"><span class="pre">flow()</span></code> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> while any source emitted and <code class="docutils literal notranslate"><span class="pre">False</span></code> once all are exhausted.</p>
-<p>demandflow reads no file and no environment variable and has no command.
-It needs Python 3.8 or later and one dependency, <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh&gt;=1.0</span></code>, which is imported only by the ROS2-style
-parts, so a graph runs without the zenoh extension.</p>
-</section>
-<section id="usage">
-<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
-<p>Register functions as nodes and demand a target; only the subgraph it needs runs:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow.demand</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
+<section id="a-short-example">
+<h2>A short example<a class="headerlink" href="#a-short-example" title="Link to this heading">¶</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
 
 <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
 
@@ -264,70 +328,76 @@ parts, so a graph runs without the zenoh extension.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">demand</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>    <span class="c1"># 14</span>
 </pre></div>
 </div>
-<p>Pull a stream of values through a node to a subscriber:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
-<span class="n">data</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
-<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"src"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"val"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
-
-<span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">squared</span><span class="p">(</span><span class="n">val</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">val</span> <span class="o">**</span> <span class="mi">2</span>
-
-<span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"squared"</span><span class="p">,</span> <span class="nb">print</span><span class="p">)</span>
-<span class="k">while</span> <span class="n">g</span><span class="o">.</span><span class="n">flow</span><span class="p">():</span>
-    <span class="k">pass</span>                               <span class="c1"># prints 1, 4 and 9</span>
-</pre></div>
+<p><code class="docutils literal notranslate"><span class="pre">double</span></code> takes a parameter named <code class="docutils literal notranslate"><span class="pre">add</span></code>, so it reads the output of the node <code class="docutils literal notranslate"><span class="pre">add</span></code>. <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">y</span></code> are no
+node, so <code class="docutils literal notranslate"><span class="pre">demand</span></code> takes them as inputs.</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
 </div>
-</section>
-<section id="features">
-<h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt>Content-addressed memoization</dt><dd><p><code class="docutils literal notranslate"><span class="pre">MemoStore</span></code> and a Merkle-style <code class="docutils literal notranslate"><span class="pre">node_key</span></code> of a node's name and the hashes of its inputs.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">CachePolicy</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> uses a cached result when there is one; <code class="docutils literal notranslate"><span class="pre">CHECK</span></code> recomputes, compares with the cache and warns on
-divergence, within an absolute tolerance for numbers or by a custom comparator; <code class="docutils literal notranslate"><span class="pre">FRESH</span></code> recomputes the demanded
-target and allows upstream hits; <code class="docutils literal notranslate"><span class="pre">FORCE</span></code> recomputes everything and ignores every cache.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">ResourcePolicy</span></code></dt><dd><p>Exclusive or shared use of a resource, with a capacity, to control concurrency.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">Recurrence</span></code></dt><dd><p>Iterative computations such as epoch loops, skipping through the memo what an iteration repeats.</p>
-</dd>
-<dt>Triggers</dt><dd><p>Nodes driven by both data and events.</p>
-</dd>
-<dt>Relations</dt><dd><p><code class="docutils literal notranslate"><span class="pre">&#64;graph.relation</span></code> declares the inputs with <code class="docutils literal notranslate"><span class="pre">Annotated[T,</span> <span class="pre">Demand(...)]</span></code> and the output with
-<code class="docutils literal notranslate"><span class="pre">Annotated[T,</span> <span class="pre">Flow(&quot;name&quot;)]</span></code>; <code class="docutils literal notranslate"><span class="pre">demand_relation</span></code> resolves them.</p>
-</dd>
-<dt>Topics</dt><dd><p><code class="docutils literal notranslate"><span class="pre">graph.topic(name,</span> <span class="pre">schema=...,</span> <span class="pre">qos=...)</span></code> gives a topic a schema and a quality of service; <code class="docutils literal notranslate"><span class="pre">topic_schema</span></code> is an
-alias.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">NodeInterceptor</span></code></dt><dd><p>Hooks before and after the compute of each node and source.</p>
-</dd>
-<dt>ROS2-style parts</dt><dd><p>Nodes, lifecycle nodes, publishers, subscribers, services, actions, timers and executors over the zenoh
-transport.</p>
-</dd>
-</dl>
-</section>
-<section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">e</span> <span class="s2">".[dev]"</span>      <span class="c1"># pytest; ".[docs]" adds sphinx, furo and sphinx-autodoc-typehints</span>
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
 </div>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p>demandflow has no command, so it has no exit status.</p>
-</section>
-<section id="development">
-<h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">test</span>       <span class="c1"># pytest on tests/, the page test included</span>
-<span class="n">make</span> <span class="n">docs</span>       <span class="c1"># write man/demandflow.7 and site/demandflow/index.html from docs/demandflow.rst</span>
-<span class="n">make</span> <span class="n">install</span>    <span class="c1"># man/demandflow.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given</span>
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/cache/">Reuse results across graphs and check them</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/stream/">Stream records through a graph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/trigger/">Run a node only on an event</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/relation/">Resolve a chain of stages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/schema/">Validate the values of a topic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/time-nodes/">Time each node and source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/messaging/">Send messages between processes</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<p>docs/demandflow.rst is the one source of the man page and the site page; pandoc renders both with docs/man.lua and
-docs/template.html, and docs/conf.py leaves it out of the Sphinx project, whose pages are the rest of docs/.
-A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.
-demandflow is a library, so it has no binary and no completions.</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/demand/">demandflow.demand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/memo/">demandflow.memo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/hasher/">demandflow.hasher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/policy/">demandflow.policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/annotations/">demandflow.annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/qos/">demandflow.qos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/context/">demandflow.context</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/topic/">demandflow.topic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/service/">demandflow.service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/action/">demandflow.action</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/timer/">demandflow.timer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/node/">demandflow.node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/executor/">demandflow.executor</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#install">Install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#graph-errors">Graph errors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#logged-warnings">Logged warnings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#messaging-errors">Messaging errors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#results-you-did-not-expect">Results you did not expect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#known-issues">Known issues</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#features">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#development">Development</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -336,7 +406,15 @@ demandflow is a library, so it has no binary and no completions.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -365,13 +443,10 @@ demandflow is a library, so it has no binary and no completions.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">demandflow</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#description">Description</a></li>
-<li><a class="reference internal" href="#usage">Usage</a></li>
-<li><a class="reference internal" href="#features">Features</a></li>
-<li><a class="reference internal" href="#installation">Installation</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#development">Development</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#a-short-example">A short example</a><ul>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

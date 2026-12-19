@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>slurmctl</title>
@@ -191,7 +191,47 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/check-capacity/">Find where a job can start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-job/">Submit a job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-sweep/">Run many commands as one array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/find-jobs/">Find the jobs of a commit or a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/read-logs/">Read the logs of a job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/change-job/">Change a queued job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/cancel-jobs/">Cancel jobs or tasks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/resubmit-failed/">Submit failed tasks again</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/check-usage/">Find jobs that waste their allocation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/pack-logs/">Fold old logs into images</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/submit/">submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/cancel/">cancel, resubmit, update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/list-jobs/">Job lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/list-cluster/">Cluster lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/logs/">list logs, cat, pack logs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/list-config/">list config</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="environment/">Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,426 +264,141 @@
         <article role="main" id="furo-main-content">
           <section id="slurmctl">
 <span id="slurmctl-index"></span><h1>slurmctl<a class="headerlink" href="#slurmctl" title="Link to this heading">¶</a></h1>
-<p class="lead">Submit Slurm jobs with their git commit, and list and act on jobs, nodes, accounts and logs</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<p><strong>slurmctl</strong> [<em>OPTION</em>...] <em>COMMAND</em> ...</p>
+<p>slurmctl submits Slurm jobs with the git commit they were submitted from, and lists and acts on jobs, nodes,
+accounts and logs.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">submit</span></code> passes its options to <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> and writes the commit, branch, remote and project into the job's
+comment.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">list</span></code> command prints tab-separated records, the id first. <code class="docutils literal notranslate"><span class="pre">cancel</span></code>, <code class="docutils literal notranslate"><span class="pre">resubmit</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pack</span> <span class="pre">logs</span></code> take those ids as arguments or read the records on stdin; <code class="docutils literal notranslate"><span class="pre">-n</span></code> shows what they would do.</p></li>
+<li><p>slurmctl keeps no job record of its own. It reads jobs, comments and logs from <code class="docutils literal notranslate"><span class="pre">squeue</span></code>, <code class="docutils literal notranslate"><span class="pre">sacct</span></code>, <code class="docutils literal notranslate"><span class="pre">scontrol</span></code>
+and <code class="docutils literal notranslate"><span class="pre">sstat</span></code>, so a job submitted with plain <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> is listed like any other.</p></li>
+</ul>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Reads</p></th>
+<th class="head"><p>Writes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Slurm: <code class="docutils literal notranslate"><span class="pre">squeue</span></code>, <code class="docutils literal notranslate"><span class="pre">sacct</span></code>, <code class="docutils literal notranslate"><span class="pre">sstat</span></code>, <code class="docutils literal notranslate"><span class="pre">scontrol</span></code>, <code class="docutils literal notranslate"><span class="pre">sinfo</span></code>, <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code>; the git repository of the
+current folder; <code class="docutils literal notranslate"><span class="pre">lfs</span> <span class="pre">quota</span></code>; the settings in <code class="docutils literal notranslate"><span class="pre">~/.config/slurmctl</span></code> and <code class="docutils literal notranslate"><span class="pre">~/.local/share/slurmctl</span></code></p></td>
+<td><p>Slurm jobs, through <code class="docutils literal notranslate"><span class="pre">sbatch</span></code>, <code class="docutils literal notranslate"><span class="pre">scancel</span></code> and <code class="docutils literal notranslate"><span class="pre">scontrol</span> <span class="pre">update</span></code>; job logs in day folders and squashfs
+images under <code class="docutils literal notranslate"><span class="pre">~/.local/state/slurmctl/logs</span></code>; the last records of each list in <code class="docutils literal notranslate"><span class="pre">~/.cache/slurmctl</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Related tools: <a class="reference external" href="../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span>schlenk</span></a> sends its planned rows through <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span></code> and reads their state from
+<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span></code>. <a class="reference external" href="../../hpc/slurm-dispatcher/#slurm-dispatcher-index" title="(in slurm-dispatcher)"><span>slurm-dispatcher</span></a> submits an experiment grid as one job per cell.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>slurmctl needs bash, awk, git, <code class="docutils literal notranslate"><span class="pre">flock</span></code> and the Slurm commands. <code class="docutils literal notranslate"><span class="pre">pack</span> <span class="pre">logs</span></code> and reading packed logs need
+<code class="docutils literal notranslate"><span class="pre">mksquashfs</span></code> and <code class="docutils literal notranslate"><span class="pre">unsquashfs</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>slurmctl
+<span class="gp">$ </span>make<span class="w"> </span>install
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place, under <code class="docutils literal notranslate"><span class="pre">PREFIX</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.local</span></code> by default (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span> <span class="pre">PREFIX=/opt</span></code>):</p>
+<ul class="simple">
+<li><p>the program and its <code class="docutils literal notranslate"><span class="pre">lib/</span></code> in <code class="docutils literal notranslate"><span class="pre">PREFIX/share/slurmctl</span></code>, with a link <code class="docutils literal notranslate"><span class="pre">PREFIX/bin/slurmctl</span></code>;</p></li>
+<li><p>the version, from <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">describe</span></code>, in <code class="docutils literal notranslate"><span class="pre">PREFIX/share/slurmctl/VERSION</span></code>;</p></li>
+<li><p>the man page <code class="docutils literal notranslate"><span class="pre">slurmctl(1)</span></code> and the bash, zsh and fish completions under <code class="docutils literal notranslate"><span class="pre">PREFIX/share</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">uninstall</span></code> removes them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>-V
+<span class="go">v0.2.2-57-g13f564a</span>
+</pre></div>
 </div>
 </section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p><strong>slurmctl</strong> submits jobs with <strong>sbatch</strong>, the git commit, branch and remote of the folder it was submitted from in
-the job's comment, and lists jobs, tasks, nodes, partitions, accounts and logs as records that its write commands read
-back. It keeps no record of its own: it reads every job from <strong>squeue</strong>, <strong>sacct</strong>, <strong>scontrol</strong> and <strong>sstat</strong>, so
-that a job submitted with <strong>sbatch</strong> itself is listed, resubmitted and has its logs found like one it submitted.</p>
-<p>A <strong>list</strong> command prints records on standard output, one per line, fields separated by tabs, the id first. On a
-terminal the records are aligned under a header and their states are colored; piped, they are plain tab-separated
-lines without a header, and an empty answer prints nothing. Backslash, tab, newline, carriage return and other control
-bytes in a field are written as <strong>\\</strong>, <strong>\t</strong>, <strong>\n</strong>, <strong>\r</strong> and <strong>\x</strong><em>NN</em>. Messages go to standard error.</p>
-<p>A write command (<strong>cancel</strong>, <strong>resubmit</strong>, <strong>update</strong>, <strong>pack logs</strong>) acts on the ids given as arguments, or, given
-none, on the first field of each record on standard input; with neither it does nothing. It prints the records it
-acted on: <strong>cancel</strong> the ids it passed to <strong>scancel</strong>, <strong>resubmit</strong> the new job ids, <strong>update</strong> the settings it
-changed, <strong>pack logs</strong> each log and its image. With <strong>-n</strong> it prints what it would do and changes nothing.</p>
-<p>Runs at once end as the same runs one after another. A submit holds the lock of the day folders from making its folder
-until its job is queued; a run that must wait for another says so on standard error, as <strong>slurmctl: waiting for</strong>
-<em>PATH</em>. options.tsv and the images of the logs are replaced whole, so that a reader sees each before or after a
-change, and a log or file that another run moves or removes while a command reads is read where it went or left out.</p>
-<p><strong>resubmit</strong> <em>ID</em> submits a job again from its working folder with the words of the submit line accounting keeps: its
-options but <strong>--parsable</strong>, <strong>--array</strong>, <strong>--chdir</strong> and the logs of a day folder, its comment but the items
-<strong>submit</strong> writes, and its script and arguments or its job text; for an array job it sets <strong>--array</strong> to the tasks in
-the states of <strong>jobs.resubmit</strong>, and <em>ID</em>_<em>TASK</em> submits that task. Slurm keeps a submit line as its words joined
-by spaces: the job text of <strong>--wrap</strong>, of <strong>--</strong> <em>CMD</em> and of lines comes back whole, a value before it comes back
-with its words joined by single spaces, and one with a blank before a script does not come back. A job accounting
-lacks cannot be resubmitted. Times in records are <em>YYYY-MM-DD HH:MM</em> in local time.</p>
-<p>The project of a command is the git top level of the current folder, or the current folder outside a repository;
-<strong>-C</strong> <em>DIR</em> runs the command in <em>DIR</em>. The project of a job is the <strong>project</strong> item of its comment, else its working
-folder and the project it is in.</p>
-<p>Each <strong>list</strong> <em>KIND</em> keeps the records it printed in the cache folder as <em>KIND</em>.tsv, <strong>list nodes</strong> only when it lists
-every node, and <strong>submit</strong> keeps the options of <strong>sbatch --help</strong> there as options.tsv. Tab completion reads only
-these files and runs no Slurm command: it offers the ids of the last <strong>list jobs</strong>, the partitions, nodes, QOS and
-accounts of the last lists of those kinds, and nothing that no list has printed yet.</p>
-<p>A typo is an error that names the input and the closest valid spelling. A setting of the user that the defaults lack,
-an unknown command, kind or option, a value of <strong>--state</strong> or <strong>--partition</strong> that does not exist, a partition, QOS,
-account or node in the options of <strong>submit</strong> or a value of <strong>update</strong> that the lists of those kinds lack (see
-<strong>submit.values</strong> and <strong>update.values</strong>), and a <em>KEY</em> of <strong>update</strong> outside <strong>update.keys</strong> exit with status 2 before
-anything is done. The lists are read from the cache; a value the cache lacks runs the list once more before it counts
-as wrong. An id or name argument that matches nothing (a job the queue and accounting lack, a node, an account, a log)
-exits with status 1 while the other arguments still act; a filter that leaves nothing is an empty answer.</p>
-<section id="submitting">
-<h3>Submitting<a class="headerlink" href="#submitting" title="Link to this heading">¶</a></h3>
-<p><strong>submit</strong> passes every option to <strong>sbatch</strong>, before or after <em>SCRIPT</em>, and the words after <em>SCRIPT</em> to the script;
-after <em>SCRIPT</em>, <strong>--</strong> ends the options. Given <strong>--</strong> before any script, it submits <em>CMD</em> [<em>ARG</em>...] as the whole job,
-each word quoted for <strong>sh</strong>. Given neither, it reads command lines for <strong>sh</strong> on standard input: one line is a job
-that runs it, several lines are one array, <strong>--array=0-</strong><em>N-1</em>, whose task <em>I</em> runs line <em>I</em>+1; the job is named
-after the first command, and <strong>update</strong> <em>ID</em> <strong>ArrayTaskThrottle=</strong><em>N</em> limits the tasks that run at once. Without a
-script, <strong>--</strong> or lines it submits nothing. Its own options are <strong>--dry-run</strong>, which prints the sbatch command and
-submits nothing, and the global <strong>-n</strong> before the command; <strong>-n</strong> after it is the sbatch option. The options of
-sbatch, among them <strong>--input</strong> <em>FILE</em> for the job's standard input and <strong>--wait</strong>, come from <strong>sbatch --help</strong>.</p>
-<p>Unless the options or the script's <strong>#SBATCH</strong> lines name an output or error file, the job writes <em>&lt;job&gt;.out</em> and
-<em>&lt;job&gt;.err</em>, or <em>&lt;job&gt;_&lt;task&gt;.out</em> and <em>&lt;job&gt;_&lt;task&gt;.err</em> for an array, into the subfolder of <strong>logs.dir</strong> named for
-the day of submission. When <strong>logs.gpu_seconds</strong> is set, a <strong>--</strong> job also appends a GPU sample to <em>&lt;job&gt;.gpu.tsv</em>
-beside them, each task of an array to <em>&lt;job&gt;_&lt;task&gt;.gpu.tsv</em>. A job named for its command has each blank of the
-command's name as <strong>_</strong>. <strong>submit</strong> prints the job id.</p>
-</section>
-<section id="comment">
-<h3>Comment<a class="headerlink" href="#comment" title="Link to this heading">¶</a></h3>
-<p>The comment of a job <strong>submit</strong> sends holds the items <strong>commit</strong>, <strong>branch</strong>, <strong>remote</strong> (of <strong>origin</strong>) and
-<strong>project</strong> of the folder it was submitted from, those git knows, then the items of <strong>--comment</strong> on the command line
-or else in the script's <strong>#SBATCH</strong> lines, such as a row or run id; an item of the user replaces the one of <strong>submit</strong>
-with its key. Items are <em>KEY</em>=<em>VALUE</em> or text, separated by commas; in an item, a blank, a control byte, a comma
-and a <strong>%</strong> that starts no <strong>%</strong><em>XX</em> are written <strong>%</strong><em>XX</em>, the byte in hexadecimal. Accounting keeps the comment
-where <strong>AccountingStoreFlags</strong> holds <strong>job_comment</strong>; elsewhere <strong>slurmctl</strong> reads it from the <strong>--comment</strong> word of
-the submit line, which accounting always keeps.</p>
-</section>
-<section id="logs">
-<h3>Logs<a class="headerlink" href="#logs" title="Link to this heading">¶</a></h3>
-<p><strong>list logs</strong>, <strong>cat</strong> and <strong>pack logs</strong> find the out and err of a job where Slurm says they are: for a job of the
-queue, the patterns <strong>squeue</strong> holds; for an ended one, those accounting holds from Slurm 23.11 on, else the
-<strong>--output</strong> and <strong>--error</strong> of its submit line, then of the <strong>#SBATCH</strong> lines of its script, else Slurm's
-<em>slurm-%j.out</em>, or <em>slurm-%A_%a.out</em> for an array; the err is the out when the job names no err. The specifiers
-<strong>%j</strong>, <strong>%A</strong>, <strong>%a</strong>, <strong>%b</strong>, <strong>%x</strong>, <strong>%u</strong>, <strong>%N</strong> (the first node) and <strong>%%</strong> are filled in, and a file name with
-another one matches what Slurm wrote in its place. A pending job has no logs yet.</p>
-<p><strong>pack logs</strong> folds the files of the day folders of <strong>logs.dir</strong> named for its jobs, their logs and GPU samples, into
-one squashfs image per month, <em>&lt;YYYY-MM&gt;.sqfs</em> in <strong>logs.dir</strong>, or per ISO week, <em>&lt;YYYY&gt;-W&lt;WW&gt;.sqfs</em>, with <strong>--period
-week</strong> or <strong>pack.period</strong>: each file into the image of its day folder, as <em>DAY</em>/<em>NAME</em>, or <em>DAY</em>_<em>N</em>/<em>NAME</em> for a
-day folder packed into the image once more; then it removes the files it packed. A log outside the day folders, such
-as one in a project folder, stays as it is, and a job whose plain logs are all there is left out without an error. A
-job of the queue keeps its files. Outside a Slurm job it submits a job named <strong>pack.name</strong> with
-<strong>--dependency=singleton</strong> that runs <strong>pack logs</strong> with the period and the job ids of its input, so that one packer at
-a time writes the images and none runs on a login node; inside the job it holds a lock in <strong>logs.dir</strong> while it
-appends to a copy of each image, which then takes the image's place, and then deletes the oldest whole images beyond
-<strong>logs.keep_months</strong> months or <strong>logs.keep_logs</strong> logs. An emptied day folder goes unless it is today, or a job in the
-queue was submitted that day or logs into it. <strong>cat</strong> prints plain logs and extracts packed ones with <strong>unsquashfs</strong>.</p>
-</section>
-</section>
-<section id="commands">
-<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
-<section id="job-commands">
-<h3>Job Commands<a class="headerlink" href="#job-commands" title="Link to this heading">¶</a></h3>
-<dl class="simple">
-<dt><strong>slurmctl submit</strong> [<em>OPTION...</em>] <em>SCRIPT</em> [<em>ARG...</em>]</dt><dd><p>Submit SCRIPT with sbatch, its commit in the job's comment</p>
-</dd>
-<dt><strong>slurmctl submit</strong> [<em>OPTION...</em>] -- <em>CMD</em> [<em>ARG...</em>]</dt><dd><p>Submit CMD as the whole job</p>
-</dd>
-<dt><strong>slurmctl submit</strong> [<em>OPTION...</em>] &lt; <em>LINES</em></dt><dd><p>Submit the command lines on stdin, several as one array</p>
-</dd>
-<dt><strong>slurmctl cancel</strong> [<strong>-n</strong>] [<em>ID...</em>]</dt><dd><p>Cancel jobs or array tasks</p>
-</dd>
-<dt><strong>slurmctl resubmit</strong> [<strong>-n</strong>] [<em>ID...</em>]</dt><dd><p>Submit the failed tasks of jobs again</p>
-</dd>
-<dt><strong>slurmctl update</strong> [<strong>-n</strong>] [<em>ID...</em> <em>KEY</em>=<em>VALUE...</em>]</dt><dd><p>Change settings of queued or running jobs</p>
-</dd>
-</dl>
-</section>
-<section id="job-list-commands">
-<h3>Job List Commands<a class="headerlink" href="#job-list-commands" title="Link to this heading">¶</a></h3>
-<dl class="simple">
-<dt><strong>slurmctl list jobs</strong> [<strong>--all</strong>] [<strong>--state</strong> <em>STATE</em>] [<strong>--since</strong> <em>DATE</em>] [<em>ID...</em>]</dt><dd><p>Jobs with state, tasks, time, place, commit, command and comment</p>
-</dd>
-<dt><strong>slurmctl list tasks</strong> [<strong>--state</strong> <em>STATE</em>] [<em>ID...</em>]</dt><dd><p>The array tasks of jobs</p>
-</dd>
-<dt><strong>slurmctl list settings</strong> [<em>ID...</em>]</dt><dd><p>Every setting scontrol shows for jobs</p>
-</dd>
-<dt><strong>slurmctl list usage</strong> [<strong>--gpu</strong>] [<em>ID...</em>]</dt><dd><p>CPU, memory, disk, network and GPU use of jobs, with flags</p>
-</dd>
-</dl>
-</section>
-<section id="cluster-commands">
-<h3>Cluster Commands<a class="headerlink" href="#cluster-commands" title="Link to this heading">¶</a></h3>
-<dl class="simple">
-<dt><strong>slurmctl list nodes</strong> [<strong>--partition</strong> <em>PART</em>] [<strong>--state</strong> <em>NODESTATE</em>] [<em>NODE...</em>]</dt><dd><p>Nodes with state, partition, free CPUs, GPUs and memory</p>
-</dd>
-<dt><strong>slurmctl list partitions</strong></dt><dd><p>Partitions with state, time limit and nodes</p>
-</dd>
-<dt><strong>slurmctl list qos</strong></dt><dd><p>QOS the user may submit with</p>
-</dd>
-<dt><strong>slurmctl list accounts</strong></dt><dd><p>Accounts the user may charge</p>
-</dd>
-<dt><strong>slurmctl list allocation</strong> [<strong>--users</strong>] [<em>ACCOUNT...</em>]</dt><dd><p>Limits of accounts and quotas, and what is in use</p>
-</dd>
-</dl>
-</section>
-<section id="log-commands">
-<h3>Log Commands<a class="headerlink" href="#log-commands" title="Link to this heading">¶</a></h3>
-<dl class="simple">
-<dt><strong>slurmctl list logs</strong> [<strong>--all</strong>] [<strong>--since</strong> <em>DATE</em>] [<strong>--plain</strong>] [<em>ID...</em>]</dt><dd><p>The out and err files of jobs, plain or packed</p>
-</dd>
-<dt><strong>slurmctl cat</strong> [<strong>-f</strong>] <em>ID...</em></dt><dd><p>Print the logs of jobs, tasks or streams</p>
-</dd>
-<dt><strong>slurmctl pack logs</strong> [<strong>-n</strong>] [<strong>--period</strong> <em>PERIOD</em>] [<em>ID...</em>]</dt><dd><p>Fold the logs of ended jobs into an image per week or month</p>
-</dd>
-</dl>
-</section>
-<section id="setting-commands">
-<h3>Setting Commands<a class="headerlink" href="#setting-commands" title="Link to this heading">¶</a></h3>
-<dl class="simple">
-<dt><strong>slurmctl list config</strong></dt><dd><p>Every setting with its origin</p>
-</dd>
-</dl>
-</section>
-</section>
-<section id="options">
-<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Show this help</p>
-</dd>
-<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>Show the version</p>
-</dd>
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Print what a write would do; write nothing</p>
-</dd>
-<dt><strong>-C</strong> <em>DIR</em></dt><dd><p>Run in DIR</p>
-</dd>
-<dt><strong>--all</strong></dt><dd><p>Jobs of every project, not only this one</p>
-</dd>
-<dt><strong>--state</strong> <em>STATE</em></dt><dd><p>Only records in STATE; several are comma-separated</p>
-</dd>
-<dt><strong>--since</strong> <em>DATE</em></dt><dd><p>Only jobs submitted at or after DATE</p>
-</dd>
-<dt><strong>--gpu</strong></dt><dd><p>Also sample the GPUs of running jobs with nvidia-smi</p>
-</dd>
-<dt><strong>--partition</strong> <em>PART</em></dt><dd><p>Only nodes of PART</p>
-</dd>
-<dt><strong>--users</strong></dt><dd><p>Also each user's use of the accounts</p>
-</dd>
-<dt><strong>--plain</strong></dt><dd><p>Only logs not packed yet</p>
-</dd>
-<dt><strong>--period</strong> <em>PERIOD</em></dt><dd><p>week or month, the span of an image; else pack.period</p>
-</dd>
-<dt><strong>-f</strong>, <strong>--follow</strong></dt><dd><p>Follow the log of a running job</p>
-</dd>
-</dl>
-</section>
-<section id="records">
-<h2>Records<a class="headerlink" href="#records" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>list jobs</strong></dt><dd><p>id, state, tasks (completed/running/pending/failed/total of an array, <strong>-</strong> for a single job), name, partition,
-submitted, start, elapsed time, nodes, pending reason, commit (ten characters of the <strong>commit</strong> item of the
-comment), command (the submit line accounting keeps, else the command <strong>squeue</strong> holds), comment (as Slurm holds
-it). The start is the time a job started, or for a pending job the time <strong>squeue</strong> expects it to start, the
-earliest of its tasks; <strong>-</strong> when unknown. An array job is running while a task runs, pending while one waits, and
-else failed when one failed. Without ids, the jobs of the project that the queue holds or that accounting holds
-since <strong>--since</strong> or <strong>jobs.since</strong>; with <strong>--all</strong>, those of every project.</p>
-</dd>
-<dt><strong>list tasks</strong></dt><dd><p>id (<em>JOB</em>_<em>TASK</em>, or <em>JOB</em> for a single job), state, start, elapsed time, nodes, pending reason, exit code,
-end (- until the task ends); start and end to the minute.</p>
-</dd>
-<dt><strong>list settings</strong></dt><dd><p>id, key, value: every <em>KEY</em>=<em>VALUE</em> of <strong>scontrol show job</strong>. <strong>update</strong> takes <em>ID</em>... <em>KEY</em>=<em>VALUE</em>... as
-arguments, or reads these records; a key matches <strong>update.keys</strong> case aside, a key outside it is an error, except
-in records a key that <strong>list settings</strong> shows, which it skips; it leaves out values that mean what the job has (a
-time limit in minutes or as <strong>scontrol</strong> shows it, memory with or without a unit), and prints the records it
-changed. When <strong>scontrol update</strong> fails, it reads the job again and prints the settings that took effect; it fails
-when one did not.</p>
-</dd>
-<dt><strong>list usage</strong></dt><dd><p>id (<em>JOB</em> or <em>JOB</em>_<em>TASK</em>), state, elapsed time, CPUs, CPU use (the share of the CPUs' time the job used),
-requested memory, peak memory, average memory, disk read, disk written, network, GPUs, GPU use (a share), GPU
-memory, flags; sizes in bytes, <strong>-</strong> where nothing is known. Without ids, the jobs of the project that accounting
-holds since <strong>jobs.since</strong>. Running jobs are read with <strong>sstat</strong>, ended ones with <strong>sacct</strong>, all steps summed.
-Memory is the largest of a job's steps as Slurm reports it, the average across its tasks; disk is the <strong>fs/disk</strong>
-TRES and network the <strong>ic/ofed</strong> TRES, where the cluster accounts them. GPU use comes from the job's GPU samples,
-from the <strong>gres/gpuutil</strong> and <strong>gres/gpumem</strong> TRES where they are accounted, or with <strong>--gpu</strong> from one sample of
-<strong>srun --overlap --jobid</strong> <em>ID</em> <strong>nvidia-smi</strong> on each node of a running job. The flags are <strong>cpu-low</strong>,
-<strong>mem-low</strong> and <strong>gpu-low</strong> below <strong>usage.cpu_low</strong>, <strong>usage.mem_low</strong> (of the requested memory) and
-<strong>usage.gpu_low</strong>, and <strong>mem-spike</strong> and <strong>gpu-spike</strong> when the peak exceeds <strong>usage.spike</strong> times the average; a
-job that has run less than <strong>usage.min_elapsed</strong> seconds gets none. Slurm keeps no count of the files a job
-creates; the quota of the filesystem is in <strong>list allocation</strong>.</p>
-</dd>
-<dt><strong>list nodes</strong></dt><dd><p>node, partitions (comma-separated), state as <strong>sinfo</strong> prints it (idle, mixed, allocated, drained, draining, down,
-reserved and the others, with their suffixes), free CPUs, CPUs, free GPUs, GPUs, free memory, memory (megabytes),
-reason. Free resources of a node outside <strong>nodes.free_states</strong> are 0. <strong>--state</strong> keeps the nodes whose state
-starts with one of its names, so <strong>drain</strong> keeps drained and draining nodes.</p>
-</dd>
-<dt><strong>list partitions</strong></dt><dd><p>partition, availability, time limit, nodes allocated/idle/other/total, CPUs allocated/idle/other/total.</p>
-</dd>
-<dt><strong>list qos</strong></dt><dd><p>QOS, priority, MaxWall, MaxTRESPU, MaxTRESPA, MaxJobsPU, MaxSubmitPU, GrpTRES, for each QOS of the user's
-associations.</p>
-</dd>
-<dt><strong>list accounts</strong></dt><dd><p>account, cluster, for each of the user's associations.</p>
-</dd>
-<dt><strong>list allocation</strong></dt><dd><p>id, limit, TRES, in use, granted (<strong>-</strong> when there is no limit), free (granted less in use), for each <strong>Grp</strong> and
-<strong>Max</strong> limit as <strong>scontrol show assoc_mgr</strong> reports it, of the TRES in <strong>allocation.tres</strong> and of jobs and wall
-time. The ids are the account (the user's accounts, or <em>ACCOUNT</em>...), <em>ACCOUNT</em>/<em>USER</em> for the user's association,
-<strong>qos:</strong><em>QOS</em> for the limits of a QOS of these associations, and <strong>qos:</strong><em>QOS</em>/<em>ACCOUNT</em> and
-<strong>qos:</strong><em>QOS</em>/<em>USER</em> for its limits per account and per user. The use of <strong>GrpTRESMins</strong> is the TRES-minutes used
-since the last reset of the account's usage. With <strong>--users</strong>, the associations and QOS limits of every user of the
-accounts. For each filesystem of <strong>allocation.quota</strong>, the id <em>FILESYSTEM</em>:<em>GROUP</em> has the bytes and files of the
-user's group as <strong>lfs quota</strong> reports them, with the soft limit as <strong>quota</strong> and the hard one as <strong>limit</strong>. For
-each account, partition and QOS the user may submit to, as the partition's AllowAccounts, DenyAccounts, AllowQos,
-DenyQos and AllowGroups permit, the id <em>ACCOUNT</em>/<em>PARTITION</em>/<em>QOS</em> has the limit <strong>submit</strong> of TRES <strong>jobs</strong>: the
-jobs in use, granted and free under the tightest of GrpSubmitJobs and MaxSubmitJobs of the account and the user's
-association and GrpSubmitJobs, MaxSubmitJobsPA and MaxSubmitJobsPU of the QOS and the partition's QOS, counted as
-Slurm counts them, each array task as a job. The id <em>CLUSTER</em> has the limit <strong>MaxArraySize</strong>, one more than the
-largest array index the cluster takes.</p>
-</dd>
-<dt><strong>list logs</strong></dt><dd><p>id (<em>JOB</em>.out, <em>JOB</em>_<em>TASK</em>.err: the task and the stream), plain or packed, size, modified, path (for a packed
-log <em>IMAGE</em>:<em>ENTRY</em>); a file the out and err share once, as the out. Without ids, the logs of the started tasks of
-the jobs <strong>list jobs</strong> selects by <strong>--all</strong> and <strong>--since</strong>. <strong>cat</strong> <em>ID</em> also prints a file of the day folders or
-images named for <em>ID</em>, such as <em>&lt;job&gt;.gpu.tsv</em>.</p>
-</dd>
-<dt><strong>list config</strong></dt><dd><p>key, value, origin.</p>
-</dd>
-</dl>
-</section>
-<section id="settings">
-<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>jobs.since</strong></dt><dd><p>How far back the lists of jobs, tasks, usage and logs look without --since or ids, as date(1) reads it. Default:
-<code class="docutils literal notranslate"><span class="pre">&quot;14</span> <span class="pre">days</span> <span class="pre">ago&quot;</span></code>.</p>
-</dd>
-<dt><strong>jobs.active</strong></dt><dd><p>State groups that --state takes besides the Slurm state names. Default:
-<code class="docutils literal notranslate"><span class="pre">&quot;PENDING,RUNNING,CONFIGURING,COMPLETING,SUSPENDED,REQUEUED,RESIZING&quot;</span></code>.</p>
-</dd>
-<dt><strong>jobs.failed</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;FAILED,TIMEOUT,OUT_OF_MEMORY,NODE_FAIL,BOOT_FAIL,DEADLINE&quot;</span></code>.</p>
-</dd>
-<dt><strong>jobs.ended</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;COMPLETED,CANCELLED,FAILED,TIMEOUT,OUT_OF_MEMORY,NODE_FAIL,BOOT_FAIL,DEADLINE,PREEMPTED,REVOKED&quot;</span></code>.</p>
-</dd>
-<dt><strong>jobs.resubmit</strong></dt><dd><p>The tasks resubmit sends again when given a job id: a state group or state names. Default: <code class="docutils literal notranslate"><span class="pre">&quot;failed&quot;</span></code>.</p>
-</dd>
-<dt><strong>logs.dir</strong></dt><dd><p>Folder of the day folders submit sends logs to and of the images of pack logs; relative paths start in the state
-folder. Default: <code class="docutils literal notranslate"><span class="pre">&quot;logs&quot;</span></code>.</p>
-</dd>
-<dt><strong>logs.keep_months</strong></dt><dd><p>Months of images to keep; packing deletes older images whole. Default: <code class="docutils literal notranslate"><span class="pre">12</span></code>.</p>
-</dd>
-<dt><strong>logs.keep_logs</strong></dt><dd><p>Logs to keep across all images; packing deletes the oldest images whole above it. Default: <code class="docutils literal notranslate"><span class="pre">200000</span></code>.</p>
-</dd>
-<dt><strong>logs.gpu_seconds</strong></dt><dd><p>Seconds between the GPU samples that a submit -- CMD job appends to &lt;job&gt;.gpu.tsv beside its logs, each task of an
-array to &lt;job&gt;_&lt;task&gt;.gpu.tsv. Default: <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>.</p>
-</dd>
-<dt><strong>pack.period</strong></dt><dd><p>The span of an image of pack logs, week or month; --period overrides it. Default: <code class="docutils literal notranslate"><span class="pre">&quot;month&quot;</span></code>.</p>
-</dd>
-<dt><strong>pack.name</strong></dt><dd><p>The packer job: its name, partition (empty: the cluster's default), time limit, memory and mksquashfs options.
-Default: <code class="docutils literal notranslate"><span class="pre">&quot;slurmctl-pack&quot;</span></code>.</p>
-</dd>
-<dt><strong>pack.partition</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>.</p>
-</dd>
-<dt><strong>pack.time</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;01:00:00&quot;</span></code>.</p>
-</dd>
-<dt><strong>pack.mem</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;2G&quot;</span></code>.</p>
-</dd>
-<dt><strong>pack.options</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;-no-progress&quot;</span></code>.</p>
-</dd>
-<dt><strong>usage.cpu_low</strong></dt><dd><p>Flags of list usage: a share of the allocation below which use is low, a ratio of peak to average above which use
-is spiky, and the seconds a job must have run before it gets a flag. Default: <code class="docutils literal notranslate"><span class="pre">0.5</span></code>.</p>
-</dd>
-<dt><strong>usage.mem_low</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">0.25</span></code>.</p>
-</dd>
-<dt><strong>usage.gpu_low</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">0.3</span></code>.</p>
-</dd>
-<dt><strong>usage.spike</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">4</span></code>.</p>
-</dd>
-<dt><strong>usage.min_elapsed</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">600</span></code>.</p>
-</dd>
-<dt><strong>nodes.free_states</strong></dt><dd><p>States in which a node takes new jobs; the free CPUs, GPUs and memory of a node in any other state are 0. Default:
-<code class="docutils literal notranslate"><span class="pre">&quot;idle,mixed,completing,planned&quot;</span></code>.</p>
-</dd>
-<dt><strong>nodes.states</strong></dt><dd><p>The node states that --state of list nodes takes, each also by the start of its name. Default:
-<code class="docutils literal notranslate"><span class="pre">&quot;allocated,blocked,completing,down,drained,draining,fail,failing,future,idle,inval,maint,mixed,perfctrs,planned,power_down,powered_down,powering_down,powering_up,reboot_issued,reboot_requested,reserved,unknown&quot;</span></code>.</p>
-</dd>
-<dt><strong>allocation.tres</strong></dt><dd><p>The TRES that list allocation reports, and the filesystems whose lfs quota it reports (empty: none). Default:
-<code class="docutils literal notranslate"><span class="pre">&quot;cpu,gres/gpu,mem&quot;</span></code>.</p>
-</dd>
-<dt><strong>allocation.quota</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>.</p>
-</dd>
-<dt><strong>update.keys</strong></dt><dd><p>The keys update changes. Any other key is an error, but in records on stdin a key that list settings shows passes.
-Default:
-<code class="docutils literal notranslate"><span class="pre">&quot;Account,ArrayTaskThrottle,Comment,Deadline,Dependency,ExcNodeList,Features,Gres,JobName,MailType,MailUser,MinMemoryCPU,MinMemoryNode,Nice,NumCPUs,NumNodes,NumTasks,Partition,Priority,QOS,ReqNodeList,Requeue,ReservationName,StartTime,TimeLimit,TimeMin,WorkDir&quot;</span></code>.</p>
-</dd>
-<dt><strong>submit.values.partition</strong></dt><dd><p>The list command whose first column completes the value of each option of submit. Default: <code class="docutils literal notranslate"><span class="pre">&quot;partitions&quot;</span></code>.</p>
-</dd>
-<dt><strong>submit.values.qos</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;qos&quot;</span></code>.</p>
-</dd>
-<dt><strong>submit.values.account</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;accounts&quot;</span></code>.</p>
-</dd>
-<dt><strong>submit.values.nodelist</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;nodes&quot;</span></code>.</p>
-</dd>
-<dt><strong>submit.values.exclude</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;nodes&quot;</span></code>.</p>
-</dd>
-<dt><strong>update.values.Partition</strong></dt><dd><p>The list command whose first column completes the value of each key of update. Default: <code class="docutils literal notranslate"><span class="pre">&quot;partitions&quot;</span></code>.</p>
-</dd>
-<dt><strong>update.values.QOS</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;qos&quot;</span></code>.</p>
-</dd>
-<dt><strong>update.values.Account</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;accounts&quot;</span></code>.</p>
-</dd>
-<dt><strong>update.values.ExcNodeList</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;nodes&quot;</span></code>.</p>
-</dd>
-<dt><strong>update.values.ReqNodeList</strong></dt><dd><p>Default: <code class="docutils literal notranslate"><span class="pre">&quot;nodes&quot;</span></code>.</p>
-</dd>
-</dl>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>0</strong></dt><dd><p>Success, also when there was nothing to do.</p>
-</dd>
-<dt><strong>1</strong></dt><dd><p>A Slurm command failed, an id, name or file matched nothing, or a write did not take effect for every input.</p>
-</dd>
-<dt><strong>2</strong></dt><dd><p>A usage error: an unknown command, kind, option, setting or key, a value that does not exist, or a missing value.</p>
-</dd>
-</dl>
-</section>
-<section id="environment">
-<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>SLURMCTL_CONFIG_DIR, SLURMCTL_DATA_DIR, SLURMCTL_STATE_DIR, SLURMCTL_CACHE_DIR</strong></dt><dd><p>The folders of the settings for every machine, of this machine's settings, of the logs, and of what completion
-reads; else <em>$XDG_CONFIG_HOME/slurmctl</em>, <em>$XDG_DATA_HOME/slurmctl</em>, <em>$XDG_STATE_HOME/slurmctl</em> and
-<em>$XDG_CACHE_HOME/slurmctl</em>, else the XDG defaults. The cache folder is <em>$SDMR_CACHE_HOME/slurmctl</em> before the
-XDG one when SDMR_CACHE_HOME is an absolute path, and <strong>list config</strong> shows it with the origin <em>sdmr</em>.</p>
-</dd>
-<dt><strong>SDMR_CACHE_HOME</strong></dt><dd><p>The base of the cache folder of every SDM&amp;R (scientific data management and reproducibility) tool, <em>slurmctl</em> below it; a relative path is ignored. It stands after
-SLURMCTL_CACHE_DIR and before XDG_CACHE_HOME.</p>
-</dd>
-<dt><strong>NO_COLOR</strong></dt><dd><p>When set, a terminal gets no colors.</p>
-</dd>
-</dl>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><em>logs.dir/&lt;YYYY-MM-DD&gt;/</em></dt><dd><p>The plain logs of the jobs submitted that day.</p>
-</dd>
-<dt><em>logs.dir/&lt;YYYY-MM&gt;.sqfs, logs.dir/&lt;YYYY&gt;-W&lt;WW&gt;.sqfs</em></dt><dd><p>The packed files of the day folders of one month or ISO week, each at <em>&lt;YYYY-MM-DD&gt;/&lt;name&gt;</em>.</p>
-</dd>
-<dt><em>logs.dir/.lock, logs.dir/.days.lock</em></dt><dd><p>The locks of the packer and of the day folders.</p>
-</dd>
-<dt><em>$SLURMCTL_CACHE_DIR/&lt;KIND&gt;.tsv</em></dt><dd><p>The records the last <strong>list</strong> <em>KIND</em> printed, and options.tsv, the options of sbatch.</p>
-</dd>
-</dl>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">--array=0-9</span> <span class="pre">-p</span> <span class="pre">gpu</span> <span class="pre">run.slurm</span> <span class="pre">data/a.csv</span></code></dt><dd><p>Submit an array job with an argument for the script.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">--gres=gpu:1</span> <span class="pre">--time=2:00:00</span> <span class="pre">--</span> <span class="pre">python</span> <span class="pre">train.py</span> <span class="pre">--lr</span> <span class="pre">0.1</span></code></dt><dd><p>Submit a command as the whole job.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">printf</span> <span class="pre">'%s\n'</span> <span class="pre">'train</span> <span class="pre">--seed</span> <span class="pre">1'</span> <span class="pre">'train</span> <span class="pre">--seed</span> <span class="pre">2'</span> <span class="pre">|</span> <span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">-p</span> <span class="pre">gpu</span> <span class="pre">--time=1:00:00</span></code></dt><dd><p>Submit two command lines as one array of two tasks.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span> <span class="pre">|</span> <span class="pre">awk</span> <span class="pre">-F'\t'</span> <span class="pre">'$2</span> <span class="pre">==</span> <span class="pre">&quot;submit&quot;'</span></code></dt><dd><p>The free job slots of each account, partition and QOS.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span> <span class="pre">--state</span> <span class="pre">failed</span> <span class="pre">|</span> <span class="pre">slurmctl</span> <span class="pre">resubmit</span> <span class="pre">-n</span></code></dt><dd><p>Show what resubmitting the failed jobs of the project would submit.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">--state</span> <span class="pre">pending</span> <span class="pre">1234</span> <span class="pre">|</span> <span class="pre">slurmctl</span> <span class="pre">cancel</span></code></dt><dd><p>Cancel the pending tasks of array job 1234.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">update</span> <span class="pre">1234</span> <span class="pre">ArrayTaskThrottle=4</span> <span class="pre">TimeLimit=12:00:00</span></code></dt><dd><p>Let four tasks run at once and shorten the time limit.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">usage</span> <span class="pre">--gpu</span> <span class="pre">1234</span></code></dt><dd><p>CPU, memory, disk and GPU use of a running job, with its flags.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">nodes</span> <span class="pre">--partition</span> <span class="pre">gpu</span> <span class="pre">--state</span> <span class="pre">idle,mixed</span></code></dt><dd><p>The nodes of a partition that take jobs, with their free resources.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">--comment=row=r12</span> <span class="pre">--</span> <span class="pre">python</span> <span class="pre">train.py</span></code></dt><dd><p>Submit a job with a row id beside its commit in its comment.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span> <span class="pre">--all</span> <span class="pre">|</span> <span class="pre">awk</span> <span class="pre">-F'\t'</span> <span class="pre">'$13</span> <span class="pre">~</span> <span class="pre">/(^|,)row=r12(,|$)/'</span></code></dt><dd><p>The jobs of that row, also those submitted with <strong>sbatch --comment=row=r12</strong> itself.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">logs</span> <span class="pre">--plain</span> <span class="pre">|</span> <span class="pre">slurmctl</span> <span class="pre">pack</span> <span class="pre">logs</span> <span class="pre">--period</span> <span class="pre">week</span></code></dt><dd><p>Fold the plain logs of ended jobs into the week images, as a job.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">cat</span> <span class="pre">1234_7.err</span></code></dt><dd><p>Print the error log of task 7.</p>
-</dd>
-</dl>
-</section>
-<section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><strong>sbatch</strong>(1), <strong>scancel</strong>(1), <strong>scontrol</strong>(1), <strong>squeue</strong>(1), <strong>sacct</strong>(1), <strong>sstat</strong>(1), <strong>sinfo</strong>(1),
-<strong>sshare</strong>(1), <strong>mksquashfs</strong>(1), <strong>unsquashfs</strong>(1)</p>
+<section id="a-short-session">
+<h2>A short session<a class="headerlink" href="#a-short-session" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/my-project
+<span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-p<span class="w"> </span>gpu<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--time<span class="o">=</span><span class="m">1</span>:00:00<span class="w"> </span>--<span class="w"> </span>python<span class="w"> </span>train.py<span class="w"> </span>--lr<span class="w"> </span><span class="m">0</span>.01
+<span class="go">1190</span>
+<span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-11
+<span class="go">1190 COMPLETED       -       python  gpu     2026-12-19 09:00        2026-12-19 09:00        00:40:55        -       -       a1b2c3d4e5</span>
+</pre></div>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/check-capacity/">Find where a job can start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-job/">Submit a job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-sweep/">Run many commands as one array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/find-jobs/">Find the jobs of a commit or a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/read-logs/">Read the logs of a job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/change-job/">Change a queued job</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/cancel-jobs/">Cancel jobs or tasks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/resubmit-failed/">Submit failed tasks again</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/check-usage/">Find jobs that waste their allocation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/pack-logs/">Fold old logs into images</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="commands/">Commands</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#old-command-names">Old command names</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#files">Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#see-and-change-a-key">See and change a key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#keys">Keys</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="environment/">Environment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="environment/#folders">Folders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="environment/#variables">Variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="environment/#inside-a-job">Inside a job</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#usage-errors-exit-2">Usage errors (exit 2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#inputs-that-match-nothing-exit-1">Inputs that match nothing (exit 1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#slurm-and-files">Slurm and files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#empty-output">Empty output</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#commands">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#records">Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#settings">Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#environment">Environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#files">Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -652,7 +407,15 @@ SLURMCTL_CACHE_DIR and before XDG_CACHE_HOME.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -681,29 +444,10 @@ SLURMCTL_CACHE_DIR and before XDG_CACHE_HOME.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">slurmctl</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#description">Description</a><ul>
-<li><a class="reference internal" href="#submitting">Submitting</a></li>
-<li><a class="reference internal" href="#comment">Comment</a></li>
-<li><a class="reference internal" href="#logs">Logs</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#a-short-session">A short session</a><ul>
 </ul>
 </li>
-<li><a class="reference internal" href="#commands">Commands</a><ul>
-<li><a class="reference internal" href="#job-commands">Job Commands</a></li>
-<li><a class="reference internal" href="#job-list-commands">Job List Commands</a></li>
-<li><a class="reference internal" href="#cluster-commands">Cluster Commands</a></li>
-<li><a class="reference internal" href="#log-commands">Log Commands</a></li>
-<li><a class="reference internal" href="#setting-commands">Setting Commands</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#options">Options</a></li>
-<li><a class="reference internal" href="#records">Records</a></li>
-<li><a class="reference internal" href="#settings">Settings</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#environment">Environment</a></li>
-<li><a class="reference internal" href="#files">Files</a></li>
-<li><a class="reference internal" href="#examples">Examples</a></li>
-<li><a class="reference internal" href="#see-also">See also</a></li>
 </ul>
 </li>
 </ul>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>drive-sync</title>
@@ -191,7 +191,38 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-remote/">Add a remote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/use-filter/">Keep files out of the sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/sync-on-change/">Sync soon after a change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/pause-sync/">Sync now, pause, or copy one way</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/check-round/">Check what a round did</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/remove-remote/">Stop syncing a remote</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/control/">Control commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/make/">make targets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,210 +255,127 @@
         <article role="main" id="furo-main-content">
           <section id="drive-sync">
 <span id="drive-sync-index"></span><h1>drive-sync<a class="headerlink" href="#drive-sync" title="Link to this heading">¶</a></h1>
-<p class="lead">Keep a local directory in two-way sync with an rclone remote</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<p><strong>drive-sync</strong> [<strong>-h</strong>] <em>PROFILE</em></p>
+<p>drive-sync keeps a local directory in two-way sync with an rclone remote, such as Google Drive, Dropbox or OneDrive.</p>
+<ul class="simple">
+<li><p>It runs as a long-lived daemon, one per remote, and runs <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">bisync</span></code> every <code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> seconds.</p></li>
+<li><p>It can also run a round a few seconds after a local file changes, or when the remote listing changes.</p></li>
+<li><p>You steer a running daemon with signals or by writing commands to its control FIFO.</p></li>
+</ul>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Reads</p></th>
+<th class="head"><p>Writes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the profile <code class="docutils literal notranslate"><span class="pre">~/.config/drive-sync/&lt;profile&gt;.conf</span></code>; the filter file it names; the local directory and the
+remote</p></td>
+<td><p>the local directory and the remote; the daemon log and the rclone logs in <code class="docutils literal notranslate"><span class="pre">~/.local/state/drive-sync</span></code>; a copy
+of the filter file there; the control FIFO in <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR</span></code></p></td>
+</tr>
+</tbody>
+</table>
 </div>
-</section>
-<section id="options">
-<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Print the help text and exit.</p>
-</dd>
-</dl>
-<p>Any other argument that starts with <strong>-</strong> is refused before anything runs.</p>
-</section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p><strong>drive-sync</strong> is a long-running daemon for one rclone remote, the <em>profile</em>. It reads <em>&lt;config
-directory&gt;/&lt;profile&gt;.conf</em>, see <strong>drive-sync.conf</strong>(5), and runs a round of <strong>rclone bisync</strong> between <strong>REMOTE</strong> and
-<strong>LOCAL</strong> at start, then <strong>INTERVAL</strong> seconds after each round, and sooner on a local or a remote change (see <strong>Local
-changes</strong> and <strong>Remote changes</strong> below), with <strong>--max-delete</strong>, <strong>--conflict-resolve</strong>, <strong>--transfers</strong>,
-<strong>--checkers</strong> and the filter file from the profile, and <strong>--recover --resilient --create-empty-src-dirs</strong> always. A
-round is skipped while the remote cannot be listed.</p>
-<p>It is meant to run as the systemd user service <strong>drive-sync&#64;&lt;profile&gt;.service</strong>, which runs it as
-<em>~/.local/libexec/drive-sync &lt;profile&gt;</em>.</p>
-<section id="local-changes">
-<h3>Local changes<a class="headerlink" href="#local-changes" title="Link to this heading">¶</a></h3>
-<p>With <strong>WATCH=1</strong>, <strong>inotifywait</strong>(1) watches <strong>LOCAL</strong> and its subdirectories for files written, created, deleted,
-moved or touched, and writes each change to the control FIFO as <strong>changed</strong> <em>TIME PATH</em>. A round runs
-<strong>DEBOUNCE</strong> seconds after the last change, so that a burst of changes makes one round.</p>
-<p>A change made while a round ran counts only if it left a file written since that round began; the files a round
-fetches carry the remote's times, so its own changes start no further round. A change of that window that leaves no
-newer file, such as a delete, waits for the next change or round.</p>
-<p>Paths that the leading <strong>-</strong> rules of <strong>FILTER</strong> exclude, up to its first <strong>+</strong> or <strong>!</strong> rule, are passed to
-inotifywait as one <strong>--exclude</strong> regular expression; a rule with <strong>[</strong> or <strong>{</strong> is left out, so its paths can start a
-round that finds nothing to do. inotifywait needs one watch per directory, and the daemon leaves the watch off when
-<strong>LOCAL</strong> has more directories than <em>/proc/sys/fs/inotify/max_user_watches</em> allows; the log says so, as it does when
-inotifywait is missing.</p>
-</section>
-<section id="remote-changes">
-<h3>Remote changes<a class="headerlink" href="#remote-changes" title="Link to this heading">¶</a></h3>
-<p>With <strong>REMOTE_POLL</strong> set, every <strong>REMOTE_POLL</strong> seconds the daemon lists <strong>REMOTE</strong> with <strong>rclone lsf -R --fast-list
---format pst</strong> under <strong>FILTER</strong> and <strong>EXTRA_ARGS</strong>, and runs a round only when the listing differs from the one the
-last round started from (the daemon keeps its md5). The listing holds the path, size and modification time of every
-file and directory, what bisync compares on the remote side, so a check sees a file added, changed, renamed, moved or
-deleted, whatever time the file carries; a query on modification times would cost less but misses deletions and files
-that keep an older time. Each check costs one recursive listing of <strong>REMOTE</strong>.</p>
-<p>A round that changes the remote, for instance by uploading local changes, is followed by one more round at the next
-check. A failed check runs nothing and is logged once until a check succeeds.</p>
-</section>
-<section id="signals">
-<h3>Signals<a class="headerlink" href="#signals" title="Link to this heading">¶</a></h3>
-<dl class="simple">
-<dt><strong>SIGUSR1</strong></dt><dd><p>Run a round now, unless paused.</p>
-</dd>
-<dt><strong>SIGUSR2</strong></dt><dd><p>Pause the scheduled rounds, or resume them.</p>
-</dd>
-<dt><strong>SIGHUP</strong></dt><dd><p>Read the profile again.</p>
-</dd>
-<dt><strong>SIGTERM</strong>, <strong>SIGINT</strong></dt><dd><p>Shut down.</p>
-</dd>
-</dl>
-</section>
-<section id="control-fifo">
-<h3>Control FIFO<a class="headerlink" href="#control-fifo" title="Link to this heading">¶</a></h3>
-<p>Each line written to the FIFO <em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em> is one of the commands <strong>drive-sync --help</strong>
-lists:</p>
-<dl class="simple">
-<dt><strong>sync</strong>, <strong>bisync</strong></dt><dd><p>Run a round now.</p>
-</dd>
-<dt><strong>pull</strong></dt><dd><p>Copy the remote to the local directory.</p>
-</dd>
-<dt><strong>push</strong></dt><dd><p>Copy the local directory to the remote.</p>
-</dd>
-<dt><strong>pause</strong></dt><dd><p>Stop the rounds.</p>
-</dd>
-<dt><strong>resume</strong></dt><dd><p>Restart the rounds.</p>
-</dd>
-<dt><strong>every</strong> <em>DUR</em></dt><dd><p>Set INTERVAL to DUR seconds, or N followed by s, m or h.</p>
-</dd>
-<dt><strong>reload</strong></dt><dd><p>Read the profile again.</p>
-</dd>
-<dt><strong>changed</strong> <em>TIME PATH</em></dt><dd><p>Note a local change, as WATCH does.</p>
-</dd>
-<dt><strong>quit</strong></dt><dd><p>Shut down.</p>
-</dd>
-</dl>
-<p><strong>pull</strong> and <strong>push</strong> use <strong>rclone copy</strong> and delete nothing. Every command but <strong>pause</strong>, <strong>changed</strong> and <strong>quit</strong> is
-followed by a round, unless paused; <strong>changed</strong> starts the <strong>DEBOUNCE</strong> wait.</p>
-<p>Any other line is logged and ignored. When the FIFO cannot be created, only the signals work, and the watch is off.</p>
-</section>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>0</strong></dt><dd><p>Shut down by <strong>quit</strong>, <strong>SIGTERM</strong> or <strong>SIGINT</strong>. Also after <strong>-h</strong>, <strong>--help</strong>, which print the help.</p>
-</dd>
-<dt><strong>2</strong></dt><dd><p>No <em>profile</em>, or an unknown option, was given; the help is printed on stderr and nothing runs.</p>
-</dd>
-<dt><strong>3</strong></dt><dd><p>The profile does not set <strong>LOCAL</strong>, or sets a key to a value it cannot use.</p>
-</dd>
-</dl>
-</section>
-<section id="environment">
-<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>DRIVE_SYNC_CONFIG_DIR</strong></dt><dd><p>The config directory; default <em>$XDG_CONFIG_HOME/drive-sync</em>, else <em>~/.config/drive-sync</em>.</p>
-</dd>
-<dt><strong>DRIVE_SYNC_STATE_DIR</strong></dt><dd><p>The state directory, where the logs go; default <em>$XDG_STATE_HOME/drive-sync</em>, else <em>~/.local/state/drive-sync</em>. The
-daemon logs both at start with their source: env, xdg or default.</p>
-</dd>
-<dt><strong>XDG_RUNTIME_DIR</strong></dt><dd><p>Where the control FIFO is made; default <em>/run/user/&lt;uid&gt;</em>.</p>
-</dd>
-</dl>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><em>&lt;config directory&gt;/&lt;profile&gt;.conf</em></dt><dd><p>The profile; see <strong>drive-sync.conf</strong>(5).</p>
-</dd>
-<dt><em>&lt;state directory&gt;/&lt;profile&gt;.log</em></dt><dd><p>The daemon's log.</p>
-</dd>
-<dt><em>&lt;state directory&gt;/&lt;profile&gt;-{bisync,pull,push,poll}.log</em></dt><dd><p>The rclone logs of each kind of run.</p>
-</dd>
-<dt><em>$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</em></dt><dd><p>The control FIFO.</p>
-</dd>
-</dl>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>systemctl --user enable --now drive-sync@&lt;profile&gt;.service
-echo sync &gt; "$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl"
-echo "every 6h" &gt; "$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl"
-systemctl --user kill -s USR1 drive-sync@&lt;profile&gt;.service
+<p>Related tools in the backup group: <a class="reference external" href="../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span>archivectl</span></a> keeps an encrypted Borg archive and
+<a class="reference external" href="../../backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span>snapshotctl</span></a> keeps numbered snapshots of a directory. drive-sync is the only one of them that syncs both
+ways.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>drive-sync needs bash, <code class="docutils literal notranslate"><span class="pre">rclone</span></code> with a configured remote, and systemd for the user service. The local watch needs
+<code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> from inotify-tools.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rclone<span class="w"> </span>config
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>drive-sync
+<span class="gp">$ </span>make<span class="w"> </span>install<span class="w"> </span><span class="nv">PROFILE</span><span class="o">=</span>gdrive
+<span class="gp">$ </span>make<span class="w"> </span><span class="nb">enable</span><span class="w"> </span><span class="nv">PROFILE</span><span class="o">=</span>gdrive
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place:</p>
+<ul class="simple">
+<li><p>the daemon at <code class="docutils literal notranslate"><span class="pre">~/.local/libexec/drive-sync</span></code>;</p></li>
+<li><p>the systemd user unit <code class="docutils literal notranslate"><span class="pre">~/.config/systemd/user/drive-sync&#64;.service</span></code>;</p></li>
+<li><p>the man pages <code class="docutils literal notranslate"><span class="pre">drive-sync(1)</span></code> and <code class="docutils literal notranslate"><span class="pre">drive-sync.conf(5)</span></code>, and the bash, zsh and fish completions, under
+<code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>;</p></li>
+<li><p>with <code class="docutils literal notranslate"><span class="pre">PROFILE=X</span></code>, a copy of <code class="docutils literal notranslate"><span class="pre">config-examples/X.conf</span></code> as <code class="docutils literal notranslate"><span class="pre">~/.config/drive-sync/X.conf</span></code>, unless that file
+exists; the examples are <code class="docutils literal notranslate"><span class="pre">gdrive</span></code>, <code class="docutils literal notranslate"><span class="pre">dropbox</span></code> and <code class="docutils literal notranslate"><span class="pre">onedrive</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">enable</span> <span class="pre">PROFILE=X</span></code> runs <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">enable</span> <span class="pre">--now</span> <span class="pre">drive-sync&#64;X.service</span></code>.</p>
 </section>
-<section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><strong>drive-sync.conf</strong>(5), <strong>rclone</strong>(1), <strong>systemctl</strong>(1), <strong>systemd.service</strong>(5)</p>
-</section>
-<section id="file-format-drive-sync-conf">
-<span id="part-drive-sync-conf-5"></span><h2>File format: drive-sync.conf<a class="headerlink" href="#file-format-drive-sync-conf" title="Link to this heading">¶</a></h2>
-<p class="lead">Profile of a drive-sync remote</p>
-<section id="id1">
-<h3>Synopsis<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
-<div class="synopsis docutils container">
-<p><em>&lt;config directory&gt;/&lt;profile&gt;.conf</em></p>
-</div>
-</section>
-<section id="id2">
-<h3>Description<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
-<p><strong>drive-sync</strong>(1) reads the file of its <em>profile</em> at start and again on <strong>SIGHUP</strong> or the <strong>reload</strong> command, with
-the shell's <strong>.</strong> builtin: the file is a bash script, run with the user's rights. The config directory is
-<strong>DRIVE_SYNC_CONFIG_DIR</strong>, else <em>$XDG_CONFIG_HOME/drive-sync</em>, else <em>~/.config/drive-sync</em>. <strong>LOCAL</strong> is required, and
-drive-sync exits with status 3 without it or with a key it cannot use; every other variable is optional, and one the
-file does not set keeps its default.</p>
-<dl class="simple">
-<dt><strong>REMOTE</strong></dt><dd><p>The rclone remote and path; default <em>&lt;profile&gt;:</em>.</p>
-</dd>
-<dt><strong>LOCAL</strong></dt><dd><p>The local directory, created when missing; no default.</p>
-</dd>
-<dt><strong>INTERVAL</strong></dt><dd><p>Seconds from the end of a round to the next round, at least 1; default 3600.</p>
-</dd>
-<dt><strong>MAX_DELETE</strong></dt><dd><p><strong>rclone bisync --max-delete</strong> value; default 100.</p>
-</dd>
-<dt><strong>CONFLICT_RESOLVE</strong></dt><dd><p><strong>rclone bisync --conflict-resolve</strong> value; default <strong>newer</strong>.</p>
-</dd>
-<dt><strong>TRANSFERS</strong></dt><dd><p><strong>--transfers</strong> value; default 8.</p>
-</dd>
-<dt><strong>CHECKERS</strong></dt><dd><p><strong>--checkers</strong> value; default 16.</p>
-</dd>
-<dt><strong>FILTER</strong></dt><dd><p>A filter file, when it exists: bisync gets a copy of it in the state folder, filters/<em>NAME</em>, as
-<strong>--filters-file</strong>, so the .md5 bisync keeps beside it stays out of the config folder; every other rclone command
-gets the file as <strong>--filter-from</strong>; default none.</p>
-</dd>
-<dt><strong>EXTRA_ARGS</strong></dt><dd><p>A bash array of further rclone arguments, for bisync and the one-way copies alike; default empty.</p>
-</dd>
-<dt><strong>WATCH</strong></dt><dd><p><strong>1</strong> watches <strong>LOCAL</strong> with <strong>inotifywait</strong>(1) and runs a round <strong>DEBOUNCE</strong> seconds after the last local
-change; empty or <strong>0</strong> is off; default empty. See <strong>Local changes</strong> in <strong>drive-sync</strong>(1).</p>
-</dd>
-<dt><strong>DEBOUNCE</strong></dt><dd><p>Seconds without a local change before that round, at least 0; default 30. Used only with <strong>WATCH=1</strong>.</p>
-</dd>
-<dt><strong>REMOTE_POLL</strong></dt><dd><p>Seconds between checks of the remote listing, which run a round when it changed since the last round; empty or
-<strong>0</strong> is off; default empty. See <strong>Remote changes</strong> in <strong>drive-sync</strong>(1).</p>
-</dd>
-</dl>
-</section>
-<section id="id3">
-<h3>Examples<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>REMOTE="gdrive:"
-LOCAL="$HOME/gdrive"
-INTERVAL=3600
-WATCH=1
-REMOTE_POLL=300
-EXTRA_ARGS=( --drive-skip-shortcuts )
+<section id="a-short-session">
+<h2>A short session<a class="headerlink" href="#a-short-session" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span>sync<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$XDG_RUNTIME_DIR</span><span class="s2">/drive-sync-gdrive.ctl"</span>
+<span class="gp">$ </span>tail<span class="w"> </span>-2<span class="w"> </span>~/.local/state/drive-sync/gdrive.log
+<span class="go">[2026-12-13T17:08:36+03:00] [gdrive] bisync starting (request)</span>
+<span class="go">[2026-12-13T17:08:41+03:00] [gdrive] bisync done</span>
 </pre></div>
 </div>
-</section>
-<section id="id4">
-<h3>See also<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
-<p><strong>drive-sync</strong>(1), <strong>rclone</strong>(1)</p>
-<p><em>config-examples/*.conf</em> in the source tree.</p>
-</section>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-remote/">Add a remote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/use-filter/">Keep files out of the sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/sync-on-change/">Sync soon after a change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/pause-sync/">Sync now, pause, or copy one way</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/check-round/">Check what a round did</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/remove-remote/">Stop syncing a remote</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="commands/">Commands</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/#drive-sync-profile">drive-sync PROFILE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#exit-status">Exit status</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#the-profile-file">The profile file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#keys">Keys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#change-a-key">Change a key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#environment">Environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#the-daemon-does-not-start">The daemon does not start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#rounds">Rounds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#watch-and-fifo">Watch and FIFO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#a-write-to-the-fifo-hangs">A write to the FIFO hangs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#environment">Environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#files">Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#see-also">See also</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#file-format-drive-sync-conf">File format: drive-sync.conf</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -436,7 +384,15 @@ EXTRA_ARGS=( --drive-skip-shortcuts )
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -465,25 +421,8 @@ EXTRA_ARGS=( --drive-skip-shortcuts )
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">drive-sync</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#options">Options</a></li>
-<li><a class="reference internal" href="#description">Description</a><ul>
-<li><a class="reference internal" href="#local-changes">Local changes</a></li>
-<li><a class="reference internal" href="#remote-changes">Remote changes</a></li>
-<li><a class="reference internal" href="#signals">Signals</a></li>
-<li><a class="reference internal" href="#control-fifo">Control FIFO</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#environment">Environment</a></li>
-<li><a class="reference internal" href="#files">Files</a></li>
-<li><a class="reference internal" href="#examples">Examples</a></li>
-<li><a class="reference internal" href="#see-also">See also</a></li>
-<li><a class="reference internal" href="#file-format-drive-sync-conf">File format: drive-sync.conf</a><ul>
-<li><a class="reference internal" href="#id1">Synopsis</a></li>
-<li><a class="reference internal" href="#id2">Description</a></li>
-<li><a class="reference internal" href="#id3">Examples</a></li>
-<li><a class="reference internal" href="#id4">See also</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#a-short-session">A short session</a><ul>
 </ul>
 </li>
 </ul>

@@ -1,0 +1,652 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="eventforge.annotations" href="../annotations/"><link rel="prev" title="eventforge.types" href="../types/">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>eventforge.transports - observer-pattern</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../"><div class="brand">observer-pattern</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-home" href="../../../../">docs: all packages</a><a class="sidebar-brand" href="../../">
+  
+  <span class="sidebar-brand-text">observer-pattern</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/measure-a-task/">Measure and log a function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/write-a-meter/">Write a meter or a reporter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/limit-concurrency/">Limit how many calls run at once</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/call-over-rpc/">Call a function in another process</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/run-a-worker-pool/">Run a pool of worker processes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/use-a-work-queue/">Hand jobs to competing workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/send-to-nodes/">Send messages to other machines by name</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../howto/balance-load/">Send each job to the least loaded machine</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../queue/">eventforge.queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../work-queue/">eventforge.work_queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../remote/">eventforge.remote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../executor/">eventforge.executor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task/">eventforge.task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rpc/">eventforge.rpc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../observers/">eventforge.observers: channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dispatchers/">eventforge.observers: dispatchers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../meters/">eventforge.observers: meters and reporters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../types/">eventforge.types</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">eventforge.transports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../annotations/">eventforge.annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../worker/">eventforge.worker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logfire/">eventforge.integrations.logfire</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-eventforge.transports">
+<span id="eventforge-transports"></span><span id="observer-pattern-api-transports"></span><h1>eventforge.transports<a class="headerlink" href="#module-eventforge.transports" title="Link to this heading">¶</a></h1>
+<p>Where a <a class="reference internal" href="../queue/#eventforge.queue.MessageQueue" title="eventforge.queue.MessageQueue"><code class="xref py py-class docutils literal notranslate"><span class="pre">MessageQueue</span></code></a> sends its messages. <code class="docutils literal notranslate"><span class="pre">eventforge.transports</span></code> exports the base,
+Memory and TCP classes; the broker classes are imported from their modules and need their extra.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Summary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#eventforge.transports.base.Transport" title="eventforge.transports.base.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transport</span></code></a></p></td>
+<td><p>Abstract base.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eventforge.transports.base.TransportFullError" title="eventforge.transports.base.TransportFullError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TransportFullError</span></code></a></p></td>
+<td><p>A bounded buffer is full.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#eventforge.transports.memory.MemoryTransport" title="eventforge.transports.memory.MemoryTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryTransport</span></code></a></p></td>
+<td><p>In this process, the default.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eventforge.transports.tcp.TCPServerTransport" title="eventforge.transports.tcp.TCPServerTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">TCPServerTransport</span></code></a></p></td>
+<td><p>Listens for TCP clients.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#eventforge.transports.tcp.TCPClientTransport" title="eventforge.transports.tcp.TCPClientTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">TCPClientTransport</span></code></a></p></td>
+<td><p>Connects to a TCP server.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eventforge.transports.redis.RedisTransport" title="eventforge.transports.redis.RedisTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisTransport</span></code></a></p></td>
+<td><p>Redis publish and pattern subscribe; extra <code class="docutils literal notranslate"><span class="pre">redis</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#eventforge.transports.nats.NatsTransport" title="eventforge.transports.nats.NatsTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">NatsTransport</span></code></a></p></td>
+<td><p>Core NATS; extra <code class="docutils literal notranslate"><span class="pre">nats</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#eventforge.transports.zenoh.ZenohTransport" title="eventforge.transports.zenoh.ZenohTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">ZenohTransport</span></code></a></p></td>
+<td><p>Zenoh; extra <code class="docutils literal notranslate"><span class="pre">zenoh</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Every transport keeps a buffer per topic that <code class="docutils literal notranslate"><span class="pre">receive</span></code> reads, besides calling the subscribers. Topic patterns and
+the thread subscribers run in are on <a class="reference internal" href="../../concepts/#observer-pattern-concepts"><span class="std std-ref">Concepts</span></a>.</p>
+<section id="module-eventforge.transports.base">
+<span id="eventforge-transports-base"></span><h2>eventforge.transports.base<a class="headerlink" href="#module-eventforge.transports.base" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.base.</span></span><span class="sig-name descname"><span class="pre">Transport</span></span><a class="headerlink" href="#eventforge.transports.base.Transport" title="Link to this definition">¶</a></dt>
+<dd><p>Abstract base. A transport implements these six methods.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport.send">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">send</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.base.Transport.send" title="Link to this definition">¶</a></dt>
+<dd><p>Send <code class="docutils literal notranslate"><span class="pre">message</span></code> to its topic.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport.receive">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">receive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.base.Transport.receive" title="Link to this definition">¶</a></dt>
+<dd><p>Take the next buffered message of <code class="docutils literal notranslate"><span class="pre">topic</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> after the timeout.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport.receive_async">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">receive_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.base.Transport.receive_async" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport.subscribe">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">subscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">callback</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#eventforge.transports.base.Transport.subscribe" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A subscription id.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport.unsubscribe">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">unsubscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subscription_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#eventforge.transports.base.Transport.unsubscribe" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when the id was found.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.base.Transport.close">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.base.Transport.close" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="eventforge.transports.base.TransportFullError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.base.</span></span><span class="sig-name descname"><span class="pre">TransportFullError</span></span><a class="headerlink" href="#eventforge.transports.base.TransportFullError" title="Link to this definition">¶</a></dt>
+<dd><p>Raised by <code class="docutils literal notranslate"><span class="pre">MemoryTransport.send</span></code> when the buffer of the topic is full. The subscribers got the message before.</p>
+</dd></dl>
+
+</section>
+<section id="module-eventforge.transports.memory">
+<span id="eventforge-transports-memory"></span><h2>eventforge.transports.memory<a class="headerlink" href="#module-eventforge.transports.memory" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.memory.MemoryTransport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.memory.</span></span><span class="sig-name descname"><span class="pre">MemoryTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_queue_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.transports.memory.MemoryTransport" title="Link to this definition">¶</a></dt>
+<dd><p>Calls the matching subscribers in the publishing thread, then appends the message to the topic's buffer. A
+subscriber's exception is dropped without a log (<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-dropped-errors"><span class="std std-ref">known issue</span></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>max_queue_size</strong> -- Buffered messages per topic; <code class="docutils literal notranslate"><span class="pre">receive</span></code> takes them out. A topic read only by handlers
+fills up too (<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-memory-buffer"><span class="std std-ref">known issue</span></a>).</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#eventforge.transports.base.TransportFullError" title="eventforge.transports.base.TransportFullError"><strong>TransportFullError</strong></a> -- From <code class="docutils literal notranslate"><span class="pre">send</span></code>: <code class="docutils literal notranslate"><span class="pre">transport</span> <span class="pre">queue</span> <span class="pre">for</span> <span class="pre">topic</span> <span class="pre">'&lt;t&gt;'</span> <span class="pre">is</span> <span class="pre">full</span> <span class="pre">(&lt;n&gt;</span> <span class="pre">messages)</span></code>.</p></li>
+<li><p><strong>RuntimeError</strong> -- From <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">subscribe</span></code> after <code class="docutils literal notranslate"><span class="pre">close</span></code>: <code class="docutils literal notranslate"><span class="pre">Transport</span> <span class="pre">is</span> <span class="pre">closed</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">MemoryTransport</span><span class="p">,</span> <span class="n">MessageQueue</span><span class="p">,</span> <span class="n">TransportFullError</span>
+
+<span class="n">queue</span> <span class="o">=</span> <span class="n">MessageQueue</span><span class="p">(</span><span class="n">MemoryTransport</span><span class="p">(</span><span class="n">max_queue_size</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">seen</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">queue</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">payload</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="n">queue</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">TransportFullError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"TransportFullError:"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>TransportFullError: transport queue for topic 'metrics' is full (3 messages)
+[0, 1, 2, 3]
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="module-eventforge.transports.tcp">
+<span id="eventforge-transports-tcp"></span><h2>eventforge.transports.tcp<a class="headerlink" href="#module-eventforge.transports.tcp" title="Link to this heading">¶</a></h2>
+<p>Length-prefixed JSON over TCP: a 4-byte big-endian length, then <code class="docutils literal notranslate"><span class="pre">Message.model_dump(mode=&quot;json&quot;)</span></code> as JSON. No
+authentication and no encryption.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.tcp.TCPServerTransport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.tcp.</span></span><span class="sig-name descname"><span class="pre">TCPServerTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'127.0.0.1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9090</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.transports.tcp.TCPServerTransport" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">send</span></code> writes to every connected client; a client whose write fails is dropped. Messages from clients go to the
+server's subscribers and buffers.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.tcp.TCPServerTransport.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.tcp.TCPServerTransport.start" title="Link to this definition">¶</a></dt>
+<dd><p>Bind, listen and accept clients in a background thread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>OSError</strong> -- The address is in use or cannot be bound.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.tcp.TCPServerTransport.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.tcp.TCPServerTransport.close" title="Link to this definition">¶</a></dt>
+<dd><p>Close every client and the listening socket.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.tcp.TCPClientTransport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.tcp.</span></span><span class="sig-name descname"><span class="pre">TCPClientTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'localhost'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9090</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.transports.tcp.TCPClientTransport" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">send</span></code> writes to the server. Messages from the server go to the client's subscribers and buffers.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.tcp.TCPClientTransport.connect">
+<span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.tcp.TCPClientTransport.connect" title="Link to this definition">¶</a></dt>
+<dd><p>Connect and read in a background thread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ConnectionRefusedError</strong> -- Nothing listens on <code class="docutils literal notranslate"><span class="pre">host:port</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="eventforge.transports.tcp.TCPClientTransport.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.transports.tcp.TCPClientTransport.close" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<p><code class="docutils literal notranslate"><span class="pre">send</span></code> before <code class="docutils literal notranslate"><span class="pre">connect</span></code> raises <code class="docutils literal notranslate"><span class="pre">ConnectionError</span></code>; its message starts with <code class="docutils literal notranslate"><span class="pre">Not</span> <span class="pre">connected</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessageQueue</span><span class="p">,</span> <span class="n">RPCClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">eventforge.transports.tcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">TCPClientTransport</span>
+
+<span class="n">transport</span> <span class="o">=</span> <span class="n">TCPClientTransport</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">19190</span><span class="p">)</span>
+<span class="n">transport</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">RPCClient</span><span class="p">(</span><span class="n">MessageQueue</span><span class="p">(</span><span class="n">transport</span><span class="o">=</span><span class="n">transport</span><span class="p">),</span> <span class="n">service_name</span><span class="o">=</span><span class="s2">"math"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="s2">"square"</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>49
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="module-eventforge.transports.redis">
+<span id="eventforge-transports-redis"></span><h2>eventforge.transports.redis<a class="headerlink" href="#module-eventforge.transports.redis" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.redis.RedisTransport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.redis.</span></span><span class="sig-name descname"><span class="pre">RedisTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'localhost'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">6379</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">db</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">redis_kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.transports.redis.RedisTransport" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">send</span></code> is a Redis <code class="docutils literal notranslate"><span class="pre">PUBLISH</span></code> of the message JSON; each subscription is a <code class="docutils literal notranslate"><span class="pre">PSUBSCRIBE</span></code>. One listener thread
+reads the messages and calls the matching subscribers; their exceptions are dropped without a log
+(<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-dropped-errors"><span class="std std-ref">known issue</span></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>client</strong> -- A ready <code class="docutils literal notranslate"><span class="pre">redis.Redis</span></code> client, used in place of <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">db</span></code> and <code class="docutils literal notranslate"><span class="pre">redis_kwargs</span></code>.</p></li>
+<li><p><strong>redis_kwargs</strong> -- Passed to <code class="docutils literal notranslate"><span class="pre">redis.Redis</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> -- Without the <code class="docutils literal notranslate"><span class="pre">redis</span></code> package: <code class="docutils literal notranslate"><span class="pre">RedisTransport</span> <span class="pre">requires</span> <span class="pre">the</span> <span class="pre">'redis'</span> <span class="pre">extra:</span> <span class="pre">pip</span> <span class="pre">install</span>
+<span class="pre">eventforge[redis]</span></code>. From <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">subscribe</span></code> after <code class="docutils literal notranslate"><span class="pre">close</span></code>: <code class="docutils literal notranslate"><span class="pre">Transport</span> <span class="pre">is</span> <span class="pre">closed</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-eventforge.transports.nats">
+<span id="eventforge-transports-nats"></span><h2>eventforge.transports.nats<a class="headerlink" href="#module-eventforge.transports.nats" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.nats.NatsTransport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.nats.</span></span><span class="sig-name descname"><span class="pre">NatsTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'nats://localhost:4222'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">connect_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.transports.nats.NatsTransport" title="Link to this definition">¶</a></dt>
+<dd><p>Runs <code class="docutils literal notranslate"><span class="pre">nats-py</span></code> on a private event loop in a daemon thread and connects in <code class="docutils literal notranslate"><span class="pre">__init__</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">allow_reconnect=False</span></code>. <code class="docutils literal notranslate"><span class="pre">**</span></code> maps to the NATS wildcard <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>. Subscribers run in a pool of four threads; their
+exceptions are dropped without a log (<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-dropped-errors"><span class="std std-ref">known issue</span></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>kwargs</strong> -- Passed to <code class="docutils literal notranslate"><span class="pre">nats.connect</span></code> and override the defaults above.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> -- Without the <code class="docutils literal notranslate"><span class="pre">nats-py</span></code> package.</p></li>
+<li><p><strong>TimeoutError</strong> -- No server answered within <code class="docutils literal notranslate"><span class="pre">connect_timeout</span></code> plus 2 seconds. The message is empty
+(<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-nats-timeout"><span class="std std-ref">known issue</span></a>).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-eventforge.transports.zenoh">
+<span id="eventforge-transports-zenoh"></span><h2>eventforge.transports.zenoh<a class="headerlink" href="#module-eventforge.transports.zenoh" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="eventforge.transports.zenoh.ZenohTransport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.transports.zenoh.</span></span><span class="sig-name descname"><span class="pre">ZenohTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.transports.zenoh.ZenohTransport" title="Link to this definition">¶</a></dt>
+<dd><p>Opens a zenoh session with <code class="docutils literal notranslate"><span class="pre">config</span></code>, default <code class="docutils literal notranslate"><span class="pre">zenoh.Config()</span></code>. A topic's dots become slashes in the zenoh key.
+Subscribers run in a pool of four threads; their exceptions are dropped without a log
+(<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-dropped-errors"><span class="std std-ref">known issue</span></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> -- Without the <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh</span></code> package: <code class="docutils literal notranslate"><span class="pre">ZenohTransport</span> <span class="pre">requires</span> <span class="pre">the</span> <span class="pre">'zenoh'</span> <span class="pre">extra:</span> <span class="pre">pip</span>
+<span class="pre">install</span> <span class="pre">eventforge[zenoh]</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../annotations/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">eventforge.annotations</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../types/">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">eventforge.types</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">eventforge.transports</a><ul>
+<li><a class="reference internal" href="#module-eventforge.transports.base">eventforge.transports.base</a><ul>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport"><code class="docutils literal notranslate"><span class="pre">Transport</span></code></a><ul>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport.send"><code class="docutils literal notranslate"><span class="pre">Transport.send()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport.receive"><code class="docutils literal notranslate"><span class="pre">Transport.receive()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport.receive_async"><code class="docutils literal notranslate"><span class="pre">Transport.receive_async()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport.subscribe"><code class="docutils literal notranslate"><span class="pre">Transport.subscribe()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport.unsubscribe"><code class="docutils literal notranslate"><span class="pre">Transport.unsubscribe()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.base.Transport.close"><code class="docutils literal notranslate"><span class="pre">Transport.close()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#eventforge.transports.base.TransportFullError"><code class="docutils literal notranslate"><span class="pre">TransportFullError</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-eventforge.transports.memory">eventforge.transports.memory</a><ul>
+<li><a class="reference internal" href="#eventforge.transports.memory.MemoryTransport"><code class="docutils literal notranslate"><span class="pre">MemoryTransport</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-eventforge.transports.tcp">eventforge.transports.tcp</a><ul>
+<li><a class="reference internal" href="#eventforge.transports.tcp.TCPServerTransport"><code class="docutils literal notranslate"><span class="pre">TCPServerTransport</span></code></a><ul>
+<li><a class="reference internal" href="#eventforge.transports.tcp.TCPServerTransport.start"><code class="docutils literal notranslate"><span class="pre">TCPServerTransport.start()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.tcp.TCPServerTransport.close"><code class="docutils literal notranslate"><span class="pre">TCPServerTransport.close()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#eventforge.transports.tcp.TCPClientTransport"><code class="docutils literal notranslate"><span class="pre">TCPClientTransport</span></code></a><ul>
+<li><a class="reference internal" href="#eventforge.transports.tcp.TCPClientTransport.connect"><code class="docutils literal notranslate"><span class="pre">TCPClientTransport.connect()</span></code></a></li>
+<li><a class="reference internal" href="#eventforge.transports.tcp.TCPClientTransport.close"><code class="docutils literal notranslate"><span class="pre">TCPClientTransport.close()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-eventforge.transports.redis">eventforge.transports.redis</a><ul>
+<li><a class="reference internal" href="#eventforge.transports.redis.RedisTransport"><code class="docutils literal notranslate"><span class="pre">RedisTransport</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-eventforge.transports.nats">eventforge.transports.nats</a><ul>
+<li><a class="reference internal" href="#eventforge.transports.nats.NatsTransport"><code class="docutils literal notranslate"><span class="pre">NatsTransport</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-eventforge.transports.zenoh">eventforge.transports.zenoh</a><ul>
+<li><a class="reference internal" href="#eventforge.transports.zenoh.ZenohTransport"><code class="docutils literal notranslate"><span class="pre">ZenohTransport</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>

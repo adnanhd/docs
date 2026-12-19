@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>slurm-dispatcher</title>
@@ -191,7 +191,35 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/write-manifest/">Write a manifest for a grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-grid/">Submit a grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-limit/">Submit a grid larger than the submit limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/rerun-missing/">Run the missing cells again</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/set-chains/">Set how many cells run at once</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/find-jobs/">Find the job of a cell</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="commands/">The command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manifest/">Manifest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,154 +252,150 @@
         <article role="main" id="furo-main-content">
           <section id="slurm-dispatcher">
 <span id="slurm-dispatcher-index"></span><h1>slurm-dispatcher<a class="headerlink" href="#slurm-dispatcher" title="Link to this heading">¶</a></h1>
-<p class="lead">Submit an experiment grid as one slurm job per cell, in chains</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<dl class="simple">
-<dt><strong>slurm-dispatcher</strong> <em>MANIFEST</em> [<strong>--k</strong> <em>K</em>] [<strong>--submit</strong>] [<strong>--state</strong> <em>FILE</em>] [<strong>--partition</strong> <em>NAME</em></dt><dd><p>The cluster used when a cell names none and for a manifest with no cells.
-A cell without <code class="docutils literal notranslate"><span class="pre">cluster</span></code> is refused when the manifest is read, so the value matters only for an empty manifest.
-The default is the first cluster of the table CLUSTER_K in the script.</p>
-</dd>
-<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Print the usage and exit.</p>
-</dd>
-</dl>
+<p>slurm-dispatcher submits an experiment grid to Slurm as one job per cell. Use it when a grid has many independent
+runs, each with its own walltime, and you want at most K of them running at once.</p>
+<ul class="simple">
+<li><p>It reads a manifest: a JSON list of cells, each with a name, a partition, an output path and a command.</p></li>
+<li><p>It deals the cells into K chains. In a chain each job waits for the one before it to end (<code class="docutils literal notranslate"><span class="pre">afterany</span></code>), so at most
+K cells run at once.</p></li>
+<li><p>It skips a cell whose output file already exists, so running it again submits only what is missing.</p></li>
+<li><p>It submits nothing unless you give <code class="docutils literal notranslate"><span class="pre">--submit</span></code>; without it, it prints the plan.</p></li>
+</ul>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Reads</p></th>
+<th class="head"><p>Writes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the manifest; the output path of each cell; the submit limit from <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code>; the pending jobs from
+<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">jobs</span></code></p></td>
+<td><p>Slurm jobs through <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span></code>; one JSON line per submitted cell in the state file</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-</section>
-<section id="manifest">
-<h2>Manifest<a class="headerlink" href="#manifest" title="Link to this heading">¶</a></h2>
-<p>A JSON list of cells, each an object:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[
-  {
-    "name": "knapsack_mnist_fashion_ebr_seed0",
-    "dataset": "knapsack",
-    "cluster": "gpu-queue",
-    "time": "18:00:00",
-    "out": "/srv/data/results/knapsack/seed0/results.json",
-    "command": "apptainer exec image.sif python train.py --problem knapsack --seed 0"
-  }
-]
+<p>Every job goes through <a class="reference external" href="../../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span class="xref std std-ref">slurmctl</span></a>, which records the git commit of each job; slurm-dispatcher
+never calls <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> itself.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>The command is one Python 3 script with no dependencies. Install it from a checkout:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>slurm-dispatcher
+<span class="gp">$ </span>make<span class="w"> </span>install
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster</span></code>, <code class="docutils literal notranslate"><span class="pre">out</span></code> and <code class="docutils literal notranslate"><span class="pre">command</span></code> are required, and a cell without one ends the run with an error that
-names the cell.
-<code class="docutils literal notranslate"><span class="pre">time</span></code> is the walltime of the cell.
-Without it the time comes from <code class="docutils literal notranslate"><span class="pre">dataset</span></code>: 2 hours for <code class="docutils literal notranslate"><span class="pre">gm_mnist</span></code>, <code class="docutils literal notranslate"><span class="pre">gm_spair</span></code>, <code class="docutils literal notranslate"><span class="pre">sp_vertex</span></code>, <code class="docutils literal notranslate"><span class="pre">tsp</span></code>,
-<code class="docutils literal notranslate"><span class="pre">warcraft</span></code> and <code class="docutils literal notranslate"><span class="pre">pokemon</span></code>, 4 hours for <code class="docutils literal notranslate"><span class="pre">sp_edge</span></code>, 18 hours for <code class="docutils literal notranslate"><span class="pre">knapsack</span></code>, and 4 hours for any other.
-<code class="docutils literal notranslate"><span class="pre">gres</span></code>, <code class="docutils literal notranslate"><span class="pre">cpus</span></code> and <code class="docutils literal notranslate"><span class="pre">mem</span></code> are optional, and the defaults are <code class="docutils literal notranslate"><span class="pre">gpu:1</span></code>, <code class="docutils literal notranslate"><span class="pre">16</span></code> and <code class="docutils literal notranslate"><span class="pre">32G</span></code>.
-A cell is one GPU unless <code class="docutils literal notranslate"><span class="pre">gres</span></code> says otherwise, and the GPU partitions refuse a job with no GPU, so <code class="docutils literal notranslate"><span class="pre">--gres</span></code> is
-always sent.</p>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place, under <code class="docutils literal notranslate"><span class="pre">PREFIX</span></code> (<code class="docutils literal notranslate"><span class="pre">~/.local</span></code> unless given):</p>
+<ul class="simple">
+<li><p>the script in <code class="docutils literal notranslate"><span class="pre">PREFIX/share/slurm-dispatcher</span></code>, and the command <code class="docutils literal notranslate"><span class="pre">PREFIX/bin/slurm-dispatcher</span></code> as a link to it;</p></li>
+<li><p>the man page <code class="docutils literal notranslate"><span class="pre">slurm-dispatcher(1)</span></code>;</p></li>
+<li><p>the completions of bash, zsh and fish.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">uninstall</span></code> removes them. Run the command where <code class="docutils literal notranslate"><span class="pre">slurmctl</span></code> and <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code> are on <code class="docutils literal notranslate"><span class="pre">PATH</span></code> and the output
+paths of the cells can be seen, usually a login node of the cluster.</p>
 </section>
-<section id="concurrency">
-<h2>Concurrency<a class="headerlink" href="#concurrency" title="Link to this heading">¶</a></h2>
-<p>K is the number of chains, and a cell is one GPU by default, so K chains run at most K GPUs at once.
-It is a budget of GPUs and not the slurm limit <code class="docutils literal notranslate"><span class="pre">MaxSubmitJobs</span></code>.
-K is the first of these:</p>
-<ol class="arabic simple">
-<li><p><strong>--k</strong> on the command line.</p></li>
-<li><p>The default of the cluster of the grid, the cluster named by most cells, else <strong>--partition</strong>.
-The table CLUSTER_K at the top of the script holds these defaults, 30, 2 and 8 chains for the three clusters it
-names; edit it for another site.</p></li>
-<li><ol class="arabic simple" start="8">
-<li></li>
-</ol>
+<section id="a-short-session">
+<h2>A short session<a class="headerlink" href="#a-short-session" title="Link to this heading">¶</a></h2>
+<p>Print the plan for a grid of four cells in two chains:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurm-dispatcher<span class="w"> </span>grid.json<span class="w"> </span>--k<span class="w"> </span><span class="m">2</span>
+<span class="go">== slurm grid dispatcher ==</span>
+<span class="go">manifest    : grid.json</span>
+<span class="go">cluster      : gpu-queue</span>
+<span class="go">cells        : 4 total, 0 skipped (present), 4 to submit</span>
+<span class="go">chains (K)   : 2  (source: cli, &lt;=2 GPUs concurrent)</span>
+<span class="go">MaxSubmit    : unknown (sacctmgr gave no limit)</span>
+<span class="go">mode         : DRY-RUN</span>
+
+<span class="go">plan  chain00 train-lr0.01-seed0                       02:00:00 dep=-</span>
+<span class="go">plan  chain00 train-lr0.1-seed0                        02:00:00 dep=&lt;train-lr0.01-seed0&gt;</span>
+<span class="go">plan  chain01 train-lr0.01-seed1                       02:00:00 dep=-</span>
+<span class="go">plan  chain01 train-lr0.1-seed1                        02:00:00 dep=&lt;train-lr0.01-seed1&gt;</span>
+
+<span class="go">planned: 4 cells across 2 chains (nothing submitted)</span>
+</pre></div>
+</div>
+<p>Add <code class="docutils literal notranslate"><span class="pre">--submit</span></code> to queue the same plan.</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/write-manifest/">Write a manifest for a grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-grid/">Submit a grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/submit-limit/">Submit a grid larger than the submit limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/rerun-missing/">Run the missing cells again</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/set-chains/">Set how many cells run at once</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/find-jobs/">Find the job of a cell</a></li>
+</ul>
 </li>
-</ol>
-<p>The header of the output names the K and where it came from: <code class="docutils literal notranslate"><span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster-default:NAME</span></code> or <code class="docutils literal notranslate"><span class="pre">fallback</span></code>.</p>
-</section>
-<section id="submit-limit">
-<h2>Submit limit<a class="headerlink" href="#submit-limit" title="Link to this heading">¶</a></h2>
-<p>Before it submits, the command reads <code class="docutils literal notranslate"><span class="pre">MaxSubmitJobs</span></code> from sacctmgr, from the associations of the user and else from
-<code class="docutils literal notranslate"><span class="pre">MaxSubmitJobsPU</span></code> of the QOS list, and counts the pending jobs in the output of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">jobs</span> <span class="pre">--state=pending</span></code>
-that are marked PD.
-When the grid is larger than the headroom, only the first cells that fit are submitted, and the output says how many
-were deferred; running the command again later tops up.
-When no limit is found the header says <code class="docutils literal notranslate"><span class="pre">unknown</span></code> and nothing is capped.</p>
-</section>
-<section id="output">
-<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
-<p>The header names the manifest, the cluster, the counts of cells, skipped cells and cells to submit, the chains and
-their K, the submit limit and the mode, <code class="docutils literal notranslate"><span class="pre">DRY-RUN</span></code> or <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>.
-Then comes one line for each cell, <code class="docutils literal notranslate"><span class="pre">plan</span></code> in a dry run, <code class="docutils literal notranslate"><span class="pre">OK</span></code> with the job id after a submission, and <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> with
-the last line of the error when slurmctl gave no job id; a failed cell is left out of the chain, and the next cell
-waits for the one before it.
-The last line counts the cells and chains.</p>
-<p>With <strong>--submit</strong> one JSON line is appended to the state file for each submitted cell, holding <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">jobid</span></code>,
-<code class="docutils literal notranslate"><span class="pre">chain</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code> and the submit argument list under <code class="docutils literal notranslate"><span class="pre">dep</span></code>.</p>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">dispatch_state.jsonl</span></code></dt><dd><p>The default state file, in the current directory.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">combopt_manifest.py</span></code></dt><dd><p>A second script, installed in the same folder as the command, which writes a manifest from the jobs of a
-combopt-vision run that are stuck on a dependency.
-It is not a command of its own, and it is run as <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">combopt_manifest.py</span></code> from the root of that repository.
-See below.</p>
-</dd>
-</dl>
-</section>
-<section id="combopt-manifest-py">
-<h2>COMBOPT_MANIFEST.PY<a class="headerlink" href="#combopt-manifest-py" title="Link to this heading">¶</a></h2>
-<p><strong>python3 combopt_manifest.py</strong> [<strong>--root</strong> <em>DIR</em>] [<strong>--exp</strong> <em>DIR</em>] [<strong>--out</strong> <em>FILE</em>] [<strong>--cancel-out</strong> <em>FILE</em>]
-[<strong>--dataset</strong> <em>NAME</em>]</p>
-<p>It needs <code class="docutils literal notranslate"><span class="pre">infra/canonical_path.py</span></code> of the combopt-vision checkout <em>DIR</em> to be importable, and squeue on the PATH.
-It reads the pending jobs of the user from squeue, keeps those that are held for a <code class="docutils literal notranslate"><span class="pre">Dependency</span></code> or a
-<code class="docutils literal notranslate"><span class="pre">DependencyNeverSatisfied</span></code>, maps each job name to its torchfile, and writes to <strong>--out</strong>, <code class="docutils literal notranslate"><span class="pre">combopt_manifest.json</span></code>
-by default, one cell for each seed and learning rate whose <code class="docutils literal notranslate"><span class="pre">results.json</span></code> under <strong>--exp</strong> is missing.
-The command of a cell reruns <code class="docutils literal notranslate"><span class="pre">infra/run.slurm</span></code> with <code class="docutils literal notranslate"><span class="pre">TORCHFILE</span></code> and <code class="docutils literal notranslate"><span class="pre">SLURM_ARRAY_TASK_ID</span></code> set.
-The jobs that no other pending job depends on go to <strong>--cancel-out</strong>, <code class="docutils literal notranslate"><span class="pre">combopt_cancel.txt</span></code> by default, as safe to
-cancel.
-The arms omega and mu are skipped.
-<strong>--dataset</strong> keeps the cells of one canonical dataset.
-The defaults of <strong>--root</strong> and <strong>--exp</strong> are fixed paths of the machine the script was written for, so give both.</p>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p>0 when the command ran, also when a cell failed to submit, for that is printed as <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> and does not end the run.</p>
-<p>1 when the manifest is not a JSON list or a cell lacks a required key.</p>
-<p>2 for a wrong command line.</p>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<p>Print the plan for a grid with 30 chains, and submit it:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>slurm-dispatcher grid.json --k 30
-slurm-dispatcher grid.json --k 30 --submit --state run1.jsonl
-</pre></div>
+</ul>
 </div>
-</section>
-<section id="environment">
-<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>USER</strong></dt><dd><p>The user whose associations are asked for the submit limit, and whose pending jobs <code class="docutils literal notranslate"><span class="pre">combopt_manifest.py</span></code> reads.</p>
-</dd>
-</dl>
-</section>
-<section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make install                 # into PREFIX, ~/.local unless given
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="commands/">The command</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="commands/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#options">Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#what-it-runs">What it runs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#state-file">State file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="commands/#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="manifest/">Manifest</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="manifest/#keys-of-a-cell">Keys of a cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manifest/#walltime-without-time">Walltime without <code class="docutils literal notranslate"><span class="pre">time</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="manifest/#what-is-checked">What is checked</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manifest/#order">Order</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#tables-in-the-script">Tables in the script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#change-a-default">Change a default</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#options-with-defaults">Options with defaults</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration/#environment">Environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#errors-that-stop-the-run">Errors that stop the run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#lines-in-the-output">Lines in the output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#wrong-counts">Wrong counts</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#manifest">Manifest</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#concurrency">Concurrency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#submit-limit">Submit limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#files">Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#combopt-manifest-py">COMBOPT_MANIFEST.PY</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#environment">Environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#development">Development</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts both scripts in <code class="docutils literal notranslate"><span class="pre">PREFIX/share/slurm-dispatcher</span></code>, links <code class="docutils literal notranslate"><span class="pre">PREFIX/bin/slurm-dispatcher</span></code> to the
-first, and installs this page and the completions of bash, zsh and fish.
-The scripts need Python 3 and nothing else.</p>
-</section>
-<section id="development">
-<h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make build      # check that both scripts compile
-make test       # pytest on tests/
-make docs       # write man/slurm-dispatcher.1 and site/slurm-dispatcher/index.html from docs/slurm-dispatcher.rst
-</pre></div>
-</div>
-<p>docs/slurm-dispatcher.rst is the one source of the man page and the site page; pandoc renders both with docs/man.lua and
-docs/template.html.
-A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write, or when a completion offers an option
-that the command does not take.
-The tests run the command with stand-ins for slurmctl and sacctmgr.</p>
-</section>
-<section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span class="xref std std-ref">slurmctl</span></a>(1)</p>
 </section>
 </section>
 
@@ -380,7 +404,15 @@ The tests run the command with stand-ins for slurmctl and sacctmgr.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -409,19 +441,10 @@ The tests run the command with stand-ins for slurmctl and sacctmgr.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">slurm-dispatcher</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#manifest">Manifest</a></li>
-<li><a class="reference internal" href="#concurrency">Concurrency</a></li>
-<li><a class="reference internal" href="#submit-limit">Submit limit</a></li>
-<li><a class="reference internal" href="#output">Output</a></li>
-<li><a class="reference internal" href="#files">Files</a></li>
-<li><a class="reference internal" href="#combopt-manifest-py">COMBOPT_MANIFEST.PY</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#examples">Examples</a></li>
-<li><a class="reference internal" href="#environment">Environment</a></li>
-<li><a class="reference internal" href="#installation">Installation</a></li>
-<li><a class="reference internal" href="#development">Development</a></li>
-<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#a-short-session">A short session</a><ul>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

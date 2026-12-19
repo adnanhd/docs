@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>recordkit</title>
@@ -191,7 +191,45 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-settings/">Add a setting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/print-records/">Print a list as records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/read-records/">Read records on stdin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/read-hosts/">Read the host records of tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/hash-files/">Hash files through the shared cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/set-priority/">Run bulk work at a low priority</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/print-version/">Print the version with -V</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/record/">recordkit::record</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/align/">recordkit::align</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/config/">recordkit::config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dirs/">recordkit::dirs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/hosts/">recordkit::hosts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/hashes/">recordkit::hashes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/priority/">recordkit::priority</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/version/">recordkit::version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/cli/">recordkit::cli</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,252 +262,146 @@
         <article role="main" id="furo-main-content">
           <section id="recordkit">
 <span id="recordkit-index"></span><h1>recordkit<a class="headerlink" href="#recordkit" title="Link to this heading">¶</a></h1>
-<p class="lead">Shared Rust code for tools that print and read records: TSV records, settings, folders, host records and hashing</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<p>A tool takes recordkit from a checkout beside its own:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[dependencies]
-recordkit = { path = "../recordkit" }
+<p>recordkit is the Rust library that the command-line tools of SDM&amp;R (scientific data management and reproducibility)
+share for what they print and read. A tool built on it prints records that the next tool reads back field for field.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>What it gives a tool</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Records</p></td>
+<td><p>Tab-separated fields with escapes, TSV tables with a header, atomic writes, JSON and JSONL, file locks</p></td>
+</tr>
+<tr class="row-odd"><td><p>Settings</p></td>
+<td><p>Built-in defaults, then <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code>, then <code class="docutils literal notranslate"><span class="pre">NAME.d/*.toml</span></code>; typo checks; the records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Folders</p></td>
+<td><p>The config, data, state, cache and runtime folders, from the tool's variables, XDG, or defaults</p></td>
+</tr>
+<tr class="row-odd"><td><p>Host records</p></td>
+<td><p>The record <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints, and the tiers of its root fields</p></td>
+</tr>
+<tr class="row-even"><td><p>Hashing</p></td>
+<td><p>A sha256 cache shared by every tool and host, and a bash program that hashes through it over ssh</p></td>
+</tr>
+<tr class="row-odd"><td><p>Command line</p></td>
+<td><p>IO priority, the version that <code class="docutils literal notranslate"><span class="pre">-V</span></code> prints, errors and exit status</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>recordkit reads no settings file of its own. The one file it owns is the shared sha256 cache.</p>
+<p>Tools built on it: <a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a>, <a class="reference external" href="../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span>reconcile</span></a>, <a class="reference external" href="../../sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span>duwatch</span></a>, <a class="reference external" href="../../sdmr/recordview/#recordview-index" title="(in recordview)"><span>recordview</span></a> and
+repos.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>recordkit is not on crates.io. A tool takes it from a checkout beside its own:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[dependencies]</span>
+<span class="n">recordkit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"../recordkit"</span><span class="w"> </span><span class="p">}</span>
 
-[build-dependencies]
-recordkit = { path = "../recordkit" }    # for the version that -V prints
+<span class="k">[build-dependencies]</span>
+<span class="n">recordkit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"../recordkit"</span><span class="w"> </span><span class="p">}</span><span class="w">    </span><span class="c1"># for the version that -V prints</span>
 </pre></div>
 </div>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> in the recordkit checkout installs only the man page, <code class="docutils literal notranslate"><span class="pre">recordkit(7)</span></code>, into
+<code class="docutils literal notranslate"><span class="pre">~/.local/share/man/man7</span></code>. The library has no binary and no completions.</p>
 </section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>tierctl, reconcile, duwatch, repos and recordview build on recordkit, so what one tool prints the next reads back.
-It reads no settings file of its own and owns no file but the shared sha256 cache; each tool passes its own name and
-paths.
-recordkit is not on crates.io.</p>
-</section>
-<section id="usage">
-<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
-<p>A tool's main, with its folders, settings, priority, records on stdout and exit status:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>use recordkit::config::Config;
-use recordkit::dirs::Dirs;
-use recordkit::{Error, Result, align, cli, priority};
+<section id="a-short-example">
+<h2>A short example<a class="headerlink" href="#a-short-example" title="Link to this heading">¶</a></h2>
+<p>The settings of a tool named <code class="docutils literal notranslate"><span class="pre">mytool</span></code>:</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">config</span><span class="p">::</span><span class="n">Config</span><span class="p">;</span>
+<span class="k">use</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">dirs</span><span class="p">::</span><span class="n">Dirs</span><span class="p">;</span>
 
-const DEFAULTS: &amp;str = "align = true\nio_class = \"idle\"\nnice = \"19\"\n";
-
-#[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Settings {
-    align: bool,
-    io_class: String,
-    nice: String,
-}
-
-fn run() -&gt; Result&lt;()&gt; {
-    let dirs = Dirs::of("mytool")?;                                // ~/.config/mytool and its kin
-    let config = Config::load(&amp;dirs.config, "mytool", DEFAULTS)?;  // then mytool.toml and mytool.d/*.toml
-    config.check_keys(&amp;["align", "io_class", "nice"])?;            // a misspelt key exits 2, naming the closest
-    let settings: Settings = config.parse()?;
-    priority::set(&amp;settings.io_class, &amp;settings.nice)?;            // before the bulk work
-    let records = [vec!["laptop", "/data/results"], vec!["server1", "/srv/results"]];
-    align::print(&amp;["host", "root"], &amp;records, settings.align).map_err(|e| Error::failure(e.to_string()))
-}
-
-fn main() -&gt; std::process::ExitCode {
-    cli::main("mytool", run)                                       // on an error `mytool: message`, exit 1 or 2
-}
+<span class="kd">let</span><span class="w"> </span><span class="n">dirs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dirs</span><span class="p">::</span><span class="n">of</span><span class="p">(</span><span class="s">"mytool"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w">                                </span><span class="c1">// ~/.config/mytool and its kin</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Config</span><span class="p">::</span><span class="n">load</span><span class="p">(</span><span class="o">&amp;</span><span class="n">dirs</span><span class="p">.</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="s">"mytool"</span><span class="p">,</span><span class="w"> </span><span class="n">DEFAULTS</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w">  </span><span class="c1">// then mytool.toml and mytool.d/*.toml</span>
+<span class="n">config</span><span class="p">.</span><span class="n">check_keys</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="s">"align"</span><span class="p">,</span><span class="w"> </span><span class="s">"io_class"</span><span class="p">,</span><span class="w"> </span><span class="s">"nice"</span><span class="p">])</span><span class="o">?</span><span class="p">;</span><span class="w">            </span><span class="c1">// a misspelt key exits 2</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">records</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">records</span><span class="p">();</span><span class="w">                                </span><span class="c1">// key, value, origin: list config</span>
 </pre></div>
 </div>
-<p>The tool's build.rs calls <code class="docutils literal notranslate"><span class="pre">recordkit::version::emit()</span></code>, and its clap command takes
-<code class="docutils literal notranslate"><span class="pre">#[command(version</span> <span class="pre">=</span> <span class="pre">recordkit::version!())]</span></code>, so <code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">-V</span></code> prints <code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">0.1.0</span> <span class="pre">(3f07833</span> <span class="pre">2026-12-05)</span></code>.</p>
-<p>What one tool prints, the next reads back field for field:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>use recordkit::record::{format_record, read_records};
-
-println!("{}", format_record(&amp;[address.as_str(), "a\tb"]));      // address&lt;TAB&gt;a\tb: a field may hold any bytes
-
-for fields in read_records(std::io::stdin().lock(), "stdin")? {  // each field as the bytes it was
-    let address = String::from_utf8_lossy(&amp;fields[0]);
-}
-
-let hosts = recordkit::hosts::read(output.as_slice(), "tierctl list hosts")?;  // the host records
-let name = recordkit::hosts::canonical(&amp;hosts, "srv1");                        // an alias to its host name
+<p>The <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> of the tool that <a class="reference internal" href="quickstart/#recordkit-quickstart"><span class="std std-ref">Quickstart</span></a> builds, with <code class="docutils literal notranslate"><span class="pre">nice</span> <span class="pre">=</span> <span class="pre">&quot;10&quot;</span></code> in
+<code class="docutils literal notranslate"><span class="pre">~/.config/mytool/mytool.toml</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
+<span class="go">align        true    default</span>
+<span class="go">io_class     "idle"  default</span>
+<span class="go">nice "10"    ~/.config/mytool/mytool.toml</span>
 </pre></div>
 </div>
-</section>
-<section id="modules">
-<h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">record</span></code></dt><dd><p>The record standard: escaped TSV fields and lines, <code class="docutils literal notranslate"><span class="pre">Table</span></code> files and their row streams, atomic writes, JSON and
-JSONL, flocks</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">align</span></code></dt><dd><p>A list's records on stdout, aligned under their field names on a terminal, TSV in a pipe; byte counts in IEC units</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">config</span></code></dt><dd><p>Settings from built-in defaults, <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">NAME.d/*.toml</span></code>, the checks that name a typo's closest key,
-and the records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">dirs</span></code></dt><dd><p>A tool's config, data, state, cache and runtime folders, and where each came from</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hosts</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Host</span></code>, the record <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints, its reader, <code class="docutils literal notranslate"><span class="pre">canonical</span></code> for an alias, and <code class="docutils literal notranslate"><span class="pre">Tiers</span></code>, the
-record's tiers from the settings</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hashes</span></code></dt><dd><p>A file's sha256 through a cache every tool and host shares, one disk at a time, and the same for a host over ssh</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">priority</span></code></dt><dd><p>The IO class and nice value of a tool's bulk work</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">version</span></code></dt><dd><p>What <code class="docutils literal notranslate"><span class="pre">-V</span></code> prints: the version, the commit and its date</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">cli</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Error</span></code>, the exit status, and <code class="docutils literal notranslate"><span class="pre">closest</span></code>, the nearest valid spelling of a typo</p>
-</dd>
-</dl>
-</section>
-<section id="records">
-<h2>Records<a class="headerlink" href="#records" title="Link to this heading">¶</a></h2>
-<p>A record is one line of tab-separated fields, its id first.
-A field is bytes: backslash, tab, newline and carriage return are written as <code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code>, <code class="docutils literal notranslate"><span class="pre">\n</span></code> and <code class="docutils literal notranslate"><span class="pre">\r</span></code>, any
-other control byte and each byte that is not UTF-8 as <code class="docutils literal notranslate"><span class="pre">\xNN</span></code> (lowercase), and unescaping takes only what escape
-writes.</p>
-<p><code class="docutils literal notranslate"><span class="pre">escape</span></code>, <code class="docutils literal notranslate"><span class="pre">unescape</span></code>, <code class="docutils literal notranslate"><span class="pre">format_record</span></code>, <code class="docutils literal notranslate"><span class="pre">parse_record</span></code>, <code class="docutils literal notranslate"><span class="pre">read_records</span></code> and <code class="docutils literal notranslate"><span class="pre">write_records</span></code> handle fields
-and lines.
-<code class="docutils literal notranslate"><span class="pre">Table</span></code> is a TSV file with a header line, its rows sorted by id; <code class="docutils literal notranslate"><span class="pre">RowReader</span></code> and <code class="docutils literal notranslate"><span class="pre">RowWriter</span></code> stream one.
-<code class="docutils literal notranslate"><span class="pre">write_atomic</span></code>, <code class="docutils literal notranslate"><span class="pre">write_json</span></code> (two-space indent, the struct's key order) and <code class="docutils literal notranslate"><span class="pre">append_jsonl</span></code> write files;
-<code class="docutils literal notranslate"><span class="pre">write_atomic</span></code> renames a temp file over the old one and keeps its mode, owner and group.</p>
-<p><code class="docutils literal notranslate"><span class="pre">lock</span></code> and <code class="docutils literal notranslate"><span class="pre">try_lock</span></code> take the flock of <code class="docutils literal notranslate"><span class="pre">.NAME.lock</span></code> beside a file, so a rename over the file keeps the lock;
-<code class="docutils literal notranslate"><span class="pre">lock_file</span></code> and <code class="docutils literal notranslate"><span class="pre">try_lock_file</span></code> take that of a file another program shares.
-A <code class="docutils literal notranslate"><span class="pre">lock</span></code> that must wait for another holder says so once on stderr as <code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">PATH</span></code>, TOOL the name the
-tool gave <code class="docutils literal notranslate"><span class="pre">cli::main</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">align::print(fields,</span> <span class="pre">records,</span> <span class="pre">align)</span></code> prints records aligned under their field names when <code class="docutils literal notranslate"><span class="pre">align</span></code> is on and
-stdout is a terminal, else the TSV of <code class="docutils literal notranslate"><span class="pre">write_records</span></code>, byte for byte.
-<code class="docutils literal notranslate"><span class="pre">align::stdout(fields,</span> <span class="pre">align)</span></code> gives the same as a writer for records made one by one, and its <code class="docutils literal notranslate"><span class="pre">write_line</span></code> takes
-a record the tool formatted as TSV itself.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Records::new(out,</span> <span class="pre">fields,</span> <span class="pre">aligned)</span></code> writes to any writer, keeping the records for the table only when <code class="docutils literal notranslate"><span class="pre">aligned</span></code>.
-<code class="docutils literal notranslate"><span class="pre">Records::finish</span></code> prints the table: two spaces between columns, the last one unpadded, each field whole and escaped.
-<code class="docutils literal notranslate"><span class="pre">Records::human_readable(bytes,</span> <span class="pre">setting,</span> <span class="pre">flag)</span></code> names the fields that hold byte counts: they print in IEC units, as
-<code class="docutils literal notranslate"><span class="pre">align::iec</span></code> and <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code> print them (94, 4.0K, 822G, 1.8T), in the table while the tool's <code class="docutils literal notranslate"><span class="pre">human_readable</span></code>
-setting is on, and in a pipe too with its <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> flag.
-A field that is not a count, such as <code class="docutils literal notranslate"><span class="pre">-</span></code>, stays as it is.</p>
-</section>
-<section id="settings-and-folders">
-<h2>Settings and folders<a class="headerlink" href="#settings-and-folders" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">Config::load(dir,</span> <span class="pre">name,</span> <span class="pre">defaults)</span></code> reads the defaults, TOML text kept in the tool, then <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code>, then
-<code class="docutils literal notranslate"><span class="pre">NAME.d/*.toml</span></code> in lexical order, each over the last, key by key.</p>
-<p><code class="docutils literal notranslate"><span class="pre">check_keys(known)</span></code> refuses a key that no pattern of the tool matches, a pattern being a dotted key where <code class="docutils literal notranslate"><span class="pre">*</span></code>
-matches one part and a last <code class="docutils literal notranslate"><span class="pre">**</span></code> the rest; <code class="docutils literal notranslate"><span class="pre">parse</span></code> refuses an unknown key or value the same way.
-Each is a usage error that names the file, the key and the closest valid one.</p>
-<p><code class="docutils literal notranslate"><span class="pre">records</span></code> and <code class="docutils literal notranslate"><span class="pre">lines</span></code> give the <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">value</span> <span class="pre">origin</span></code> records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>, origin <code class="docutils literal notranslate"><span class="pre">default</span></code> for a key no
-file set:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>align        true    default
-nice "10"    ~/.config/mytool/mytool.toml
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">Dirs::of(tool)</span></code> gives each folder from its variable, else the XDG one, else the default; the cache folder takes
-<code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code>, the base of every SDM&amp;R (scientific data management and reproducibility) tool's cache, between the two (<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints its origin as
-<code class="docutils literal notranslate"><span class="pre">sdmr</span></code>). TOOL is the name in upper case with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>, and a relative value is ignored, as the XDG spec says:</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">TOOL_CONFIG_DIR</span></code></dt><dd><p>The config folder; else <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/tool</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.config/tool</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">TOOL_DATA_DIR</span></code></dt><dd><p>The data folder; else <code class="docutils literal notranslate"><span class="pre">$XDG_DATA_HOME/tool</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.local/share/tool</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">TOOL_STATE_DIR</span></code></dt><dd><p>The state folder; else <code class="docutils literal notranslate"><span class="pre">$XDG_STATE_HOME/tool</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.local/state/tool</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">TOOL_CACHE_DIR</span></code></dt><dd><p>The cache folder; else <code class="docutils literal notranslate"><span class="pre">$SDMR_CACHE_HOME/tool</span></code>, else <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/tool</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.cache/tool</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">TOOL_RUNTIME_DIR</span></code></dt><dd><p>The runtime folder, for locks; else <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/tool</span></code>, else the state folder</p>
-</dd>
-</dl>
-<p><code class="docutils literal notranslate"><span class="pre">sources</span></code> and <code class="docutils literal notranslate"><span class="pre">records</span></code> tell where each folder came from, for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>.</p>
-</section>
-<section id="host-records">
-<h2>Host records<a class="headerlink" href="#host-records" title="Link to this heading">¶</a></h2>
-<p>A host record is <code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">aliases</span> <span class="pre">ssh</span> <span class="pre">kind</span> <span class="pre">TIER...</span> <span class="pre">purge</span></code>: a root field per tier, aliases joined by <code class="docutils literal notranslate"><span class="pre">,</span></code>, an unset
-value written <code class="docutils literal notranslate"><span class="pre">-</span></code>.
-The settings key <code class="docutils literal notranslate"><span class="pre">tiers</span></code> names the tiers in record order, in <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code> or a drop-in of the tool that prints or
-reads the records, a later file replacing the list of an earlier one:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tiers = ["datasets", "results", "archive"]
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
 </div>
-<p>A tier name is made of letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, appears once and names no other field.
-Unset, the tiers are <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>, <code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">results</span> <span class="pre">reports</span> <span class="pre">scratch</span> <span class="pre">cache</span></code>; <code class="docutils literal notranslate"><span class="pre">DEFAULTS</span></code> is that list as settings
-text, for the tool's built-in defaults, so that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Tiers::from_config(&amp;config)</span></code> reads the key, and a bad value is an error naming the file that set it; <code class="docutils literal notranslate"><span class="pre">Tiers</span></code> is
-also the type of a <code class="docutils literal notranslate"><span class="pre">tiers</span></code> field in the tool's own settings.
-<code class="docutils literal notranslate"><span class="pre">tiers.fields()</span></code> gives the field names of a record, <code class="docutils literal notranslate"><span class="pre">tiers.roots(f)</span></code> the roots of a host, and
-<code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;tiers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records; <code class="docutils literal notranslate"><span class="pre">read</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line</span></code>
-read records of <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>.
-<code class="docutils literal notranslate"><span class="pre">host.root(&quot;results&quot;)</span></code> is the root of a tier, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a tier of the record.
-A tool that reads the records names the tiers of the tool that prints them: <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads them
-as <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints them, a record per tier in record order, the name first.</p>
-</section>
-<section id="hashing">
-<h2>Hashing<a class="headerlink" href="#hashing" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">Hashes::new(cache,</span> <span class="pre">locks,</span> <span class="pre">settings)</span></code> gives each file's sha256 through a cache shared by every tool and host: one
-TSV per file system, <code class="docutils literal notranslate"><span class="pre">hashes/ST_DEV.tsv</span></code> in recordkit's cache folder (<code class="docutils literal notranslate"><span class="pre">cache_dir()</span></code>), with the lines
-<code class="docutils literal notranslate"><span class="pre">inode</span> <span class="pre">size</span> <span class="pre">mtime</span> <span class="pre">ctime</span> <span class="pre">sha256</span></code> and GNU find's <code class="docutils literal notranslate"><span class="pre">%T&#64;</span></code> times.
-A file whose key is unchanged is not read again.</p>
-<p>With a locks folder, one process at a time reads file contents on each disk, and the others print
-<code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code>.
-Appends take the flock of <code class="docutils literal notranslate"><span class="pre">.ST_DEV.tsv.lock</span></code>.
-<code class="docutils literal notranslate"><span class="pre">reads()</span></code> and <code class="docutils literal notranslate"><span class="pre">cache_bytes()</span></code> count the files and the bytes of cache files a run read.</p>
-<p>The fields of <code class="docutils literal notranslate"><span class="pre">Settings</span></code>:</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">keep_after</span></code> [default: 1 s]</dt><dd><p>A file changed less than this before it is read is not kept</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">merge_bytes</span></code> [default: 4 MiB]</dt><dd><p>Lines appended past this are merged into the sorted lines, under the exclusive lock</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">merge_lines</span></code> [default: 32768]</dt><dd><p>The appended lines a merge sorts in memory at a time</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">warm_after</span></code> [default: 100 ms]</dt><dd><p>After searching one cache file this long, a run reads its sorted lines through once</p>
-</dd>
-</dl>
-<p>A cache file may start with <code class="docutils literal notranslate"><span class="pre">#sorted&lt;TAB&gt;END</span></code>: its lines up to byte END are sorted by key, one per key, and
-searched in place; a run holds only the offsets of the lines appended after END.
-Older readers and the script skip that line.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Hashes::script(tool)</span></code>, or <code class="docutils literal notranslate"><span class="pre">script(keep_after,</span> <span class="pre">deep,</span> <span class="pre">locks)</span></code>, is the bash program that hashes through the same
-cache on a host reached over ssh:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>bash -c "$PROGRAM" mytool tree                                # HASH  ./NAME, NUL-ended, per file below the folder
-bash -c "$PROGRAM" mytool file data/a.bin                     # HASH  - for one file
-printf '%s\0' a.bin b.bin | bash -c "$PROGRAM" mytool files   # N&lt;TAB&gt;HASH per path, N its position from 0
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-settings/">Add a setting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/print-records/">Print a list as records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/read-records/">Read records on stdin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/read-hosts/">Read the host records of tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/hash-files/">Hash files through the shared cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/set-priority/">Run bulk work at a low priority</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/print-version/">Print the version with -V</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<p>A path it cannot hash gets <code class="docutils literal notranslate"><span class="pre">-</span></code> as its HASH and makes it exit 1; another mode exits 2, naming the closest.
-With <code class="docutils literal notranslate"><span class="pre">deep</span></code> it reads every file and keeps what it finds; with <code class="docutils literal notranslate"><span class="pre">locks</span></code>, a tool's name, it reads under the disk
-locks of that tool's runtime folder on the host it runs on.</p>
-</section>
-<section id="priority-and-version">
-<h2>Priority and version<a class="headerlink" href="#priority-and-version" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">priority::set(io_class,</span> <span class="pre">nice)</span></code> sets both for the process and what it starts; Linux only, elsewhere it only checks
-them.
-<code class="docutils literal notranslate"><span class="pre">check</span></code> takes <code class="docutils literal notranslate"><span class="pre">idle</span></code>, <code class="docutils literal notranslate"><span class="pre">be</span></code>, <code class="docutils literal notranslate"><span class="pre">be:0</span></code> to <code class="docutils literal notranslate"><span class="pre">be:7</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code> or <code class="docutils literal notranslate"><span class="pre">off</span></code>, and -20 to 19 or <code class="docutils literal notranslate"><span class="pre">off</span></code>; another value
-is a usage error naming the closest valid one.</p>
-<p>For a program run on another host, <code class="docutils literal notranslate"><span class="pre">ionice(io_class)</span></code> gives the ionice(1) options of the class, <code class="docutils literal notranslate"><span class="pre">-c3</span></code> for
-<code class="docutils literal notranslate"><span class="pre">idle</span></code>, and <code class="docutils literal notranslate"><span class="pre">shell(io_class,</span> <span class="pre">nice)</span></code> the renice and ionice lines of a shell program; a value that host refuses
-leaves the program as it was.</p>
-<p><code class="docutils literal notranslate"><span class="pre">version::emit()</span></code> in the tool's build.rs sets the version from git and reruns when HEAD, the index or a tracked file
-changes.
-<code class="docutils literal notranslate"><span class="pre">describe(dir,</span> <span class="pre">version)</span></code> is the same text for the tree at <code class="docutils literal notranslate"><span class="pre">dir</span></code>: the commit, <code class="docutils literal notranslate"><span class="pre">-dirty</span></code> when a tracked file
-differs, and its date, or the bare version outside git.</p>
-</section>
-<section id="configuration">
-<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
-<p>recordkit reads no settings file.
-A tool calls <code class="docutils literal notranslate"><span class="pre">Config::load</span></code> with its own config folder from <code class="docutils literal notranslate"><span class="pre">Dirs</span></code>.
-The one folder recordkit owns is the hash cache: <code class="docutils literal notranslate"><span class="pre">RECORDKIT_CACHE_DIR</span></code>, else <code class="docutils literal notranslate"><span class="pre">$SDMR_CACHE_HOME/recordkit</span></code>, else
-<code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/recordkit</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.cache/recordkit</span></code>.</p>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">cli::main(tool,</span> <span class="pre">run)</span></code> exits 0 on success, 1 on a failure (<code class="docutils literal notranslate"><span class="pre">Error::failure</span></code>) and 2 on a usage error
-(<code class="docutils literal notranslate"><span class="pre">Error::usage</span></code>), printing <code class="docutils literal notranslate"><span class="pre">tool:</span> <span class="pre">message</span></code> on stderr.
-<code class="docutils literal notranslate"><span class="pre">closest(word,</span> <span class="pre">candidates)</span></code> is the candidate nearest a misspelt word in edit distance, for the error that names it.</p>
-</section>
-<section id="development">
-<h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make build      # cargo build --release
-make test       # rustfmt, clippy and the unit and property tests, then the page test
-make docs       # write man/recordkit.7 and site/recordkit/index.html from docs/recordkit.rst
-make install    # man/recordkit.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/record/">recordkit::record</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/align/">recordkit::align</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/config/">recordkit::config</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/dirs/">recordkit::dirs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/hosts/">recordkit::hosts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/hashes/">recordkit::hashes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/priority/">recordkit::priority</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/version/">recordkit::version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/cli/">recordkit::cli</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#settings">Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#folders">Folders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#records-and-tables">Records and tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#host-records">Host records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#hashing">Hashing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#priority">Priority</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#build">Build</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#modules">Modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#records">Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#settings-and-folders">Settings and folders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#host-records">Host records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#hashing">Hashing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#priority-and-version">Priority and version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#configuration">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#development">Development</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<p>docs/recordkit.rst is the one source of the documentation; pandoc makes the man page and the site page from it with
-docs/man.lua and docs/template.html.
-A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.
-recordkit is a library, so it has no binary and no completions.</p>
 </section>
 </section>
 
@@ -478,7 +410,15 @@ recordkit is a library, so it has no binary and no completions.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -507,18 +447,10 @@ recordkit is a library, so it has no binary and no completions.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">recordkit</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#description">Description</a></li>
-<li><a class="reference internal" href="#usage">Usage</a></li>
-<li><a class="reference internal" href="#modules">Modules</a></li>
-<li><a class="reference internal" href="#records">Records</a></li>
-<li><a class="reference internal" href="#settings-and-folders">Settings and folders</a></li>
-<li><a class="reference internal" href="#host-records">Host records</a></li>
-<li><a class="reference internal" href="#hashing">Hashing</a></li>
-<li><a class="reference internal" href="#priority-and-version">Priority and version</a></li>
-<li><a class="reference internal" href="#configuration">Configuration</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#development">Development</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#a-short-example">A short example</a><ul>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

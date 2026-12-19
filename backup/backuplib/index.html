@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>backuplib</title>
@@ -191,7 +191,44 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/start-tool/">Start a tool on the library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-command/">Add a command with its help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-config-key/">Add a configuration key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-list-word/">Add a list filter word</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/lock-tree/">Lock a tree for a write and for a dry run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/sizes/">Show sizes in IEC units</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/">API</a><input aria-label="Toggle navigation of API" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/messages/">Messages and version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/directories/">Directories and sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/configuration/">Sources and configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/help/">Help and arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/records/">Records and filters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/locks/">Locks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ignore/">Ignore files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/storage/">Storage names</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/rsync/">Tree comparisons and parent sources</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,267 +261,132 @@
         <article role="main" id="furo-main-content">
           <section id="backuplib">
 <span id="backuplib-index"></span><h1>backuplib<a class="headerlink" href="#backuplib" title="Link to this heading">¶</a></h1>
-<p class="lead">The shell library that archivectl and snapshotctl share</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PROG=snapshotctl                  # the tool's name, which begins every message
-CONFIG=.snapshotctl               # the configuration file of a source
-IGNORE=.snapshotctlignore         # the ignore file beside it
-SCRIPT_PATH="$(realpath "$0")"
-source "$(dirname "$SCRIPT_PATH")/lib/common.sh"
-</pre></div>
+<p>backuplib is the shell library that <a class="reference external" href="../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a> and <a class="reference external" href="../../backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a>
+share. It is one file, <code class="docutils literal notranslate"><span class="pre">common.sh</span></code>, which a tool's dispatcher sources. It has no command of its own.</p>
+<p>The library gives the tools one way to:</p>
+<ul class="simple">
+<li><p>find their config, data, state and cache directories, and read their configuration files;</p></li>
+<li><p>print their help in the layout of <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--help</span></code>;</p></li>
+<li><p>read their ignore files as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read, for borg or rsync;</p></li>
+<li><p>name the storage of a source after its path;</p></li>
+<li><p>filter and read the records a <code class="docutils literal notranslate"><span class="pre">list</span></code> prints, and the ids a <code class="docutils literal notranslate"><span class="pre">delete</span></code> reads;</p></li>
+<li><p>lock what a run reads or writes, and log what it writes.</p></li>
+</ul>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Reads</p></th>
+<th class="head"><p>Writes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the tool's variables (<code class="docutils literal notranslate"><span class="pre">PROG</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code>, <code class="docutils literal notranslate"><span class="pre">SCRIPT_PATH</span></code>, the help tables); the configuration
+file of a source; its ignore file; the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the tool's config directory; the directory
+variables of the environment</p></td>
+<td><p>the log and the lock files in the tool's state directory; a configuration file, when the tool calls
+<code class="docutils literal notranslate"><span class="pre">write_config</span></code></p></td>
+</tr>
+</tbody>
+</table>
 </div>
-</div>
-</section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">common.sh</span></code> gives archivectl (Borg archives) and snapshotctl (rsync snapshots) one way to find their directories and
-configuration, print their help, read their ignore files, name their storage, filter and read records, and log what a
-run writes.
-Each tool keeps it as its <code class="docutils literal notranslate"><span class="pre">lib</span></code> submodule.
-The library has no command of its own.</p>
-</section>
-<section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>git submodule add ../backuplib.git lib    # in the tool's repository
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>A tool keeps the library as its <code class="docutils literal notranslate"><span class="pre">lib</span></code> submodule:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>submodule<span class="w"> </span>add<span class="w"> </span>../backuplib.git<span class="w"> </span>lib
 </pre></div>
 </div>
 <p>The tool's <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> copies <code class="docutils literal notranslate"><span class="pre">lib/common.sh</span></code> beside its own modules in <code class="docutils literal notranslate"><span class="pre">PREFIX/lib/&lt;tool&gt;</span></code>.</p>
-</section>
-<section id="usage">
-<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
-<p>The tool's dispatcher sets four variables, defines <code class="docutils literal notranslate"><span class="pre">usage</span></code> and sources the library. Each command's module defines
-<code class="docutils literal notranslate"><span class="pre">show_help</span></code>, which <code class="docutils literal notranslate"><span class="pre">-h</span></code> prints.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PROG=snapshotctl                  # the tool's name, which begins every message
-CONFIG=.snapshotctl               # the configuration file of a source
-IGNORE=.snapshotctlignore         # the ignore file beside it
-SCRIPT_PATH="$(realpath "$0")"
-source "$(dirname "$SCRIPT_PATH")/lib/common.sh"
+<p>The library's own <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> installs only its man page, <code class="docutils literal notranslate"><span class="pre">backuplib(7)</span></code>, into <code class="docutils literal notranslate"><span class="pre">PREFIX/share/man/man7</span></code>;
+<code class="docutils literal notranslate"><span class="pre">PREFIX</span></code> is <code class="docutils literal notranslate"><span class="pre">~/.local</span></code> unless given.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>backuplib
+<span class="gp">$ </span>make<span class="w"> </span>install
+<span class="gp">$ </span>man<span class="w"> </span><span class="m">7</span><span class="w"> </span>backuplib
 </pre></div>
 </div>
-<p>A command then calls what it needs:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>enter_repo BACKUP_DIR              # cd to the nearest directory upwards with CONFIG, read it, require BACKUP_DIR
-open_log                           # from here on, say also writes the log
-parse_select_options "$@"          # the list filters: --older N, --newer N, --first N, --last N, --except-last N
-snapshot_entries | select_records  # keep the tool's records "id&lt;TAB&gt;date..." that the filters select
-read_ids "$@"                      # IDS: the ids given, else the first field of each line on stdin
-build_exclude_params rsync         # EXCLUDE_PARAMS: the ignore file as rsync options
+<p>The functions use bash, awk, sed, coreutils (<code class="docutils literal notranslate"><span class="pre">realpath</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">sha256sum</span></code>, <code class="docutils literal notranslate"><span class="pre">mktemp</span></code>), <code class="docutils literal notranslate"><span class="pre">flock</span></code> for the
+locks and <code class="docutils literal notranslate"><span class="pre">rsync</span></code> for the tree comparisons.</p>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">PROG</span><span class="o">=</span>mytool<span class="p">;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>lib/common.sh
+<span class="gp">$ </span>safe_name<span class="w"> </span>/srv/data/test
+<span class="go">srv__data__test</span>
+<span class="gp">$ </span>tool_dir<span class="w"> </span>cache<span class="w"> </span>record
+<span class="go">cache        ~/.cache/mytool default</span>
+<span class="gp">$ </span>spelling_hint<span class="w"> </span>lsit<span class="w"> </span>list<span class="w"> </span>status<span class="w"> </span>create
+<span class="go">; did you mean list?</span>
 </pre></div>
 </div>
-</section>
-<section id="functions">
-<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">die</span> <span class="pre">MESSAGE</span> <span class="pre">[STATUS]</span></code>, <code class="docutils literal notranslate"><span class="pre">say</span> <span class="pre">MESSAGE</span></code></dt><dd><p>Print <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">MESSAGE</span></code> on stderr; <code class="docutils literal notranslate"><span class="pre">die</span></code> then exits with STATUS (1), <code class="docutils literal notranslate"><span class="pre">say</span></code> also appends MESSAGE to the log after
-the time and <code class="docutils literal notranslate"><span class="pre">[PID]</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">tool_dir</span> <span class="pre">KIND</span> <span class="pre">[path|source|record]</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code> or <code class="docutils literal notranslate"><span class="pre">data</span></code> directory of <code class="docutils literal notranslate"><span class="pre">PROG</span></code>, where it came from, or both as a record</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">KIND</span></code></dt><dd><p>The storage root: <code class="docutils literal notranslate"><span class="pre">&lt;KIND&gt;_BACKUP_ROOT</span></code> from the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the config directory, else the data directory</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">human_setting</span> <span class="pre">KIND</span></code>, <code class="docutils literal notranslate"><span class="pre">human_record</span> <span class="pre">KIND</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> of that file, <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>, or nothing; the record of it for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">KIND</span> <span class="pre">FLAG</span></code></dt><dd><p>Export <code class="docutils literal notranslate"><span class="pre">HUMAN=true</span></code> when FLAG is <code class="docutils literal notranslate"><span class="pre">true</span></code>, as <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> makes it, or while stdout is a terminal unless
-<code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> is <code class="docutils literal notranslate"><span class="pre">false</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">in_units</span> <span class="pre">FIELD...</span></code></dt><dd><p>The records on stdin with each FIELD, a byte count, in IEC units while <code class="docutils literal notranslate"><span class="pre">HUMAN</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">open_log</span></code></dt><dd><p>Open the log that <code class="docutils literal notranslate"><span class="pre">say</span></code> appends to; a tool calls it only when it writes, so a dry run leaves no log</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">enter_repo</span> <span class="pre">VAR...</span></code></dt><dd><p>Change into the nearest directory at or above this one that holds <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, and read it; each VAR must be set</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">find_repo_root</span> <span class="pre">DIR</span> <span class="pre">NAME</span></code>, <code class="docutils literal notranslate"><span class="pre">require_config</span> <span class="pre">FILE</span> <span class="pre">VAR...</span></code>, <code class="docutils literal notranslate"><span class="pre">check_keys</span> <span class="pre">FILE</span> <span class="pre">KEY...</span></code></dt><dd><p>The steps of <code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: find the file, source it, refuse unknown keys</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">write_config</span> <span class="pre">FILE</span> <span class="pre">NAME=VALUE...</span></code></dt><dd><p>Write a configuration for <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code>, every value quoted for the shell (<code class="docutils literal notranslate"><span class="pre">printf</span> <span class="pre">%q</span></code>), into a new file moved in
-its place, so that a run reading it meanwhile reads it whole</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hold</span> <span class="pre">LOCK</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span> <span class="pre">DIR</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">FD</span></code></dt><dd><p>Lock the file LOCK, made readable by its owner only when missing, or the directory DIR, for this run alone or shared
-with other readers, who need no write permission, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>; a run that has to wait says <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code>
-on stderr first; <code class="docutils literal notranslate"><span class="pre">release</span></code> gives the lock back</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hold_tree</span> <span class="pre">DIR</span> <span class="pre">[shared|read]</span></code>, <code class="docutils literal notranslate"><span class="pre">release_tree</span></code></dt><dd><p>Lock the directory tree DIR, by its <code class="docutils literal notranslate"><span class="pre">lock_file</span></code>, in <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>: alone for a run that writes in it, shared for one
-that reads it, and with <code class="docutils literal notranslate"><span class="pre">read</span></code> only when the lock file exists, so that a run that writes nothing makes none</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">lock_file</span> <span class="pre">PATH</span></code></dt><dd><p>The lock file in the state directory for PATH, a path beside which no lock file may go, named by <code class="docutils literal notranslate"><span class="pre">safe_name</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">help_print</span> <span class="pre">[VERB]</span></code></dt><dd><p>The help of <code class="docutils literal notranslate"><span class="pre">PROG</span></code>, or of its command VERB, in the layout of <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--help</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">print_version</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">PROG</span> <span class="pre">VERSION</span> <span class="pre">(COMMIT</span> <span class="pre">DATE)</span></code>, for <code class="docutils literal notranslate"><span class="pre">-V</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">spelling_hint</span> <span class="pre">WORD</span> <span class="pre">CANDIDATE...</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">;</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">CANDIDATE?</span></code> for the nearest candidate, else nothing</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">parse_select_options</span> <span class="pre">ARG...</span></code></dt><dd><p>Read the <code class="docutils literal notranslate"><span class="pre">list</span></code> filters and <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> into <code class="docutils literal notranslate"><span class="pre">SELECT_*</span></code> and <code class="docutils literal notranslate"><span class="pre">HUMAN</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">reject_options</span> <span class="pre">CMD</span> <span class="pre">ARG...</span></code></dt><dd><p>For a command that takes no arguments: <code class="docutils literal notranslate"><span class="pre">-h</span></code> prints its help, any other argument is refused</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">human_option</span> <span class="pre">CMD</span> <span class="pre">ARG...</span></code></dt><dd><p>For a command whose one option is <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code>: set <code class="docutils literal notranslate"><span class="pre">HUMAN_FLAG</span></code>, refuse any other argument naming the
-nearest</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">select_records</span></code></dt><dd><p>Of the records <code class="docutils literal notranslate"><span class="pre">id&lt;TAB&gt;date...</span></code> on stdin, oldest first and dated <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code>, keep those older or newer
-than N days, then the first or last N, then all but the last N</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">read_ids</span> <span class="pre">[ID...]</span></code></dt><dd><p>Set <code class="docutils literal notranslate"><span class="pre">IDS</span></code> to the ids given, or else to the first field of each line on stdin, once each</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">escaped</span> <span class="pre">TEXT</span></code>, <code class="docutils literal notranslate"><span class="pre">AWK_ESCAPE</span></code></dt><dd><p>Write a backslash, tab or newline in a path as <code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code> or <code class="docutils literal notranslate"><span class="pre">\n</span></code>, so that a record stays one line</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">AWK_HUMAN</span></code></dt><dd><p>The awk function <code class="docutils literal notranslate"><span class="pre">size(N)</span></code>: N bytes, or with <code class="docutils literal notranslate"><span class="pre">HUMAN=true</span></code> in the environment in IEC units as <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code> writes
-them: 94, 4.0K, 822G, 1.8T</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">rsync_records</span> <span class="pre">ARG...</span></code></dt><dd><p>Run <code class="docutils literal notranslate"><span class="pre">rsync</span> <span class="pre">--dry-run</span></code> and print one record <code class="docutils literal notranslate"><span class="pre">path&lt;TAB&gt;added|removed|modified</span></code> per change it would make</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">compare_trees</span> <span class="pre">OLD</span> <span class="pre">NEW</span> <span class="pre">[OPTION...]</span></code></dt><dd><p>The same record for each path whose content or type differs from OLD to NEW</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">create_in_parent</span> <span class="pre">OPTION...</span></code></dt><dd><p>Run <code class="docutils literal notranslate"><span class="pre">create</span></code> in the nearest source above this one, if any, its record going to stderr, and return its status</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">build_exclude_params</span> <span class="pre">borg|rsync</span></code></dt><dd><p>Set <code class="docutils literal notranslate"><span class="pre">EXCLUDE_PATTERNS</span></code> from the ignore file and <code class="docutils literal notranslate"><span class="pre">EXCLUDE_PARAMS</span></code> to the options that leave them out</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">ignore_lines</span></code>, <code class="docutils literal notranslate"><span class="pre">ignore_pattern</span> <span class="pre">borg|rsync</span> <span class="pre">LINE</span></code></dt><dd><p>The lines of the ignore file, and one line as a borg or rsync pattern</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">safe_name</span> <span class="pre">PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">storage_for</span> <span class="pre">ROOT</span> <span class="pre">DIR</span></code></dt><dd><p>A path as one file name; the storage of the source DIR under ROOT</p>
-</dd>
-</dl>
-<p>The comment above each function in <code class="docutils literal notranslate"><span class="pre">common.sh</span></code> gives its arguments and output in full.</p>
-</section>
-<section id="directories">
-<h2>Directories<a class="headerlink" href="#directories" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">tool_dir</span> <span class="pre">KIND</span></code> takes the first of its places, and with <code class="docutils literal notranslate"><span class="pre">source</span></code> or <code class="docutils literal notranslate"><span class="pre">record</span></code> says which one it took. A tool's
-<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints the records.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tool_dir state             # the state directory, ~/.local/state/snapshotctl by default
-tool_dir state source      # default
-tool_dir state record      # state&lt;TAB&gt;DIR&lt;TAB&gt;default
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
 </div>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">env</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&lt;TOOL&gt;_&lt;KIND&gt;_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;TOOL&gt;</span></code> being <code class="docutils literal notranslate"><span class="pre">PROG</span></code> upper-cased with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>, as <code class="docutils literal notranslate"><span class="pre">SNAPSHOTCTL_STATE_DIR</span></code></p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">sdmr</span></code></dt><dd><p>for <code class="docutils literal notranslate"><span class="pre">cache</span></code> only, <code class="docutils literal notranslate"><span class="pre">$SDMR_CACHE_HOME/PROG</span></code>, when the variable holds an absolute path: the base of every sdmr
-tool's cache folder</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">xdg</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">$XDG_&lt;KIND&gt;_HOME/PROG</span></code>, when the variable holds an absolute path</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">default</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">~/.cache</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.local/state</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.config</span></code> or <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>, then <code class="docutils literal notranslate"><span class="pre">/PROG</span></code></p>
-</dd>
-</dl>
-<p>The log of <code class="docutils literal notranslate"><span class="pre">open_log</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;REPO_ROOT</span> <span class="pre">as</span> <span class="pre">safe_name&gt;.log</span></code>, mode 600 in a directory of mode 700. Each
-line of <code class="docutils literal notranslate"><span class="pre">say</span></code> is <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DDTHH:MM:SS</span> <span class="pre">[PID]</span> <span class="pre">MESSAGE</span></code>, PID the run's process id, so that the lines of runs at once
-tell apart.</p>
-</section>
-<section id="help">
-<h2>Help<a class="headerlink" href="#help" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">help_print</span></code> builds both helps from tables the tool defines:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ABOUT="Keeps numbered rsync snapshots of a directory, unchanged files hard-linked."
-COMMANDS=("Snapshot|delete [-n] [ID...]|Delete the snapshots named or piped in")    # group|synopsis|description
-OPTIONS=("-n --dry-run|Report what would be written and write nothing"            # option|description
-         "delete -n --dry-run|Report what would be deleted and delete nothing")    # verb option|description
-ARGUMENTS=("delete|[ID...]|The snapshots, else the ids piped in")                  # verb|argument|description
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
 </div>
-<p>A <code class="docutils literal notranslate"><span class="pre">verb</span> <span class="pre">option|description</span></code> row gives an option in the words of one command. The commands go under one
-<code class="docutils literal notranslate"><span class="pre">&lt;group&gt;</span> <span class="pre">Commands:</span></code> heading each, and a command's help lists the commands nested under it, its <code class="docutils literal notranslate"><span class="pre">Arguments:</span></code> and its
-options. Descriptions start at column 31 and fold at column 79.</p>
-</section>
-<section id="ignore-files">
-<h2>Ignore files<a class="headerlink" href="#ignore-files" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">build_exclude_params</span></code> reads the <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code> file in the top directory of the source as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read:</p>
-<dl class="simple">
-<dt>Blank, or starting with <code class="docutils literal notranslate"><span class="pre">#</span></code></dt><dd><p>Skipped</p>
-</dd>
-<dt>A name with no <code class="docutils literal notranslate"><span class="pre">/</span></code></dt><dd><p>Matches at any depth</p>
-</dd>
-<dt>A pattern with a <code class="docutils literal notranslate"><span class="pre">/</span></code> at the start or inside</dt><dd><p>Matches from the top of the source</p>
-</dd>
-<dt>A pattern ending in <code class="docutils literal notranslate"><span class="pre">/</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">/</span></code> is dropped for borg, which cannot say directory only</p>
-</dd>
-<dt>Starting with <code class="docutils literal notranslate"><span class="pre">sh:</span></code>, <code class="docutils literal notranslate"><span class="pre">fm:</span></code>, <code class="docutils literal notranslate"><span class="pre">re:</span></code>, <code class="docutils literal notranslate"><span class="pre">pp:</span></code> or <code class="docutils literal notranslate"><span class="pre">pf:</span></code></dt><dd><p>A borg pattern, passed to borg as it is</p>
-</dd>
-<dt>Starting with <code class="docutils literal notranslate"><span class="pre">!</span></code></dt><dd><p>For rsync, lets back in what an earlier line left out</p>
-</dd>
-</dl>
-<p>Without the file, <code class="docutils literal notranslate"><span class="pre">.cache</span></code>, <code class="docutils literal notranslate"><span class="pre">tmp</span></code> and <code class="docutils literal notranslate"><span class="pre">__pycache__</span></code> are left out. git takes the last line that matches and rsync
-the first rule, so rsync gets the lines last first, each <code class="docutils literal notranslate"><span class="pre">!</span></code> line as an <code class="docutils literal notranslate"><span class="pre">--include</span></code>. With a <code class="docutils literal notranslate"><span class="pre">!</span></code> line,
-<code class="docutils literal notranslate"><span class="pre">--prune-empty-dirs</span></code> also leaves out a directory that holds nothing let back in.</p>
-</section>
-<section id="storage-names">
-<h2>Storage names<a class="headerlink" href="#storage-names" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">safe_name</span></code> writes a path as one readable file name that no other path shares, and <code class="docutils literal notranslate"><span class="pre">storage_for</span> <span class="pre">ROOT</span> <span class="pre">DIR</span></code> is
-<code class="docutils literal notranslate"><span class="pre">ROOT/&lt;safe_name</span> <span class="pre">DIR&gt;</span></code>.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>safe_name /srv/data/test    # srv__data__test
-safe_name /srv/_tmp         # srv__%5Ftmp
-safe_name /srv/100%         # srv__100%25
-safe_name /                 # %2F
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/start-tool/">Start a tool on the library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-command/">Add a command with its help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-config-key/">Add a configuration key</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/add-list-word/">Add a list filter word</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/lock-tree/">Lock a tree for a write and for a dry run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/sizes/">Show sizes in IEC units</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<p>The leading <code class="docutils literal notranslate"><span class="pre">/</span></code> is dropped and every other <code class="docutils literal notranslate"><span class="pre">/</span></code> is written <code class="docutils literal notranslate"><span class="pre">__</span></code>. <code class="docutils literal notranslate"><span class="pre">%</span></code>, a newline, an <code class="docutils literal notranslate"><span class="pre">_</span></code> at either end of a part
-or next to another <code class="docutils literal notranslate"><span class="pre">_</span></code>, and a leading <code class="docutils literal notranslate"><span class="pre">!</span></code> are written <code class="docutils literal notranslate"><span class="pre">%25</span></code>, <code class="docutils literal notranslate"><span class="pre">%0A</span></code>, <code class="docutils literal notranslate"><span class="pre">%5F</span></code> and <code class="docutils literal notranslate"><span class="pre">%21</span></code>. A name over 199 bytes
-becomes its first 135 bytes, <code class="docutils literal notranslate"><span class="pre">~</span></code> and the SHA-256 of the path.</p>
-</section>
-<section id="configuration">
-<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">enter_repo</span></code> reads <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> with the shell's <code class="docutils literal notranslate"><span class="pre">source</span></code>. <code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">KIND</span></code> reads the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the
-config directory, where only <code class="docutils literal notranslate"><span class="pre">&lt;KIND&gt;_BACKUP_ROOT</span></code> and <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> may be set, as <code class="docutils literal notranslate"><span class="pre">RSYNC_BACKUP_ROOT</span></code> for
-<code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">rsync</span></code>. <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE=false</span></code> keeps the byte counts of records as bytes on a terminal too:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ~/.config/snapshotctl/config
-RSYNC_BACKUP_ROOT=/srv/backup/rsync
-HUMAN_READABLE=false
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/">API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/messages/">Messages and version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/directories/">Directories and sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/configuration/">Sources and configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/help/">Help and arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/records/">Records and filters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/locks/">Locks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ignore/">Ignore files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/storage/">Storage names</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/rsync/">Tree comparisons and parent sources</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#configuration-status-3">Configuration (status 3)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#invocation-status-2">Invocation (status 2)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#errors-status-1">Errors (status 1)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#other-lines">Other lines</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#functions">Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#directories">Directories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#help">Help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#ignore-files">Ignore files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#storage-names">Storage names</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#configuration">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#development">Development</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<p>The library reads these variables of the tool:</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">PROG</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code>, <code class="docutils literal notranslate"><span class="pre">SCRIPT_PATH</span></code></dt><dd><p>The tool's name, configuration file, ignore file and dispatcher; required</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">ABOUT</span></code>, <code class="docutils literal notranslate"><span class="pre">COMMANDS</span></code>, <code class="docutils literal notranslate"><span class="pre">OPTIONS</span></code>, <code class="docutils literal notranslate"><span class="pre">ARGUMENTS</span></code></dt><dd><p>The tables of <code class="docutils literal notranslate"><span class="pre">help_print</span></code>; <code class="docutils literal notranslate"><span class="pre">ARGUMENTS</span></code> may be unset</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">CONFIG_KEYS</span></code></dt><dd><p>The keys <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> may set; a line that sets any other variable ends the run, naming the nearest key</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">LIST_WORDS</span></code></dt><dd><p>The words <code class="docutils literal notranslate"><span class="pre">list</span></code> takes besides the filters, offered as the nearest spelling of an unknown argument</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">INSTALLED_VERSION</span></code></dt><dd><p>The version that <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> stamps into the installed dispatcher, which <code class="docutils literal notranslate"><span class="pre">print_version</span></code> prints</p>
-</dd>
-</dl>
-<p>It sets <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code> (<code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>), <code class="docutils literal notranslate"><span class="pre">LOG_FILE</span></code> (<code class="docutils literal notranslate"><span class="pre">open_log</span></code>), <code class="docutils literal notranslate"><span class="pre">HELD</span></code> (<code class="docutils literal notranslate"><span class="pre">hold</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span></code>), <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>
-(<code class="docutils literal notranslate"><span class="pre">hold_tree</span></code>), <code class="docutils literal notranslate"><span class="pre">SELECT_OLDER</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_NEWER</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_FIRST</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_LAST</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_EXCEPT_LAST</span></code> and
-<code class="docutils literal notranslate"><span class="pre">HUMAN</span></code> (<code class="docutils literal notranslate"><span class="pre">parse_select_options</span></code>), <code class="docutils literal notranslate"><span class="pre">IDS</span></code> (<code class="docutils literal notranslate"><span class="pre">read_ids</span></code>), and <code class="docutils literal notranslate"><span class="pre">EXCLUDE_PATTERNS</span></code> and <code class="docutils literal notranslate"><span class="pre">EXCLUDE_PARAMS</span></code>
-(<code class="docutils literal notranslate"><span class="pre">build_exclude_params</span></code>).</p>
-<p>Without <code class="docutils literal notranslate"><span class="pre">INSTALLED_VERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">print_version</span></code> reads the checkout that holds <code class="docutils literal notranslate"><span class="pre">SCRIPT_PATH</span></code>: its newest <code class="docutils literal notranslate"><span class="pre">v</span></code> tag,
-its commit, <code class="docutils literal notranslate"><span class="pre">-dirty</span></code> when a tracked file differs, and the commit date.</p>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">die</span></code> takes the status, 1 by default.
-The library names three:</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">EXIT_ERROR</span></code>, 1</dt><dd><p>An error, such as no <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> in the current directory or its parents</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">EXIT_INVALID_ARGS</span></code>, 2</dt><dd><p>A wrong invocation: an unknown <code class="docutils literal notranslate"><span class="pre">list</span></code> argument, a filter without a number, an argument to a command that takes none,
-ids given and piped in together, or neither with a terminal on stdin</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">EXIT_CONFIG_ERROR</span></code>, 3</dt><dd><p>A configuration that is missing, cannot be read, leaves a required variable empty or sets an unknown key</p>
-</dd>
-</dl>
-<p>An unknown key or <code class="docutils literal notranslate"><span class="pre">list</span></code> argument is named with the nearest spelling: the candidate the fewest edits away, a swap of
-two neighbours counting as one, when that is at most a third of the word's length.</p>
-</section>
-<section id="development">
-<h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
-<p>The library has no tests of its own.
-The pytest suites of archivectl and snapshotctl run it through the tools, with the change checked out in <code class="docutils literal notranslate"><span class="pre">lib/</span></code>:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make test       # in archivectl or snapshotctl
-</pre></div>
-</div>
-<p>Here <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">test</span></code> runs only the test of the pages.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make docs       # write man/backuplib.7 and site/backuplib/index.html from docs/backuplib.rst
-make install    # man/backuplib.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given
-</pre></div>
-</div>
-<p>docs/backuplib.rst is the one source of the man page and the site page; pandoc renders both with docs/man.lua and
-docs/template.html.
-A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.
-backuplib is a library, so it has no binary and no completions.</p>
-</section>
-<section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1), <a class="reference external" href="../../backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a>(1)</p>
 </section>
 </section>
 
@@ -493,7 +395,15 @@ backuplib is a library, so it has no binary and no completions.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -522,19 +432,10 @@ backuplib is a library, so it has no binary and no completions.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">backuplib</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#description">Description</a></li>
-<li><a class="reference internal" href="#installation">Installation</a></li>
-<li><a class="reference internal" href="#usage">Usage</a></li>
-<li><a class="reference internal" href="#functions">Functions</a></li>
-<li><a class="reference internal" href="#directories">Directories</a></li>
-<li><a class="reference internal" href="#help">Help</a></li>
-<li><a class="reference internal" href="#ignore-files">Ignore files</a></li>
-<li><a class="reference internal" href="#storage-names">Storage names</a></li>
-<li><a class="reference internal" href="#configuration">Configuration</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#development">Development</a></li>
-<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#example">Example</a><ul>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

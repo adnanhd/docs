@@ -1,0 +1,1031 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="How-to" href="../howto/"><link rel="prev" title="Quickstart" href="../quickstart/">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Concepts - observer-pattern</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../"><div class="brand">observer-pattern</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-home" href="../../../">docs: all packages</a><a class="sidebar-brand" href="../">
+  
+  <span class="sidebar-brand-text">observer-pattern</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/measure-a-task/">Measure and log a function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/write-a-meter/">Write a meter or a reporter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/limit-concurrency/">Limit how many calls run at once</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/call-over-rpc/">Call a function in another process</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/run-a-worker-pool/">Run a pool of worker processes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/use-a-work-queue/">Hand jobs to competing workers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/send-to-nodes/">Send messages to other machines by name</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/balance-load/">Send each job to the least loaded machine</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/queue/">eventforge.queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/work-queue/">eventforge.work_queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/remote/">eventforge.remote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/executor/">eventforge.executor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/task/">eventforge.task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/rpc/">eventforge.rpc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/observers/">eventforge.observers: channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/dispatchers/">eventforge.observers: dispatchers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/meters/">eventforge.observers: meters and reporters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/types/">eventforge.types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/transports/">eventforge.transports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/annotations/">eventforge.annotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/worker/">eventforge.worker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/logfire/">eventforge.integrations.logfire</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="concepts">
+<span id="observer-pattern-concepts"></span><h1>Concepts<a class="headerlink" href="#concepts" title="Link to this heading">¶</a></h1>
+<p>eventforge is built from three layers. A transport carries <a class="reference internal" href="../api/types/#eventforge.types.Message" title="eventforge.types.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> objects, a queue
+keeps one channel per topic on top of it, and a channel hands each event to its subscribers through a dispatcher.
+Tasks, RPC and meters are built from the same channels.</p>
+<section id="messages-and-topics">
+<h2>Messages and topics<a class="headerlink" href="#messages-and-topics" title="Link to this heading">¶</a></h2>
+<p>A <a class="reference internal" href="../api/types/#eventforge.types.Message" title="eventforge.types.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> is a pydantic model:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Holds</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>A new UUID per message.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">topic</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
+<td><p>The topic, a dotted name such as <code class="docutils literal notranslate"><span class="pre">jobs.started</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">payload</span></code></p></td>
+<td><p>any</p></td>
+<td><p>The data. Over TCP or a broker it must be JSON-serializable.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">headers</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
+<td><p>The keyword arguments of <code class="docutils literal notranslate"><span class="pre">publish</span></code>; <a class="reference internal" href="../api/work-queue/#eventforge.work_queue.WorkQueue" title="eventforge.work_queue.WorkQueue"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkQueue</span></code></a> adds <code class="docutils literal notranslate"><span class="pre">_wq_*</span></code> keys.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timestamp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">datetime</span></code></p></td>
+<td><p>Creation time, UTC.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reply_to</span></code>, <code class="docutils literal notranslate"><span class="pre">correlation_id</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p>Set by a request: the topic the reply goes to, and the id that pairs the two.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A subscription names a topic or a pattern. Patterns match differently per transport:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Transport</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">*</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">**</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Memory</p></td>
+<td><p>matches nothing (<a class="reference internal" href="../troubleshooting/#observer-pattern-known-issue-memory-star"><span class="std std-ref">known issue</span></a>)</p></td>
+<td><p>any text, dots included</p></td>
+</tr>
+<tr class="row-odd"><td><p>TCP</p></td>
+<td><p>any text, dots included (<a class="reference internal" href="../troubleshooting/#observer-pattern-known-issue-tcp-star"><span class="std std-ref">known issue</span></a>)</p></td>
+<td><p>any text, dots included</p></td>
+</tr>
+<tr class="row-even"><td><p>Redis, NATS, Zenoh</p></td>
+<td><p>one dot-separated segment</p></td>
+<td><p>any number of segments</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On every transport an exact name matches itself, so plain topic names behave the same everywhere. The Memory and
+TCP rows for <code class="docutils literal notranslate"><span class="pre">*</span></code> are defects; use <code class="docutils literal notranslate"><span class="pre">**</span></code> or exact names.</p>
+</section>
+<section id="transports">
+<h2>Transports<a class="headerlink" href="#transports" title="Link to this heading">¶</a></h2>
+<p>A <a class="reference internal" href="../api/transports/#eventforge.transports.base.Transport" title="eventforge.transports.base.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transport</span></code></a> sends messages, calls the subscribers of a matching topic, and
+keeps a per-topic buffer that <code class="docutils literal notranslate"><span class="pre">receive</span></code> reads.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 36.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Transport</p></th>
+<th class="head"><p>Reach</p></th>
+<th class="head"><p>Subscribers run in</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/transports/#eventforge.transports.memory.MemoryTransport" title="eventforge.transports.memory.MemoryTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">MemoryTransport</span></code></a> (default)</p></td>
+<td><p>this process; no serialization</p></td>
+<td><p>the thread that publishes</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/transports/#eventforge.transports.tcp.TCPServerTransport" title="eventforge.transports.tcp.TCPServerTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">TCPServerTransport</span></code></a>,
+<a class="reference internal" href="../api/transports/#eventforge.transports.tcp.TCPClientTransport" title="eventforge.transports.tcp.TCPClientTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">TCPClientTransport</span></code></a></p></td>
+<td><p>a client sends to its server; the server sends to every connected client</p></td>
+<td><p>the thread that reads the socket</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/transports/#eventforge.transports.redis.RedisTransport" title="eventforge.transports.redis.RedisTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">RedisTransport</span></code></a></p></td>
+<td><p>every process on the Redis server</p></td>
+<td><p>one listener thread</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/transports/#eventforge.transports.nats.NatsTransport" title="eventforge.transports.nats.NatsTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">NatsTransport</span></code></a>,
+<a class="reference internal" href="../api/transports/#eventforge.transports.zenoh.ZenohTransport" title="eventforge.transports.zenoh.ZenohTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">ZenohTransport</span></code></a></p></td>
+<td><p>every process on the NATS server or zenoh network</p></td>
+<td><p>a pool of four threads</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The TCP wire format is a 4-byte big-endian length, then the message as JSON. The TCP transports have no
+authentication and no encryption. The broker transports also send JSON.</p>
+</section>
+<section id="channels-and-dispatchers">
+<h2>Channels and dispatchers<a class="headerlink" href="#channels-and-dispatchers" title="Link to this heading">¶</a></h2>
+<p>An <a class="reference internal" href="../api/observers/#eventforge.observers.Eventful" title="eventforge.observers.Eventful"><code class="xref py py-class docutils literal notranslate"><span class="pre">Eventful</span></code></a> is one channel: a list of subscribers and a
+<a class="reference internal" href="../api/dispatchers/#eventforge.observers.Dispatcher" title="eventforge.observers.Dispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dispatcher</span></code></a>. <code class="docutils literal notranslate"><span class="pre">fire(*args,</span> <span class="pre">**kwargs)</span></code> hands the arguments to the dispatcher, which
+decides which subscribers run and how.</p>
+<p>An <a class="reference internal" href="../api/observers/#eventforge.observers.Observable" title="eventforge.observers.Observable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Observable</span></code></a> is an object with Eventful attributes. <code class="docutils literal notranslate"><span class="pre">obj.on(&quot;name&quot;,</span> <span class="pre">fn)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">obj.name.on(fn)</span></code> are the same subscription. A <a class="reference internal" href="../api/queue/#eventforge.queue.MessageQueue" title="eventforge.queue.MessageQueue"><code class="xref py py-class docutils literal notranslate"><span class="pre">MessageQueue</span></code></a> is an Observable that
+makes one Eventful per topic on first use.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Dispatcher</p></th>
+<th class="head"><p>Delivery</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/dispatchers/#eventforge.observers.BroadcastDispatcher" title="eventforge.observers.BroadcastDispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">BroadcastDispatcher</span></code></a> (default)</p></td>
+<td><p>Every subscriber in order. The first exception stops the rest and leaves <code class="docutils literal notranslate"><span class="pre">fire</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/dispatchers/#eventforge.observers.RoundRobinDispatcher" title="eventforge.observers.RoundRobinDispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">RoundRobinDispatcher</span></code></a></p></td>
+<td><p>One subscriber per fire, in turn. An exception is logged.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/dispatchers/#eventforge.observers.ConcurrentDispatcher" title="eventforge.observers.ConcurrentDispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConcurrentDispatcher</span></code></a></p></td>
+<td><p>Every subscriber, submitted to an <a class="reference internal" href="../api/executor/#eventforge.executor.Executor" title="eventforge.executor.Executor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Executor</span></code></a>; <code class="docutils literal notranslate"><span class="pre">fire</span></code> returns at once.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/dispatchers/#eventforge.observers.LeastLoadedDispatcher" title="eventforge.observers.LeastLoadedDispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeastLoadedDispatcher</span></code></a></p></td>
+<td><p>The subscriber with the lowest <code class="docutils literal notranslate"><span class="pre">load()</span></code>, reserving a slot of a <a class="reference internal" href="../api/dispatchers/#eventforge.observers.Node" title="eventforge.observers.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">Node</span></code></a>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An Eventful declared as a class attribute is one channel shared by every instance of the class. Create it in
+<code class="docutils literal notranslate"><span class="pre">__init__</span></code> for one channel per instance.</p>
+</section>
+<section id="where-an-exception-goes">
+<h2>Where an exception goes<a class="headerlink" href="#where-an-exception-goes" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Subscriber of</p></th>
+<th class="head"><p>An exception it raises</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>an Eventful with the default dispatcher</p></td>
+<td><p>leaves <code class="docutils literal notranslate"><span class="pre">fire</span></code> and skips the later subscribers</p></td>
+</tr>
+<tr class="row-odd"><td><p>a MessageQueue topic on the Memory, Redis, NATS or Zenoh transport</p></td>
+<td><p>is dropped without a log, and the later handlers of that topic do not run (<a class="reference internal" href="../troubleshooting/#observer-pattern-known-issue-dropped-errors"><span class="std std-ref">known issue</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p>a MessageQueue topic on a TCP transport</p></td>
+<td><p>is logged by <code class="docutils literal notranslate"><span class="pre">eventforge.transports.tcp</span></code> as <code class="docutils literal notranslate"><span class="pre">Subscriber</span> <span class="pre">callback</span> <span class="pre">error</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>an <code class="docutils literal notranslate"><span class="pre">&#64;observe</span></code> method of a <a class="reference internal" href="../api/meters/#eventforge.observers.Reporter" title="eventforge.observers.Reporter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Reporter</span></code></a></p></td>
+<td><p>is logged by <code class="docutils literal notranslate"><span class="pre">eventforge.observers</span></code>; the other subscribers still run</p></td>
+</tr>
+<tr class="row-even"><td><p>a <a class="reference internal" href="../api/work-queue/#eventforge.work_queue.WorkQueue" title="eventforge.work_queue.WorkQueue"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkQueue</span></code></a> consumer</p></td>
+<td><p>nacks the message, which is redelivered or dead-lettered</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="task-lifecycle">
+<h2>Task lifecycle<a class="headerlink" href="#task-lifecycle" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="../api/task/#eventforge.task.task" title="eventforge.task.task"><code class="xref py py-func docutils literal notranslate"><span class="pre">task()</span></code></a> turns a function into a <a class="reference internal" href="../api/task/#eventforge.task.TaskRunner" title="eventforge.task.TaskRunner"><code class="xref py py-class docutils literal notranslate"><span class="pre">TaskRunner</span></code></a>, an Observable with
+four channels. Each call makes a <a class="reference internal" href="../api/types/#eventforge.types.TaskContext" title="eventforge.types.TaskContext"><code class="xref py py-class docutils literal notranslate"><span class="pre">TaskContext</span></code></a> and fires the channels with it.</p>
+<pre  class="mermaid">
+        flowchart TD
+  A[call, or message on the topic] --&gt; B{max_instances set?}
+  B -- yes --&gt; C[wait for a pool slot]
+  B -- no --&gt; D
+  C --&gt; D[fire start]
+  D --&gt; E[run the function through the Executor]
+  E -- returns --&gt; F[fire success&lt;br&gt;publish topic.success]
+  E -- raises --&gt; G[fire failure&lt;br&gt;publish topic.failure&lt;br&gt;raise again]
+  F --&gt; H[fire complete]
+  G --&gt; H
+  H --&gt; I[release the slot]
+    </pre><div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 30.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Event</p></th>
+<th class="head"><p>Like</p></th>
+<th class="head"><p>Fired</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">start</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">try:</span></code></p></td>
+<td><p>before the function runs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">success</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">else:</span></code></p></td>
+<td><p>after it returns; <code class="docutils literal notranslate"><span class="pre">ctx.result</span></code> is set</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">failure</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">except:</span></code></p></td>
+<td><p>after it raises; <code class="docutils literal notranslate"><span class="pre">ctx.error</span></code> is set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">complete</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">finally:</span></code></p></td>
+<td><p>always, last</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Results are published only when the task has a queue and <code class="docutils literal notranslate"><span class="pre">publish_result</span></code> is true. The function runs locally;
+to run it elsewhere, serve it with an <a class="reference internal" href="../api/rpc/#eventforge.rpc.RPCServer" title="eventforge.rpc.RPCServer"><code class="xref py py-class docutils literal notranslate"><span class="pre">RPCServer</span></code></a>.</p>
+</section>
+<section id="meters-and-reporters">
+<h2>Meters and reporters<a class="headerlink" href="#meters-and-reporters" title="Link to this heading">¶</a></h2>
+<p>A <a class="reference internal" href="../api/meters/#eventforge.observers.Meter" title="eventforge.observers.Meter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Meter</span></code></a> subscribes its <code class="docutils literal notranslate"><span class="pre">on_start</span></code>, <code class="docutils literal notranslate"><span class="pre">on_success</span></code>, <code class="docutils literal notranslate"><span class="pre">on_failure</span></code> and
+<code class="docutils literal notranslate"><span class="pre">on_complete</span></code> methods to the matching channels of a task. On success it takes one observation with <code class="docutils literal notranslate"><span class="pre">measure</span></code>,
+adds it, and fires its own <code class="docutils literal notranslate"><span class="pre">measurement</span></code> channel.</p>
+<p>The reduction names how the observations collapse into <code class="docutils literal notranslate"><span class="pre">value</span></code>: <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">sum</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">last</span></code> or
+<code class="docutils literal notranslate"><span class="pre">count</span></code>. <code class="docutils literal notranslate"><span class="pre">stats</span></code> is <code class="docutils literal notranslate"><span class="pre">{&quot;value&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;count&quot;:</span> <span class="pre">...}</span></code>.</p>
+<p>A <a class="reference internal" href="../api/meters/#eventforge.observers.Reporter" title="eventforge.observers.Reporter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Reporter</span></code></a> method marked <code class="docutils literal notranslate"><span class="pre">&#64;observe(MeterClass,</span> <span class="pre">&quot;measurement&quot;)</span></code> is subscribed when
+the Reporter is created. It then runs for every instance of that class and its subclasses; it cannot be
+unsubscribed (<a class="reference internal" href="../troubleshooting/#observer-pattern-known-issue-reporter-unsubscribe"><span class="std std-ref">known issue</span></a>).</p>
+</section>
+<section id="request-and-reply">
+<h2>Request and reply<a class="headerlink" href="#request-and-reply" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Caller</p></th>
+<th class="head"><p>Request topic</p></th>
+<th class="head"><p>Reply topic</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MessageQueue.request</span></code></p></td>
+<td><p>the topic given</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_reply.&lt;uuid&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RPCClient.call</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;service_name&gt;.request</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_rpc_reply.&lt;request</span> <span class="pre">id&gt;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The caller sends the request and reads the reply topic with <code class="docutils literal notranslate"><span class="pre">receive</span></code>, up to its timeout. An RPC reply is an
+<a class="reference internal" href="../api/types/#eventforge.types.RPCResponse" title="eventforge.types.RPCResponse"><code class="xref py py-class docutils literal notranslate"><span class="pre">RPCResponse</span></code></a> as a dict.</p>
+</section>
+<section id="work-queue-states">
+<h2>Work queue states<a class="headerlink" href="#work-queue-states" title="Link to this heading">¶</a></h2>
+<p>A <a class="reference internal" href="../api/work-queue/#eventforge.work_queue.WorkQueue" title="eventforge.work_queue.WorkQueue"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkQueue</span></code></a> message is in one of these states:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>State</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pending</p></td>
+<td><p>Enqueued, waiting for a consumer or <code class="docutils literal notranslate"><span class="pre">dequeue</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>in flight</p></td>
+<td><p>Delivered with a <code class="docutils literal notranslate"><span class="pre">_wq_delivery_id</span></code> header, waiting for <code class="docutils literal notranslate"><span class="pre">ack</span></code> or <code class="docutils literal notranslate"><span class="pre">nack</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>acked</p></td>
+<td><p>Done; removed.</p></td>
+</tr>
+<tr class="row-odd"><td><p>requeued</p></td>
+<td><p>Nacked, or not acked within the visibility timeout; pending again with <code class="docutils literal notranslate"><span class="pre">_wq_retry_count</span></code> one higher.</p></td>
+</tr>
+<tr class="row-even"><td><p>dead letter</p></td>
+<td><p>Pending on <code class="docutils literal notranslate"><span class="pre">&lt;topic&gt;.dead_letter</span></code> after <code class="docutils literal notranslate"><span class="pre">max_retries</span></code> deliveries, or after <code class="docutils literal notranslate"><span class="pre">nack(requeue=False)</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The work queue lives in one process. It does not cross a transport.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../howto/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">How-to</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../quickstart/">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Quickstart</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Concepts</a><ul>
+<li><a class="reference internal" href="#messages-and-topics">Messages and topics</a></li>
+<li><a class="reference internal" href="#transports">Transports</a></li>
+<li><a class="reference internal" href="#channels-and-dispatchers">Channels and dispatchers</a></li>
+<li><a class="reference internal" href="#where-an-exception-goes">Where an exception goes</a></li>
+<li><a class="reference internal" href="#task-lifecycle">Task lifecycle</a></li>
+<li><a class="reference internal" href="#meters-and-reporters">Meters and reporters</a></li>
+<li><a class="reference internal" href="#request-and-reply">Request and reply</a></li>
+<li><a class="reference internal" href="#work-queue-states">Work queue states</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script type="module">import mermaid from "../_static/mermaid/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    </body>
+</html>

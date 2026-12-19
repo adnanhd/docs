@@ -1,0 +1,635 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="prev" title="Troubleshooting" href="../troubleshooting/">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Reference - snapshotctl</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #272822;
+  --color-code-foreground: #f8f8f2;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../"><div class="brand">snapshotctl</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-home" href="../../../">docs: all packages</a><a class="sidebar-brand" href="../">
+  
+  <span class="sidebar-brand-text">snapshotctl</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search/" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../howto/before-change/">Take a snapshot before a change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/restore/">Restore a file or a folder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/clean/">Remove old snapshots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/watch/">Snapshot a folder on every change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/compare/">Compare with an older snapshot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../howto/check/">Find and fix problems</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/create/">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/list/">list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/delete/">delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/restore/">restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/diff/">diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/check/">check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/watch/">watch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment and folders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="reference">
+<span id="snapshotctl-reference"></span><h1>Reference<a class="headerlink" href="#reference" title="Link to this heading">¶</a></h1>
+<p class="lead">Numbered rsync snapshots of a directory, unchanged files hard-linked</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
+<div class="synopsis docutils container">
+<p><strong>snapshotctl</strong> [<strong>-C</strong> <em>DIR</em>] [<strong>-h</strong>] [<strong>-V</strong>] <em>COMMAND</em> [<em>ARG</em> ...]</p>
+</div>
+</section>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
+<p><strong>snapshotctl</strong> keeps numbered snapshots of a directory on a local disk. <strong>init</strong> makes the directory a backup
+source; <strong>create</strong> copies it into a new snapshot; <strong>list</strong>, <strong>diff</strong> and <strong>restore</strong> show what the snapshots hold and bring it back; <strong>delete</strong> removes the
+snapshots you name; and <strong>watch</strong> prints a record each time the source's files have changed, for the unit of
+<strong>snapshotctl</strong>(5). A snapshot's id is its number, 1, 2, 3 and so on, never given twice. Records go to standard
+output, one per line with tab-separated fields, and messages to standard error. Every command that writes takes
+<strong>-n</strong> to only report what it would do. Run it in the backed-up directory or below it, or name that with <strong>-C</strong>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>snapshotctl init &amp;&amp; snapshotctl create
+snapshotctl restore --to /tmp/old 4 notes.txt
+snapshotctl list --older 30 | snapshotctl delete -n
+snapshotctl list --surplus | snapshotctl delete
+</pre></div>
+</div>
+</section>
+<section id="commands">
+<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
+<section id="snapshotctl-init-n-path">
+<h3>snapshotctl init [-n] [PATH]<a class="headerlink" href="#snapshotctl-init-n-path" title="Link to this heading">¶</a></h3>
+<p>Make PATH, or the current directory, a backup source: write its .snapshotctl and create its storage under
+$RSYNC_BACKUP_ROOT. initialise is an alias.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be written and write nothing.</p>
+</dd>
+</dl>
+</section>
+<section id="snapshotctl-status-human-readable">
+<h3>snapshotctl status [--human-readable]<a class="headerlink" href="#snapshotctl-status-human-readable" title="Link to this heading">¶</a></h3>
+<p>Print one record of the source here: source, storage, number of snapshots, number and date of the newest, and the
+bytes the storage takes; --human-readable prints them in IEC units in a pipe too.</p>
+</section>
+<section id="snapshotctl-watch">
+<h3>snapshotctl watch<a class="headerlink" href="#snapshotctl-watch" title="Link to this heading">¶</a></h3>
+<p>Print a record each time changes the ignore file leaves in settle, DEBOUNCE seconds after the last or at once with
+DEBOUNCE unset: time, count, last path. Writes nothing; runs until stopped.</p>
+</section>
+<section id="snapshotctl-create-n-m-text-expires-when-force-full-if-changed-human-readable">
+<h3>snapshotctl create [-n] [-m TEXT] [--expires WHEN] [--force-full] [--if-changed] [--human-readable]<a class="headerlink" href="#snapshotctl-create-n-m-text-expires-when-force-full-if-changed-human-readable" title="Link to this heading">¶</a></h3>
+<p>Copy the source into a new snapshot, files unchanged since the newest being hard links to it, and print its record. A
+backup source in a parent directory is then snapshotted too. A HOLD_LOCK file is locked shared meanwhile.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>List on standard error what would be copied.</p>
+</dd>
+<dt><strong>-m</strong>, <strong>--message</strong> TEXT</dt><dd><p>Keep TEXT with the snapshot as its comment.</p>
+</dd>
+<dt><strong>--expires</strong> WHEN</dt><dd><p>Mark the snapshot safe to delete after WHEN: Nd, N days from today, or a date YYYY-MM-DD; without --expires a
+snapshot never expires.</p>
+</dd>
+<dt><strong>--force-full</strong></dt><dd><p>Copy every file instead of hard-linking unchanged ones.</p>
+</dd>
+<dt><strong>--if-changed</strong></dt><dd><p>Make none, and write nothing, when no file was added, removed or changed in size or time since the newest.</p>
+</dd>
+<dt><strong>--human-readable</strong></dt><dd><p>Sizes in IEC units in a pipe too, as 822G.</p>
+</dd>
+</dl>
+</section>
+<section id="snapshotctl-list-human-readable-expired-surplus-older-n-newer-n-first-n-last-n-except-last-n-cached">
+<h3>snapshotctl list [--human-readable] [--expired] [--surplus] [--older N] [--newer N] [--first N] [--last N] [--except-last N] [--cached]<a class="headerlink" href="#snapshotctl-list-human-readable-expired-surplus-older-n-newer-n-first-n-last-n-except-last-n-cached" title="Link to this heading">¶</a></h3>
+<p><strong>snapshotctl list config</strong></p>
+<p>One record per snapshot, oldest first: number, date, size, files, the size deleting it frees, and its
+comment. --expired, --surplus and the age options select, then --first, --last, then --except-last. Piped into
+delete, --except-last N keeps the newest N, --surplus the newest KEEP, and --expired removes the expired ones.
+config prints the directories, HUMAN_READABLE and the source keys, each with its origin.</p>
+<dl class="simple">
+<dt><strong>--human-readable</strong></dt><dd><p>Sizes in IEC units in a pipe too, as 822G.</p>
+</dd>
+<dt><strong>--expired</strong></dt><dd><p>Only the snapshots whose create --expires date has passed.</p>
+</dd>
+<dt><strong>--surplus</strong></dt><dd><p>All but the newest KEEP; none with KEEP unset.</p>
+</dd>
+<dt><strong>--older</strong> N</dt><dd><p>Only the snapshots older than N days.</p>
+</dd>
+<dt><strong>--newer</strong> N</dt><dd><p>Only the snapshots newer than N days.</p>
+</dd>
+<dt><strong>--first</strong> N</dt><dd><p>Then only the oldest N.</p>
+</dd>
+<dt><strong>--last</strong> N</dt><dd><p>Then only the newest N.</p>
+</dd>
+<dt><strong>--except-last</strong> N</dt><dd><p>Then all but the newest N.</p>
+</dd>
+<dt><strong>--cached</strong></dt><dd><p>Only number and date, from the cache.</p>
+</dd>
+</dl>
+</section>
+<section id="snapshotctl-delete-n-id">
+<h3>snapshotctl delete [-n] [ID...]<a class="headerlink" href="#snapshotctl-delete-n-id" title="Link to this heading">¶</a></h3>
+<p>Delete the snapshots given by number or name, or else those whose ids begin the lines on standard input, as list
+prints them. Ids and piped input together are refused.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be deleted and delete nothing.</p>
+</dd>
+</dl>
+</section>
+<section id="snapshotctl-restore-n-to-dir-delete-exclude-pat-id-path">
+<h3>snapshotctl restore [-n] [--to DIR] [--delete] [--exclude PAT] ID [PATH...]<a class="headerlink" href="#snapshotctl-restore-n-to-dir-delete-exclude-pat-id-path" title="Link to this heading">¶</a></h3>
+<p>Copy snapshot ID, or the given paths in it, back into the source, but no .snapshotctl file.</p>
+<dl class="simple">
+<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be copied and write nothing.</p>
+</dd>
+<dt><strong>--to</strong> DIR</dt><dd><p>Restore into DIR instead.</p>
+</dd>
+<dt><strong>--delete</strong></dt><dd><p>Also delete what the snapshot lacks, when the newest snapshot holds it unchanged.</p>
+</dd>
+<dt><strong>--exclude</strong> PAT</dt><dd><p>Leave out files matching PAT.</p>
+</dd>
+</dl>
+</section>
+<section id="snapshotctl-diff-id-id2">
+<h3>snapshotctl diff ID [ID2]<a class="headerlink" href="#snapshotctl-diff-id-id2" title="Link to this heading">¶</a></h3>
+<p>Print one record per path that differs from snapshot ID to ID2, or to the live source: the path, then added, removed
+or modified. Files are compared by content.</p>
+</section>
+<section id="snapshotctl-check">
+<h3>snapshotctl check<a class="headerlink" href="#snapshotctl-check" title="Link to this heading">¶</a></h3>
+<p>Print one record per problem: an unreadable snapshot, broken symbolic links, what an interrupted create or delete
+left, a missing or broken latest link. Exits with status 1 on all but the links.</p>
+</section>
+</section>
+<section id="common-options">
+<h2>Common options<a class="headerlink" href="#common-options" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>-C</strong> <em>DIR</em></dt><dd><p>Run in DIR.</p>
+</dd>
+<dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Show this help.</p>
+</dd>
+<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>Print the version and commit.</p>
+</dd>
+</dl>
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>0</strong></dt><dd><p>Success, also when there was nothing to do.</p>
+</dd>
+<dt><strong>1</strong></dt><dd><p>An error: no backup source, an unknown id or path while the others act, a refused restore, a partial delete, or
+an error check found.</p>
+</dd>
+<dt><strong>2</strong></dt><dd><p>A wrong invocation: an unknown command or option, a missing value or id, or ids given and piped in together.</p>
+</dd>
+<dt><strong>3</strong></dt><dd><p>A key of <em>.snapshotctl</em> or <em>&lt;config dir&gt;/config</em> is missing, unknown or wrong; an unknown key is named with the
+nearest.</p>
+</dd>
+</dl>
+<p>Any other status is rsync's. In <strong>create</strong>, rsync's warnings 23 (files it could not read) and 24 (files that
+vanished) keep the snapshot without those files, which rsync names, and the status is 0.</p>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>RSYNC_BACKUP_ROOT</strong>, <strong>SNAPSHOTCTL_</strong>{<strong>CONFIG</strong>,<strong>DATA</strong>,<strong>STATE</strong>,<strong>CACHE</strong>}_DIR</dt><dd><p>The storage root, else that of <em>&lt;config dir&gt;/config</em>, else the data dir; the directories, else
+<em>$XDG_*_HOME/snapshotctl</em>.
+For the cache directory, <em>$SDMR_CACHE_HOME/snapshotctl</em> comes before the XDG one when <strong>SDMR_CACHE_HOME</strong>, the base
+of every SDM&amp;R (scientific data management and reproducibility) tool's cache folder, is an absolute path; <strong>list config</strong> gives it the origin sdmr.
+That file's <strong>HUMAN_READABLE=false</strong> keeps sizes in bytes on a terminal.</p>
+</dd>
+</dl>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><em>.snapshotctl</em></dt><dd><p>The configuration in a backup source; see <strong>snapshotctl</strong>(5).</p>
+</dd>
+<dt><em>$RSYNC_BACKUP_ROOT/&lt;name&gt;/</em></dt><dd><p>The storage of a source: <em>data/&lt;N&gt;_&lt;YYYY-MM-DD_HHMMSS&gt;</em> per snapshot, <em>data/latest</em> to the newest, <em>sequence</em>
+with the last number given, and in <em>excludes/</em> the patterns each create left out, for <strong>restore --delete</strong>.
+<em>&lt;name&gt;</em> is the path, its first <strong>/</strong> left out and the others written <strong>__</strong>.</p>
+</dd>
+<dt><em>&lt;state directory&gt;/&lt;name&gt;.log</em></dt><dd><p>What every writing command did, readable by you only.</p>
+</dd>
+<dt><em>&lt;cache directory&gt;/&lt;name&gt;.tsv</em></dt><dd><p>The numbers and dates <strong>list --cached</strong> prints.</p>
+</dd>
+</dl>
+</section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p><strong>snapshotctl</strong>(5), <strong>rsync</strong>(1), <a class="reference external" href="../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1)</p>
+</section>
+<section id="file-format-snapshotctl-snapshotctlignore-snapshotctl-watch-service">
+<span id="part-snapshotctl-5"></span><h2>File format: .snapshotctl, .snapshotctlignore, snapshotctl-watch&#64;.service<a class="headerlink" href="#file-format-snapshotctl-snapshotctlignore-snapshotctl-watch-service" title="Link to this heading">¶</a></h2>
+<p class="lead">Backup source configuration, ignore file and watch unit for snapshotctl</p>
+<section id="id1">
+<h3>Synopsis<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<div class="synopsis docutils container">
+<div class="line-block">
+<div class="line"><em>&lt;directory&gt;/.snapshotctl</em></div>
+<div class="line"><em>&lt;directory&gt;/.snapshotctlignore</em></div>
+<div class="line"><em>snapshotctl-watch&#64;&lt;name&gt;.service</em></div>
+</div>
+</div>
+</section>
+<section id="id2">
+<h3>Description<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<p><strong>snapshotctl init</strong> writes <em>.snapshotctl</em> into the directory it is to back up. Every other command of
+<strong>snapshotctl</strong>(1) finds the nearest one in the current directory or its parents, changes into the directory that
+holds it, and reads it with the shell's <strong>source</strong> builtin: the file is a bash script, run with the user's rights. A
+line that sets a variable other than the ones below ends the command with status 3 and names the nearest of them.</p>
+<p>These variables are read:</p>
+<dl class="simple">
+<dt><strong>BACKUP_DIR</strong></dt><dd><p>Where the snapshots are kept, in <em>data/</em>. Required by every command but <strong>init</strong>, which sets it to
+<em>$RSYNC_BACKUP_ROOT/&lt;name&gt;</em>.</p>
+</dd>
+<dt><strong>SOURCE_DIR</strong></dt><dd><p>What <strong>create</strong> copies, <strong>diff</strong> compares and <strong>restore</strong> restores into, relative to the directory of the file.
+Required by those three; <strong>init</strong> sets it to <strong>./</strong>.</p>
+</dd>
+<dt><strong>KEEP</strong></dt><dd><p>How many of the newest snapshots <strong>list --surplus</strong> leaves out, a whole number from 1; unset, it keeps them all.</p>
+</dd>
+<dt><strong>DEBOUNCE</strong></dt><dd><p>The seconds without a change after which <strong>watch</strong> prints its record; unset or 0, it prints one per change.</p>
+</dd>
+<dt><strong>HOLD_LOCK</strong></dt><dd><p>A file, relative to the directory of this one, that <strong>create</strong> takes a shared lock on, waiting for it, while it
+reads the source, so that it never copies files a writer holding the lock alone has half written; the file is
+made if missing; unset, no lock is taken.</p>
+</dd>
+</dl>
+<p>When no directory at or above the current one holds the file, the command ends with status 1; a file that leaves a
+required variable empty, or gives one of the last three a value it cannot take, ends it with status 3. <strong>init</strong>
+writes every value quoted for the shell (<strong>printf %q</strong>), so that a <strong>$</strong>, a backquote or a space in a path stays part
+of it.</p>
+</section>
+<section id="ignore-file">
+<h3>Ignore file<a class="headerlink" href="#ignore-file" title="Link to this heading">¶</a></h3>
+<p><em>.snapshotctlignore</em> beside <em>.snapshotctl</em> lists what <strong>create</strong> and <strong>diff</strong> leave out, one pattern a line, read as
+<strong>gitignore</strong>(5) reads it: a blank line or one starting with <strong>#</strong> is skipped; a name with no <strong>/</strong> matches at any
+depth; a pattern with a <strong>/</strong> at the start or inside matches from the source's top; a line starting with <strong>!</strong> lets
+back in what an earlier line left out, though not from a directory left out, and with such a line a directory that
+holds nothing let back in is left out too. Without the file the patterns are <strong>.cache</strong>, <strong>tmp</strong> and
+<strong>__pycache__</strong>. <strong>create</strong> records them with the snapshot, and <strong>restore --delete</strong> deletes nothing they match,
+today's or the recorded ones, nor anything in a directory they match; a <strong>!</strong> line does not narrow this.
+<strong>restore</strong> itself does not apply them: it brings back what the snapshot holds, and leaves both files as they are.</p>
+</section>
+<section id="watch-unit">
+<h3>Watch unit<a class="headerlink" href="#watch-unit" title="Link to this heading">¶</a></h3>
+<p>The systemd user unit <em>snapshotctl-watch&#64;&lt;name&gt;.service</em> snapshots the source whose <em>.snapshotctl</em> is in
+<em>$XDG_CONFIG_HOME/snapshotctl/&lt;name&gt;/</em>, with <strong>create --if-changed</strong> at its start and on each record <strong>watch</strong>
+prints, each time followed by <strong>list --surplus | delete</strong>. It runs at the lowest CPU and disk priority, ends when a
+step fails, and starts again 30 seconds later.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>systemctl --user enable --now snapshotctl-watch@notes
+journalctl --user -u snapshotctl-watch@notes
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h3>Examples<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Backup repository configuration for /srv/data/papers
+SOURCE_DIR=./
+BACKUP_DIR=/srv/backup/rsync/srv__data__papers
+KEEP=20
+DEBOUNCE=10
+HOLD_LOCK=/tmp/sync.lock
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># .snapshotctlignore
+.cache
+node_modules
+*.log
+/build/
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># .snapshotctlignore that keeps the .org files out of dot directories
+*
+!*/
+!*.org
+.*
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>See also<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p><strong>snapshotctl</strong>(1), <strong>rsync</strong>(1)</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          <a class="prev-page" href="../troubleshooting/">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Troubleshooting</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Reference</a><ul>
+<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#commands">Commands</a><ul>
+<li><a class="reference internal" href="#snapshotctl-init-n-path">snapshotctl init [-n] [PATH]</a></li>
+<li><a class="reference internal" href="#snapshotctl-status-human-readable">snapshotctl status [--human-readable]</a></li>
+<li><a class="reference internal" href="#snapshotctl-watch">snapshotctl watch</a></li>
+<li><a class="reference internal" href="#snapshotctl-create-n-m-text-expires-when-force-full-if-changed-human-readable">snapshotctl create [-n] [-m TEXT] [--expires WHEN] [--force-full] [--if-changed] [--human-readable]</a></li>
+<li><a class="reference internal" href="#snapshotctl-list-human-readable-expired-surplus-older-n-newer-n-first-n-last-n-except-last-n-cached">snapshotctl list [--human-readable] [--expired] [--surplus] [--older N] [--newer N] [--first N] [--last N] [--except-last N] [--cached]</a></li>
+<li><a class="reference internal" href="#snapshotctl-delete-n-id">snapshotctl delete [-n] [ID...]</a></li>
+<li><a class="reference internal" href="#snapshotctl-restore-n-to-dir-delete-exclude-pat-id-path">snapshotctl restore [-n] [--to DIR] [--delete] [--exclude PAT] ID [PATH...]</a></li>
+<li><a class="reference internal" href="#snapshotctl-diff-id-id2">snapshotctl diff ID [ID2]</a></li>
+<li><a class="reference internal" href="#snapshotctl-check">snapshotctl check</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#common-options">Common options</a></li>
+<li><a class="reference internal" href="#exit-status">Exit status</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
+<li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#file-format-snapshotctl-snapshotctlignore-snapshotctl-watch-service">File format: .snapshotctl, .snapshotctlignore, snapshotctl-watch&#64;.service</a><ul>
+<li><a class="reference internal" href="#id1">Synopsis</a></li>
+<li><a class="reference internal" href="#id2">Description</a></li>
+<li><a class="reference internal" href="#ignore-file">Ignore file</a></li>
+<li><a class="reference internal" href="#watch-unit">Watch unit</a></li>
+<li><a class="reference internal" href="#id3">Examples</a></li>
+<li><a class="reference internal" href="#id4">See also</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=7a06361e"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>

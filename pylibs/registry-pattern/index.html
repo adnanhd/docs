@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/">
+<link rel="index" title="Index" href="genindex/"><link rel="search" title="Search" href="search/"><link rel="next" title="Quickstart" href="quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>registry-pattern</title>
@@ -191,7 +191,55 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="howto/">How-to</a><input aria-label="Toggle navigation of How-to" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/register/">Register classes and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/registry-tree/">Organize registries in a tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/hooks/">Check and annotate builds with hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/markers/">Write an Annotated marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/config-file/">Build the objects of a config file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/one-liners/">Add from_X and to_X methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/observe/">Measure and report builds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/ref-scheme/">Add a reference scheme</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/typ_registry/">registry.typ_registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/fnc_registry/">registry.fnc_registry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/factory/">registry.factory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/container/">registry.container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/schema/">registry.schema</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/type_guard/">registry.type_guard</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/markers/">registry.markers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/validators/">registry.validators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/engines/">registry.engines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/meters/">registry.meters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/reporters/">registry.reporters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/storage/">registry.storage and registry.resolve_cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/mixin/">registry.mixin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/utils/">registry.utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/version/">registry._version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/torch_compat/">registry.experimental.torch_compat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/cli/">python -m registry</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -224,134 +272,151 @@
         <article role="main" id="furo-main-content">
           <section id="registry-pattern">
 <span id="registry-pattern-index"></span><h1>registry-pattern<a class="headerlink" href="#registry-pattern" title="Link to this heading">¶</a></h1>
-<p class="lead">Name-based registries and a recursive factory that builds objects from JSON-friendly envelopes</p>
-<section id="synopsis">
-<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="synopsis docutils container">
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span><span class="p">,</span> <span class="n">FunctionalRegistry</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">serialize</span>
-
-<span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">registry</span> <span class="p">[</span><span class="o">-</span><span class="n">V</span><span class="p">]</span> <span class="n">info</span>
-<span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">registry</span> <span class="n">build</span> <span class="n">FILE</span> <span class="p">[</span><span class="o">--</span><span class="n">dry</span><span class="o">-</span><span class="n">run</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">o</span> <span class="n">OUT</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">v</span><span class="p">]</span>
-<span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">registry</span> <span class="n">run</span> <span class="n">FILE</span> <span class="p">[</span><span class="o">--</span><span class="n">entry</span> <span class="n">NAME</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">v</span><span class="p">]</span>
+<p>registry-pattern builds Python objects from plain data. You register classes and functions under a name, then
+<code class="docutils literal notranslate"><span class="pre">build</span></code> turns a mapping such as <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;MyModel&quot;,</span> <span class="pre">&quot;data&quot;:</span> <span class="pre">{&quot;hidden&quot;:</span> <span class="pre">128}}</span></code> into the object, checking the
+arguments against the constructor's type hints. <code class="docutils literal notranslate"><span class="pre">serialize</span></code> writes such a mapping back from an object.</p>
+<ul class="simple">
+<li><p>A registry maps names to classes (<code class="docutils literal notranslate"><span class="pre">TypeRegistry</span></code>) or to functions (<code class="docutils literal notranslate"><span class="pre">FunctionalRegistry</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build</span></code> validates the arguments with pydantic, builds nested mappings first, resolves <code class="docutils literal notranslate"><span class="pre">$name</span></code> references,
+calls the target and runs the hooks of its registry.</p></li>
+<li><p>Meters write measurements of each build into its <code class="docutils literal notranslate"><span class="pre">meta</span></code>; reporters send build events to syslog, HTTP or
+OpenTelemetry.</p></li>
+</ul>
+<p>The import name is <code class="docutils literal notranslate"><span class="pre">registry</span></code>. The package needs Python 3.8 or later, pydantic 2 and typing-extensions. It runs on
+POSIX systems only, since <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">registry</span></code> loads the <code class="docutils literal notranslate"><span class="pre">resource</span></code> and <code class="docutils literal notranslate"><span class="pre">syslog</span></code> modules.</p>
+<p>Related libraries: <a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span>observer-pattern</span></a> sends the same envelopes between threads, processes and hosts;
+<a class="reference external" href="../../pylibs/factory-pattern/#factory-pattern-index" title="(in factory-pattern)"><span>factory-pattern</span></a> keeps prototypes on top of a registry.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>The package is not on PyPI. Install it from a checkout:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/adnanhd/registry-pattern.git
+<span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span>./registry-pattern
+<span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'./registry-pattern[yaml]'</span>
 </pre></div>
 </div>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 15.0%" />
+<col style="width: 35.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Extra</p></th>
+<th class="head"><p>Installs</p></th>
+<th class="head"><p>Needed for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">yaml</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pyyaml</span></code></p></td>
+<td><p>the YAML validator and serializer, <code class="docutils literal notranslate"><span class="pre">registry.engines</span></code>, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">registry</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">otel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opentelemetry-api</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch</span></code>, <code class="docutils literal notranslate"><span class="pre">tensorboard</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">registry.experimental.torch_compat</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
+<td><p>the three above, plus the docs and dev tools</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Check it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import registry; print(registry.__version__)'</span>
+<span class="go">0.5.1</span>
+</pre></div>
 </div>
 </section>
-<section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>registry-pattern is a Python library with two parts.
-A registry maps names to classes (<code class="docutils literal notranslate"><span class="pre">TypeRegistry</span></code>) or to functions (<code class="docutils literal notranslate"><span class="pre">FunctionalRegistry</span></code>), and a class registers
-itself with <code class="docutils literal notranslate"><span class="pre">&#64;MyRegistry.register_artifact</span></code>.
-The factory <code class="docutils literal notranslate"><span class="pre">build</span></code> takes an envelope, a mapping of <code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code> and <code class="docutils literal notranslate"><span class="pre">meta</span></code>, picks the registered target
-by name, checks the <code class="docutils literal notranslate"><span class="pre">data</span></code> against the target's pydantic schema, builds nested envelopes first, resolves <code class="docutils literal notranslate"><span class="pre">$ref</span></code>
-strings against sibling and context scope, calls the target and runs the registry hooks.
-<code class="docutils literal notranslate"><span class="pre">serialize</span></code> is the inverse: it writes the envelope of an instance.</p>
-<p>It is the validation and serialization layer of the pair with observer-pattern, which ships the envelopes between
-threads, processes and machines.
-The core needs Python 3.8 or later, pydantic and typing-extensions, and it runs on POSIX only, for the meters read
-<code class="docutils literal notranslate"><span class="pre">/proc</span></code> and the journal reporter uses <code class="docutils literal notranslate"><span class="pre">syslog</span></code>.</p>
-</section>
-<section id="usage">
-<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
-<p>Register a class, build it from an envelope, and write the envelope back:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">serialize</span>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">serialize</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Shapes</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">]):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
     <span class="k">pass</span>
 
-<span class="nd">@Shapes</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Circle</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">radius</span> <span class="o">=</span> <span class="n">radius</span>
+<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="n">dropout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">dropout</span>
 
-<span class="n">circle</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Circle"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"radius"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">}})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">circle</span><span class="o">.</span><span class="n">radius</span><span class="p">)</span>                              <span class="c1"># 2.5</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">circle</span><span class="p">,</span> <span class="n">serializator</span><span class="o">=</span><span class="s2">"python"</span><span class="p">))</span>
-<span class="c1"># {'type': 'Circle', 'data': {'radius': 2.5}, 'meta': {}}</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">128</span><span class="p">}})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">dropout</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">model</span><span class="p">))</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">data</span></code> holds the constructor arguments that the instance keeps as attributes of the same name, and <code class="docutils literal notranslate"><span class="pre">meta</span></code> is what
-the <code class="docutils literal notranslate"><span class="pre">serialize_meta</span></code> hook of the registry writes.
-<code class="docutils literal notranslate"><span class="pre">serializator</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;python&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;json&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;yaml&quot;</span></code>, the last with the <code class="docutils literal notranslate"><span class="pre">yaml</span></code> extra.</p>
-<p><code class="docutils literal notranslate"><span class="pre">build</span></code> also takes a class with its keyword arguments, or a name:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">build</span><span class="p">(</span><span class="n">Circle</span><span class="p">,</span> <span class="p">{</span><span class="s2">"radius"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">},</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"python"</span><span class="p">)</span>
-<span class="n">build</span><span class="p">(</span><span class="s2">"Circle"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"radius"</span><span class="p">:</span> <span class="mf">2.5</span><span class="p">})</span>
-<span class="n">build</span><span class="p">(</span><span class="n">Circle</span><span class="p">,</span> <span class="s2">"radius: 2.5</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"yaml"</span><span class="p">)</span>        <span class="c1"># with the yaml extra</span>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>128 0.1
+{'type': 'MyModel', 'data': {'hidden': 128, 'dropout': 0.1}, 'meta': {}}
 </pre></div>
 </div>
-<p>A class with <code class="docutils literal notranslate"><span class="pre">from_yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">to_yaml</span></code> and similar methods needs only one line for each, a call of <code class="docutils literal notranslate"><span class="pre">build</span></code> or
-<code class="docutils literal notranslate"><span class="pre">serialize</span></code>.</p>
-</section>
-<section id="hooks">
-<h2>Hooks<a class="headerlink" href="#hooks" title="Link to this heading">¶</a></h2>
-<p>Registries form a tree, and a sub-registry inherits the hooks of its parents.</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">post_init(cls,</span> <span class="pre">instance,</span> <span class="pre">meta)</span></code></dt><dd><p>Runs after the <code class="docutils literal notranslate"><span class="pre">__init__</span></code> of the target during a build, and raises when the instance does not match.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">serialize_meta(cls,</span> <span class="pre">instance,</span> <span class="pre">meta)</span></code></dt><dd><p>Runs during <code class="docutils literal notranslate"><span class="pre">serialize</span></code> and writes provenance into the <code class="docutils literal notranslate"><span class="pre">meta</span></code> of the envelope.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">pre_call</span></code> and <code class="docutils literal notranslate"><span class="pre">post_call</span></code></dt><dd><p>Optional hooks that run before and after the call of the target.</p>
-</dd>
-</dl>
-<p><code class="docutils literal notranslate"><span class="pre">resolve(name,</span> <span class="pre">repo=&quot;prefix&quot;)</span></code> matches a name by prefix or exactly across the tree, and a name found in several
-repositories raises a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> that asks for a narrower <code class="docutils literal notranslate"><span class="pre">repo</span></code>.</p>
-</section>
-<section id="observability">
-<h2>Observability<a class="headerlink" href="#observability" title="Link to this heading">¶</a></h2>
-<p>Meters write measurements into the <code class="docutils literal notranslate"><span class="pre">meta</span></code> of the envelope: <code class="docutils literal notranslate"><span class="pre">LifetimeMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">CPUMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">MemoryMeter</span></code>,
-<code class="docutils literal notranslate"><span class="pre">IOMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">NetworkMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">HeapMeter</span></code> and <code class="docutils literal notranslate"><span class="pre">RecursionMeter</span></code>.
-Reporters ship events to a sink: <code class="docutils literal notranslate"><span class="pre">JournalReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">HTTPDashboardReporter</span></code> and <code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code>.
-Meters fire before reporters at every stage.
-With <code class="docutils literal notranslate"><span class="pre">logging.basicConfig(level=logging.INFO)</span></code> every registry creation, registration and build is logged.</p>
-</section>
-<section id="command">
-<h2>Command<a class="headerlink" href="#command" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt><strong>python -m registry</strong> [<strong>-V</strong>] <strong>info</strong></dt><dd><p>Prints the version, and with <code class="docutils literal notranslate"><span class="pre">info</span></code> the system information of the environment.</p>
-</dd>
-<dt><strong>python -m registry build</strong> <em>FILE</em> [<strong>--dry-run</strong>] [<strong>-o</strong> <em>OUT</em>] [<strong>-v</strong>]</dt><dd><p>Reads a configuration file, JSON, YAML, TOML or XML, with one envelope or a mapping of names to envelopes, and
-builds what it holds.
-<strong>--dry-run</strong> lists what would be built without resolving anything, and <strong>-o</strong> writes the result to <em>OUT</em> as JSON.</p>
-</dd>
-<dt><strong>python -m registry run</strong> <em>FILE</em> [<strong>--entry</strong> <em>NAME</em>] [<strong>-v</strong>]</dt><dd><p>Loads the file, builds the objects and runs the entry point <em>NAME</em>, which is <code class="docutils literal notranslate"><span class="pre">main</span></code> unless given.</p>
-</dd>
-</dl>
-<p>The command imports no code of yours, so <code class="docutils literal notranslate"><span class="pre">build</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> resolve only the types that are registered when
-<code class="docutils literal notranslate"><span class="pre">registry</span></code> is imported.
-For your own types call <code class="docutils literal notranslate"><span class="pre">registry.build</span></code> from a script that imports them.</p>
-</section>
-<section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">.</span>                       <span class="c1"># from a checkout of the repository</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">e</span> <span class="s1">'.[yaml]'</span>            <span class="c1"># the same, editable and with an extra</span>
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
 </div>
-<p>The extras are <code class="docutils literal notranslate"><span class="pre">yaml</span></code> for the YAML validator and serializer, the configuration engine and the command, <code class="docutils literal notranslate"><span class="pre">otel</span></code> for
-<code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">torch</span></code> for <code class="docutils literal notranslate"><span class="pre">registry.experimental.torch_compat</span></code>, and <code class="docutils literal notranslate"><span class="pre">all</span></code>.
-The package is not on PyPI.</p>
-</section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p>The library has no exit status.
-The command exits with 0 when it succeeds and 1 when it fails.</p>
-</section>
-<section id="development">
-<h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">test</span>       <span class="c1"># pytest on tests/, the page test included</span>
-<span class="n">make</span> <span class="n">docs</span>       <span class="c1"># write man/registry-pattern.7 and site/registry-pattern/index.html from docs/registry-pattern.rst</span>
-<span class="n">make</span> <span class="n">install</span>    <span class="c1"># man/registry-pattern.7 into PREFIX/share/man/man7, PREFIX being ~/.local unless given</span>
-</pre></div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
 </div>
-<p>docs/registry-pattern.rst is the one source of the man page and the site page; pandoc renders both with docs/man.lua and
-docs/template.html.
-The Sphinx project is docs/autodoc, and it does not read this page.
-A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.
-registry-pattern is a library, so it has no binary of its own and no completions.
-The <code class="docutils literal notranslate"><span class="pre">torch</span></code> tests need torch and are skipped without it.</p>
-</section>
-<section id="see-also">
-<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span class="xref std std-ref">observer-pattern</span></a>(7), <a class="reference external" href="../../pylibs/factory-pattern/#factory-pattern-index" title="(in factory-pattern)"><span class="xref std std-ref">factory-pattern</span></a>(7)</p>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/">How-to</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/register/">Register classes and functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/registry-tree/">Organize registries in a tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/hooks/">Check and annotate builds with hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/markers/">Write an Annotated marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/config-file/">Build the objects of a config file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/one-liners/">Add from_X and to_X methods</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/observe/">Measure and report builds</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/ref-scheme/">Add a reference scheme</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/#from-registry">From <code class="docutils literal notranslate"><span class="pre">registry</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/#modules">Modules</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#registering">Registering</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#building">Building</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#missing-packages">Missing packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#command-line">Command line</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#log-lines-and-warnings">Log lines and warnings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#quiet-surprises">Quiet surprises</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#known-issues">Known issues</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="reference/#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#hooks">Hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#observability">Observability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#command">Command</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#exit-status">Exit status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#development">Development</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/#see-also">See also</a></li>
+</ul>
+</li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -360,7 +425,15 @@ The <code class="docutils literal notranslate"><span class="pre">torch</span></c
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="quickstart/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Quickstart</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -389,16 +462,10 @@ The <code class="docutils literal notranslate"><span class="pre">torch</span></c
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">registry-pattern</a><ul>
-<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#description">Description</a></li>
-<li><a class="reference internal" href="#usage">Usage</a></li>
-<li><a class="reference internal" href="#hooks">Hooks</a></li>
-<li><a class="reference internal" href="#observability">Observability</a></li>
-<li><a class="reference internal" href="#command">Command</a></li>
-<li><a class="reference internal" href="#installation">Installation</a></li>
-<li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#development">Development</a></li>
-<li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#example">Example</a><ul>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
