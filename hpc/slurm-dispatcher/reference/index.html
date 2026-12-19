@@ -256,15 +256,28 @@
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
+<p><strong>slurm-dispatcher</strong> <em>MANIFEST</em> [<strong>--k</strong> <em>K</em>] [<strong>--submit</strong>] [<strong>--state</strong> <em>FILE</em>] [<strong>--partition</strong> <em>NAME</em>]</p>
+</div>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>slurm-dispatcher</strong> <em>MANIFEST</em> [<strong>--k</strong> <em>K</em>] [<strong>--submit</strong>] [<strong>--state</strong> <em>FILE</em>] [<strong>--partition</strong> <em>NAME</em></dt><dd><p>The cluster used when a cell names none and for a manifest with no cells.
+<dt><strong>--k</strong> <em>K</em></dt><dd><p>The number of chains, and so the most GPUs that run at once.
+The default is the cap of the cluster of the grid; see CONCURRENCY.</p>
+</dd>
+<dt><strong>--submit</strong></dt><dd><p>Submit the cells.
+Without it the command prints the plan and submits nothing.</p>
+</dd>
+<dt><strong>--state</strong> <em>FILE</em></dt><dd><p>The file that gets one JSON line for each submitted cell with <strong>--submit</strong>.
+The default is <code class="docutils literal notranslate"><span class="pre">dispatch_state.jsonl</span></code> in the current directory.</p>
+</dd>
+<dt><strong>--partition</strong> <em>NAME</em></dt><dd><p>The cluster used when a cell names none and for a manifest with no cells.
 A cell without <code class="docutils literal notranslate"><span class="pre">cluster</span></code> is refused when the manifest is read, so the value matters only for an empty manifest.
 The default is the first cluster of the table CLUSTER_K in the script.</p>
 </dd>
 <dt><strong>-h</strong>, <strong>--help</strong></dt><dd><p>Print the usage and exit.</p>
 </dd>
 </dl>
-</div>
 </section>
 <section id="manifest">
 <h2>Manifest<a class="headerlink" href="#manifest" title="Link to this heading">¶</a></h2>
@@ -310,8 +323,12 @@ names; edit it for another site.</p></li>
 <section id="submit-limit">
 <h2>Submit limit<a class="headerlink" href="#submit-limit" title="Link to this heading">¶</a></h2>
 <p>Before it submits, the command reads <code class="docutils literal notranslate"><span class="pre">MaxSubmitJobs</span></code> from sacctmgr, from the associations of the user and else from
-<code class="docutils literal notranslate"><span class="pre">MaxSubmitJobsPU</span></code> of the QOS list, and counts the pending jobs in the output of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">jobs</span> <span class="pre">--state=pending</span></code>
-that are marked PD.
+<code class="docutils literal notranslate"><span class="pre">MaxSubmitJobsPU</span></code> of the QOS list, and counts the queued and running tasks of the user.
+Slurm counts a running job and each array task as one against the limit, so the headroom is the limit less that count.
+The count covers every project of the user: <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span> <span class="pre">--all</span> <span class="pre">--state</span> <span class="pre">active</span></code> names the jobs, and
+<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">--state</span> <span class="pre">pending,running</span></code> lists their tasks, one record each.
+When slurmctl is missing or exits with an error, the command stops with a message and submits nothing, for a count that
+failed is not 0.
 When the grid is larger than the headroom, only the first cells that fit are submitted, and the output says how many
 were deferred; running the command again later tops up.
 When no limit is found the header says <code class="docutils literal notranslate"><span class="pre">unknown</span></code> and nothing is capped.</p>
@@ -357,7 +374,8 @@ The defaults of <strong>--root</strong> and <strong>--exp</strong> are fixed pat
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
 <p>0 when the command ran, also when a cell failed to submit, for that is printed as <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> and does not end the run.</p>
-<p>1 when the manifest is not a JSON list or a cell lacks a required key.</p>
+<p>1 when the manifest is not a JSON list or a cell lacks a required key, or when slurmctl cannot be run or exits with an
+error while the queue is counted.</p>
 <p>2 for a wrong command line.</p>
 </section>
 <section id="examples">
@@ -448,6 +466,7 @@ The tests run the command with stand-ins for slurmctl and sacctmgr.</p>
             <ul>
 <li><a class="reference internal" href="#">Reference</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#options">Options</a></li>
 <li><a class="reference internal" href="#manifest">Manifest</a></li>
 <li><a class="reference internal" href="#concurrency">Concurrency</a></li>
 <li><a class="reference internal" href="#submit-limit">Submit limit</a></li>

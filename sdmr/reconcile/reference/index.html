@@ -337,6 +337,15 @@
 </dd>
 </dl>
 </section>
+<section id="reconcile-list-losses">
+<h3>reconcile list losses<a class="headerlink" href="#reconcile-list-losses" title="Link to this heading">¶</a></h3>
+<p><strong>reconcile list losses</strong> [<em>DIR</em>]</p>
+<p>The loss lines of the plans</p>
+<dl class="simple">
+<dt>[<em>DIR</em>]</dt><dd><p>Session folders; every one with a plan when none is given</p>
+</dd>
+</dl>
+</section>
 <section id="reconcile-list-targets">
 <h3>reconcile list targets<a class="headerlink" href="#reconcile-list-targets" title="Link to this heading">¶</a></h3>
 <p><strong>reconcile list targets</strong> [<em>DIR</em>]</p>
@@ -525,15 +534,15 @@
 <section id="reconcile-move">
 <h3>reconcile move<a class="headerlink" href="#reconcile-move" title="Link to this heading">¶</a></h3>
 <p><strong>reconcile move</strong> [<strong>-n</strong>] &lt;<em>KIND</em>&gt; &lt;<em>DIR</em>&gt; [<em>ID</em>]</p>
-<p>Move ended runs and fixed bugs to history</p>
+<p>Move ended runs, bugs and losses to history</p>
 <dl class="simple">
 <dt><strong>-n</strong></dt><dd><p>Print the rows; move nothing</p>
 </dd>
-<dt>&lt;<em>KIND</em>&gt;</dt><dd><p>What to move: run or bug</p>
+<dt>&lt;<em>KIND</em>&gt;</dt><dd><p>What to move: run, bug or loss</p>
 </dd>
 <dt>&lt;<em>DIR</em>&gt;</dt><dd><p>The session folder</p>
 </dd>
-<dt>[<em>ID</em>]</dt><dd><p>The runs or bugs to move; ids on stdin without any</p>
+<dt>[<em>ID</em>]</dt><dd><p>The runs, bugs or losses to move; ids on stdin without any</p>
 </dd>
 </dl>
 </section>
@@ -694,7 +703,12 @@ header. A cell is written in place with the spaces around it, and each row whose
 id names no row or several, two records of one id, and a value that adds a problem to the files fill writes, those files
 read with their tables in the configured columns, refuse the whole fill. <strong>move</strong> refuses a run while a conflict of a
 domain that reads the runs file names its row, and names the command that fixes it: <strong>apply</strong> of that domain when it
-writes the field, else <strong>update run</strong>; when a source of such a domain cannot be read, it refuses every run.</p>
+writes the field, else <strong>update run</strong>; when a source of such a domain cannot be read, it refuses the runs whose key
+that source could hold. <strong>move loss</strong> takes a loss line of the plan, as it is, to the end of the Losses section of
+<strong>files.plan_history</strong>, which it adds when missing: only a line in the full form whose cause is named (<strong>loss-open</strong>,
+<strong>loss-form</strong>), and whose next names a step in Done or Dropped or only in the history, or a proposal that
+<strong>plan.loss_answered</strong> finds answered, such as <strong>next: proposal: keep mu (approved 2026-12-19)</strong> (<strong>loss-next</strong>).
+<strong>list losses</strong> prints each loss line's fields, as <strong>update loss</strong> and <strong>move loss</strong> read them.</p>
 <p>A domain record is the domain's name, then each of its own keys as <strong>KEY=VALUE</strong>. A source or map record is
 <strong>&lt;domain&gt;/&lt;name&gt;</strong>, then each of its keys, dotted below a table, with the value written as TOML. <strong>add</strong> and <strong>update</strong>
 of a domain take its name and <strong>KEY=VALUE</strong> words, of a source or map the domain, the name and <strong>KEY=VALUE</strong> words;
@@ -751,45 +765,56 @@ its usage and the keys of its options with <strong>--help</strong>, and a misspe
 command that keeps this contract can stand in its place; the awk, jq and shell programs of <strong>examples/programs</strong> are
 such commands. With <strong>watch</strong>, file globs, a command's cached output stands only while the files they find keep their
 times and sizes, so a cache can be long and still follow the files the command reads. A source with <strong>join</strong> and <strong>on</strong>
-holds the records of the first source it joins whose <strong>on</strong> fields equal those of a record of another; without a
-<strong>write</strong> of its own, <strong>apply</strong> writes its records with that first source's. A source with <strong>per</strong> reads, with its
-<strong>read</strong> command, the records of the source it names, those its <strong>where</strong> keeps, given on the standard input of the
-command as <strong>ID TAB name=value</strong> lines; the command prints a record for each it keeps, with the fields it adds. Each
-<strong>[map.&lt;name&gt;]</strong> names the key fields and the sources that must agree on the others. With <strong>tolerance</strong>, one number or a
-table of truth fields, two numbers agree when they are no further apart; <strong>show</strong> names fields whose values close each
-line of a field conflict or a <strong>forbid</strong> rule. With <strong>same</strong>, a table of time fields and seconds, the records of one key
-are one process only when their times are no further apart, as a pid or job id comes back once it wraps. With
-<strong>parent</strong>, a table of key fields and patterns whose group 1 is a value's parent, a key whose parent key another record
-holds, as its only child, is one key with it, as a Slurm array task with its job; a parent with several children leaves
-the keys, and its records count for each child's missing records, forbid rules and states, never for its fields. With
-<strong>since</strong>, a table of time fields and times <strong>YYYY-MM-DD</strong> or <strong>YYYY-MM-DD HH:MM</strong>, a record that holds such a field
-joins the map only when its value is a time on or after that one, so one start date holds the runs of every source to a
-rule; epoch seconds, a day and <strong>YYYY-MM-DDTHH:MM</strong> are times too. Once a truth source's record of the key has a time,
-rows further apart are checked on their own, a record joins the row its times agree with and one without a time the
-latest, and a record that agrees with no row is left out of conflicts and apply, with a note on stderr. A missing record
-and a <strong>forbid</strong> rule are judged on all records of the key but those left out. A time is epoch seconds or <strong>YYYY-MM-DD
-HH:MM</strong> in local time. A <strong>forbid.&lt;rule&gt;</strong> of a map, with <strong>present</strong> and <strong>absent</strong> sources, reports each key every
-present source holds and no absent one does: the key, the rule, then each source with <strong>present</strong> or <strong>missing</strong>.
-<strong>apply</strong> writes a row moved to a history file when a source of the domain reads the history files and its map lists
-that source. A file changed less than <strong>settle</strong> seconds ago is read once it stands still. A source not read, as when a
-writer holds its lock past <strong>lock_wait</strong>, a file keeps changing or a command fails, is named on stderr, and no conflict
-names a record missing from it. A run that waits for a lock another run holds, or for a file to stand still, says so on
-stderr with <strong>reconcile: waiting for PATH</strong>. A writer of a session file, the journal or a domain file reads it under its
-lock before it writes, so runs at once keep every edit. <strong>commit</strong> builds one commit on HEAD for each group of journal
-entries that shares a domain, map, change kind and message fields, in the repository that holds the file, and touches
-neither the work tree nor the index. An entry whose file lies in no git repository, or in one whose ignore rules cover
-it, is dropped with one line per file on stderr. An entry whose new value the file no longer carries, or whose old and
-new value HEAD lacks, as when HEAD lacks its record, is dropped with one line naming it; one whose new value HEAD holds
-already is dropped without a line. A dropped entry leaves the status 0. An entry stays in the journal, with status 1,
-when HEAD lacks its file, the index holds a change of the file, or a command failed. <strong>commit -n</strong> writes nothing and
-prints a record per commit, <strong>REPOSITORY</strong>, <strong>new</strong> or <strong>amend</strong>, the subject and the files, and a record per dropped
-entry, <strong>PATH</strong>, <strong>drop</strong>, the reason (<strong>no-repository</strong>, <strong>ignored</strong>, <strong>lost</strong>, <strong>held</strong> or <strong>superseded</strong>), the key,
-the field, the old and the new value. <strong>list conflicts</strong> reads every source again <strong>settle</strong> seconds after it finds a
-conflict and prints only the keys that conflict in both reads. <strong>apply</strong> runs the commands of the domain again and reads
-its files again under the locks of every source, of any domain, that reads them, and writes when the edits planned from
-that read are the same with either run of the commands. When the edits differ, it writes nothing and names the edits of
-each read; a change elsewhere in the domain does not stop it. A domain whose sources are commands writes nothing;
-another tool acts on the keys its conflicts start with:</p>
+holds the records of the first source it joins whose <strong>on</strong> fields equal those of a record of another, or the parents a
+map's <strong>parent</strong> gives them; without a <strong>write</strong> of its own, <strong>apply</strong> writes its records with that first source's. A
+source with <strong>per</strong> reads, with its <strong>read</strong> command, the records of the source it names, those its <strong>where</strong> keeps,
+given on the standard input of the command as <strong>ID TAB name=value</strong> lines; the command prints a record for each it
+keeps, with the fields it adds. Each <strong>[map.&lt;name&gt;]</strong> names the key fields and the sources that must agree on the
+others. With <strong>tolerance</strong>, one number or a table of truth fields, two numbers agree when they are no further apart;
+<strong>show</strong> names fields whose values close each line of a field conflict or a <strong>forbid</strong> rule. With <strong>same</strong>, a table of
+time fields and seconds, the records of one key are one process only when their times are no further apart, as a pid or
+job id comes back once it wraps. With <strong>parent</strong>, a table of key fields and patterns whose group 1 is a value's parent,
+a key whose parent key another record holds, as its only child, is one key with it, as a Slurm array task with its job;
+a parent with several children leaves the keys, and its records count for each child's missing records, forbid rules and
+states, never for its fields; a parent that a truth source holds stays a key of its own too. With <strong>derive</strong>, a table of
+truth fields, a parent of several children that no truth source holds and another source does takes each field from its
+children: a list of values gives the first one a child has, a value the list lacks coming first, and <strong>&quot;last&quot;</strong> the
+latest time once every child has one, else nothing. A table of that list as <strong>first</strong> and of values as <strong>partly</strong> gives,
+when only some children have the value the list picks, the one <strong>partly</strong> names for it. <strong>derive = { state = { first =
+[&quot;RUNNING&quot;, &quot;PENDING&quot;, &quot;FAILED&quot;, &quot;COMPLETED&quot;], partly = { PENDING = &quot;RUNNING&quot; } }, end = &quot;last&quot; }</strong> gives an array job
+that its scheduler lists only as tasks the state and end of its tasks, RUNNING while an ended task stands beside pending
+ones; unset, the default, a parent takes nothing from its children.
+With <strong>since</strong>, a table of time fields and times <strong>YYYY-MM-DD</strong> or <strong>YYYY-MM-DD HH:MM</strong>, a
+record that holds such a field joins the map only when its value is a time on or after that one, so one start date holds
+the runs of every source to a rule; epoch seconds, a day and <strong>YYYY-MM-DDTHH:MM</strong> are times too. Once a truth source's
+record of the key has a time, rows further apart are checked on their own, a record joins the row its times agree with
+and one without a time the latest, and a record that agrees with no row is left out of conflicts and apply, with a note
+on stderr. A missing record and a <strong>forbid</strong> rule are judged on all records of the key but those left out. A time is
+epoch seconds or <strong>YYYY-MM-DD HH:MM</strong> in local time. A <strong>forbid.&lt;rule&gt;</strong> of a map, with <strong>present</strong> and <strong>absent</strong>
+sources, reports each key every present source holds and no absent one does: the key, the rule, then each source with
+<strong>present</strong> or <strong>missing</strong>. <strong>apply</strong> writes a row moved to a history file when a source of the domain reads the history
+files and its map lists that source. A file changed less than <strong>settle</strong> seconds ago is read once it stands still. A
+source not read, as when a writer holds its lock past <strong>lock_wait</strong>, a file keeps changing or a command fails, is named
+on stderr, and no conflict names a record missing from it. A run that waits for a lock another run holds, or for a file
+to stand still, says so on stderr with <strong>reconcile: waiting for PATH</strong>. A writer of a session file, the journal or a
+domain file reads it under its lock before it writes, so runs at once keep every edit. <strong>commit</strong> builds one commit on
+HEAD for each group of journal entries that shares a domain, map, change kind and message fields, in the repository that
+holds the file, and touches neither the work tree nor the index. An entry whose file lies in no git repository, or in
+one whose ignore rules cover it, is dropped with one line per file on stderr. An entry whose new value the file no
+longer carries, or whose old and new value HEAD lacks, as when HEAD lacks its record, is dropped with one line naming
+it; one whose new value HEAD holds already is dropped without a line. A dropped entry leaves the status 0. An entry
+stays in the journal, with status 1, when HEAD lacks its file, the index holds a change of the file, or a command
+failed. <strong>commit -n</strong> writes nothing and prints a record per commit, <strong>REPOSITORY</strong>, <strong>new</strong> or <strong>amend</strong>, the subject
+and the files, and a record per dropped entry, <strong>PATH</strong>, <strong>drop</strong>, the reason (<strong>no-repository</strong>, <strong>ignored</strong>, <strong>lost</strong>,
+<strong>held</strong> or <strong>superseded</strong>), the key, the field, the old and the new value. <strong>list conflicts</strong> reads every source again
+<strong>settle</strong> seconds after it finds a conflict and prints only the keys that conflict in both reads. <strong>apply</strong> runs the
+commands of the domain again and reads its files again under the locks of every source, of any domain, that reads them,
+and writes when the edits planned from that read are the same with either run of the commands. When the edits differ, it
+writes nothing and names the edits of each read; a change elsewhere in the domain does not stop it. A source that cannot
+be read holds back only the keys it could hold: those a source before it among a truth field's sources would give,
+unless its <strong>constant</strong> or the group of its <strong>row</strong> that captures a key field rules the key out. Their edits are left
+out and counted on stderr, the other edits are written, and <strong>apply</strong> exits 1. A domain whose sources are commands
+writes nothing; another tool acts on the keys its conflicts start with:</p>
 <blockquote>
 <div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[command]
 table = "reconcile-table"
@@ -951,6 +976,7 @@ reconcile list sources &lt;domain&gt; | grep '^&lt;domain&gt;/notes' | reconcile
 <li><a class="reference internal" href="#reconcile-list-rows">reconcile list rows</a></li>
 <li><a class="reference internal" href="#reconcile-list-jobs">reconcile list jobs</a></li>
 <li><a class="reference internal" href="#reconcile-list-places">reconcile list places</a></li>
+<li><a class="reference internal" href="#reconcile-list-losses">reconcile list losses</a></li>
 <li><a class="reference internal" href="#reconcile-list-targets">reconcile list targets</a></li>
 <li><a class="reference internal" href="#reconcile-list-problems">reconcile list problems</a></li>
 <li><a class="reference internal" href="#reconcile-list-claims">reconcile list claims</a></li>

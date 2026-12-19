@@ -273,7 +273,7 @@ reconcile add [-n] domain|source|map DOMAIN [NAME] [KEY=VALUE...]
 reconcile update [-n] KIND DIR [FIELD...]
 reconcile update [-n] domain|source|map DOMAIN [NAME] [KEY=VALUE...]
 reconcile fill [-n] run DIR [FIELD...]
-reconcile move [-n] run|bug DIR [ID...]
+reconcile move [-n] run|bug|loss DIR [ID...]
 reconcile remove [-n] source|map DOMAIN [NAME...]
 </pre></div>
 </div>
@@ -309,7 +309,7 @@ reconcile remove [-n] source|map DOMAIN [NAME...]
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss</span></code></p></td>
 <td><p>5</p></td>
-<td><p>add, update</p></td>
+<td><p>add, update, move</p></td>
 <td><p>experiment result cause evidence next</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">target</span></code></p></td>
@@ -363,7 +363,11 @@ of an ended run, a missing org cell, a bad job cell, the state of a history row.
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">move</span></code></p></td>
 <td><p>Moves ended runs, or fixed bugs, unchanged to the history file. A run that a conflict of a domain still names
-is refused, and the error names the fixing command.</p></td>
+is refused, and the error names the fixing command. <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">loss</span></code> moves settled loss lines of the plan to the
+Losses section of its history file: a line whose cause is not open, with <code class="docutils literal notranslate"><span class="pre">plan.loss_kinds</span></code> kinds of
+evidence, and whose next is a step that is done, dropped or in the history, or a proposal the line marks
+answered (<code class="docutils literal notranslate"><span class="pre">plan.loss_answered</span></code>). Any other line is refused with <code class="docutils literal notranslate"><span class="pre">loss-open</span></code>, <code class="docutils literal notranslate"><span class="pre">loss-form</span></code> or
+<code class="docutils literal notranslate"><span class="pre">loss-next</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">remove</span></code></p></td>
 <td><p>Removes source or map entries of a domain file.</p></td>
@@ -402,6 +406,9 @@ and run the command again.</p>
 
 <span class="gp"># </span>move<span class="w"> </span>every<span class="w"> </span>completed<span class="w"> </span>run<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span><span class="nb">history</span><span class="w"> </span>file
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8=="COMPLETED" {print $1}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
+
+<span class="gp"># </span>move<span class="w"> </span>the<span class="w"> </span>losses<span class="w"> </span>whose<span class="w"> </span>next<span class="w"> </span>step<span class="w"> </span>is<span class="w"> </span>step<span class="w"> </span><span class="m">4</span><span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>plan<span class="w"> </span><span class="nb">history</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>losses<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$5=="step 4"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>loss<span class="w"> </span><span class="nv">$D</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">-n</span></code> and <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">-n</span></code> print the rows they would write or move.</p>
