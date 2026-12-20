@@ -190,21 +190,24 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/before-change/">Take a snapshot before a change</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/restore/">Restore a file or a folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/clean/">Remove old snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/watch/">Snapshot a folder on every change</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/compare/">Compare with an older snapshot</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check/">Find and fix problems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, status</a></li>
@@ -218,7 +221,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment and folders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
 </ul>
@@ -264,12 +267,13 @@
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p><strong>snapshotctl</strong> keeps numbered snapshots of a directory on a local disk. <strong>init</strong> makes the directory a backup
-source; <strong>create</strong> copies it into a new snapshot; <strong>list</strong>, <strong>diff</strong> and <strong>restore</strong> show what the snapshots hold and bring it back; <strong>delete</strong> removes the
-snapshots you name; and <strong>watch</strong> prints a record each time the source's files have changed, for the unit of
-<strong>snapshotctl</strong>(5). A snapshot's id is its number, never given twice. Records go to standard
-output, one tab-separated line each, and messages to standard error. Every writing command takes
-<strong>-n</strong> to only report. Run it in or below the source, or name it with <strong>-C</strong>.</p>
+<p><strong>snapshotctl</strong> keeps numbered snapshots of a directory on a local disk: <strong>init</strong> makes the directory a backup source;
+<strong>create</strong> copies it into a new snapshot; <strong>list</strong>, <strong>diff</strong> and <strong>restore</strong> show what the snapshots hold and bring it
+back; <strong>delete</strong> removes the snapshots you name; and <strong>watch</strong> prints a record each time the source's files have
+changed, for the unit of <strong>snapshotctl</strong>(5).
+A snapshot's id is its number, never given twice; records go to standard output, one tab-separated line each, and
+messages to standard error.
+Every writing command takes <strong>-n</strong> to only report; run it in or below the source, or name it with <strong>-C</strong>.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
@@ -284,7 +288,7 @@ snapshotctl list --surplus | snapshotctl delete
 <h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
 <section id="snapshotctl-init-n-path">
 <h3>snapshotctl init [-n] [PATH]<a class="headerlink" href="#snapshotctl-init-n-path" title="Link to this heading">¶</a></h3>
-<p>Make PATH, or the current directory, a backup source: write its .snapshotctl and create its storage under
+<p>Make PATH, or the current directory, a backup source. It writes its .snapshotctl and creates its storage under
 $RSYNC_BACKUP_ROOT. initialise is an alias.</p>
 <dl class="simple">
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be written and write nothing.</p>
@@ -486,10 +490,11 @@ of it.</p>
 <strong>gitignore</strong>(5) reads it: a blank line or one starting with <strong>#</strong> is skipped; a name with no <strong>/</strong> matches at any
 depth; a pattern with a <strong>/</strong> at the start or inside matches from the source's top; a line starting with <strong>!</strong> lets
 back in what an earlier line left out, though not from a directory left out, and with such a line a directory that
-holds nothing let back in is left out too. Without the file the patterns are <strong>.cache</strong>, <strong>tmp</strong> and
+holds nothing let back in is left out too.</p>
+<p>Without the file the patterns are <strong>.cache</strong>, <strong>tmp</strong> and
 <strong>__pycache__</strong>. <strong>create</strong> records them with the snapshot, and <strong>restore --delete</strong> deletes nothing they match,
-today's or the recorded ones, nor anything in a directory they match; a <strong>!</strong> line does not narrow this.
-<strong>restore</strong> itself does not apply them: it brings back what the snapshot holds, and leaves both files as they are.</p>
+today's or the recorded ones, nor anything in a directory they match; a <strong>!</strong> line does not narrow this.</p>
+<p><strong>restore</strong> itself does not apply them, but brings back what the snapshot holds and leaves both files as they are.</p>
 </section>
 <section id="watch-unit">
 <h3>Watch unit<a class="headerlink" href="#watch-unit" title="Link to this heading">¶</a></h3>

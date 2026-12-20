@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/back-up/">Back up a folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-repository/">Keep the repository on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/restore-files/">Restore files</a></li>
@@ -205,8 +207,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/remove-archives/">Remove old archives</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-repository/">Check the repository</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/keep-key/">Keep the key and the passphrase safe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, include, exclude</a></li>
@@ -294,6 +297,9 @@
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> is sourced in the shell of the run (<a class="reference internal" href="../configuration/#archivectl-configuration"><span class="std std-ref">Configuration</span></a>). A variable of the same name in the
+environment stands for a key the file does not set: <code class="docutils literal notranslate"><span class="pre">BORG_REPO</span></code>, which must be non-empty after the file is read, and
+<code class="docutils literal notranslate"><span class="pre">KEEP_WITHIN</span></code>, whose default is <code class="docutils literal notranslate"><span class="pre">10y</span></code>.</p>
 <p>Without <code class="docutils literal notranslate"><span class="pre">BORG_PASSPHRASE</span></code> or <code class="docutils literal notranslate"><span class="pre">BORG_PASSCOMMAND</span></code>, here or in <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, a command asks for the passphrase
 once on the terminal when the repository needs one. With no terminal it stops with status 1:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>archivectl: &lt;repo&gt; needs its passphrase: keep it in pass with archivectl init --store-passphrase, or set BORG_PASSCOMMAND or BORG_PASSPHRASE.
@@ -322,7 +328,7 @@ short host name. Letters, digits, <code class="docutils literal notranslate"><sp
 </table>
 </div>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">ARCHIVECTL_HOST</span><span class="o">=</span>host3<span class="w"> </span>archivectl<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-2
-<span class="go">data/train.csv       host1</span>
+<span class="go">data/input.csv       host1</span>
 <span class="go">notes.md     host1</span>
 <span class="go">notes.md     host2</span>
 <span class="go">...</span>
@@ -372,6 +378,8 @@ SDM&amp;R (scientific data management and reproducibility).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code> and the <code class="docutils literal notranslate"><span class="pre">XDG_*</span></code> variables count only when they hold an absolute path.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">XDG_STATE_HOME</span></code>, default <code class="docutils literal notranslate"><span class="pre">~/.local/state</span></code>, also holds the archive numbers and the index, whatever
 <code class="docutils literal notranslate"><span class="pre">ARCHIVECTL_STATE_DIR</span></code> says (<a class="reference internal" href="../configuration/#archivectl-configuration"><span class="std std-ref">Configuration</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HOME</span></code> is the base of the <code class="docutils literal notranslate"><span class="pre">default</span></code> folders (<code class="docutils literal notranslate"><span class="pre">~/.config</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.local/state</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.cache</span></code>)
+and of the state folder when <code class="docutils literal notranslate"><span class="pre">XDG_STATE_HOME</span></code> is unset.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">SDMR_CACHE_HOME</span><span class="o">=</span>/srv/sdmr-cache<span class="w"> </span>archivectl<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>cache
 <span class="go">cache        /srv/sdmr-cache/archivectl      sdmr</span>

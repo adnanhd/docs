@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Move experiments to a new commit" href="../new-commit/"><link rel="prev" title="Run rows on a Slurm cluster" href="../run-on-cluster/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Record a row that its own job runs - schlenk</title>
+        <title>Run a row from a job script of its own - schlenk</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Record a row that its own job runs</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -262,49 +265,50 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="record-a-row-that-its-own-job-runs">
-<span id="schlenk-howto-own-job"></span><h1>Record a row that its own job runs<a class="headerlink" href="#record-a-row-that-its-own-job-runs" title="Link to this heading">¶</a></h1>
-<p>A row can run in a job script of its own, outside <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, when the overhead of <code class="docutils literal notranslate"><span class="pre">run</span></code> is too much. schlenk
-then only records it; the pins hold as far as the job keeps them. <code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> reads what the job did.</p>
+          <section id="run-a-row-from-a-job-script-of-its-own">
+<span id="schlenk-howto-own-job"></span><h1>Run a row from a job script of its own<a class="headerlink" href="#run-a-row-from-a-job-script-of-its-own" title="Link to this heading">¶</a></h1>
+<p>Every row runs with <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, so that its pins are mounted and its folder holds what ran. A job script of
+your own, when <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> does not fit, calls <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> itself. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--outside</span></code> names
+the rows that a job ran without it.</p>
+<p>Their pins were not enforced, so the job's checkout may differ from them.</p>
 <section id="slurm-job">
 <h2>Slurm job<a class="headerlink" href="#slurm-job" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p>Submit the job so that it writes into the row's folder, then queue the row with <code class="docutils literal notranslate"><span class="pre">output=</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>lr-0.01<span class="w"> </span><span class="nv">state</span><span class="o">=</span>queued<span class="w"> </span><span class="nv">job</span><span class="o">=</span>host1:123456<span class="w"> </span><span class="nv">output</span><span class="o">=</span>host1:
+<li><p>Submit a job whose script runs the row with its job id, then queue the row with that job:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-J<span class="w"> </span>n-10<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'cd ~/src/my-project &amp;&amp; SCHLENK_JOB=host1:$SLURM_JOB_ID schlenk run n-10'</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="nv">state</span><span class="o">=</span>queued<span class="w"> </span><span class="nv">job</span><span class="o">=</span>host1:123456
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">output=host1:</span></code> is the row's folder <code class="docutils literal notranslate"><span class="pre">ID</span></code> in the run root <code class="docutils literal notranslate"><span class="pre">runs.host1</span></code>; <code class="docutils literal notranslate"><span class="pre">output=host1:/PATH</span></code> names another
-folder. <code class="docutils literal notranslate"><span class="pre">run</span></code> now leaves the row to that job.</p>
 </li>
-<li><p>Record what the job did, once or from time to time:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside<span class="w"> </span><span class="p">|</span><span class="w"> </span>scripts/track<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows
-</pre></div>
-</div>
-<p>A started job makes the row <code class="docutils literal notranslate"><span class="pre">running</span></code>; an ended one <code class="docutils literal notranslate"><span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>, with the job's start and end.</p>
-</li>
-<li><p>A restarted job gives the queued row its new job:
-<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">lr-0.01</span> <span class="pre">state=queued</span> <span class="pre">job=host1:123470</span></code>.</p></li>
+<li><p>When the job starts, <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> records the row <code class="docutils literal notranslate"><span class="pre">running</span></code> with its job and output folder, then <code class="docutils literal notranslate"><span class="pre">done</span></code> or
+<code class="docutils literal notranslate"><span class="pre">failed</span></code>.</p></li>
 </ol>
 </section>
 <section id="process-on-a-host-without-slurm">
 <h2>Process on a host without Slurm<a class="headerlink" href="#process-on-a-host-without-slurm" title="Link to this heading">¶</a></h2>
-<ol class="arabic">
-<li><p>Start the process, then queue the row with its pid right after:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>nohup<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'...'</span><span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>lr-0.01<span class="w"> </span><span class="nv">state</span><span class="o">=</span>queued<span class="w"> </span><span class="nv">job</span><span class="o">=</span><span class="s2">"host2:pid</span><span class="nv">$!</span><span class="s2">"</span><span class="w"> </span><span class="nv">output</span><span class="o">=</span>host2:
+<p>Run the row in a tmux window, or under <code class="docutils literal notranslate"><span class="pre">nohup</span></code>, on that host; <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> records it as it does anywhere:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tmux<span class="w"> </span>new<span class="w"> </span>-d<span class="w"> </span>-s<span class="w"> </span>n-10<span class="w"> </span><span class="s1">'cd ~/src/my-project &amp;&amp; schlenk run n-10'</span>
 </pre></div>
 </div>
-</li>
-<li><p><code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> reads the process with <code class="docutils literal notranslate"><span class="pre">ps</span></code> and marks the row <code class="docutils literal notranslate"><span class="pre">running</span></code> from its start.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ps</span></code> gives no end. Once <code class="docutils literal notranslate"><span class="pre">track</span></code> names the row as ended on stderr, record the end:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>lr-0.01<span class="w"> </span><span class="nv">state</span><span class="o">=</span><span class="k">done</span><span class="w"> </span><span class="nv">end</span><span class="o">=</span><span class="s1">'2026-12-18 14:00'</span>
+</section>
+<section id="rows-recorded-outside-schlenk-run">
+<h2>Rows recorded outside schlenk run<a class="headerlink" href="#rows-recorded-outside-schlenk-run" title="Link to this heading">¶</a></h2>
+<p>A row queued for a job that does not call <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> is only recorded with <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">n-10</span> <span class="pre">state=queued</span>
+<span class="pre">job=host1:123456</span> <span class="pre">output=host1:</span></code>, where <code class="docutils literal notranslate"><span class="pre">output=host1:</span></code> is the row's folder in the run root <code class="docutils literal notranslate"><span class="pre">runs.host1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">output=host1:/PATH</span></code> another folder. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> leaves such a row alone. Record what its job did:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside<span class="w"> </span><span class="p">|</span><span class="w"> </span>scripts/track<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows
 </pre></div>
 </div>
-<p>Add <code class="docutils literal notranslate"><span class="pre">start='YYYY-MM-DD</span> <span class="pre">HH:MM'</span></code> when the row is still queued.</p>
-</li>
-</ol>
-<p>A host that <code class="docutils literal notranslate"><span class="pre">track</span></code> cannot reach is named on stderr, exit 2; the records of the other hosts still print. The
-<code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code> setting gives the name ssh reaches a host by.</p>
+<p>A started job makes the row <code class="docutils literal notranslate"><span class="pre">running</span></code>; an ended one <code class="docutils literal notranslate"><span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>, with the job's start and end. A job on
+a host without Slurm is a process, <code class="docutils literal notranslate"><span class="pre">job=host2:pid&lt;N&gt;</span></code>; <code class="docutils literal notranslate"><span class="pre">ps</span></code> gives no end, so once <code class="docutils literal notranslate"><span class="pre">track</span></code> names the row as
+ended on stderr, record it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="nv">state</span><span class="o">=</span><span class="k">done</span><span class="w"> </span><span class="nv">end</span><span class="o">=</span><span class="s1">'2026-12-18 14:00'</span>
+</pre></div>
+</div>
+<p>Add <code class="docutils literal notranslate"><span class="pre">start='YYYY-MM-DD</span> <span class="pre">HH:MM'</span></code> when the row is still queued. A host that <code class="docutils literal notranslate"><span class="pre">track</span></code> cannot reach is named on stderr,
+exit 2; the records of the other hosts still print. The <code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code> setting gives the name ssh reaches a host by.</p>
+<p>To make such a row reproducible, re-pin it to the commit its job ran and run it again with <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">--force</span></code>
+(<a class="reference internal" href="../rerun/#schlenk-howto-rerun"><span class="std std-ref">Run rows again</span></a>).</p>
 </section>
 </section>
 
@@ -359,9 +363,10 @@ folder. <code class="docutils literal notranslate"><span class="pre">run</span><
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Record a row that its own job runs</a><ul>
+<li><a class="reference internal" href="#">Run a row from a job script of its own</a><ul>
 <li><a class="reference internal" href="#slurm-job">Slurm job</a></li>
 <li><a class="reference internal" href="#process-on-a-host-without-slurm">Process on a host without Slurm</a></li>
+<li><a class="reference internal" href="#rows-recorded-outside-schlenk-run">Rows recorded outside schlenk run</a></li>
 </ul>
 </li>
 </ul>

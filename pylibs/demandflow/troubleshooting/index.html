@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/demand/">demandflow.demand</a></li>
@@ -276,10 +278,7 @@ messages below. A divergence found by <code class="docutils literal notranslate"
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">error:</span> <span class="pre">Multiple</span> <span class="pre">top-level</span> <span class="pre">packages</span> <span class="pre">discovered</span> <span class="pre">in</span> <span class="pre">a</span> <span class="pre">flat-layout:</span> <span class="pre">...</span></code></p></td>
-<td><p><a class="reference internal" href="#demandflow-issue-pip-install"><span class="std std-ref">pip install fails</span></a>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError:</span> <span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">'zenoh'</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError:</span> <span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">'zenoh'</span></code></p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">Context</span></code> was made, directly or by <code class="docutils literal notranslate"><span class="pre">Node(name)</span></code>, without <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh</span></code>. The graph works without
 it.</p></td>
 </tr>
@@ -302,7 +301,8 @@ it.</p></td>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KeyError:</span> <span class="pre">&quot;unknown</span> <span class="pre">node</span> <span class="pre">or</span> <span class="pre">topic:</span> <span class="pre">'&lt;target&gt;'&quot;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">demand</span></code> of a name that is neither a node nor an output topic.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">demand</span></code> of a name that is neither a node nor an output topic. Python shows the message
+<code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">node</span> <span class="pre">or</span> <span class="pre">topic:</span> <span class="pre">'&lt;target&gt;'</span></code> in double quotes, as a <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> does.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TypeError:</span> <span class="pre">node</span> <span class="pre">'&lt;n&gt;'</span> <span class="pre">requires</span> <span class="pre">input</span> <span class="pre">'&lt;p&gt;':</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">registered</span> <span class="pre">node</span> <span class="pre">and</span> <span class="pre">not</span> <span class="pre">provided</span> <span class="pre">in</span> <span class="pre">kwargs</span></code></p></td>
 <td><p>No node produces <code class="docutils literal notranslate"><span class="pre">&lt;p&gt;</span></code>. Pass it: <code class="docutils literal notranslate"><span class="pre">g.demand(target,</span> <span class="pre">&lt;p&gt;=...)</span></code>, or check the parameter's spelling.</p></td>
@@ -435,12 +435,6 @@ the round, such as from a source that ended.</p></td>
 <section id="known-issues">
 <h2>Known issues<a class="headerlink" href="#known-issues" title="Link to this heading">¶</a></h2>
 <p>Defects of version 0.1.0, each with what to do until it is fixed.</p>
-<section id="pip-install-fails">
-<span id="demandflow-issue-pip-install"></span><h3>pip install fails<a class="headerlink" href="#pip-install-fails" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span></code> and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> stop with <code class="docutils literal notranslate"><span class="pre">Multiple</span> <span class="pre">top-level</span> <span class="pre">packages</span> <span class="pre">discovered</span> <span class="pre">in</span> <span class="pre">a</span> <span class="pre">flat-layout:</span>
-<span class="pre">['man',</span> <span class="pre">'site',</span> <span class="pre">'demandflow']</span></code>, as <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> names no package; install <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh</span></code> and put the
-checkout on <code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code> (<a class="reference internal" href="../#demandflow-index"><span class="std std-ref">demandflow</span></a>).</p>
-</section>
 <section id="fresh-recomputes-every-node">
 <span id="demandflow-issue-fresh"></span><h3>FRESH recomputes every node<a class="headerlink" href="#fresh-recomputes-every-node" title="Link to this heading">¶</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">CachePolicy.FRESH</span></code> recomputes every node like <code class="docutils literal notranslate"><span class="pre">FORCE</span></code>, though it is meant to recompute the target and keep
@@ -522,7 +516,6 @@ subscription a callback, or poll it from a node that no executor runs.</p>
 <li><a class="reference internal" href="#messaging-errors">Messaging errors</a></li>
 <li><a class="reference internal" href="#results-you-did-not-expect">Results you did not expect</a></li>
 <li><a class="reference internal" href="#known-issues">Known issues</a><ul>
-<li><a class="reference internal" href="#pip-install-fails">pip install fails</a></li>
 <li><a class="reference internal" href="#fresh-recomputes-every-node">FRESH recomputes every node</a></li>
 <li><a class="reference internal" href="#iterations-0-raises-unboundlocalerror">iterations=0 raises UnboundLocalError</a></li>
 <li><a class="reference internal" href="#multithreadedexecutor-fires-a-timer-twice">MultiThreadedExecutor fires a timer twice</a></li>

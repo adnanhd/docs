@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../register/">Register classes and functions</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/typ_registry/">registry.typ_registry</a></li>
@@ -271,43 +273,43 @@ appears in two places.</p>
 <li><p>Declare a parent registry and its children. A child is a subclass with a dotted <code class="docutils literal notranslate"><span class="pre">repo</span></code> below the parent's:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">resolve</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">):</span>
     <span class="k">pass</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">CNNModels</span><span class="p">(</span><span class="n">Models</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models.cnn"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CNNParts</span><span class="p">(</span><span class="n">Parts</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts.cnn"</span><span class="p">):</span>
     <span class="k">pass</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Pretrained</span><span class="p">(</span><span class="n">Models</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models.pretrained"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Pretrained</span><span class="p">(</span><span class="n">Parts</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts.pretrained"</span><span class="p">):</span>
     <span class="k">pass</span>
 </pre></div>
 </div>
 </li>
 <li><p>Register a class in one child, or in several:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@CNNModels</span><span class="o">.</span><span class="n">register_artifact</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@CNNParts</span><span class="o">.</span><span class="n">register_artifact</span>
 <span class="nd">@Pretrained</span><span class="o">.</span><span class="n">register_artifact</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SmallCNN</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">weights</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"none"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">channels</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">preset</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"none"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">channels</span> <span class="o">=</span> <span class="n">channels</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="n">weights</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preset</span> <span class="o">=</span> <span class="n">preset</span>
 </pre></div>
 </div>
 </li>
 <li><p>Name the child in the envelope, or pass <code class="docutils literal notranslate"><span class="pre">repo=</span></code> to <code class="docutils literal notranslate"><span class="pre">build</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="s2">"repo"</span><span class="p">:</span> <span class="s2">"models.cnn"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{}})</span>
-<span class="n">build</span><span class="p">(</span><span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="s2">"v1"</span><span class="p">},</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models.pretrained"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"python"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="s2">"repo"</span><span class="p">:</span> <span class="s2">"parts.cnn"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{}})</span>
+<span class="n">build</span><span class="p">(</span><span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"preset"</span><span class="p">:</span> <span class="s2">"v1"</span><span class="p">},</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts.pretrained"</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"python"</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 <li><p>A name held by several registries under the searched path is refused:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models.cnn"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
-<span class="n">resolve</span><span class="p">(</span><span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts.cnn"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">resolve</span><span class="p">(</span><span class="s2">"SmallCNN"</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>CNNModels
-KeyError: "'SmallCNN' is ambiguous (found in repos ['models.cnn', 'models.pretrained']); narrow with repo=..."
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>CNNParts
+KeyError: "'SmallCNN' is ambiguous (found in repos ['parts.cnn', 'parts.pretrained']); narrow with repo=..."
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">repo=&quot;models&quot;</span></code> searches <code class="docutils literal notranslate"><span class="pre">models</span></code> and every path below it; the registry whose path equals <code class="docutils literal notranslate"><span class="pre">repo</span></code> wins over
+<p><code class="docutils literal notranslate"><span class="pre">repo=&quot;parts&quot;</span></code> searches <code class="docutils literal notranslate"><span class="pre">parts</span></code> and every path below it; the registry whose path equals <code class="docutils literal notranslate"><span class="pre">repo</span></code> wins over
 the others.</p>
 </li>
 </ol>
@@ -325,7 +327,7 @@ the others.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>a registry declared without <code class="docutils literal notranslate"><span class="pre">repo</span></code></p></td>
-<td><p>its path is its class name, such as <code class="docutils literal notranslate"><span class="pre">Models</span></code></p></td>
+<td><p>its path is its class name, such as <code class="docutils literal notranslate"><span class="pre">Parts</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>two registries declared with the same <code class="docutils literal notranslate"><span class="pre">repo</span></code></p></td>
 <td><p>a known issue: the later one hides the earlier (<a class="reference internal" href="../../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>); give each its own <code class="docutils literal notranslate"><span class="pre">repo</span></code></p></td>

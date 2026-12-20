@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -275,8 +278,8 @@ name it in the lock's env line.</p>
 </div>
 </li>
 <li><p>Run it from the slot, with the slots bound inside:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>lr-0.01<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'apptainer exec $SCHLENK_BIND "$SCHLENK_SLOTS/sif/model.sif" python /work/code/train.py --out "$SCHLENK_OUT"'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>rate-0.01<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'apptainer exec $SCHLENK_BIND "$SCHLENK_SLOTS/sif/app.sif" python /work/code/run.py --out "$SCHLENK_OUT"'</span>
 </pre></div>
 </div>
 </li>
@@ -287,7 +290,7 @@ name it in the lock's env line.</p>
 <h2>An image in the env line<a class="headerlink" href="#an-image-in-the-env-line" title="Link to this heading">¶</a></h2>
 <p>A lock line <code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">IMAGE|FILE</span></code> makes <code class="docutils literal notranslate"><span class="pre">run</span></code> start every command in that image:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'env\tdocker.io/library/python:3.12\n'</span><span class="w"> </span>&gt;&gt;Schlenk.lock
-<span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>-n<span class="w"> </span>--<span class="w"> </span>python<span class="w"> </span>/work/code/train.py
+<span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>-n<span class="w"> </span>--<span class="w"> </span>python<span class="w"> </span>/work/code/run.py
 </pre></div>
 </div>
 <ul class="simple">
@@ -299,7 +302,7 @@ name it in the lock's env line.</p>
 <section id="docker-or-podman-by-hand">
 <h2>Docker or podman by hand<a class="headerlink" href="#docker-or-podman-by-hand" title="Link to this heading">¶</a></h2>
 <p>Docker and podman cannot open a squashfs image, so mount the slots first and pass <code class="docutils literal notranslate"><span class="pre">$SCHLENK_DOCKER</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'podman run --rm $SCHLENK_DOCKER -w /work my-image python /work/code/train.py'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'podman run --rm $SCHLENK_DOCKER -w /work my-image python /work/code/run.py'</span>
 </pre></div>
 </div>
 <p>A docker daemon running as root sees these mounts only with <code class="docutils literal notranslate"><span class="pre">user_allow_other</span></code> in <code class="docutils literal notranslate"><span class="pre">/etc/fuse.conf</span></code>.</p>

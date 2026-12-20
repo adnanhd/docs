@@ -190,25 +190,29 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../write-manifest/">Write a manifest for a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../submit-grid/">Submit a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../submit-limit/">Submit a grid larger than the submit limit</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run the missing cells again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../set-chains/">Set how many cells run at once</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../find-jobs/">Find the job of a cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../commands/">The command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../commands/">Commands</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manifest/">Manifest</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -251,7 +255,7 @@ that failed, timed out or was never submitted.</p>
 <li><p>Make sure no job of the grid is still pending or running, for example with <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span></code>
 (<a class="reference external" href="../../../../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span>slurmctl</span></a>). Such a cell has no <code class="docutils literal notranslate"><span class="pre">out</span></code> yet and would be submitted a second time.</p></li>
 <li><p>Find out why a cell failed. Its job id is in the state file, and <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">cat</span></code> prints the job's logs:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'select(.name == "train-lr0.1-seed0") | .jobid'</span><span class="w"> </span>run1.jsonl
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'select(.name == "run-rate0.1-seed0") | .jobid'</span><span class="w"> </span>run1.jsonl
 <span class="gp">$ </span>slurmctl<span class="w"> </span>cat<span class="w"> </span>&lt;jobid&gt;
 </pre></div>
 </div>
@@ -262,8 +266,8 @@ that failed, timed out or was never submitted.</p>
 <span class="go">...</span>
 <span class="go">cells        : 4 total, 2 skipped (present), 2 to submit</span>
 <span class="go">...</span>
-<span class="go">plan  chain00 train-lr0.01-seed1                       02:00:00 dep=-</span>
-<span class="go">plan  chain01 train-lr0.1-seed0                        02:00:00 dep=-</span>
+<span class="go">plan  chain00 run-rate0.01-seed1                       02:00:00 dep=-</span>
+<span class="go">plan  chain01 run-rate0.1-seed0                        02:00:00 dep=-</span>
 </pre></div>
 </div>
 </li>
@@ -276,7 +280,7 @@ that failed, timed out or was never submitted.</p>
 <section id="run-a-finished-cell-again">
 <h2>Run a finished cell again<a class="headerlink" href="#run-a-finished-cell-again" title="Link to this heading">¶</a></h2>
 <p>Move its <code class="docutils literal notranslate"><span class="pre">out</span></code> file away; the next run plans the cell again.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mv<span class="w"> </span>out/lr0.01-seed0/results.json<span class="w"> </span>out/lr0.01-seed0/results.old.json
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mv<span class="w"> </span>out/rate0.01-seed0/results.json<span class="w"> </span>out/rate0.01-seed0/results.old.json
 <span class="gp">$ </span>slurm-dispatcher<span class="w"> </span>grid.json<span class="w"> </span>--k<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^cells'</span>
 </pre></div>
 </div>

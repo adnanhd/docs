@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -279,13 +281,13 @@ error reports. <code class="docutils literal notranslate"><span class="pre">dema
 </li>
 <li><p>Pass it to the graph and run:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">(</span><span class="n">interceptors</span><span class="o">=</span><span class="p">[</span><span class="n">Timing</span><span class="p">()])</span>
-<span class="n">batches</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"loader"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"batch"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">batches</span><span class="p">))</span>
+<span class="n">chunks</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"loader"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"chunk"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">chunks</span><span class="p">))</span>
 
 <span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">batch</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">batch</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="n">chunk</span><span class="p">):</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">chunk</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chunk</span>
 
 <span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="kc">None</span><span class="p">)</span>
 <span class="k">while</span> <span class="n">g</span><span class="o">.</span><span class="n">flow</span><span class="p">():</span>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Print a list as records" href="../print-records/"><link rel="prev" title="Concepts" href="../../concepts/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Print a list as records" href="../print-records/"><link rel="prev" title="Install" href="../install/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Add a setting - recordkit</title>
@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../read-records/">Read records on stdin</a></li>
@@ -205,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../print-version/">Print the version with -V</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/record/">recordkit::record</a></li>
@@ -287,7 +289,7 @@
 <li><p>Check that a typo of it is refused, exit 2:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'timout = 60'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/mytool/mytool.toml
 <span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">mytool: ~/.config/mytool/mytool.toml: unknown key `timout`; the closest is `timeout`</span>
+<span class="go">mytool: /home/&lt;user&gt;/.config/mytool/mytool.toml: unknown key `timout`; the closest is `timeout`</span>
 </pre></div>
 </div>
 </li>
@@ -305,7 +307,7 @@
 <span class="go">[ssh]</span>
 <span class="go">host1 = "host1.example.org"</span>
 <span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^ssh'</span>
-<span class="go">ssh.host1    "host1.example.org"     ~/.config/mytool/mytool.toml</span>
+<span class="go">ssh.host1    "host1.example.org"     /home/&lt;user&gt;/.config/mytool/mytool.toml</span>
 </pre></div>
 </div>
 <p>A misspelt table is still refused: <code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">key</span> <span class="pre">`shh.x`;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">`ssh.x`</span></code>. A pattern in <code class="docutils literal notranslate"><span class="pre">check_keys</span></code>
@@ -314,8 +316,8 @@ without a field in the struct passes <code class="docutils literal notranslate">
 <section id="let-a-user-change-a-key">
 <h2>Let a user change a key<a class="headerlink" href="#let-a-user-change-a-key" title="Link to this heading">¶</a></h2>
 <p>A user sets the key in <code class="docutils literal notranslate"><span class="pre">~/.config/mytool/mytool.toml</span></code>, or in a drop-in <code class="docutils literal notranslate"><span class="pre">~/.config/mytool/mytool.d/NAME.toml</span></code>. The
-drop-ins are read in name order after <code class="docutils literal notranslate"><span class="pre">mytool.toml</span></code>; a table merges key by key, any other value is replaced whole.
-<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> shows the file that set each key. See <a class="reference internal" href="../../api/config/#recordkit-api-config"><span class="std std-ref">recordkit::config</span></a>.</p>
+drop-ins are read in name order after <code class="docutils literal notranslate"><span class="pre">mytool.toml</span></code>; a table merges key by key, any other value is replaced whole.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> shows the file that set each key. See <a class="reference internal" href="../../api/config/#recordkit-api-config"><span class="std std-ref">recordkit::config</span></a>.</p>
 </section>
 </section>
 
@@ -333,14 +335,14 @@ drop-ins are read in name order after <code class="docutils literal notranslate"
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../../concepts/">
+          <a class="prev-page" href="../install/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Concepts</div>
+                <div class="title">Install</div>
                 
               </div>
             </a>

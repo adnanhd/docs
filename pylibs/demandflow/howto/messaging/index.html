@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -271,7 +273,7 @@ zenoh's default settings. This needs <code class="docutils literal notranslate">
 
 <span class="n">done</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
 <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="s2">"listener"</span><span class="p">)</span>
-<span class="n">node</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span><span class="s2">"train/metrics"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">msg</span><span class="p">:</span> <span class="p">(</span><span class="nb">print</span><span class="p">(</span><span class="s2">"got"</span><span class="p">,</span> <span class="n">msg</span><span class="p">),</span> <span class="n">done</span><span class="o">.</span><span class="n">set</span><span class="p">()))</span>
+<span class="n">node</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span><span class="s2">"run/stats"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">msg</span><span class="p">:</span> <span class="p">(</span><span class="nb">print</span><span class="p">(</span><span class="s2">"got"</span><span class="p">,</span> <span class="n">msg</span><span class="p">),</span> <span class="n">done</span><span class="o">.</span><span class="n">set</span><span class="p">()))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"received"</span> <span class="k">if</span> <span class="n">done</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"nothing received"</span><span class="p">)</span>
 <span class="n">shutdown_default_context</span><span class="p">()</span>
 </pre></div>
@@ -282,9 +284,9 @@ zenoh's default settings. This needs <code class="docutils literal notranslate">
 <span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
 
 <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="s2">"talker"</span><span class="p">)</span>
-<span class="n">pub</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span><span class="s2">"train/metrics"</span><span class="p">)</span>
+<span class="n">pub</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span><span class="s2">"run/stats"</span><span class="p">)</span>
 <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">pub</span><span class="o">.</span><span class="n">publish</span><span class="p">({</span><span class="s2">"epoch"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">:</span> <span class="mf">0.42</span><span class="p">})</span>
+<span class="n">pub</span><span class="o">.</span><span class="n">publish</span><span class="p">({</span><span class="s2">"step"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"cost"</span><span class="p">:</span> <span class="mf">0.42</span><span class="p">})</span>
 <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -292,7 +294,7 @@ zenoh's default settings. This needs <code class="docutils literal notranslate">
 <li><p>Start the listener, then the talker:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>listener.py<span class="w"> </span><span class="p">&amp;</span>
 <span class="gp">$ </span>python<span class="w"> </span>talker.py
-<span class="go">got {'epoch': 1, 'loss': 0.42}</span>
+<span class="go">got {'step': 1, 'cost': 0.42}</span>
 <span class="go">received</span>
 </pre></div>
 </div>
@@ -348,6 +350,8 @@ result {'status': 'succeeded', 'result': {'steps': 3}}
 and after <code class="docutils literal notranslate"><span class="pre">timeout_s</span></code> (5 s by default) when the handler is slower.</p></li>
 <li><p>The action runs in a thread of the server. A result is <code class="docutils literal notranslate"><span class="pre">{&quot;status&quot;:</span> <span class="pre">&quot;succeeded&quot;,</span> <span class="pre">&quot;result&quot;:</span> <span class="pre">...}</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">{&quot;status&quot;:</span> <span class="pre">&quot;aborted&quot;,</span> <span class="pre">&quot;result&quot;:</span> <span class="pre">{&quot;error&quot;:</span> <span class="pre">&quot;...&quot;}}</span></code> when the function raised.</p></li>
+<li><p>Feedback and result arrive on two zenoh threads, so the order of the lines varies: the output above is the usual
+one, and in some runs the result line comes before the last feedback line.</p></li>
 <li><p>The client subscribes to feedback and result only after the goal is accepted. Feedback or a result sent before
 that is lost, so a goal that ends at once may never call <code class="docutils literal notranslate"><span class="pre">on_result</span></code>.</p></li>
 </ul>

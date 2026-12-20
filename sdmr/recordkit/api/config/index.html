@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-settings/">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/read-records/">Read records on stdin</a></li>
@@ -205,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/print-version/">Print the version with -V</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../record/">recordkit::record</a></li>
@@ -256,8 +258,9 @@
           <section id="recordkit-config">
 <span id="recordkit-api-config"></span><h1>recordkit::config<a class="headerlink" href="#recordkit-config" title="Link to this heading">¶</a></h1>
 <p>A tool's settings: its built-in defaults, then <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code>, then <code class="docutils literal notranslate"><span class="pre">NAME.d/*.toml</span></code> in lexical order. Tables merge
-key by key; any other value set later replaces the earlier one. Every leaf remembers the file that set it, for
-<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>. The layers are explained in <a class="reference internal" href="../../concepts/#recordkit-concepts"><span class="std std-ref">Concepts</span></a>.</p>
+key by key; any other value set later replaces the earlier one.</p>
+<p>Every leaf remembers the file that set it, for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>. The layers are explained in
+<a class="reference internal" href="../../concepts/#recordkit-concepts"><span class="std std-ref">Concepts</span></a>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -367,7 +370,7 @@ it, the key and the closest known key. Call it before <code class="docutils lite
 </div>
 <p>An empty table passes when a pattern can continue below it.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">mytool: ~/.config/mytool/mytool.toml: unknown key `nise`; the closest is `nice`</span>
+<span class="go">mytool: /home/&lt;user&gt;/.config/mytool/mytool.toml: unknown key `nise`; the closest is `nice`</span>
 </pre></div>
 </div>
 </section>
@@ -397,10 +400,10 @@ as <code class="docutils literal notranslate"><span class="pre">FILE:</span> <sp
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">records</span></code> gives <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">value</span> <span class="pre">origin</span></code> for every leaf, sorted by key; the value is written as TOML. <code class="docutils literal notranslate"><span class="pre">lines</span></code> gives
 the same as escaped TSV lines.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-<span class="go">align        false   ~/.config/mytool/mytool.d/50-plain.toml</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span>,3p
+<span class="go">align        false   /home/&lt;user&gt;/.config/mytool/mytool.d/50-plain.toml</span>
 <span class="go">io_class     "idle"  default</span>
-<span class="go">nice "10"    ~/.config/mytool/mytool.toml</span>
+<span class="go">nice "10"    /home/&lt;user&gt;/.config/mytool/mytool.toml</span>
 </pre></div>
 </div>
 </section>

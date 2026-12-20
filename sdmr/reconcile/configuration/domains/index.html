@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Troubleshooting" href="../../troubleshooting/"><link rel="prev" title="Rule keys" href="../rules/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Environment" href="../../environment/"><link rel="prev" title="Rule keys" href="../rules/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Domain keys - reconcile</title>
@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-rule/">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -265,30 +269,45 @@
 </ul>
 <p>The repository ships example domains: <code class="docutils literal notranslate"><span class="pre">tests/fixtures/runs-test.toml</span></code> (runs), <code class="docutils literal notranslate"><span class="pre">tests/fixtures/rows.toml</span></code>,
 <code class="docutils literal notranslate"><span class="pre">examples/results.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">examples/git.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">examples/issues.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">examples/backfill.toml</span></code>.</p>
+<p>The programs of <code class="docutils literal notranslate"><span class="pre">examples/programs/</span></code> are the commands of those examples. Copy them into the <code class="docutils literal notranslate"><span class="pre">programs</span></code> folder of the
+config folder; a <code class="docutils literal notranslate"><span class="pre">[command]</span></code> entry runs each through <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">-c</span></code>, which expands the folder. They need gawk and jq, and
+the header of each says what it reads.</p>
 <section id="top-level-keys">
 <h2>Top-level keys<a class="headerlink" href="#top-level-keys" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
-<col style="width: 18.0%" />
-<col style="width: 82.0%" />
+<col style="width: 20.0%" />
+<col style="width: 10.0%" />
+<col style="width: 12.0%" />
+<col style="width: 58.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">types</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Words a commit message may start with, as <code class="docutils literal notranslate"><span class="pre">[&quot;add&quot;,</span> <span class="pre">&quot;update&quot;,</span> <span class="pre">&quot;fix&quot;]</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[command]</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Each command once, by name. The adapters <code class="docutils literal notranslate"><span class="pre">reconcile-table</span></code> and <code class="docutils literal notranslate"><span class="pre">reconcile-org</span></code> are found by bare name.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[source.&lt;name&gt;]</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>A source.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[map.&lt;name&gt;]</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>A map.</p></td>
 </tr>
 </tbody>
@@ -300,57 +319,88 @@
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
-<col style="width: 18.0%" />
-<col style="width: 82.0%" />
+<col style="width: 16.0%" />
+<col style="width: 14.0%" />
+<col style="width: 26.0%" />
+<col style="width: 44.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">files</span></code></p></td>
+<td><p>string</p></td>
+<td><p>unset</p></td>
 <td><p>Glob of the files read.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">command</span></code></p></td>
+<td><p>string</p></td>
+<td><p>unset</p></td>
 <td><p>Shell command whose output is read, in place of <code class="docutils literal notranslate"><span class="pre">files</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
-<td><p>Command sources: seconds the command may run (default <code class="docutils literal notranslate"><span class="pre">60</span></code>).</p></td>
+<td><p>seconds</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">60</span></code></p></td>
+<td><p>Command sources: seconds the command may run.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache</span></code></p></td>
+<td><p>seconds</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p>Command sources: seconds its output is reused. A file source takes neither.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">watch</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Globs: cached output stands while these files keep time and size.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lock</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.&lt;source&gt;.lock</span></code> in the runtime folder for <code class="docutils literal notranslate"><span class="pre">files</span></code>; unset for <code class="docutils literal notranslate"><span class="pre">command</span></code></p></td>
 <td><p>File locked shared to read, exclusive to write.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read</span></code></p></td>
+<td><p>string</p></td>
+<td><p>required</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[command]</span></code> entry that reads the source.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fields</span></code></p></td>
+<td><p>list</p></td>
+<td><p>required</p></td>
 <td><p>Fields of the records.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">options</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>TOML table passed to the read and write commands as <code class="docutils literal notranslate"><span class="pre">--options</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">write</span></code>, <code class="docutils literal notranslate"><span class="pre">writes</span></code></p></td>
+<td><p>string; list</p></td>
+<td><p>unset; <code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Command that writes the source, and the fields it may set. Without <code class="docutils literal notranslate"><span class="pre">write</span></code> the source is read only.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">insert</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Fields of a record the write command adds.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">join</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code></p></td>
+<td><p>list; list</p></td>
+<td><p>unset</p></td>
 <td><p>Join source: records of the first <code class="docutils literal notranslate"><span class="pre">join</span></code> source whose <code class="docutils literal notranslate"><span class="pre">on</span></code> fields match a record of another.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">per</span></code>, <code class="docutils literal notranslate"><span class="pre">where</span></code></p></td>
+<td><p>string; table</p></td>
+<td><p>unset; <code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Per source: run for each record of source <code class="docutils literal notranslate"><span class="pre">per</span></code> that <code class="docutils literal notranslate"><span class="pre">where</span></code> keeps; adds fields.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>A source gives exactly one of <code class="docutils literal notranslate"><span class="pre">files</span></code>, <code class="docutils literal notranslate"><span class="pre">command</span></code>, <code class="docutils literal notranslate"><span class="pre">join</span></code> and <code class="docutils literal notranslate"><span class="pre">per</span></code>. A <code class="docutils literal notranslate"><span class="pre">join</span></code> source takes only <code class="docutils literal notranslate"><span class="pre">join</span></code> and <code class="docutils literal notranslate"><span class="pre">on</span></code>. A <code class="docutils literal notranslate"><span class="pre">per</span></code> source takes only <code class="docutils literal notranslate"><span class="pre">per</span></code>, <code class="docutils literal notranslate"><span class="pre">where</span></code>, <code class="docutils literal notranslate"><span class="pre">timeout</span></code>, <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">options</span></code> and <code class="docutils literal notranslate"><span class="pre">fields</span></code>.</p>
 <p>Adapter options (<code class="docutils literal notranslate"><span class="pre">reconcile-table</span> <span class="pre">--help</span></code> and <code class="docutils literal notranslate"><span class="pre">reconcile-org</span> <span class="pre">--help</span></code> list them):</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -403,68 +453,115 @@
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
+<col style="width: 16.0%" />
 <col style="width: 18.0%" />
-<col style="width: 82.0%" />
+<col style="width: 22.0%" />
+<col style="width: 44.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p>list, or list of lists</p></td>
+<td><p>required</p></td>
 <td><p>Key field or list of fields.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sources</span></code></p></td>
+<td><p>list</p></td>
+<td><p>required</p></td>
 <td><p>Sources whose records of a key must agree.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">truth</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Field to the sources whose value wins.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fill</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Truth fields written only where empty.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">require</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Source to sources: a key those hold must be in this one (conflict <code class="docutils literal notranslate"><span class="pre">record</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">forbid.&lt;rule&gt;</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">present</span></code>, <code class="docutils literal notranslate"><span class="pre">absent</span></code>: a key all present sources hold and no absent one does.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">where</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Source to field-regex table: records that join the map.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">states</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Named states, each source to field-regex conditions; each key in exactly one.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code></p></td>
+<td><p>number, or table</p></td>
+<td><p>unset; equal values only</p></td>
 <td><p>Number, or table per truth field: numbers this close agree.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Fields printed at the end of each conflict.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">same</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Time field to seconds: records further apart are separate processes.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Key field to regex, group 1 the parent: an array task joins its job.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">since</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">derive</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
+<td><p>Truth field to a rule that gives a parent key its value from its children; needs <code class="docutils literal notranslate"><span class="pre">parent</span></code>. <code class="docutils literal notranslate"><span class="pre">&quot;last&quot;</span></code> is the latest time once every child has
+one, a list gives the first value a child holds, and <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">first</span> <span class="pre">=</span> <span class="pre">[...],</span> <span class="pre">partly</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">v</span> <span class="pre">=</span> <span class="pre">w</span> <span class="pre">}</span> <span class="pre">}</span></code> gives <code class="docutils literal notranslate"><span class="pre">w</span></code> in place of <code class="docutils literal notranslate"><span class="pre">v</span></code> when the
+children differ.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">since</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Time field to a date: records before it are left out.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">context</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">context</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Fields carried into commit messages and added records.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hold.&lt;rule&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hold.&lt;rule&gt;</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">field</span></code>, <code class="docutils literal notranslate"><span class="pre">from</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span></code>, <code class="docutils literal notranslate"><span class="pre">where</span></code>: edits <code class="docutils literal notranslate"><span class="pre">apply</span></code> leaves alone.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">change.&lt;rule&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">change.&lt;rule&gt;</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">field</span></code>, <code class="docutils literal notranslate"><span class="pre">from</span></code>, <code class="docutils literal notranslate"><span class="pre">to</span></code>, <code class="docutils literal notranslate"><span class="pre">where</span></code> select an edit; <code class="docutils literal notranslate"><span class="pre">message</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">group</span></code>, <code class="docutils literal notranslate"><span class="pre">body</span></code>
 shape its commit. The first that matches is the edit's kind.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">more</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">more</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;and</span> <span class="pre">{n}</span> <span class="pre">more&quot;</span></code></p></td>
 <td><p>Text for ids left out of a subject (default <code class="docutils literal notranslate"><span class="pre">and</span> <span class="pre">{n}</span> <span class="pre">more</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">body</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">body</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
 <td><p>One body line per edit, as <code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">{host}:{id}</span></code>.</p></td>
 </tr>
 </tbody>
@@ -502,7 +599,7 @@ shape its commit. The first that matches is the edit's kind.</p></td>
 <span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="s1">'^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):\d{2}$'</span><span class="p">,</span><span class="w"> </span><span class="s1">'\1 \2'</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="s1">'^(Unknown|None)$'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">]]</span>
 
 <span class="k">[source.runs_md]</span>
-<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~/.claude/projects/*/RUNS.md"</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~/sessions/*/runs.md"</span>
 <span class="n">read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
 <span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"host"</span><span class="p">,</span><span class="w"> </span><span class="s2">"id"</span><span class="p">,</span><span class="w"> </span><span class="s2">"state"</span><span class="p">,</span><span class="w"> </span><span class="s2">"end"</span><span class="p">]</span>
 <span class="n">write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
@@ -585,12 +682,12 @@ a failed edit.</p></td>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../../troubleshooting/">
+          <a class="next-page" href="../../environment/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Troubleshooting</div>
+                <div class="title">Environment</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

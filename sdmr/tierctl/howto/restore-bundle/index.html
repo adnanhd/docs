@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Send a tier to a cloud remote" href="../sync-cloud/"><link rel="prev" title="Pack a project into cold storage" href="../pack-project/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Send a tier to a cloud remote" href="../sync-cloud/"><link rel="prev" title="Pack a project for a reader without the machines" href="../pack-for-reader/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Restore a bundle on a new machine - tierctl</title>
@@ -190,8 +190,7 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
@@ -202,34 +201,28 @@
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/bundles/">Bundles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/placement/">Placement</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos: set up</span></p>
-<ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../add-host/">Add a server</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../server-key/">Let servers copy between themselves</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../add-hook/">Run a command around a verb</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos: results</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="../promote-results/">Record a run's results</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pull-outputs/">Bring run outputs here to read</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Retire old outputs after a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../delete-scratch/">Delete a project's scratch safely</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos: space and health</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="../free-space/">Free space on a host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../change-form/">Move a location to another form</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos: archives</span></p>
-<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pack-project/">Pack a project into cold storage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pack-for-reader/">Pack a project for a reader without the machines</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Restore a bundle on a new machine</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sync-cloud/">Send a tier to a cloud remote</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../backup-tier/">Back up and restore a tier</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
@@ -253,7 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/tree/">Tree keys</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/tiers/">Tier, bundle and provenance tables</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/zotero/">[zotero] keys</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../configuration/environment/">Environment and files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../configuration/environment/">Environment</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
@@ -293,19 +286,19 @@
           <section id="restore-a-bundle-on-a-new-machine">
 <span id="tierctl-howto-restore-bundle"></span><h1>Restore a bundle on a new machine<a class="headerlink" href="#restore-a-bundle-on-a-new-machine" title="Link to this heading">¶</a></h1>
 <p>A machine that never packed the bundle, and has none of the originals, can restore it. It needs no record of
-tierctl, only the config of its hosts: every image carries <code class="docutils literal notranslate"><span class="pre">.tierctl-record</span></code>, which names the bundle, its tier and
+tierctl, only the config of its hosts, since every image carries <code class="docutils literal notranslate"><span class="pre">.tierctl-record</span></code>, which names the bundle, its tier and
 its tree.</p>
 <ol class="arabic">
 <li><p>On the new machine, write <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> with the host that holds the images and this machine's roots, the tree
 with the bundle kind and its locations, and <code class="docutils literal notranslate"><span class="pre">machine.toml</span></code> with this machine's host name
 (<a class="reference internal" href="../../configuration/#tierctl-configuration"><span class="std std-ref">Configuration</span></a>).</p></li>
 <li><p>Preview the unpack from the location that holds the image:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>unpack<span class="w"> </span>-n<span class="w"> </span>--from<span class="w"> </span>host1:/srv/archive/closed/results<span class="w"> </span>--to<span class="w"> </span>laptop<span class="w"> </span>closed/my-lab/my-project
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>unpack<span class="w"> </span>-n<span class="w"> </span>--from<span class="w"> </span>host2:/srv/archive/closed/results<span class="w"> </span>--to<span class="w"> </span>host1<span class="w"> </span>closed/my-lab/my-project
 </pre></div>
 </div>
 </li>
 <li><p>Unpack it:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>unpack<span class="w"> </span>--from<span class="w"> </span>host1:/srv/archive/closed/results<span class="w"> </span>--to<span class="w"> </span>laptop<span class="w"> </span>closed/my-lab/my-project
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>unpack<span class="w"> </span>--from<span class="w"> </span>host2:/srv/archive/closed/results<span class="w"> </span>--to<span class="w"> </span>host1<span class="w"> </span>closed/my-lab/my-project
 </pre></div>
 </div>
 <p>tierctl finds the image at the location, reads it in a work folder beside the tier's root here, and checks the
@@ -320,6 +313,8 @@ tree against the image's own record.</p>
 </ul>
 <p>Extras packed with <code class="docutils literal notranslate"><span class="pre">--add</span></code> stay in the image. Read them with the tool of its form, such as <code class="docutils literal notranslate"><span class="pre">unsquashfs</span></code> or
 <code class="docutils literal notranslate"><span class="pre">tar</span> <span class="pre">-I</span> <span class="pre">zstd</span> <span class="pre">-x</span></code>, and check them with <code class="docutils literal notranslate"><span class="pre">sha256sum</span> <span class="pre">-c</span> <span class="pre">--ignore-missing</span></code> against the list <code class="docutils literal notranslate"><span class="pre">--sums</span></code> wrote.</p>
+<p>With the images folder registered as a read-only cache store, <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">archive</span> <span class="pre">DIR/cache</span> <span class="pre">--type</span> <span class="pre">cache</span>
+<span class="pre">--access</span> <span class="pre">ro</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">mount</span></code> and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> take the pinned images from it.</p>
 </section>
 
         </article>
@@ -336,14 +331,14 @@ tree against the image's own record.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../pack-project/">
+          <a class="prev-page" href="../pack-for-reader/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Pack a project into cold storage</div>
+                <div class="title">Pack a project for a reader without the machines</div>
                 
               </div>
             </a>

@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../queue/">eventforge.queue</a></li>
@@ -282,7 +284,7 @@ the package raises <code class="docutils literal notranslate"><span class="pre">
 <td><p>A meter that opens a Logfire span per task call.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#eventforge.integrations.logfire.LogfireMetricLogger" title="eventforge.integrations.logfire.LogfireMetricLogger"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogfireMetricLogger</span></code></a></p></td>
-<td><p>Logs a dict of metrics as one Logfire info record.</p></td>
+<td><p>Logs a dict of stats as one Logfire info record.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LogfireObserver</span></code></p></td>
 <td><p>Another name of <a class="reference internal" href="#eventforge.integrations.logfire.LogfireMeter" title="eventforge.integrations.logfire.LogfireMeter"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogfireMeter</span></code></a>.</p></td>
@@ -299,15 +301,15 @@ the package raises <code class="docutils literal notranslate"><span class="pre">
 <span class="n">span_meter</span> <span class="o">=</span> <span class="n">LogfireMeter</span><span class="p">(</span><span class="n">log_args</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">log_result</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"my-project"</span><span class="p">])</span>
 
 <span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">span_meter</span><span class="p">])</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_step</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"cost"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
 
-<span class="n">train_epoch</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
-<span class="n">LogfireMetricLogger</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"train"</span><span class="p">)</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">epoch</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">loss</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">run_step</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">LogfireMetricLogger</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"run"</span><span class="p">)</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>train_epoch [my-project]
-train: epoch=1 loss=0.5
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>run_step [my-project]
+run: step=1 cost=0.5
 </pre></div>
 </div>
 <dl class="py class">
@@ -337,8 +339,13 @@ exception.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">eventforge.integrations.logfire.</span></span><span class="sig-name descname"><span class="pre">LogfireMetricLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logfire_instance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'metrics'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.integrations.logfire.LogfireMetricLogger" title="Link to this definition">¶</a></dt>
 <dd><dl class="py method">
 <dt class="sig sig-object py" id="eventforge.integrations.logfire.LogfireMetricLogger.log">
-<span class="sig-name descname"><span class="pre">log</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.integrations.logfire.LogfireMetricLogger.log" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">log</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.integrations.logfire.LogfireMetricLogger.log" title="Link to this definition">¶</a></dt>
 <dd><p>Send <code class="docutils literal notranslate"><span class="pre">&quot;&lt;prefix&gt;:</span> <span class="pre">key=value</span> <span class="pre">...&quot;</span></code> as a Logfire info record with <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> as its attributes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>

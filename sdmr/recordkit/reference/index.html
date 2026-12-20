@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-settings/">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/read-records/">Read records on stdin</a></li>
@@ -205,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/print-version/">Print the version with -V</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/record/">recordkit::record</a></li>
@@ -299,7 +301,7 @@ fn run() -&gt; Result&lt;()&gt; {
     config.check_keys(&amp;["align", "io_class", "nice"])?;            // a misspelt key exits 2, naming the closest
     let settings: Settings = config.parse()?;
     priority::set(&amp;settings.io_class, &amp;settings.nice)?;            // before the bulk work
-    let records = [vec!["laptop", "/data/results"], vec!["server1", "/srv/results"]];
+    let records = [vec!["host1", "/mnt/results"], vec!["host2", "/srv/results"]];
     align::print(&amp;["host", "root"], &amp;records, settings.align).map_err(|e| Error::failure(e.to_string()))
 }
 
@@ -370,8 +372,8 @@ stdout is a terminal, else the TSV of <code class="docutils literal notranslate"
 <code class="docutils literal notranslate"><span class="pre">align::stdout(fields,</span> <span class="pre">align)</span></code> gives the same as a writer for records made one by one, and its <code class="docutils literal notranslate"><span class="pre">write_line</span></code> takes
 a record the tool formatted as TSV itself.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Records::new(out,</span> <span class="pre">fields,</span> <span class="pre">aligned)</span></code> writes to any writer, keeping the records for the table only when <code class="docutils literal notranslate"><span class="pre">aligned</span></code>.
-<code class="docutils literal notranslate"><span class="pre">Records::finish</span></code> prints the table: two spaces between columns, the last one unpadded, each field whole and escaped.
-<code class="docutils literal notranslate"><span class="pre">Records::human_readable(bytes,</span> <span class="pre">setting,</span> <span class="pre">flag)</span></code> names the fields that hold byte counts: they print in IEC units, as
+<code class="docutils literal notranslate"><span class="pre">Records::finish</span></code> prints the table: two spaces between columns, the last one unpadded, each field whole and escaped.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Records::human_readable(bytes,</span> <span class="pre">setting,</span> <span class="pre">flag)</span></code> names the fields that hold byte counts: they print in IEC units, as
 <code class="docutils literal notranslate"><span class="pre">align::iec</span></code> and <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code> print them (94, 4.0K, 822G, 1.8T), in the table while the tool's <code class="docutils literal notranslate"><span class="pre">human_readable</span></code>
 setting is on, and in a pipe too with its <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> flag.
 A field that is not a count, such as <code class="docutils literal notranslate"><span class="pre">-</span></code>, stays as it is.</p>
@@ -422,10 +424,10 @@ text, for the tool's built-in defaults, so that <code class="docutils literal no
 also the type of a <code class="docutils literal notranslate"><span class="pre">tiers</span></code> field in the tool's own settings.
 <code class="docutils literal notranslate"><span class="pre">tiers.fields()</span></code> gives the field names of a record, <code class="docutils literal notranslate"><span class="pre">tiers.roots(f)</span></code> the roots of a host, and
 <code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;tiers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records; <code class="docutils literal notranslate"><span class="pre">read</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line</span></code>
-read records of <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>.
-<code class="docutils literal notranslate"><span class="pre">host.root(&quot;results&quot;)</span></code> is the root of a tier, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a tier of the record.
-A tool that reads the records names the tiers of the tool that prints them: <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads them
-as <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints them, a record per tier in record order, the name first.</p>
+read records of <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">host.root(&quot;results&quot;)</span></code> is the root of a tier, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a tier of the record.
+A tool that reads the records takes the tier names from the tool that prints them. <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads
+them as <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints them, a record per tier in record order, the name first.</p>
 </section>
 <section id="hashing">
 <h2>Hashing<a class="headerlink" href="#hashing" title="Link to this heading">¶</a></h2>
@@ -448,7 +450,7 @@ Appends take the flock of <code class="docutils literal notranslate"><span class
 <dt><code class="docutils literal notranslate"><span class="pre">warm_after</span></code> [default: 100 ms]</dt><dd><p>After searching one cache file this long, a run reads its sorted lines through once</p>
 </dd>
 </dl>
-<p>A cache file may start with <code class="docutils literal notranslate"><span class="pre">#sorted&lt;TAB&gt;END</span></code>: its lines up to byte END are sorted by key, one per key, and
+<p>A cache file may start with <code class="docutils literal notranslate"><span class="pre">#sorted&lt;TAB&gt;END</span></code>. Its lines up to byte END are sorted by key, one per key, and
 searched in place; a run holds only the offsets of the lines appended after END.
 Older readers and the script skip that line.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Hashes::script(tool)</span></code>, or <code class="docutils literal notranslate"><span class="pre">script(keep_after,</span> <span class="pre">deep,</span> <span class="pre">locks)</span></code>, is the bash program that hashes through the same

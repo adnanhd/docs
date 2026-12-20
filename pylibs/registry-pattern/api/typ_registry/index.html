@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">registry.typ_registry</a></li>
@@ -313,7 +315,7 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">registry.typ_registry.</span></span><span class="sig-name descname"><span class="pre">TypeRegistry</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">]</span><a class="headerlink" href="#registry.typ_registry.TypeRegistry" title="Link to this definition">¶</a></dt>
 <dd><p>Subclass it to declare a registry; every method is a classmethod. <code class="docutils literal notranslate"><span class="pre">T</span></code> is the type the registry holds, used by
 <code class="docutils literal notranslate"><span class="pre">abstract</span></code> and <code class="docutils literal notranslate"><span class="pre">strict</span></code>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">abstract</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">abstract</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
     <span class="k">pass</span>
 </pre></div>
 </div>
@@ -344,7 +346,7 @@ In 0.5.1 it refuses every class when <code class="docutils literal notranslate">
 <dt class="sig sig-object py" id="registry.typ_registry.TypeRegistry.data_schema">
 <span class="sig-name descname"><span class="pre">data_schema</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">type</span><span class="p"><span class="pre">[</span></span><span class="pre">pydantic.BaseModel</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#registry.typ_registry.TypeRegistry.data_schema" title="Link to this definition">¶</a></dt>
 <dd><p>Optional, set by you. Returned by <a class="reference internal" href="../schema/#registry.schema.resolve_data_schema" title="registry.schema.resolve_data_schema"><code class="xref py py-func docutils literal notranslate"><span class="pre">registry.schema.resolve_data_schema()</span></code></a>. In 0.5.1 <code class="docutils literal notranslate"><span class="pre">build</span></code> ignores
-it (<a class="reference internal" href="../../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>); pass the model as <code class="docutils literal notranslate"><span class="pre">params_model</span></code> of <a class="reference internal" href="#registry.typ_registry.TypeRegistry.register_artifact" title="registry.typ_registry.TypeRegistry.register_artifact"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_artifact()</span></code></a>.</p>
+it (<a class="reference internal" href="../../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>); pass the class as <code class="docutils literal notranslate"><span class="pre">params_model</span></code> of <a class="reference internal" href="#registry.typ_registry.TypeRegistry.register_artifact" title="registry.typ_registry.TypeRegistry.register_artifact"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_artifact()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -356,7 +358,7 @@ it (<a class="reference internal" href="../../troubleshooting/#registry-pattern-
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>artifact</strong> (<em>type</em>) -- the class.</p></li>
-<li><p><strong>params_model</strong> (<em>type</em><em>[</em><em>pydantic.BaseModel</em><em>] or </em><em>None</em>) -- a pydantic model that replaces the config schema derived from <code class="docutils literal notranslate"><span class="pre">__init__</span></code>.</p></li>
+<li><p><strong>params_model</strong> (<em>type</em><em>[</em><em>pydantic.BaseModel</em><em>] or </em><em>None</em>) -- a pydantic class that replaces the config schema derived from <code class="docutils literal notranslate"><span class="pre">__init__</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -531,21 +533,21 @@ in 0.5.1 (<a class="reference internal" href="../../troubleshooting/#registry-pa
 <h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">):</span>
     <span class="k">pass</span>
 
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
+<span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPart</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">Models</span><span class="o">.</span><span class="n">repo</span><span class="p">,</span> <span class="n">Models</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"MyModel"</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">Models</span><span class="o">.</span><span class="n">has_identifier</span><span class="p">(</span><span class="s2">"MyModel"</span><span class="p">))</span>
-<span class="n">Models</span><span class="o">.</span><span class="n">register_artifact</span><span class="p">(</span><span class="n">MyModel</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Parts</span><span class="o">.</span><span class="n">repo</span><span class="p">,</span> <span class="n">Parts</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"MyPart"</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">Parts</span><span class="o">.</span><span class="n">has_identifier</span><span class="p">(</span><span class="s2">"MyPart"</span><span class="p">))</span>
+<span class="n">Parts</span><span class="o">.</span><span class="n">register_artifact</span><span class="p">(</span><span class="n">MyPart</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>models MyModel True
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>parts MyPart True
 ...
-registry.utils.RegistryError: Key 'MyModel' is already found in the mapping
+registry.utils.RegistryError: Key 'MyPart' is already found in the mapping
   Suggestions:
   ...
 </pre></div>

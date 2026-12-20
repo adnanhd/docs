@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Reuse results across graphs and check them" href="../howto/cache/"><link rel="prev" title="Quickstart" href="../quickstart/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Install" href="../howto/install/"><link rel="prev" title="Quickstart" href="../quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Concepts - demandflow</title>
@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/demand/">demandflow.demand</a></li>
@@ -415,7 +417,7 @@ two ways. This page explains the parts, the two ways, and how results are cached
 </tr>
 <tr class="row-even"><td><p>relation</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&#64;g.relation</span></code></p></td>
-<td><p>A function of a key whose inputs are the results for other keys, such as an epoch and the epoch before.</p></td>
+<td><p>A function of a key whose inputs are the results for other keys, such as a step and the step before.</p></td>
 </tr>
 </tbody>
 </table>
@@ -472,7 +474,7 @@ reads the topic of the same name, and the output topic is the function's name un
 <p><code class="docutils literal notranslate"><span class="pre">flow()</span></code> only runs what something consumes. A topic is demanded when it has a subscriber, or when it feeds a node
 or recurrence whose output is demanded. A source is pulled only when one of its outputs is demanded.</p>
 <p>Subscribing switches a chain on for the next round; unsubscribing switches it off.</p>
-<p>A node with no output is a sink: it runs for its side effect. It is demanded only when the topic
+<p>A node with no output is a sink, which runs for its side effect. It is demanded only when the topic
 <code class="docutils literal notranslate"><span class="pre">sink:&lt;name&gt;</span></code> has a subscriber.</p>
 <p><code class="docutils literal notranslate"><span class="pre">g.is_demanded(topic)</span></code>, <code class="docutils literal notranslate"><span class="pre">g.demanded_nodes()</span></code>, <code class="docutils literal notranslate"><span class="pre">g.demanded_sources()</span></code>, <code class="docutils literal notranslate"><span class="pre">g.demanded_recurrences()</span></code> and
 <code class="docutils literal notranslate"><span class="pre">g.demanded_topics()</span></code> show the current state.</p>
@@ -527,7 +529,7 @@ value since it last fired. A node with only triggers fires on each trigger value
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">demand()</span></code> does not map: every output topic of a node holds the whole return value.</p>
+<p><code class="docutils literal notranslate"><span class="pre">demand()</span></code> does not map, so every output topic of a node holds the whole return value.</p>
 </section>
 <section id="cache-keys">
 <h2>Cache keys<a class="headerlink" href="#cache-keys" title="Link to this heading">¶</a></h2>
@@ -643,12 +645,12 @@ pickled.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../howto/cache/">
+          <a class="next-page" href="../howto/install/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Reuse results across graphs and check them</div>
+                <div class="title">Install</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

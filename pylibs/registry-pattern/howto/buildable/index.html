@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Measure and report builds" href="../observe/"><link rel="prev" title="Add from_X and to_X methods" href="../one-liners/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Accept an object or an envelope in a pydantic model - registry-pattern</title>
+        <title>Accept an object or an envelope in a pydantic class - registry-pattern</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/typ_registry/">registry.typ_registry</a></li>
@@ -263,8 +265,8 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="accept-an-object-or-an-envelope-in-a-pydantic-model">
-<span id="registry-pattern-howto-buildable"></span><h1>Accept an object or an envelope in a pydantic model<a class="headerlink" href="#accept-an-object-or-an-envelope-in-a-pydantic-model" title="Link to this heading">¶</a></h1>
+          <section id="accept-an-object-or-an-envelope-in-a-pydantic-class">
+<span id="registry-pattern-howto-buildable"></span><h1>Accept an object or an envelope in a pydantic class<a class="headerlink" href="#accept-an-object-or-an-envelope-in-a-pydantic-class" title="Link to this heading">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">Buildable[T]</span></code> is a pydantic field type that takes an instance of <code class="docutils literal notranslate"><span class="pre">T</span></code>, or an envelope that builds one.</p>
 <ol class="arabic">
 <li><p>Annotate the field:</p>
@@ -273,34 +275,34 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Buildable</span><span class="p">,</span> <span class="n">TypeRegistry</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">):</span>
     <span class="k">pass</span>
 
 
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
+<span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPart</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">TrainConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">model</span><span class="p">:</span> <span class="n">Buildable</span><span class="p">[</span><span class="n">MyModel</span><span class="p">]</span>
-    <span class="n">lr</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RunConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">part</span><span class="p">:</span> <span class="n">Buildable</span><span class="p">[</span><span class="n">MyPart</span><span class="p">]</span>
+    <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span>
 </pre></div>
 </div>
 </li>
 <li><p>Pass either form:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span> <span class="o">=</span> <span class="n">TrainConfig</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">16</span><span class="p">}})</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">TrainConfig</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">MyModel</span><span class="p">(</span><span class="n">hidden</span><span class="o">=</span><span class="mi">32</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">)</span>
-<span class="n">TrainConfig</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span> <span class="o">=</span> <span class="n">RunConfig</span><span class="p">(</span><span class="n">part</span><span class="o">=</span><span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyPart"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">16</span><span class="p">}})</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">RunConfig</span><span class="p">(</span><span class="n">part</span><span class="o">=</span><span class="n">MyPart</span><span class="p">(</span><span class="n">hidden</span><span class="o">=</span><span class="mi">32</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">part</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="p">)</span>
+<span class="n">RunConfig</span><span class="p">(</span><span class="n">part</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyModel 16 32
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyPart 16 32
 ...
-pydantic_core._pydantic_core.ValidationError: 1 validation error for TrainConfig
-model
-  Value error, Expected MyModel instance or BuildCfg dict, got int [type=value_error, input_value=42, input_type=int]
+pydantic_core._pydantic_core.ValidationError: 1 validation error for RunConfig
+part
+  Value error, Expected MyPart instance or BuildCfg dict, got int [type=value_error, input_value=42, input_type=int]
 </pre></div>
 </div>
 </li>

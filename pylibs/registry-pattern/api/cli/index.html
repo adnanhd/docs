@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../typ_registry/">registry.typ_registry</a></li>
@@ -303,7 +305,7 @@ of its top-level mapping that is an envelope</p></td>
 <td><p>lists what would be built, without resolving names</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build</span> <span class="pre">-o</span> <span class="pre">OUT</span></code>, <code class="docutils literal notranslate"><span class="pre">--output</span> <span class="pre">OUT</span></code></p></td>
-<td><p>writes the built objects to <code class="docutils literal notranslate"><span class="pre">OUT</span></code> as JSON: <code class="docutils literal notranslate"><span class="pre">model_dump()</span></code> of a pydantic model, else <code class="docutils literal notranslate"><span class="pre">_type</span></code> and
+<td><p>writes the built objects to <code class="docutils literal notranslate"><span class="pre">OUT</span></code> as JSON: <code class="docutils literal notranslate"><span class="pre">model_dump()</span></code> of a pydantic class, else <code class="docutils literal notranslate"><span class="pre">_type</span></code> and
 <code class="docutils literal notranslate"><span class="pre">_meta</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">FILE</span></code></p></td>
@@ -327,18 +329,18 @@ status is 0 on success and 1 on any error; the messages are in <a class="referen
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>registry<span class="w"> </span>-V
 <span class="go">registry-pattern 0.5.1</span>
 <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>registry<span class="w"> </span>build<span class="w"> </span>-n<span class="w"> </span>config.yaml
-<span class="go">[dry-run] Would build: model (type=MyModel, repo=default)</span>
-<span class="go">[dry-run] Would build: optimizer (type=SGD, repo=optimizers)</span>
+<span class="go">[dry-run] Would build: part (type=MyPart, repo=default)</span>
+<span class="go">[dry-run] Would build: solver (type=Euler, repo=solvers)</span>
 <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>registry<span class="w"> </span>build<span class="w"> </span>-n<span class="w"> </span>-v<span class="w"> </span>config.yaml
 <span class="go">Loaded config from: config.yaml</span>
 <span class="go">Config contents:</span>
-<span class="go">{'epochs': 10,</span>
-<span class="go"> 'model': {'data': {'hidden': 64}, 'type': 'MyModel'},</span>
-<span class="go"> 'optimizer': {'data': {'lr': 0.01}, 'repo': 'optimizers', 'type': 'SGD'}}</span>
+<span class="go">{'part': {'data': {'hidden': 64}, 'type': 'MyPart'},</span>
+<span class="go"> 'solver': {'data': {'rate': 0.01}, 'repo': 'solvers', 'type': 'Euler'},</span>
+<span class="go"> 'steps': 10}</span>
 
-<span class="go">Skipping non-BuildCfg key: epochs</span>
-<span class="go">Building 'model': type=MyModel, repo=default</span>
-<span class="go">[dry-run] Would build: model (type=MyModel, repo=default)</span>
+<span class="go">Skipping non-BuildCfg key: steps</span>
+<span class="go">Building 'part': type=MyPart, repo=default</span>
+<span class="go">[dry-run] Would build: part (type=MyPart, repo=default)</span>
 <span class="go">...</span>
 <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>registry<span class="w"> </span>build<span class="w"> </span>-n<span class="w"> </span>notes.ini
 <span class="go">Error loading config: Unsupported config file type: .ini</span>
@@ -348,16 +350,16 @@ status is 0 on success and 1 on any error; the messages are in <a class="referen
 </pre></div>
 </div>
 <p>with <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">model</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MyModel</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">part</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MyPart</span>
 <span class="w">  </span><span class="nt">data</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">hidden</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64</span>
-<span class="nt">optimizer</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SGD</span>
-<span class="w">  </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">optimizers</span>
+<span class="nt">solver</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Euler</span>
+<span class="w">  </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">solvers</span>
 <span class="w">  </span><span class="nt">data</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">lr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span>
-<span class="nt">epochs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">    </span><span class="nt">rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span>
+<span class="nt">steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </pre></div>
 </div>
 </section>

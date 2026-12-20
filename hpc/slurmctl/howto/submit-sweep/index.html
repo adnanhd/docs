@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-capacity/">Find where a job can start</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../submit-job/">Submit a job</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run many commands as one array</a></li>
@@ -207,8 +209,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../resubmit-failed/">Submit failed tasks again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-usage/">Find jobs that waste their allocation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pack-logs/">Fold old logs into images</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/submit/">submit</a></li>
@@ -257,11 +260,11 @@
         <article role="main" id="furo-main-content">
           <section id="run-many-commands-as-one-array">
 <span id="slurmctl-howto-submit-sweep"></span><h1>Run many commands as one array<a class="headerlink" href="#run-many-commands-as-one-array" title="Link to this heading">¶</a></h1>
-<p>Turn a list of command lines, such as a seed or learning-rate sweep, into one job array, and limit how many tasks
+<p>Turn a list of command lines, such as a seed or rate sweep, into one job array, and limit how many tasks
 run at once.</p>
 <ol class="arabic">
 <li><p>Write one command per line and pipe the lines to <code class="docutils literal notranslate"><span class="pre">submit</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="k">for</span><span class="w"> </span>lr<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span>.1<span class="w"> </span><span class="m">0</span>.01<span class="w"> </span><span class="m">0</span>.001<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"python train.py --lr </span><span class="nv">$lr</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span><span class="w"> </span>&gt;<span class="w"> </span>sweep.txt
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="k">for</span><span class="w"> </span>rate<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span>.1<span class="w"> </span><span class="m">0</span>.01<span class="w"> </span><span class="m">0</span>.001<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"python run.py --rate </span><span class="nv">$rate</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span><span class="w"> </span>&gt;<span class="w"> </span>sweep.txt
 <span class="gp">$ </span>slurmctl<span class="w"> </span>-n<span class="w"> </span>submit<span class="w"> </span>-p<span class="w"> </span>gpu<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--time<span class="o">=</span><span class="m">1</span>:00:00<span class="w"> </span>&lt;<span class="w"> </span>sweep.txt
 <span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-p<span class="w"> </span>gpu<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--time<span class="o">=</span><span class="m">1</span>:00:00<span class="w"> </span>&lt;<span class="w"> </span>sweep.txt
 <span class="go">1220</span>
@@ -275,17 +278,17 @@ first command. Empty lines are skipped.</p>
 <span class="go">1220      ArrayTaskThrottle       2</span>
 </pre></div>
 </div>
-<p>Do not pass <code class="docutils literal notranslate"><span class="pre">--array</span></code> beside the lines: the lines make the array, and <code class="docutils literal notranslate"><span class="pre">--array</span></code> is a usage error.</p>
+<p>Do not pass <code class="docutils literal notranslate"><span class="pre">--array</span></code> beside the lines, since the lines make the array and <code class="docutils literal notranslate"><span class="pre">--array</span></code> is a usage error.</p>
 </li>
 <li><p>Follow the tasks:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>tasks<span class="w"> </span><span class="m">1220</span>
 </pre></div>
 </div>
-<p>Task <code class="docutils literal notranslate"><span class="pre">1220_1</span></code> ran the second line, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">train.py</span> <span class="pre">--lr</span> <span class="pre">0.01</span></code>; its logs are <code class="docutils literal notranslate"><span class="pre">1220_1.out</span></code> and
+<p>Task <code class="docutils literal notranslate"><span class="pre">1220_1</span></code> ran the second line, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">run.py</span> <span class="pre">--rate</span> <span class="pre">0.01</span></code>; its logs are <code class="docutils literal notranslate"><span class="pre">1220_1.out</span></code> and
 <code class="docutils literal notranslate"><span class="pre">1220_1.err</span></code>.</p>
 </li>
 </ol>
-<p>One line on stdin makes a single job, not an array.</p>
+<p>One line on stdin makes a single job and no array.</p>
 </section>
 
         </article>

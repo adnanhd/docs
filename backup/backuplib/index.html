@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/start-tool/">Start a tool on the library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/add-command/">Add a command with its help</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/add-config-key/">Add a configuration key</a></li>
@@ -204,9 +206,9 @@
 <li class="toctree-l1"><a class="reference internal" href="howto/lock-tree/">Lock a tree for a write and for a dry run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/sizes/">Show sizes in IEC units</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="api/">API</a><input aria-label="Toggle navigation of API" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/messages/">Messages and version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/directories/">Directories and sizes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/configuration/">Sources and configuration</a></li>
@@ -247,7 +249,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -286,44 +288,22 @@ variables of the environment</p></td>
 </tbody>
 </table>
 </div>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>A tool keeps the library as its <code class="docutils literal notranslate"><span class="pre">lib</span></code> submodule:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>submodule<span class="w"> </span>add<span class="w"> </span>../backuplib.git<span class="w"> </span>lib
-</pre></div>
-</div>
-<p>The tool's <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> copies <code class="docutils literal notranslate"><span class="pre">lib/common.sh</span></code> beside its own modules in <code class="docutils literal notranslate"><span class="pre">PREFIX/lib/&lt;tool&gt;</span></code>.</p>
-<p>The library's own <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> installs only its man page, <code class="docutils literal notranslate"><span class="pre">backuplib(7)</span></code>, into <code class="docutils literal notranslate"><span class="pre">PREFIX/share/man/man7</span></code>;
-<code class="docutils literal notranslate"><span class="pre">PREFIX</span></code> is <code class="docutils literal notranslate"><span class="pre">~/.local</span></code> unless given.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>backuplib
-<span class="gp">$ </span>make<span class="w"> </span>install
-<span class="gp">$ </span>man<span class="w"> </span><span class="m">7</span><span class="w"> </span>backuplib
-</pre></div>
-</div>
-<p>The functions use bash, awk, sed, coreutils (<code class="docutils literal notranslate"><span class="pre">realpath</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">sha256sum</span></code>, <code class="docutils literal notranslate"><span class="pre">mktemp</span></code>), <code class="docutils literal notranslate"><span class="pre">flock</span></code> for the
-locks and <code class="docutils literal notranslate"><span class="pre">rsync</span></code> for the tree comparisons.</p>
-</section>
-<section id="example">
-<h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">PROG</span><span class="o">=</span>mytool<span class="p">;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>lib/common.sh
-<span class="gp">$ </span>safe_name<span class="w"> </span>/srv/data/test
-<span class="go">srv__data__test</span>
-<span class="gp">$ </span>tool_dir<span class="w"> </span>cache<span class="w"> </span>record
-<span class="go">cache        ~/.cache/mytool default</span>
-<span class="gp">$ </span>spelling_hint<span class="w"> </span>lsit<span class="w"> </span>list<span class="w"> </span>status<span class="w"> </span>create
-<span class="go">; did you mean list?</span>
-</pre></div>
-</div>
+<p>Install it as <a class="reference internal" href="howto/install/#backuplib-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#backuplib-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+<a class="reference internal" href="concepts/#backuplib-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/start-tool/">Start a tool on the library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/add-command/">Add a command with its help</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/add-config-key/">Add a configuration key</a></li>
@@ -333,9 +313,9 @@ locks and <code class="docutils literal notranslate"><span class="pre">rsync</sp
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="api/">API</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/messages/">Messages and version</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/directories/">Directories and sizes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/configuration/">Sources and configuration</a></li>
@@ -373,7 +353,6 @@ locks and <code class="docutils literal notranslate"><span class="pre">rsync</sp
 </ul>
 </div>
 </section>
-</section>
 
         </article>
       </div>
@@ -404,30 +383,8 @@ locks and <code class="docutils literal notranslate"><span class="pre">rsync</sp
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">backuplib</a><ul>
-<li><a class="reference internal" href="#install">Install</a></li>
-<li><a class="reference internal" href="#example">Example</a><ul>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

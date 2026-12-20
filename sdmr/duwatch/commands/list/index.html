@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/act-on-alert/">Act on an alert</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-processes/">Check a session's processes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-run-folders/">Check the folders of runs</a></li>
@@ -208,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/hook/">Show alerts to a session</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/fix-config/">Fix a config error</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Alert lists</a></li>
@@ -333,7 +336,7 @@ on this machine, in its watched processes, and in the last scan of each host. It
 </table>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">fs</span></code>, <code class="docutils literal notranslate"><span class="pre">busy</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait</span></code> and <code class="docutils literal notranslate"><span class="pre">unreachable</span></code> alerts have no kind word of their own: only <code class="docutils literal notranslate"><span class="pre">usage</span></code> prints them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fs</span></code>, <code class="docutils literal notranslate"><span class="pre">busy</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait</span></code> and <code class="docutils literal notranslate"><span class="pre">unreachable</span></code> alerts have no kind word of their own, so only <code class="docutils literal notranslate"><span class="pre">usage</span></code> prints them.</p></li>
 <li><p>Each source is read once, whatever the number of kinds.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">io</span></code> and <code class="docutils literal notranslate"><span class="pre">cpu</span></code> keep the new process sample in the state folder, for the next run to compare with.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">places</span></code>, <code class="docutils literal notranslate"><span class="pre">sizes</span></code>, <code class="docutils literal notranslate"><span class="pre">hosts</span></code>, <code class="docutils literal notranslate"><span class="pre">sessions</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span></code> are listed alone (<a class="reference internal" href="../list-places/#duwatch-cmd-list-places"><span class="std std-ref">list places</span></a>,
@@ -391,17 +394,17 @@ are. Exit 1 when no watched tree holds it.</p></td>
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
 <p>Everything over its limit:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>usage
-<span class="go">busy:laptop:~:90     laptop:~: its disk is busy 99.8% of the time (limit 90%)</span>
+<span class="go">busy:host3:/home/&lt;user&gt;:90   host3:/home/&lt;user&gt;: its disk is busy 99.8% of the time (limit 90%)</span>
 <span class="go">fs:host1:/scratch/user:80    host1:/scratch/user is 84% full, 922.5 GiB free (limit 80%)</span>
 <span class="go">growth:host2:/scratch/user/my-project/containers:2026-12-18  host2:/scratch/user/my-project/containers grew 7.1 GiB between the passes of 2026-12-18 and 2026-12-18, now 7.1 GiB</span>
-<span class="go">quota:host2:~:space:8        host2:~ has 8.9% of its space quota left, 177.5 GiB</span>
+<span class="go">quota:host2:/home/&lt;user&gt;:space:8     host2:/home/&lt;user&gt; has 8.9% of its space quota left, 177.5 GiB</span>
 <span class="go">...</span>
 </pre></div>
 </div>
 <p>The local folders only:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>live<span class="w"> </span>dead<span class="w"> </span>loose
-<span class="go">live:laptop:/tmp/claude-1000/-home-user-src-my-project/0f6e...:2     live session my-session (pid 7760) keeps 437 MiB in /tmp/claude-1000 (limit 200 MiB per session folder)</span>
-<span class="go">loose:laptop:~/notes.txt     loose file outside the taxonomy: ~/notes.txt</span>
+<span class="go">live:host3:/tmp/agent-1000/-home-user-src-my-project/0f6e...:2       live session my-session (pid 7760) keeps 437 MiB in /tmp/agent-1000 (limit 200 MiB per session folder)</span>
+<span class="go">loose:host3:/home/&lt;user&gt;/notes.txt   loose file outside the taxonomy: /home/&lt;user&gt;/notes.txt</span>
 </pre></div>
 </div>
 <p>The processes of this shell's session:</p>
@@ -416,8 +419,10 @@ memory:&lt;host&gt;:pid&lt;N&gt;:&lt;band&gt;   session &lt;S&gt;: &lt;process_n
 cpu:&lt;host&gt;:pid&lt;N&gt;             session &lt;S&gt;: &lt;process_name&gt; &lt;N&gt; and its processes average &lt;C&gt; cores over the last sample (limit &lt;C&gt;); busiest is pid &lt;N&gt; (&lt;command&gt;) with &lt;C&gt; cores
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">&lt;S&gt;</span></code> is the session name, else <code class="docutils literal notranslate"><span class="pre">pid</span> <span class="pre">&lt;N&gt;</span></code>. An io alert of a file no open descriptor holds any more reads
-<code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">through</span> <span class="pre">children</span> <span class="pre">that</span> <span class="pre">ended</span> <span class="pre">since</span> <span class="pre">the</span> <span class="pre">sample</span> <span class="pre">before</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;S&gt;</span></code> is the session name. Without one it is <code class="docutils literal notranslate"><span class="pre">pid</span> <span class="pre">&lt;N&gt;</span></code> in a memory or cpu message and <code class="docutils literal notranslate"><span class="pre">?</span></code> in an io message.</p>
+<p>An io alert of a file no open descriptor holds any more reads <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">through</span> <span class="pre">children</span> <span class="pre">that</span> <span class="pre">ended</span> <span class="pre">since</span> <span class="pre">the</span> <span class="pre">sample</span> <span class="pre">before</span></code>.
+An io alert of a process with no open file on a disk has no mount in its id, ends its id in <code class="docutils literal notranslate"><span class="pre">pid&lt;N&gt;:</span></code>, and reads
+<code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">since</span> <span class="pre">the</span> <span class="pre">sample</span> <span class="pre">before,</span> <span class="pre">no</span> <span class="pre">open</span> <span class="pre">file</span> <span class="pre">on</span> <span class="pre">a</span> <span class="pre">disk</span> <span class="pre">(limit</span> <span class="pre">...)</span></code>.</p>
 </section>
 </section>
 

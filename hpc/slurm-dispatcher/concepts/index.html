@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Write a manifest for a grid" href="../howto/write-manifest/"><link rel="prev" title="Quickstart" href="../quickstart/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Install" href="../howto/install/"><link rel="prev" title="Quickstart" href="../quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Concepts - slurm-dispatcher</title>
@@ -190,25 +190,29 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/write-manifest/">Write a manifest for a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-grid/">Submit a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-limit/">Submit a grid larger than the submit limit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/rerun-missing/">Run the missing cells again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-chains/">Set how many cells run at once</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/find-jobs/">Find the job of a cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../commands/">The command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../commands/">Commands</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manifest/">Manifest</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
 </ul>
@@ -284,7 +288,7 @@ in which one run of the command handles them.</p>
 </section>
 <section id="chains-and-k">
 <h2>Chains and K<a class="headerlink" href="#chains-and-k" title="Link to this heading">¶</a></h2>
-<p>The cells left to submit are dealt round robin into K chains: cell <em>i</em> (counting from 0) goes to chain <em>i</em> mod K.
+<p>The cells left to submit are dealt round robin into K chains, so cell <em>i</em> (counting from 0) goes to chain <em>i</em> mod K.
 Empty chains are dropped.</p>
 <p>In a chain, every job after the first is submitted with <code class="docutils literal notranslate"><span class="pre">--dependency=afterany:&lt;job</span> <span class="pre">id</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">one</span> <span class="pre">before&gt;</span></code>. It
 starts once the job before it has ended, whatever its end state, so one failed cell does not stop its chain.</p>
@@ -317,6 +321,8 @@ K GPUs at once.</p></td>
 <li><p><code class="docutils literal notranslate"><span class="pre">GLOBAL_K</span></code>, 8, shown as <code class="docutils literal notranslate"><span class="pre">fallback</span></code>.</p></li>
 </ol>
 <p>The grid's cluster is the <code class="docutils literal notranslate"><span class="pre">cluster</span></code> most cells name; on a tie, the one named first.</p>
+<p>The order of the manifest decides which cell goes to which chain. When the submit limit cuts the grid, the cells kept
+are the first ones in this order, so put the cells you want first at the top.</p>
 </section>
 <section id="skipped-cells">
 <h2>Skipped cells<a class="headerlink" href="#skipped-cells" title="Link to this heading">¶</a></h2>
@@ -328,9 +334,9 @@ have ended, or the open cells are submitted a second time.</p>
 <section id="the-submit-limit">
 <h2>The submit limit<a class="headerlink" href="#the-submit-limit" title="Link to this heading">¶</a></h2>
 <p>Before it plans, the command asks Slurm how many jobs your account may have queued (<code class="docutils literal notranslate"><span class="pre">MaxSubmitJobs</span></code>) and counts your
-pending jobs.</p>
+queued and running tasks, an array task as one, of every project.</p>
 <ul class="simple">
-<li><p>headroom = limit - pending.</p></li>
+<li><p>headroom = limit - queued.</p></li>
 <li><p>When more cells are left than the headroom, only the first cells that fit are kept and dealt into chains again; the
 rest are deferred to a later run.</p></li>
 <li><p>When no limit is found, nothing is held back.</p></li>
@@ -349,7 +355,7 @@ rest are deferred to a later run.</p></li>
   V -- no --&gt; E[exit 1]
   V -- yes --&gt; K[resolve K]
   K --&gt; S[skip cells whose out exists]
-  S --&gt; L[read MaxSubmitJobs and pending jobs]
+  S --&gt; L[read MaxSubmitJobs and queued tasks]
   L --&gt; C{more cells than headroom?}
   C -- yes --&gt; X[keep the first cells that fit]
   C -- no --&gt; D[deal cells into K chains]
@@ -366,12 +372,12 @@ rest are deferred to a later run.</p></li>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../howto/write-manifest/">
+          <a class="next-page" href="../howto/install/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Write a manifest for a grid</div>
+                <div class="title">Install</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

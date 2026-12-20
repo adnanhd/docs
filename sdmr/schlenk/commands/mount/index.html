@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init</a></li>
@@ -293,7 +296,7 @@ refused, naming both digests, unless <code class="docutils literal notranslate">
 <span class="go">data ~/src/my-project/data</span>
 </pre></div>
 </div>
-<p>FUSE must work on the host: a <code class="docutils literal notranslate"><span class="pre">fusermount3</span></code> owned by root with the setuid bit, and a <code class="docutils literal notranslate"><span class="pre">/dev/fuse</span></code> you can read and
+<p>FUSE must work on the host. It needs a <code class="docutils literal notranslate"><span class="pre">fusermount3</span></code> owned by root with the setuid bit, and a <code class="docutils literal notranslate"><span class="pre">/dev/fuse</span></code> you can read and
 write. A job checks with <code class="docutils literal notranslate"><span class="pre">test</span> <span class="pre">-w</span> <span class="pre">/dev/fuse</span> <span class="pre">&amp;&amp;</span> <span class="pre">test</span> <span class="pre">-u</span> <span class="pre">&quot;$(command</span> <span class="pre">-v</span> <span class="pre">fusermount3)&quot;</span></code>.</p>
 </section>
 <section id="unmount">
@@ -333,11 +336,10 @@ image in the kernel, without FUSE. Under a lock the container sees slot <code cl
 </tbody>
 </table>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="k">$(</span>schlenk<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>code<span class="w"> </span>data<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2-<span class="k">)</span><span class="w"> </span>model.sif<span class="w"> </span>python<span class="w"> </span>/work/code/train.py
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="k">$(</span>schlenk<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>code<span class="w"> </span>data<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2-<span class="k">)</span><span class="w"> </span>app.sif<span class="w"> </span>python<span class="w"> </span>/work/code/run.py
 </pre></div>
 </div>
-<p>Docker and podman cannot open a squashfs image, so their slots are mounted on the host first. A docker daemon running
-as root sees these mounts only with <code class="docutils literal notranslate"><span class="pre">user_allow_other</span></code> in <code class="docutils literal notranslate"><span class="pre">/etc/fuse.conf</span></code>.</p>
+<p>Docker and podman cannot open a squashfs image, so their slots are mounted on the host first (<a class="reference internal" href="../../howto/containers/#schlenk-howto-containers"><span class="std std-ref">Run in a container</span></a>).</p>
 </section>
 <section id="list-mounts">
 <h2>list mounts<a class="headerlink" href="#list-mounts" title="Link to this heading">¶</a></h2>

@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -284,20 +287,20 @@ store.</p>
 </div>
 </li>
 <li><p>Plan a reproduction of the row, with another seed:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>lr-0.01
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>lr-0.01<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>lr-0.01-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">2</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>rate-0.01
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>rate-0.01<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>rate-0.01-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">2</span>
 </pre></div>
 </div>
 </li>
 <li><p>Run it with a run root on this host:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">SCHLENK_RUNS</span><span class="o">=</span>/restored/runs<span class="w"> </span>schlenk<span class="w"> </span>run<span class="w"> </span>lr-0.01-again
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">SCHLENK_RUNS</span><span class="o">=</span>/restored/runs<span class="w"> </span>schlenk<span class="w"> </span>run<span class="w"> </span>rate-0.01-again
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">fetch</span></code> takes each pin from the images folder, and refuses an image whose sha256 is not the one the lock pins.
 A pin missing from the folder fails, naming it.</p>
 </li>
 <li><p>Compare the old folder with the new row (<a class="reference internal" href="../reproduce/#schlenk-howto-reproduce"><span class="std std-ref">Reproduce a row</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/compare<span class="w"> </span>/restored/results/3c81f0a9d2e4<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>lr-0.01-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="k">)</span><span class="s2">"</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/compare<span class="w"> </span>/restored/results/3c81f0a9d2e4<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>rate-0.01-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="k">)</span><span class="s2">"</span>
 </pre></div>
 </div>
 </li>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Validate the values of a topic" href="../schema/"><link rel="prev" title="Run a training loop with checkpoints" href="../loop/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Validate the values of a topic" href="../schema/"><link rel="prev" title="Run a loop with snapshots" href="../loop/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Resolve a chain of stages - demandflow</title>
@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -261,21 +263,21 @@
           <section id="resolve-a-chain-of-stages">
 <span id="demandflow-howto-relation"></span><h1>Resolve a chain of stages<a class="headerlink" href="#resolve-a-chain-of-stages" title="Link to this heading">¶</a></h1>
 <p>A relation is a function of a key whose inputs are its results for other keys. Demanding a key walks back to the
-base cases, then computes forward and caches each step. Use it for chains such as epochs that start from the
-previous epoch's model.</p>
+base cases, then computes forward and caches each step. Use it for chains such as steps that start from the
+previous step's part.</p>
 <ol class="arabic">
 <li><p>Make the key. Give it a <code class="docutils literal notranslate"><span class="pre">__content_hash__</span></code> so the cache key does not depend on the object's address:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Stage</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">lr</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">epoch</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span> <span class="o">=</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">lr</span><span class="p">,</span> <span class="n">parent</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span> <span class="o">=</span> <span class="n">step</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">parent</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__content_hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="s2">"epoch=</span><span class="si">%d</span><span class="s2">,lr=</span><span class="si">%g</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">epoch</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"step=</span><span class="si">%d</span><span class="s2">,rate=</span><span class="si">%g</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rate</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
-<li><p>Declare the relation. The first parameter receives the key. Each other parameter is annotated with <code class="docutils literal notranslate"><span class="pre">Demand</span></code>:
-a function of the key gives the key it depends on, a string names a fixed key.</p>
+<li><p>Declare the relation. The first parameter receives the key. Each other parameter is annotated with <code class="docutils literal notranslate"><span class="pre">Demand</span></code>.
+A function of the key gives the key it depends on, and a string names a fixed key.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">demandflow.annotations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Demand</span><span class="p">,</span> <span class="n">Flow</span>
@@ -283,13 +285,13 @@ a function of the key gives the key it depends on, a string names a fixed key.</
 <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
 
 <span class="nd">@g</span><span class="o">.</span><span class="n">relation</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
     <span class="n">stage</span><span class="p">,</span>
-    <span class="n">model</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Demand</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">parent</span><span class="p">)],</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Demand</span><span class="p">(</span><span class="s2">"train-set"</span><span class="p">)],</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Flow</span><span class="p">(</span><span class="s2">"train"</span><span class="p">)]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"training epoch"</span><span class="p">,</span> <span class="n">stage</span><span class="o">.</span><span class="n">epoch</span><span class="p">,</span> <span class="s2">"from"</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
-    <span class="k">return</span> <span class="s2">"model-e</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">stage</span><span class="o">.</span><span class="n">epoch</span>
+    <span class="n">part</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Demand</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">parent</span><span class="p">)],</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Demand</span><span class="p">(</span><span class="s2">"input-set"</span><span class="p">)],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Flow</span><span class="p">(</span><span class="s2">"run"</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"running step"</span><span class="p">,</span> <span class="n">stage</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="s2">"from"</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"part-s</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">stage</span><span class="o">.</span><span class="n">step</span>
 </pre></div>
 </div>
 </li>
@@ -297,20 +299,20 @@ a function of the key gives the key it depends on, a string names a fixed key.</
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s0</span> <span class="o">=</span> <span class="n">Stage</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
 <span class="n">s1</span> <span class="o">=</span> <span class="n">Stage</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="n">s0</span><span class="p">)</span>
 <span class="n">s2</span> <span class="o">=</span> <span class="n">Stage</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="n">s1</span><span class="p">)</span>
-<span class="n">train</span><span class="o">.</span><span class="n">base</span><span class="p">(</span><span class="n">s0</span><span class="p">,</span> <span class="s2">"init-model"</span><span class="p">)</span>
-<span class="n">train</span><span class="o">.</span><span class="n">base</span><span class="p">(</span><span class="s2">"train-set"</span><span class="p">,</span> <span class="s2">"train.csv"</span><span class="p">)</span>
+<span class="n">run</span><span class="o">.</span><span class="n">base</span><span class="p">(</span><span class="n">s0</span><span class="p">,</span> <span class="s2">"init-part"</span><span class="p">)</span>
+<span class="n">run</span><span class="o">.</span><span class="n">base</span><span class="p">(</span><span class="s2">"input-set"</span><span class="p">,</span> <span class="s2">"input.csv"</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 <li><p>Demand a key:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">demand_relation</span><span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">s2</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">demand_relation</span><span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">s2</span><span class="p">))</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">demand_relation</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">s2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">demand_relation</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">s2</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>training epoch 1 from init-model
-training epoch 2 from model-e1
-model-e2
-model-e2
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>running step 1 from init-part
+running step 2 from part-s1
+part-s2
+part-s2
 </pre></div>
 </div>
 <p>The second call came from the cache.</p>
@@ -320,8 +322,8 @@ model-e2
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">&#64;g.relation</span></code> puts a <code class="docutils literal notranslate"><span class="pre">Relation</span></code> object in place of the function; the name it is registered under is the
 function's name, or <code class="docutils literal notranslate"><span class="pre">name=</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Flow(&quot;train&quot;)</span></code> documents the output; the graph does not read it.</p></li>
-<li><p>Keys must be hashable: base cases are looked up in a dictionary.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Flow(&quot;run&quot;)</span></code> documents the output; the graph does not read it.</p></li>
+<li><p>Keys must be hashable, because base cases are looked up in a dictionary.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">policy=CachePolicy(...)</span></code> other than <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code> recomputes every step.</p></li>
 </ul>
 </section>
@@ -347,7 +349,7 @@ function's name, or <code class="docutils literal notranslate"><span class="pre"
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Run a training loop with checkpoints</div>
+                <div class="title">Run a loop with snapshots</div>
                 
               </div>
             </a>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Record a row that its own job runs" href="../own-job/"><link rel="prev" title="Reproduce a row" href="../reproduce/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Run a row from a job script of its own" href="../own-job/"><link rel="prev" title="Reproduce a row" href="../reproduce/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Run rows on a Slurm cluster - schlenk</title>
@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -297,24 +300,26 @@ planned.</p></li>
 </section>
 <section id="queue-from-another-machine">
 <h2>Queue from another machine<a class="headerlink" href="#queue-from-another-machine" title="Link to this heading">¶</a></h2>
-<p>Pipe the rows over ssh and fold the queued records into the local ledger:</p>
+<p>Pipe the rows over ssh to the cluster's checkout of the project:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="s1">'grid/*'</span><span class="w"> </span><span class="p">|</span>
-<span class="go">    ssh -o BatchMode=yes host1 'bash -lc "cd src/my-project &amp;&amp; ~/schlenk/scripts/queue -p 4"' |</span>
-<span class="go">    schlenk update rows</span>
+<span class="go">    ssh -o BatchMode=yes host1 'bash -lc "cd src/my-project &amp;&amp; ~/schlenk/scripts/queue -p 4"'</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">-lc</span></code> puts <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code> there.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">-lc</span></code> puts <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code> there. queue writes the queued records into the ledger file of
+that host, <code class="docutils literal notranslate"><span class="pre">.schlenk/rows/host1.tsv</span></code> of the cluster's checkout, and prints them. They reach this machine with that
+file: commit it there and pull it here. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">update</span> <span class="pre">rows</span></code> folds only the records a run writes (running, done or
+failed), so it refuses the queued records queue prints.</p>
 </section>
 <section id="one-row-by-hand">
 <h2>One row by hand<a class="headerlink" href="#one-row-by-hand" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p>Submit a job that runs the row with its job id:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-J<span class="w"> </span>lr-0.01<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'cd ~/src/my-project &amp;&amp; SCHLENK_JOB=host1:$SLURM_JOB_ID schlenk run lr-0.01'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-J<span class="w"> </span>rate-0.01<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'cd ~/src/my-project &amp;&amp; SCHLENK_JOB=host1:$SLURM_JOB_ID schlenk run rate-0.01'</span>
 </pre></div>
 </div>
 </li>
 <li><p>Right after the submit, mark the row queued with that job:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>lr-0.01<span class="w"> </span><span class="nv">state</span><span class="o">=</span>queued<span class="w"> </span><span class="nv">job</span><span class="o">=</span>host1:123456
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>rate-0.01<span class="w"> </span><span class="nv">state</span><span class="o">=</span>queued<span class="w"> </span><span class="nv">job</span><span class="o">=</span>host1:123456
 </pre></div>
 </div>
 </li>
@@ -344,7 +349,7 @@ planned.</p></li>
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Record a row that its own job runs</div>
+                <div class="title">Run a row from a job script of its own</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

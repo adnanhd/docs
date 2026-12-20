@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -260,8 +262,8 @@
         <article role="main" id="furo-main-content">
           <section id="stream-records-through-a-graph">
 <span id="demandflow-howto-stream"></span><h1>Stream records through a graph<a class="headerlink" href="#stream-records-through-a-graph" title="Link to this heading">¶</a></h1>
-<p>Use <code class="docutils literal notranslate"><span class="pre">flow()</span></code> when values arrive one at a time, such as batches or rows. This example reads labelled rows,
-scores a model on each and logs every row.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">flow()</span></code> when values arrive one at a time, such as chunks or rows. This example reads labelled rows,
+predicts a label for each, scores it and logs every row.</p>
 <ol class="arabic">
 <li><p>Add a source. With <code class="docutils literal notranslate"><span class="pre">outs</span></code>, a returned tuple puts one item on each output:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
@@ -280,7 +282,7 @@ scores a model on each and logs every row.</p>
        <span class="n">fn</span><span class="o">=</span><span class="k">lambda</span> <span class="n">image</span><span class="p">,</span> <span class="n">correct</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">correct</span><span class="p">))</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">log</span></code> has no output: it is a sink.</p>
+<p><code class="docutils literal notranslate"><span class="pre">log</span></code> has no output, so it is a sink.</p>
 </li>
 <li><p>Subscribe to what you need. A sink runs only when <code class="docutils literal notranslate"><span class="pre">sink:&lt;name&gt;</span></code> has a subscriber:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"sink:log"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="kc">None</span><span class="p">)</span>
@@ -307,7 +309,7 @@ log c.png 1
 </li>
 </ol>
 <p>A node fires once per round, when all its inputs got a value that round. Nothing subscribed means nothing is
-pulled: <code class="docutils literal notranslate"><span class="pre">flow()</span></code> then returns <code class="docutils literal notranslate"><span class="pre">False</span></code> at once.</p>
+pulled, and <code class="docutils literal notranslate"><span class="pre">flow()</span></code> then returns <code class="docutils literal notranslate"><span class="pre">False</span></code> at once.</p>
 <p>A source or node that returns a list for a single output publishes the list's first item. Return <code class="docutils literal notranslate"><span class="pre">(value,)</span></code> to
 publish the whole list (<a class="reference internal" href="../../concepts/#demandflow-concepts-outputs"><span class="std std-ref">Outputs</span></a>).</p>
 </section>

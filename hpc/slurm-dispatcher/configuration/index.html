@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Troubleshooting" href="../troubleshooting/"><link rel="prev" title="Manifest" href="../manifest/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Environment" href="../environment/"><link rel="prev" title="Manifest" href="../manifest/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Configuration - slurm-dispatcher</title>
@@ -190,25 +190,29 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/write-manifest/">Write a manifest for a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-grid/">Submit a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-limit/">Submit a grid larger than the submit limit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/rerun-missing/">Run the missing cells again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-chains/">Set how many cells run at once</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/find-jobs/">Find the job of a cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../commands/">The command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../commands/">Commands</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manifest/">Manifest</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
 </ul>
@@ -264,7 +268,7 @@ variables. Per run, the manifest and the options decide the rest.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATASET_TIME</span></code></p></td>
-<td><p>eight dataset names</p></td>
+<td><p>eight <code class="docutils literal notranslate"><span class="pre">dataset</span></code> values</p></td>
 <td><p>Walltime of a cell without <code class="docutils literal notranslate"><span class="pre">time</span></code>, by its <code class="docutils literal notranslate"><span class="pre">dataset</span></code> (<a class="reference internal" href="../manifest/#slurm-dispatcher-manifest"><span class="std std-ref">Manifest</span></a>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEFAULT_TIME</span></code></p></td>
@@ -284,30 +288,7 @@ variables. Per run, the manifest and the options decide the rest.</p>
 </div>
 <p>The default of <code class="docutils literal notranslate"><span class="pre">--partition</span></code> is a name written in <code class="docutils literal notranslate"><span class="pre">main()</span></code> of the script; in the shipped script it is the first
 cluster of <code class="docutils literal notranslate"><span class="pre">CLUSTER_K</span></code>.</p>
-</section>
-<section id="change-a-default">
-<h2>Change a default<a class="headerlink" href="#change-a-default" title="Link to this heading">¶</a></h2>
-<ol class="arabic">
-<li><p>Edit the table in <code class="docutils literal notranslate"><span class="pre">dispatcher.py</span></code> of your checkout, for example to give your own partition 4 chains:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">CLUSTER_K</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"gpu-queue"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
-<span class="p">}</span>
-</pre></div>
-</div>
-</li>
-<li><p>Install the script again; <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> copies it over the installed one:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>install
-</pre></div>
-</div>
-</li>
-<li><p>Check the source of K in a dry run:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurm-dispatcher<span class="w"> </span>grid.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'chains (K)'</span>
-</pre></div>
-</div>
-<p>It must read <code class="docutils literal notranslate"><span class="pre">source:</span> <span class="pre">cluster-default:gpu-queue</span></code>.</p>
-</li>
-</ol>
-<p><code class="docutils literal notranslate"><span class="pre">--partition</span></code> keeps the name written in <code class="docutils literal notranslate"><span class="pre">main()</span></code>; it matters only for a manifest with no cells.</p>
+<p>To change a default, follow <a class="reference internal" href="../howto/change-a-setting/#slurm-dispatcher-howto-change-a-setting"><span class="std std-ref">Change a setting</span></a>.</p>
 </section>
 <section id="options-with-defaults">
 <h2>Options with defaults<a class="headerlink" href="#options-with-defaults" title="Link to this heading">¶</a></h2>
@@ -340,31 +321,7 @@ cluster of <code class="docutils literal notranslate"><span class="pre">CLUSTER_
 </tbody>
 </table>
 </div>
-</section>
-<section id="environment">
-<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Variable</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">USER</span></code></p></td>
-<td><p>The user whose associations <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code> is asked for the submit limit. Unset, it is empty.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PATH</span></code></p></td>
-<td><p>Must hold <code class="docutils literal notranslate"><span class="pre">python3</span></code>, <code class="docutils literal notranslate"><span class="pre">slurmctl</span></code> and <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code>. A dry run needs the last two as well, for the limit and
-the pending jobs.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>The two environment variables it reads are in <a class="reference internal" href="../environment/#slurm-dispatcher-environment"><span class="std std-ref">Environment</span></a>.</p>
 </section>
 </section>
 
@@ -373,12 +330,12 @@ the pending jobs.</p></td>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../troubleshooting/">
+          <a class="next-page" href="../environment/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Troubleshooting</div>
+                <div class="title">Environment</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -421,9 +378,7 @@ the pending jobs.</p></td>
             <ul>
 <li><a class="reference internal" href="#">Configuration</a><ul>
 <li><a class="reference internal" href="#tables-in-the-script">Tables in the script</a></li>
-<li><a class="reference internal" href="#change-a-default">Change a default</a></li>
 <li><a class="reference internal" href="#options-with-defaults">Options with defaults</a></li>
-<li><a class="reference internal" href="#environment">Environment</a></li>
 </ul>
 </li>
 </ul>

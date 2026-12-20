@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -260,7 +262,7 @@
         <article role="main" id="furo-main-content">
           <section id="validate-the-values-of-a-topic">
 <span id="demandflow-howto-schema"></span><h1>Validate the values of a topic<a class="headerlink" href="#validate-the-values-of-a-topic" title="Link to this heading">¶</a></h1>
-<p>A topic can carry a schema: every value published on it is validated first. The schema is a class with pydantic
+<p>A topic can carry a schema, and every value published on it is validated first. The schema is a class with pydantic
 2's <code class="docutils literal notranslate"><span class="pre">model_validate</span></code> and <code class="docutils literal notranslate"><span class="pre">model_dump</span></code>, such as a <code class="docutils literal notranslate"><span class="pre">pydantic.BaseModel</span></code>. Install <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>; demandflow does
 not depend on it.</p>
 <ol class="arabic">
@@ -268,26 +270,26 @@ not depend on it.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ValidationError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span><span class="p">,</span> <span class="n">SENSOR_QOS</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Metrics</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">loss</span><span class="p">:</span> <span class="nb">float</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">step</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span>
 
 <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
-<span class="n">g</span><span class="o">.</span><span class="n">topic</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">Metrics</span><span class="p">,</span> <span class="n">qos</span><span class="o">=</span><span class="n">SENSOR_QOS</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">topic</span><span class="p">(</span><span class="s2">"readings"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">Reading</span><span class="p">,</span> <span class="n">qos</span><span class="o">=</span><span class="n">SENSOR_QOS</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 <li><p>Publish values. A dictionary is validated as fields; another object by its attributes:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"epoch"</span><span class="p">:</span> <span class="s2">"3"</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">serialize_topic</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">))</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">g</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="s2">"readings"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"step"</span><span class="p">:</span> <span class="s2">"3"</span><span class="p">,</span> <span class="s2">"cost"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">serialize_topic</span><span class="p">(</span><span class="s2">"readings"</span><span class="p">))</span>
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">g</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"epoch"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">})</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="s2">"readings"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"step"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"cost"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">})</span>
 <span class="k">except</span> <span class="n">ValidationError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">error_count</span><span class="p">(),</span> <span class="s2">"error"</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'epoch': 3, 'loss': 0.25}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'step': 3, 'cost': 0.25}
 ValidationError 1 error
 </pre></div>
 </div>

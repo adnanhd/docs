@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,7 +190,14 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="../backup/archivectl/">archivectl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../backup/snapshotctl/">snapshotctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../backup/backuplib/">backuplib</a></li>
+<li class="toctree-l1"><a class="reference external" href="../backup/drive-sync/">drive-sync</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -216,7 +223,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -232,6 +239,31 @@ into.</p></li>
 <li><p><a class="reference external" href="../backup/backuplib/#backuplib-index" title="(in backuplib)"><span class="xref std std-ref">backuplib</span></a> is the shell library of archivectl and snapshotctl.</p></li>
 <li><p><a class="reference external" href="../backup/drive-sync/#drive-sync-index" title="(in drive-sync)"><span class="xref std std-ref">drive-sync</span></a> keeps a local directory in two-way sync with an rclone remote.</p></li>
 </ul>
+<section id="together">
+<h2>Together<a class="headerlink" href="#together" title="Link to this heading">¶</a></h2>
+<p>Each tool makes one kind of second copy. snapshotctl keeps numbered snapshots of a directory on a local disk,
+archivectl stores into one encrypted Borg repository that several hosts share, and drive-sync mirrors a directory with
+a rclone remote in both directions.</p>
+<p>A directory is marked for archivectl and for snapshotctl in the same way, with a settings file in the directory,
+<code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> or <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code>, and an ignore file read as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read. Both tools get that, and their
+folders, help, records and locks, from backuplib.</p>
+</section>
+<section id="start-here">
+<h2>Start here<a class="headerlink" href="#start-here" title="Link to this heading">¶</a></h2>
+<p>Start with snapshotctl when the copy stays on the same host. <code class="docutils literal notranslate"><span class="pre">create</span></code> makes a snapshot, and unchanged files cost
+nothing. Use archivectl when the copy must live on another host or be encrypted, and drive-sync when a directory must
+follow a cloud remote and edits on either side must meet.</p>
+</section>
+<section id="passing-data">
+<h2>Passing data<a class="headerlink" href="#passing-data" title="Link to this heading">¶</a></h2>
+<p>The tools do not read each other's files, and each keeps its own state, log and lock. They share the form of their
+output. A <code class="docutils literal notranslate"><span class="pre">list</span></code> verb prints one record per line, the fields split by tabs, the id first, and <code class="docutils literal notranslate"><span class="pre">delete</span></code> reads ids as
+arguments or records on stdin, with <code class="docutils literal notranslate"><span class="pre">-n</span></code> to print what it would do.</p>
+<p>So <code class="docutils literal notranslate"><span class="pre">snapshotctl</span> <span class="pre">list</span></code> can feed <code class="docutils literal notranslate"><span class="pre">snapshotctl</span> <span class="pre">delete</span> <span class="pre">-n</span></code>, and <a class="reference external" href="../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a> stores the objects of a
+tier through archivectl. backuplib is not a step in any such pipe; it is the code the other two source.</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 </section>
 
         </article>
@@ -273,8 +305,29 @@ into.</p></li>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">backup</a><ul>
+<li><a class="reference internal" href="#together">Together</a></li>
+<li><a class="reference internal" href="#start-here">Start here</a></li>
+<li><a class="reference internal" href="#passing-data">Passing data</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

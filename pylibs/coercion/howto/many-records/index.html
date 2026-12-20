@@ -190,19 +190,21 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../own-conversion/">Convert with your own function</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../booleans/">Read booleans from strings</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Coerce many records and keep the bad ones apart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../nested-list/">Coerce a list of nested records</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/coercion/">coercion.coercion</a></li>
@@ -245,8 +247,8 @@
           <section id="coerce-many-records-and-keep-the-bad-ones-apart">
 <span id="coercion-howto-many-records"></span><h1>Coerce many records and keep the bad ones apart<a class="headerlink" href="#coerce-many-records-and-keep-the-bad-ones-apart" title="Link to this heading">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">coerce</span></code> stops at the first bad value of a record. Call it per record and collect the errors.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">schema</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"epochs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="nb">float</span><span class="p">}</span>
-<span class="n">rows</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"epochs"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"0.01"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"epochs"</span><span class="p">:</span> <span class="s2">"ten"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"0.1"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"1e-3"</span><span class="p">}]</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">schema</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="nb">float</span><span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"0.01"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="s2">"ten"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"0.1"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"1e-3"</span><span class="p">}]</span>
 
 <span class="n">good</span><span class="p">,</span> <span class="n">bad</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
@@ -259,8 +261,8 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[{'epochs': 10, 'lr': 0.01}, {'lr': 0.001, 'epochs': None}]
-[(1, "epochs: invalid literal for int() with base 10: 'ten'")]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[{'steps': 10, 'rate': 0.01}, {'rate': 0.001, 'steps': None}]
+[(1, "steps: invalid literal for int() with base 10: 'ten'")]
 </pre></div>
 </div>
 <p>Catch <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> as well when the schema has a type without a default (<a class="reference internal" href="../../concepts/#coercion-concepts"><span class="std std-ref">Concepts</span></a>).</p>

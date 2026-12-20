@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init</a></li>
@@ -358,11 +361,11 @@ schlenk list events  [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--out
 <section id="list-rows">
 <h2>list rows<a class="headerlink" href="#list-rows" title="Link to this heading">¶</a></h2>
 <p>Each row as its latest record, rows in the order the files first record them.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="s1">'lr-*'</span>
-<span class="go">3c81f0a9d2e4 lr-0.01 done    code    code=3f2a9c0d...        host1   host1:123456    2026-12-18 19:45        2026-12-18 21:02        /scratch/user/runs/my-project/3c81f0a9d2e4      sh -c ...       lr=0.01,seed=1</span>
-<span class="go">1c9e4b7a20d3 lr-0.1  planned code    code=3f2a9c0d...        -       -       -       -       -       sh -c ...       lr=0.1,seed=1</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--param<span class="w"> </span><span class="nv">lr</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2
-<span class="go">1c9e4b7a20d3 lr-0.1</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="s1">'rate-*'</span>
+<span class="go">3c81f0a9d2e4 rate-0.01       done    code    code=3f2a9c0d...        host1   host1:123456    2026-12-18 19:45        2026-12-18 21:02        /scratch/user/runs/my-project/3c81f0a9d2e4      sh -c ...       rate=0.01,seed=1</span>
+<span class="go">1c9e4b7a20d3 rate-0.1        planned code    code=3f2a9c0d...        -       -       -       -       -       sh -c ...       rate=0.1,seed=1</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2
+<span class="go">1c9e4b7a20d3 rate-0.1</span>
 </pre></div>
 </div>
 </section>
@@ -370,9 +373,9 @@ schlenk list events  [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--out
 <h2>list runs<a class="headerlink" href="#list-runs" title="Link to this heading">¶</a></h2>
 <p>One record per attempt: the run id, the row id, and the host, job, state, start and end of the run's latest record.
 A queued run has <code class="docutils literal notranslate"><span class="pre">-</span></code> for start and end; a row that never ran has no run.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>lr-0.01
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>rate-0.01
 <span class="go">0f4c2a7e-9b13-5d68-a2e1-6c47b0d3f915 3c81f0a9d2e4    host1   host1:123456    done    2026-12-18 19:45        2026-12-18 21:02</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>lr-0.01<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$5 == "failed"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>rate-0.01<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$5 == "failed"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
 <span class="go">0</span>
 </pre></div>
 </div>
@@ -381,7 +384,7 @@ A queued run has <code class="docutils literal notranslate"><span class="pre">-<
 <h2>list outputs<a class="headerlink" href="#list-outputs" title="Link to this heading">¶</a></h2>
 <p>The output folder of each row that ran, path first, then the row id. A row run on another host prints
 <code class="docutils literal notranslate"><span class="pre">HOST:/PATH</span></code>.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span><span class="s1">'lr-*'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span><span class="s1">'rate-*'</span>
 <span class="go">/scratch/user/runs/my-project/3c81f0a9d2e4   3c81f0a9d2e4</span>
 <span class="go">host2:/scratch/user/runs/my-project/9e5c2a7d14b0     9e5c2a7d14b0</span>
 </pre></div>
@@ -393,8 +396,8 @@ folder is gone is left out without a word.</p>
 <h2>list inputs<a class="headerlink" href="#list-inputs" title="Link to this heading">¶</a></h2>
 <p>For each pin of the chosen rows, the place its store keeps it, as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">pins</span></code> locates it, then the row id. The env
 pin names no store and is left out.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>inputs<span class="w"> </span>lr-0.01
-<span class="go">~/src/my-model       3c81f0a9d2e4</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>inputs<span class="w"> </span>rate-0.01
+<span class="go">~/src/my-app 3c81f0a9d2e4</span>
 </pre></div>
 </div>
 </section>
@@ -402,16 +405,16 @@ pin names no store and is left out.</p>
 <h2>list params<a class="headerlink" href="#list-params" title="Link to this heading">¶</a></h2>
 <p>The id, the name and one <code class="docutils literal notranslate"><span class="pre">KEY=VALUE</span></code> column per param key of the chosen rows, keys sorted, <code class="docutils literal notranslate"><span class="pre">-</span></code> where a row lacks
 one.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>params<span class="w"> </span><span class="s1">'lr-*'</span>
-<span class="go">3c81f0a9d2e4 lr-0.01 lr=0.01 seed=1</span>
-<span class="go">1c9e4b7a20d3 lr-0.1  lr=0.1  seed=1</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>params<span class="w"> </span><span class="s1">'rate-*'</span>
+<span class="go">3c81f0a9d2e4 rate-0.01       rate=0.01       seed=1</span>
+<span class="go">1c9e4b7a20d3 rate-0.1        rate=0.1        seed=1</span>
 <span class="go">5a0f3c9e2b71 baseline        -       -</span>
 </pre></div>
 </div>
 </section>
 <section id="list-events">
 <h2>list events<a class="headerlink" href="#list-events" title="Link to this heading">¶</a></h2>
-<p>Each run of the chosen rows that is running, done or failed, as OpenLineage 2-0-2 run events: a <code class="docutils literal notranslate"><span class="pre">START</span></code> event at
+<p>Each run of the chosen rows that is running, done or failed, as OpenLineage 2-0-2 run events. A <code class="docutils literal notranslate"><span class="pre">START</span></code> event is written at
 its start and, for an ended run, a <code class="docutils literal notranslate"><span class="pre">COMPLETE</span></code> or <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> event at its end.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -454,7 +457,7 @@ its start and, for an ended run, a <code class="docutils literal notranslate"><s
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--digests</span> <span class="pre">FILE</span></code> reads <code class="docutils literal notranslate"><span class="pre">PATH</span> <span class="pre">TAB</span> <span class="pre">SHA256</span></code> records, <code class="docutils literal notranslate"><span class="pre">-</span></code> for stdin, the path as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> prints it.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="s1">'lr-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.eventType == "COMPLETE") | [.run.runId, .eventTime]'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.eventType == "COMPLETE") | [.run.runId, .eventTime]'</span>
 <span class="go">["0f4c2a7e-9b13-5d68-a2e1-6c47b0d3f915","2026-12-18T21:02:00+03:00"]</span>
 </pre></div>
 </div>

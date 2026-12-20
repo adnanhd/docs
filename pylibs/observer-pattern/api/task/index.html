@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../queue/">eventforge.queue</a></li>
@@ -334,13 +336,13 @@ arguments, anything else as the one argument.</p>
     <span class="n">on_failure</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"on_failure:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">),</span>
     <span class="n">on_complete</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"on_complete:"</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">is_success</span><span class="p">),</span>
 <span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">checkpoint</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">checkpoint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no checkpoint"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">snapshot</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">snapshot</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no snapshot"</span><span class="p">)</span>
     <span class="n">evaluate</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"calls"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="p">(</span><span class="n">n</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"evaluated </span><span class="si">{</span><span class="n">checkpoint</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"evaluated </span><span class="si">{</span><span class="n">snapshot</span><span class="si">}</span><span class="s2">"</span>
 
-<span class="n">evaluate</span><span class="p">(</span><span class="s2">"model.pt"</span><span class="p">)</span>
+<span class="n">evaluate</span><span class="p">(</span><span class="s2">"state.pt"</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">evaluate</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
@@ -348,13 +350,13 @@ arguments, anything else as the one argument.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">evaluate</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>on_success: evaluated model.pt
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>on_success: evaluated state.pt
 on_complete: True
-task.failure id=766360f6... topic=evaluate exc=ValueError elapsed=0.0000s: no checkpoint
+task.failure id=766360f6... topic=evaluate exc=ValueError elapsed=0.0000s: no snapshot
 on_failure: ValueError
-failure topic: no checkpoint
+failure topic: no snapshot
 on_complete: False
-raised: no checkpoint
+raised: no snapshot
 {'calls': 1}
 </pre></div>
 </div>
@@ -406,7 +408,7 @@ docstring.</p>
 A runner made directly does not subscribe to the queue; it only publishes its results there.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.task.TaskRunner.run">
-<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#eventforge.task.TaskRunner.run" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.task.TaskRunner.run" title="Link to this definition">¶</a></dt>
 <dd><p>Run the function once with the full lifecycle.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -418,6 +420,9 @@ A runner made directly does not subscribe to the queue; it only publishes its re
 <li><p><strong>Exception</strong> -- Whatever the function raised. With a <code class="docutils literal notranslate"><span class="pre">THREAD</span></code> or <code class="docutils literal notranslate"><span class="pre">PROCESS</span></code> executor a defect returns
 <code class="docutils literal notranslate"><span class="pre">None</span></code> instead (<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-task-executor-errors"><span class="std std-ref">known issue</span></a>).</p></li>
 </ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Any</p>
 </dd>
 </dl>
 </dd></dl>
@@ -462,19 +467,27 @@ TimeoutError: Timeout waiting for available slot in task pool (max_instances=1)
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.task.TaskPool.acquire">
-<span class="sig-name descname"><span class="pre">acquire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocking</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#eventforge.task.TaskPool.acquire" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">acquire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">blocking</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.task.TaskPool.acquire" title="Link to this definition">¶</a></dt>
 <dd><p>Take a slot.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code> when no slot was free in time.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.task.TaskPool.release">
-<span class="sig-name descname"><span class="pre">release</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.task.TaskPool.release" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">release</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.task.TaskPool.release" title="Link to this definition">¶</a></dt>
 <dd><p>Give a slot back and count one processed call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">

@@ -195,6 +195,18 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart: start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../audit-a-project/">Quickstart: audit a project</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/tierctl/">tierctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/reconcile/">reconcile</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/trainctl/">trainctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/trackctl/">trackctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/cratectl/">cratectl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/duwatch/">duwatch</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/recordview/">recordview</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/recordkit/">recordkit</a></li>
+</ul>
 
 </div></div>
       </div>
@@ -228,13 +240,15 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart-start-a-project">
 <span id="sdmr-start-a-project"></span><h1>Quickstart: start a project<a class="headerlink" href="#quickstart-start-a-project" title="Link to this heading">¶</a></h1>
-<p>This quickstart sets up a new project from scratch, so that every run is a schlenk row and every number of its paper
-is tied to the row that made it. Each step links to the page that gives the details.</p>
+<p>This quickstart sets up a new project from scratch, so that every run is a schlenk row and every reported result is
+tied to the row that made it. The example reports the numbers of a paper. Each step links to the page that gives the
+details.</p>
 <p>Two rules hold for every project:</p>
 <ul class="simple">
 <li><p>every run goes through <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>: <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> sends it on a cluster, and a tmux window runs it on a
 host without one;</p></li>
-<li><p>every number of the paper is tied to a done schlenk row: its deliverable line names the row id.</p></li>
+<li><p>every reported result, such as a number of a paper, is tied to a done schlenk row, and its deliverable line names
+the row id.</p></li>
 </ul>
 <section id="lock-and-ledger">
 <h2>1. Lock and ledger<a class="headerlink" href="#lock-and-ledger" title="Link to this heading">¶</a></h2>
@@ -262,8 +276,8 @@ your code, by where the code is:</p>
 https and the private ones over ssh, with the ssh key that reaches them (<code class="docutils literal notranslate"><span class="pre">OWNER</span></code> is the account):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>https://github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
 <span class="go">gh   git     https://github.com/OWNER        rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>ssh://git@GitHub.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">ghs  git     ssh://git@GitHub.com/OWNER      rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>ssh://git@github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">ghs  git     ssh://git@github.com/OWNER      rw</span>
 </pre></div>
 </div>
 </section>
@@ -280,7 +294,7 @@ folder of the project where the pin is mounted read-only when a row runs:</p>
 <p>The same from the GitHub stores: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">gh:my-code:code</span></code>, or <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">ghs:my-code&#64;6196d1f:code</span></code> for
 a private repo pinned at a commit. A file that changes the result belongs in a pinned slot, so the row holds its
 revision.</p>
-<p>A pinned slot keeps its revision: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">src:my-code:code</span></code> again, after a new commit of <code class="docutils literal notranslate"><span class="pre">my-code</span></code>, leaves
+<p>A pinned slot keeps its revision, so <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">src:my-code:code</span></code> again, after a new commit of <code class="docutils literal notranslate"><span class="pre">my-code</span></code>, leaves
 the pin where it was. Name the revision to move it, <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> for the newest:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-code@HEAD:code
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
@@ -291,8 +305,9 @@ the pin where it was. Name the revision to move it, <code class="docutils litera
 <section id="run-roots">
 <h2>4. Run roots<a class="headerlink" href="#run-roots" title="Link to this heading">¶</a></h2>
 <p>Set the run root of each host in <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code>; a row's output folder is <code class="docutils literal notranslate"><span class="pre">&lt;run</span> <span class="pre">root&gt;/&lt;row</span> <span class="pre">id&gt;</span></code>
-(<a class="reference external" href="../../sdmr/schlenk/configuration/#schlenk-configuration" title="(in schlenk)"><span>Configuration</span></a>). The key is <code class="docutils literal notranslate"><span class="pre">runs.</span></code> and the host's name, the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting: the machine's name,
-unless the user's config sets another. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">config</span></code> shows it with the file that set it:</p>
+(<a class="reference external" href="../../sdmr/schlenk/configuration/#schlenk-configuration" title="(in schlenk)"><span>Configuration</span></a>). The key is <code class="docutils literal notranslate"><span class="pre">runs.</span></code> and the host's name, the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting. The host is the machine's name,
+unless the user's config sets another.</p>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">config</span></code> shows it with the file that set it:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>host
 <span class="go">host host1   default</span>
 <span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'runs.host1 = "/scratch/user/runs/my-project"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.schlenk/config.toml
@@ -320,9 +335,9 @@ its files into <code class="docutils literal notranslate"><span class="pre">$SCH
 </section>
 <section id="session-records">
 <h2>6. Session records<a class="headerlink" href="#session-records" title="Link to this heading">¶</a></h2>
-<p>The research session keeps <code class="docutils literal notranslate"><span class="pre">RUNS.md</span></code> with a row per run and <code class="docutils literal notranslate"><span class="pre">PLAN.md</span></code> with its steps; reconcile writes them and
-checks them (<a class="reference external" href="../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>). A run gets its row with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">-n</span></code> first, and its state
-and result with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">update</span> <span class="pre">run</span></code> (<a class="reference external" href="../../sdmr/reconcile/howto/record-run/#reconcile-howto-record-run" title="(in reconcile)"><span>Record and close a run</span></a>):</p>
+<p>A work session keeps a table of its runs and a plan with its steps, by default <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> and <code class="docutils literal notranslate"><span class="pre">plan.md</span></code>; reconcile
+writes them and checks them (<a class="reference external" href="../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>). A run gets its row with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">-n</span></code>
+first, and its state and result with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">update</span> <span class="pre">run</span></code> (<a class="reference external" href="../../sdmr/reconcile/howto/record-run/#reconcile-howto-record-run" title="(in reconcile)"><span>Record and close a run</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
 </pre></div>
@@ -331,10 +346,10 @@ and result with <code class="docutils literal notranslate"><span class="pre">rec
 </section>
 <section id="deliverables">
 <h2>7. Deliverables<a class="headerlink" href="#deliverables" title="Link to this heading">¶</a></h2>
-<p>Each number of the paper is a line of the session's <code class="docutils literal notranslate"><span class="pre">.deliverables.tsv</span></code> (<code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">kind</span> <span class="pre">role</span> <span class="pre">value</span> <span class="pre">tex</span> <span class="pre">source</span> <span class="pre">commit</span>
-<span class="pre">job</span></code>), its source a file in a row's output folder. The project repo's <code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> ties each
-id to its row, one line <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">row</span> <span class="pre">commit</span> <span class="pre">score</span></code> per number, and <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code> checks each line
-against its row's log (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
+<p>Each reported value, such as a number of a paper, is a line of the session's <code class="docutils literal notranslate"><span class="pre">.deliverables.tsv</span></code> (<code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">kind</span> <span class="pre">role</span>
+<span class="pre">value</span> <span class="pre">tex</span> <span class="pre">source</span> <span class="pre">commit</span> <span class="pre">job</span></code>), its source a file in a row's output folder. The project repo's
+<code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> ties each id to its row, one line <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">row</span> <span class="pre">commit</span> <span class="pre">score</span></code> per value, and
+<code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code> checks each line against its row's log (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>~/src/my-project
 </pre></div>
 </div>

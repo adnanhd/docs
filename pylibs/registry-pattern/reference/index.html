@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/typ_registry/">registry.typ_registry</a></li>
@@ -282,11 +284,11 @@
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
 <p>registry-pattern is a Python library with two parts.
 A registry maps names to classes (<code class="docutils literal notranslate"><span class="pre">TypeRegistry</span></code>) or to functions (<code class="docutils literal notranslate"><span class="pre">FunctionalRegistry</span></code>), and a class registers
-itself with <code class="docutils literal notranslate"><span class="pre">&#64;MyRegistry.register_artifact</span></code>.
-The factory <code class="docutils literal notranslate"><span class="pre">build</span></code> takes an envelope, a mapping of <code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code> and <code class="docutils literal notranslate"><span class="pre">meta</span></code>, picks the registered target
+itself with <code class="docutils literal notranslate"><span class="pre">&#64;MyRegistry.register_artifact</span></code>.</p>
+<p>The factory <code class="docutils literal notranslate"><span class="pre">build</span></code> takes an envelope, a mapping of <code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code> and <code class="docutils literal notranslate"><span class="pre">meta</span></code>, picks the registered target
 by name, checks the <code class="docutils literal notranslate"><span class="pre">data</span></code> against the target's pydantic schema, builds nested envelopes first, resolves <code class="docutils literal notranslate"><span class="pre">$ref</span></code>
 strings against sibling and context scope, calls the target and runs the registry hooks.
-<code class="docutils literal notranslate"><span class="pre">serialize</span></code> is the inverse: it writes the envelope of an instance.</p>
+<code class="docutils literal notranslate"><span class="pre">serialize</span></code> is the inverse and writes the envelope of an instance.</p>
 <p>It is the validation and serialization layer of the pair with observer-pattern, which ships the envelopes between
 threads, processes and machines.
 The core needs Python 3.8 or later, pydantic and typing-extensions, and it runs on POSIX only, for the meters read
@@ -341,8 +343,8 @@ repositories raises a <code class="docutils literal notranslate"><span class="pr
 <h2>Observability<a class="headerlink" href="#observability" title="Link to this heading">¶</a></h2>
 <p>Meters write measurements into the <code class="docutils literal notranslate"><span class="pre">meta</span></code> of the envelope: <code class="docutils literal notranslate"><span class="pre">LifetimeMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">CPUMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">MemoryMeter</span></code>,
 <code class="docutils literal notranslate"><span class="pre">IOMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">NetworkMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">HeapMeter</span></code> and <code class="docutils literal notranslate"><span class="pre">RecursionMeter</span></code>.
-Reporters ship events to a sink: <code class="docutils literal notranslate"><span class="pre">JournalReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">HTTPDashboardReporter</span></code> and <code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code>.
-Meters fire before reporters at every stage.
+Reporters ship events to a sink: <code class="docutils literal notranslate"><span class="pre">JournalReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">HTTPDashboardReporter</span></code> and <code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code>.</p>
+<p>Meters fire before reporters at every stage.
 With <code class="docutils literal notranslate"><span class="pre">logging.basicConfig(level=logging.INFO)</span></code> every registry creation, registration and build is logged.</p>
 </section>
 <section id="command">
@@ -386,13 +388,13 @@ The command exits with 0 when it succeeds and 1 when it fails.</p>
 <p>docs/registry-pattern.rst is the one source of the man page and the site page; pandoc renders both with docs/man.lua and
 docs/template.html.
 The Sphinx project is docs/autodoc, and it does not read this page.
-A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.
-registry-pattern is a library, so it has no binary of its own and no completions.
+A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.</p>
+<p>registry-pattern is a library, so it has no binary of its own and no completions.
 The <code class="docutils literal notranslate"><span class="pre">torch</span></code> tests need torch and are skipped without it.</p>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span class="xref std std-ref">observer-pattern</span></a>(7), <a class="reference external" href="../../../pylibs/factory-pattern/#factory-pattern-index" title="(in factory-pattern)"><span class="xref std std-ref">factory-pattern</span></a>(7)</p>
+<p><a class="reference external" href="../../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span class="xref std std-ref">observer-pattern</span></a>(7), factory-pattern(7)</p>
 </section>
 </section>
 

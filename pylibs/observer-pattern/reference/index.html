@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/queue/">eventforge.queue</a></li>
@@ -279,11 +281,11 @@
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
 <p>The repository observer-pattern holds the Python package <code class="docutils literal notranslate"><span class="pre">eventforge</span></code>, the execution and dispatch layer of the pair
-with registry-pattern: registry-pattern builds JSON-safe envelopes from domain objects, and eventforge ships them across
+with registry-pattern, which builds JSON-safe envelopes from domain objects, while eventforge ships them across
 threads, processes or the network and runs the work at the other end.
 It also works alone as an in-process task runner, which bypasses all transport overhead.
 The core needs Python 3.8 or later and pydantic, and with it no broker.</p>
-<p>The model is two choices.
+<p>The design has two choices.
 One is the kind of exchange, pub-sub with no return value, or request-reply with one.
 The other is where the other side lives, in this process or in another.</p>
 <blockquote>
@@ -308,7 +310,7 @@ The other is where the other side lives, in this process or in another.</p>
 </table>
 </div>
 </div></blockquote>
-<p>A <code class="docutils literal notranslate"><span class="pre">Transport</span></code> is where local or remote lives: the same <code class="docutils literal notranslate"><span class="pre">MessageQueue</span></code> runs in this process on <code class="docutils literal notranslate"><span class="pre">MemoryTransport</span></code>,
+<p>A <code class="docutils literal notranslate"><span class="pre">Transport</span></code> is where local or remote lives, so the same <code class="docutils literal notranslate"><span class="pre">MessageQueue</span></code> runs in this process on <code class="docutils literal notranslate"><span class="pre">MemoryTransport</span></code>,
 or across a network on a TCP transport.
 <code class="docutils literal notranslate"><span class="pre">&#64;task</span></code> composes an <code class="docutils literal notranslate"><span class="pre">Executor</span></code>, an optional <code class="docutils literal notranslate"><span class="pre">MessageQueue</span></code> and observers into one decorated callable.</p>
 </section>
@@ -405,7 +407,7 @@ every handler.
 A demander connects with <code class="docutils literal notranslate"><span class="pre">RPCClient</span></code> or <code class="docutils literal notranslate"><span class="pre">RoundRobinRPCClient</span></code> over the same service name.</p>
 </dd>
 </dl>
-<p>The pool is for a trusted network and is no durable job queue: the demander needs every server address, there is no
+<p>The pool is for a trusted network and is no durable job queue, since the demander needs every server address, there is no
 broker and no discovery, and <code class="docutils literal notranslate"><span class="pre">WorkQueue</span></code> does not cross containers.</p>
 </section>
 <section id="installation">

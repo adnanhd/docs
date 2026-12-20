@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Manifest" href="../manifest/"><link rel="prev" title="Find the job of a cell" href="../howto/find-jobs/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Manifest" href="../manifest/"><link rel="prev" title="Change a setting" href="../howto/change-a-setting/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>The command - slurm-dispatcher</title>
+        <title>Commands - slurm-dispatcher</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -190,25 +190,29 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/write-manifest/">Write a manifest for a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-grid/">Submit a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-limit/">Submit a grid larger than the submit limit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/rerun-missing/">Run the missing cells again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-chains/">Set how many cells run at once</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/find-jobs/">Find the job of a cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">The command</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Commands</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manifest/">Manifest</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
 </ul>
@@ -243,8 +247,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="the-command">
-<span id="slurm-dispatcher-cmd-index"></span><h1>The command<a class="headerlink" href="#the-command" title="Link to this heading">¶</a></h1>
+          <section id="commands">
+<span id="slurm-dispatcher-cmd-index"></span><h1>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h1>
+<p>The man page, <a class="reference internal" href="../reference/"><span class="doc">Reference</span></a>, is the one-page reference of every option and setting. These pages show how each
+command is used.</p>
 <p><code class="docutils literal notranslate"><span class="pre">slurm-dispatcher</span></code> has one form. Without <code class="docutils literal notranslate"><span class="pre">--submit</span></code> it prints the plan and submits nothing; with it, it submits
 each cell through <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span></code>.</p>
 <section id="synopsis">
@@ -319,8 +325,9 @@ be shortened to any unique prefix, such as <code class="docutils literal notrans
 <code class="docutils literal notranslate"><span class="pre">sacctmgr</span> <span class="pre">-nP</span> <span class="pre">show</span> <span class="pre">qos</span> <span class="pre">format=Name,MaxSubmitJobsPU</span></code>. The smallest number found is the limit.</p></td>
 </tr>
 <tr class="row-odd"><td><p>every run</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">jobs</span> <span class="pre">--state=pending</span></code>; each line that holds the word <code class="docutils literal notranslate"><span class="pre">PD</span></code> between spaces counts as one pending
-job.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span> <span class="pre">--all</span> <span class="pre">--state</span> <span class="pre">active</span></code> gives the ids of your active jobs; <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">--state</span>
+<span class="pre">pending,running</span></code> with those ids gives one line per queued or running task, which is the count <code class="docutils literal notranslate"><span class="pre">queued</span></code>. No
+active job, no second call.</p></td>
 </tr>
 <tr class="row-even"><td><p>each cell, with <code class="docutils literal notranslate"><span class="pre">--submit</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">-J</span> <span class="pre">NAME</span> <span class="pre">--time</span> <span class="pre">TIME</span> <span class="pre">-p</span> <span class="pre">CLUSTER</span> <span class="pre">-N</span> <span class="pre">1</span> <span class="pre">--gres=GRES</span> <span class="pre">--cpus-per-task=CPUS</span> <span class="pre">--mem=MEM</span>
@@ -360,7 +367,7 @@ or more digits.</p>
 <td><p>The chains that hold a cell, where K came from (<code class="docutils literal notranslate"><span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster-default:&lt;name&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">fallback</span></code>), and K.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MaxSubmit</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">limit</span> <span class="pre">L,</span> <span class="pre">pending</span> <span class="pre">P,</span> <span class="pre">headroom</span> <span class="pre">H</span></code>, or <code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">(sacctmgr</span> <span class="pre">gave</span> <span class="pre">no</span> <span class="pre">limit)</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">limit</span> <span class="pre">L,</span> <span class="pre">queued</span> <span class="pre">Q,</span> <span class="pre">headroom</span> <span class="pre">H</span></code>, or <code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">(sacctmgr</span> <span class="pre">gave</span> <span class="pre">no</span> <span class="pre">limit)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">DRY-RUN</span></code> or <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>.</p></td>
@@ -454,7 +461,8 @@ after a submit, N counts the <code class="docutils literal notranslate"><span cl
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p>The manifest is no JSON list or a cell lacks a required key; or a Python error, such as a missing file, bad
-JSON, <code class="docutils literal notranslate"><span class="pre">slurmctl</span></code> or <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code> not on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, or <code class="docutils literal notranslate"><span class="pre">--k</span> <span class="pre">0</span></code>.</p></td>
+JSON, <code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code> not on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, or <code class="docutils literal notranslate"><span class="pre">--k</span> <span class="pre">0</span></code>; or <code class="docutils literal notranslate"><span class="pre">slurmctl</span></code> cannot be run or ends with an error while the
+queued tasks are counted, which prints one line and submits nothing.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
 <td><p>A wrong command line.</p></td>
@@ -469,28 +477,28 @@ JSON, <code class="docutils literal notranslate"><span class="pre">slurmctl</spa
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurm-dispatcher<span class="w"> </span>grid.json<span class="w"> </span>--k<span class="w"> </span><span class="m">2</span>
 <span class="go">== slurm grid dispatcher ==</span>
 <span class="go">...</span>
-<span class="go">plan  chain00 train-lr0.01-seed0                       02:00:00 dep=-</span>
-<span class="go">plan  chain00 train-lr0.1-seed0                        02:00:00 dep=&lt;train-lr0.01-seed0&gt;</span>
-<span class="go">plan  chain01 train-lr0.01-seed1                       02:00:00 dep=-</span>
-<span class="go">plan  chain01 train-lr0.1-seed1                        02:00:00 dep=&lt;train-lr0.01-seed1&gt;</span>
+<span class="go">plan  chain00 run-rate0.01-seed0                       02:00:00 dep=-</span>
+<span class="go">plan  chain00 run-rate0.1-seed0                        02:00:00 dep=&lt;run-rate0.01-seed0&gt;</span>
+<span class="go">plan  chain01 run-rate0.01-seed1                       02:00:00 dep=-</span>
+<span class="go">plan  chain01 run-rate0.1-seed1                        02:00:00 dep=&lt;run-rate0.01-seed1&gt;</span>
 
 <span class="go">planned: 4 cells across 2 chains (nothing submitted)</span>
 </pre></div>
 </div>
-<p>A limit of 3 queued jobs with one pending leaves room for two cells:</p>
+<p>A limit of 3 jobs with one queued leaves room for two cells:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurm-dispatcher<span class="w"> </span>grid.json<span class="w"> </span>--k<span class="w"> </span><span class="m">2</span>
 <span class="go">== slurm grid dispatcher ==</span>
 <span class="go">manifest    : grid.json</span>
 <span class="go">cluster      : gpu-queue</span>
 <span class="go">cells        : 4 total, 0 skipped (present), 4 to submit</span>
 <span class="go">chains (K)   : 2  (source: cli, &lt;=2 GPUs concurrent)</span>
-<span class="go">MaxSubmit    : limit 3, pending 1, headroom 2</span>
+<span class="go">MaxSubmit    : limit 3, queued 1, headroom 2</span>
 <span class="go">mode         : DRY-RUN</span>
 
 <span class="go">!! 4 cells exceed MaxSubmit headroom; capping to 2, deferring 2</span>
 
-<span class="go">plan  chain00 train-lr0.01-seed0                       02:00:00 dep=-</span>
-<span class="go">plan  chain01 train-lr0.01-seed1                       02:00:00 dep=-</span>
+<span class="go">plan  chain00 run-rate0.01-seed0                       02:00:00 dep=-</span>
+<span class="go">plan  chain01 run-rate0.01-seed1                       02:00:00 dep=-</span>
 
 <span class="go">planned: 2 cells across 2 chains (nothing submitted)</span>
 </pre></div>
@@ -522,14 +530,14 @@ JSON, <code class="docutils literal notranslate"><span class="pre">slurmctl</spa
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../howto/find-jobs/">
+          <a class="prev-page" href="../howto/change-a-setting/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Find the job of a cell</div>
+                <div class="title">Change a setting</div>
                 
               </div>
             </a>
@@ -559,7 +567,7 @@ JSON, <code class="docutils literal notranslate"><span class="pre">slurmctl</spa
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">The command</a><ul>
+<li><a class="reference internal" href="#">Commands</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#options">Options</a></li>
 <li><a class="reference internal" href="#external-commands">External commands</a></li>

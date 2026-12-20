@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Run a training loop with checkpoints" href="../loop/"><link rel="prev" title="Stream records through a graph" href="../stream/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Run a loop with snapshots" href="../loop/"><link rel="prev" title="Stream records through a graph" href="../stream/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Run a node only on an event - demandflow</title>
@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -261,17 +263,17 @@
           <section id="run-a-node-only-on-an-event">
 <span id="demandflow-howto-trigger"></span><h1>Run a node only on an event<a class="headerlink" href="#run-a-node-only-on-an-event" title="Link to this heading">¶</a></h1>
 <p>A node with <code class="docutils literal notranslate"><span class="pre">triggers</span></code> fires when its inputs are fresh and a trigger topic got a value since it last fired. The
-trigger's value is not passed to the node. Use it for work that belongs to an event, such as a checkpoint at the
-end of an epoch.</p>
+trigger's value is not passed to the node. Use it for work that belongs to an event, such as a snapshot at the
+end of a step.</p>
 <ol class="arabic">
 <li><p>Declare the trigger topic on the node:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
 
 <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
-<span class="n">losses</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
-<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"trainer"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"loss"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">losses</span><span class="p">))</span>
-<span class="n">g</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"checkpoint"</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="s2">"loss"</span><span class="p">},</span> <span class="n">triggers</span><span class="o">=</span><span class="p">[</span><span class="s2">"epoch_end"</span><span class="p">],</span>
-       <span class="n">fn</span><span class="o">=</span><span class="k">lambda</span> <span class="n">loss</span><span class="p">:</span> <span class="s2">"ckpt-loss-</span><span class="si">%.1f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">loss</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"saved"</span><span class="p">)</span>
+<span class="n">costs</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"runner"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"cost"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">costs</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"snapshot"</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"cost"</span><span class="p">:</span> <span class="s2">"cost"</span><span class="p">},</span> <span class="n">triggers</span><span class="o">=</span><span class="p">[</span><span class="s2">"step_end"</span><span class="p">],</span>
+       <span class="n">fn</span><span class="o">=</span><span class="k">lambda</span> <span class="n">cost</span><span class="p">:</span> <span class="s2">"snap-cost-</span><span class="si">%.1f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">cost</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"saved"</span><span class="p">)</span>
 <span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"saved"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">name</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"saved"</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -280,16 +282,16 @@ end of an epoch.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
     <span class="n">g</span><span class="o">.</span><span class="n">flow</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="n">g</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="s2">"epoch_end"</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+        <span class="n">g</span><span class="o">.</span><span class="n">inject</span><span class="p">(</span><span class="s2">"step_end"</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>saved ckpt-loss-0.7
-saved ckpt-loss-0.5
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>saved snap-cost-0.7
+saved snap-cost-0.5
 </pre></div>
 </div>
 </li>
 </ol>
-<p>The node fired on each <code class="docutils literal notranslate"><span class="pre">inject</span></code>, with the latest <code class="docutils literal notranslate"><span class="pre">loss</span></code>. A node with only triggers and no inputs fires once per
+<p>The node fired on each <code class="docutils literal notranslate"><span class="pre">inject</span></code>, with the latest <code class="docutils literal notranslate"><span class="pre">cost</span></code>. A node with only triggers and no inputs fires once per
 trigger value.</p>
 </section>
 
@@ -303,7 +305,7 @@ trigger value.</p>
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Run a training loop with checkpoints</div>
+                <div class="title">Run a loop with snapshots</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

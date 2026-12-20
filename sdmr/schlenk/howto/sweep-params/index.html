@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -264,28 +267,28 @@
         <article role="main" id="furo-main-content">
           <section id="plan-a-parameter-sweep">
 <span id="schlenk-howto-sweep-params"></span><h1>Plan a parameter sweep<a class="headerlink" href="#plan-a-parameter-sweep" title="Link to this heading">¶</a></h1>
-<p>A hyperparameter is a param of the row: <code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">KEY=VALUE</span></code> keeps it as a field, and a word <code class="docutils literal notranslate"><span class="pre">{KEY}</span></code> of the
+<p>A hyperparameter is a param of the row. <code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">KEY=VALUE</span></code> keeps it as a field, and a word <code class="docutils literal notranslate"><span class="pre">{KEY}</span></code> of the
 command takes its value when the row runs.</p>
 <section id="one-row-per-call">
 <h2>One row per call<a class="headerlink" href="#one-row-per-call" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p>Add a row per value, <code class="docutils literal notranslate"><span class="pre">{KEY}</span></code> outside quotes:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="k">for</span><span class="w"> </span>lr<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span>.1<span class="w"> </span><span class="m">0</span>.01<span class="w"> </span><span class="m">0</span>.001<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="go">    schlenk add row --name "lr-$lr" --param lr=$lr --param seed=0 code data -- \</span>
-<span class="go">        sh -c 'python "$SCHLENK_SLOTS/code/train.py" --lr {lr} --seed {seed} --out "$SCHLENK_OUT"'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="k">for</span><span class="w"> </span>rate<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span>.1<span class="w"> </span><span class="m">0</span>.01<span class="w"> </span><span class="m">0</span>.001<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="go">    schlenk add row --name "rate-$rate" --param rate=$rate --param seed=0 code data -- \</span>
+<span class="go">        sh -c 'python "$SCHLENK_SLOTS/code/run.py" --rate {rate} --seed {seed} --out "$SCHLENK_OUT"'</span>
 <span class="go">  done</span>
 </pre></div>
 </div>
 </li>
 <li><p>Read them as a table:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>params<span class="w"> </span><span class="s1">'lr-*'</span>
-<span class="go">a3e9c1f70b52      lr-0.1  lr=0.1  seed=0</span>
-<span class="go">2f6b0d9a13c8      lr-0.01 lr=0.01 seed=0</span>
-<span class="go">e04b6d28c9f1      lr-0.001        lr=0.001        seed=0</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>params<span class="w"> </span><span class="s1">'rate-*'</span>
+<span class="go">a3e9c1f70b52      rate-0.1        rate=0.1        seed=0</span>
+<span class="go">2f6b0d9a13c8      rate-0.01       rate=0.01       seed=0</span>
+<span class="go">e04b6d28c9f1      rate-0.001      rate=0.001      seed=0</span>
 </pre></div>
 </div>
 </li>
-<li><p>Select by param: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--param</span> <span class="pre">lr=0.01</span></code>.</p></li>
+<li><p>Select by param: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--param</span> <span class="pre">rate=0.01</span></code>.</p></li>
 </ol>
 </section>
 <section id="a-table-with-seeds">
@@ -293,15 +296,15 @@ command takes its value when the row runs.</p>
 <p><code class="docutils literal notranslate"><span class="pre">scripts/rows</span></code> turns a table into rows, one per line and seed (<a class="reference internal" href="../../commands/scripts/#schlenk-cmd-scripts"><span class="std std-ref">Scripts</span></a>).</p>
 <ol class="arabic">
 <li><p>Write the table, a header line first:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#opt      lr
-sgd       0.01
-adam      0.001
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#opt      rate
+alpha     0.01
+beta      0.001
 </pre></div>
 </div>
 </li>
 <li><p>Preview the rows, then add them:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/rows<span class="w"> </span>-s<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="s1">'grid/{opt}/{lr}'</span><span class="w"> </span>code,data<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="s1">'python code/train.py --opt {opt} --lr {lr} --seed {seed} --out "$SCHLENK_OUT"'</span><span class="w"> </span>&lt;grid.tsv<span class="w"> </span><span class="p">|</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/rows<span class="w"> </span>-s<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="s1">'grid/{opt}/{rate}'</span><span class="w"> </span>code,data<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'python code/run.py --opt {opt} --rate {rate} --seed {seed} --out "$SCHLENK_OUT"'</span><span class="w"> </span>&lt;grid.tsv<span class="w"> </span><span class="p">|</span>
 <span class="go">    schlenk add row -n</span>
 </pre></div>
 </div>

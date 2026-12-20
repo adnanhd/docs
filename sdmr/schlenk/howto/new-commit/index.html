@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Tag the rows behind a table" href="../tag-rows/"><link rel="prev" title="Record a row that its own job runs" href="../own-job/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Tag the rows behind a table" href="../tag-rows/"><link rel="prev" title="Run a row from a job script of its own" href="../own-job/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Move experiments to a new commit - schlenk</title>
@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -271,11 +274,11 @@ at the lock's new pins and drops the old ones; their outputs can then go to an a
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>code@b7d41e9
 </pre></div>
 </div>
-<p>To point the slot at another repository: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">src:my-model-v2&#64;b7d41e9:code</span></code>.</p>
+<p>To point the slot at another repository: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">src:my-app-v2&#64;b7d41e9:code</span></code>.</p>
 </li>
 <li><p>Preview, then move the rows:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>move<span class="w"> </span>rows<span class="w"> </span>-n<span class="w"> </span><span class="s1">'lr-*'</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>move<span class="w"> </span>rows<span class="w"> </span><span class="s1">'lr-*'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>move<span class="w"> </span>rows<span class="w"> </span>-n<span class="w"> </span><span class="s1">'rate-*'</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>move<span class="w"> </span>rows<span class="w"> </span><span class="s1">'rate-*'</span>
 </pre></div>
 </div>
 <p>Each new row is <code class="docutils literal notranslate"><span class="pre">planned</span></code> at the new pins; each old one is <code class="docutils literal notranslate"><span class="pre">dropped</span></code>. A <code class="docutils literal notranslate"><span class="pre">queued</span></code> or <code class="docutils literal notranslate"><span class="pre">running</span></code> row is
@@ -284,19 +287,19 @@ old commit only.</p>
 </li>
 <li><p>Demote the old output folders with an expiry (<a class="reference external" href="../../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a>), by their results address
 <code class="docutils literal notranslate"><span class="pre">results/PLACE/PROJECT/ID</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>dropped<span class="w"> </span><span class="s1">'lr-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s|^|results/my-lab/my-project/|'</span><span class="w"> </span><span class="p">|</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>dropped<span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s|^|results/my-lab/my-project/|'</span><span class="w"> </span><span class="p">|</span>
 <span class="go">    tierctl demote -n --expire 62d</span>
 </pre></div>
 </div>
 <p>The path <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> prints is the recorded one, which names no copy once the folder was promoted or moved.</p>
 </li>
 <li><p>Run the new rows; the dropped ones never run:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span><span class="s1">'lr-*'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span><span class="s1">'rate-*'</span>
 </pre></div>
 </div>
 </li>
 <li><p>Hand the new outputs to the results tier:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span>b7d41e9<span class="w"> </span><span class="s1">'lr-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span>b7d41e9<span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote
 </pre></div>
 </div>
 </li>
@@ -306,8 +309,8 @@ before.</p>
 <section id="rows-that-lacked-the-slot">
 <h2>Rows that lacked the slot<a class="headerlink" href="#rows-that-lacked-the-slot" title="Link to this heading">¶</a></h2>
 <p>A row keeps its own slots and command. Rows from a lock that had no <code class="docutils literal notranslate"><span class="pre">code</span></code> slot take it through their records on
-stdin: add the slot, and run the code from the slot.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="s1">'lr-*'</span><span class="w"> </span><span class="p">|</span>
+stdin. Add the slot, and run the code from the slot.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span>
 <span class="go">    awk -F'\t' -v OFS='\t' '{ $4 = "code," $4; gsub("/path/of/checkout/", "code/", $11) } 1' |</span>
 <span class="go">    schlenk move rows -n</span>
 </pre></div>
@@ -337,7 +340,7 @@ stdin: add the slot, and run the code from the slot.</p>
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Record a row that its own job runs</div>
+                <div class="title">Run a row from a job script of its own</div>
                 
               </div>
             </a>

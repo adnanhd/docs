@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/queue/">eventforge.queue</a></li>
@@ -265,11 +267,11 @@
           <section id="measure-and-log-a-function">
 <span id="observer-pattern-howto-measure-a-task"></span><h1>Measure and log a function<a class="headerlink" href="#measure-and-log-a-function" title="Link to this heading">¶</a></h1>
 <ol class="arabic">
-<li><p>Make one meter per quantity. Pick a reduction when the default does not fit; here the best loss is the minimum.</p>
+<li><p>Make one meter per quantity. Pick a reduction when the default does not fit; here the best cost is the minimum.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricsMeter</span><span class="p">,</span> <span class="n">TimingMeter</span>
 
 <span class="n">timing</span> <span class="o">=</span> <span class="n">TimingMeter</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
-<span class="n">loss</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"loss"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">],</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
+<span class="n">cost</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"cost"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">[</span><span class="s2">"cost"</span><span class="p">],</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
@@ -289,36 +291,36 @@ second one logs every value again (<a class="reference internal" href="../../tro
 <li><p>Attach the meters, and a handler for failures:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">task</span>
 
-<span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">timing</span><span class="p">,</span> <span class="n">loss</span><span class="p">],</span>
+<span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">timing</span><span class="p">,</span> <span class="n">cost</span><span class="p">],</span>
       <span class="n">on_failure</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"failed:"</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">error</span><span class="p">))</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">lr</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">lr</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lr too large"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"lr"</span><span class="p">:</span> <span class="n">lr</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lr</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">rate</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">rate</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"rate too large"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"rate"</span><span class="p">:</span> <span class="n">rate</span><span class="p">,</span> <span class="s2">"cost"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">rate</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)}</span>
 </pre></div>
 </div>
 </li>
 <li><p>Call it and read the values:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">lr</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">):</span>
-    <span class="n">train</span><span class="p">(</span><span class="n">lr</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">rate</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">):</span>
+    <span class="n">run</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">train</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
     <span class="k">pass</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"best loss"</span><span class="p">,</span> <span class="n">loss</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="s2">"calls timed"</span><span class="p">,</span> <span class="n">timing</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"best cost"</span><span class="p">,</span> <span class="n">cost</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="s2">"calls timed"</span><span class="p">,</span> <span class="n">timing</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>INFO eventforge: timing = ...
-INFO eventforge: loss = 0.3
+INFO eventforge: cost = 0.3
 INFO eventforge: timing = ...
-INFO eventforge: loss = 0.03
-WARNING eventforge.task: task.failure id=8147ce64... topic=train exc=ValueError elapsed=0.0000s: lr too large
-failed: (5,) lr too large
-best loss 0.03 calls timed 2
+INFO eventforge: cost = 0.03
+WARNING eventforge.task: task.failure id=8147ce64... topic=run exc=ValueError elapsed=0.0000s: rate too large
+failed: (5,) rate too large
+best cost 0.03 calls timed 2
 </pre></div>
 </div>
 <p>A meter measures only successful calls. <code class="docutils literal notranslate"><span class="pre">meter.stats</span></code> gives the value and the count together; <code class="docutils literal notranslate"><span class="pre">reset()</span></code>
-starts over, for example at each epoch.</p>
+starts over, for example at each step.</p>
 </li>
 </ol>
 <p>To send spans to Pydantic Logfire, add a <a class="reference internal" href="../../api/logfire/#eventforge.integrations.logfire.LogfireMeter" title="eventforge.integrations.logfire.LogfireMeter"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogfireMeter</span></code></a> to

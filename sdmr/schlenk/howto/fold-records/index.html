@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/init/">init</a></li>
@@ -283,14 +286,14 @@ the records the ledger lacks, each to the file of its host.</p>
 <h2>A run that schlenk did not start<a class="headerlink" href="#a-run-that-schlenk-did-not-start" title="Link to this heading">¶</a></h2>
 <p>A run made by hand comes in as a <code class="docutils literal notranslate"><span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code> record of no slots or pins. Its id is the first 12 hex digits
 of the sha256 of <code class="docutils literal notranslate"><span class="pre">PINS</span> <span class="pre">TAB</span> <span class="pre">COMMAND</span></code> and a newline, <code class="docutils literal notranslate"><span class="pre">-</span></code> for no pins.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">cmd</span><span class="o">=</span><span class="s1">'python train.py --lr 0.01'</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">cmd</span><span class="o">=</span><span class="s1">'python run.py --rate 0.01'</span>
 <span class="nv">id</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span>--<span class="w"> </span><span class="s1">'-\t%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$cmd</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sha256sum<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-c1-12<span class="k">)</span>
 <span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\t%s\t%s\t-\t-\t%s\t%s\t%s\t%s\t%s\t%s\n'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="s2">"</span><span class="nv">$id</span><span class="s2">"</span><span class="w"> </span>manual-lr-0.01<span class="w"> </span><span class="k">done</span><span class="w"> </span>host2<span class="w"> </span>host2:123456<span class="w"> </span><span class="s1">'2026-12-18 09:30'</span><span class="w"> </span><span class="s1">'2026-12-18 14:00'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>/scratch/user/runs/manual-lr-0.01<span class="w"> </span><span class="s2">"</span><span class="nv">$cmd</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>-n
+<span class="w">    </span><span class="s2">"</span><span class="nv">$id</span><span class="s2">"</span><span class="w"> </span>manual-rate-0.01<span class="w"> </span><span class="k">done</span><span class="w"> </span>host2<span class="w"> </span>host2:123456<span class="w"> </span><span class="s1">'2026-12-18 09:30'</span><span class="w"> </span><span class="s1">'2026-12-18 14:00'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>/scratch/user/runs/manual-rate-0.01<span class="w"> </span><span class="s2">"</span><span class="nv">$cmd</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>-n
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> then prints <code class="docutils literal notranslate"><span class="pre">host2:/scratch/user/runs/manual-lr-0.01</span></code>. A record whose id does not match its pins,
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> then prints <code class="docutils literal notranslate"><span class="pre">host2:/scratch/user/runs/manual-rate-0.01</span></code>. A record whose id does not match its pins,
 command and params is refused, exit 2.</p>
 </section>
 </section>

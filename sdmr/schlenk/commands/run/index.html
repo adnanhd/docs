@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init</a></li>
@@ -319,8 +322,8 @@ quotes. Repeatable.</p></td>
 refused;</p></li>
 <li><p>the job is <code class="docutils literal notranslate"><span class="pre">$SCHLENK_JOB</span></code>, set by the caller, such as <code class="docutils literal notranslate"><span class="pre">host1:123456</span></code>.</p></li>
 </ul>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>lr-0.01<span class="w"> </span>--param<span class="w"> </span><span class="nv">lr</span><span class="o">=</span><span class="m">0</span>.01<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'python "$SCHLENK_SLOTS/code/train.py" --lr {lr} --out "$SCHLENK_OUT"'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>rate-0.01<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.01<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'python "$SCHLENK_SLOTS/code/run.py" --rate {rate} --out "$SCHLENK_OUT"'</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">CMD</span></code> reads slot <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> as <code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS/SLOT</span></code> from any folder, so the pins a row records are what it read.
@@ -363,7 +366,8 @@ refused;</p></li>
 named by the first 12 hex digits of a sha256 over the env file, the <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> beside a <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, the
 interpreter's version and platform and, with uv, the uv version and the slot's image. <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> is installed
 with pip into a venv there; <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> are installed by uv from a copy of the slot, so the slot
-is never written. The env is made once and reused while its key stays; a changed file, interpreter or revision makes a
+is never written.</p>
+<p>The env is made once and reused while its key stays; a changed file, interpreter or revision makes a
 new one. The output folder's <code class="docutils literal notranslate"><span class="pre">environment</span></code> file names the env (<code class="docutils literal notranslate"><span class="pre">env</span></code>) and each package in it (<code class="docutils literal notranslate"><span class="pre">package</span></code>,
 <code class="docutils literal notranslate"><span class="pre">NAME==VERSION</span></code>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code> lists each such env as <code class="docutils literal notranslate"><span class="pre">env/HASH</span></code> with its last use, so
 <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">images</span> <span class="pre">--unused-for</span> <span class="pre">30</span> <span class="pre">|</span> <span class="pre">schlenk</span> <span class="pre">evict</span></code> frees the old ones; <code class="docutils literal notranslate"><span class="pre">evict</span></code> leaves an env a run uses.</p>
@@ -375,7 +379,7 @@ new one. The output folder's <code class="docutils literal notranslate"><span cl
 </ul>
 <p>Under a lock a container sees the slots and its work folder at <code class="docutils literal notranslate"><span class="pre">/work</span></code>. When no backend is found, <code class="docutils literal notranslate"><span class="pre">run</span></code> exits 2
 naming those it tried. A container or SIF that changes the result belongs in a pinned slot, run as
-<code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS/SLOT/model.sif</span></code>, so that the row's pins hold it.</p>
+<code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS/SLOT/app.sif</span></code>, so that the row's pins hold it.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'env\tdocker.io/library/gcc:13\n'</span><span class="w"> </span>&gt;&gt;Schlenk.lock
 <span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>make
 </pre></div>
@@ -421,23 +425,23 @@ variable of the <code class="docutils literal notranslate"><span class="pre">rec
 </section>
 <section id="run-name-id">
 <h2>run NAME|ID...<a class="headerlink" href="#run-name-id" title="Link to this heading">¶</a></h2>
-<p>Runs each chosen row that is <code class="docutils literal notranslate"><span class="pre">planned</span></code> or <code class="docutils literal notranslate"><span class="pre">queued</span></code>, here, as its recorded call: its slots mounted where the lock
+<p>Runs each chosen row that is <code class="docutils literal notranslate"><span class="pre">planned</span></code> or <code class="docutils literal notranslate"><span class="pre">queued</span></code>, here, as its recorded call, with its slots mounted where the lock
 puts them, at its pins. The project's lock is not written.</p>
 <ul class="simple">
-<li><p>A word is a row id, or a name it matches as a shell glob (<code class="docutils literal notranslate"><span class="pre">'lr-*'</span></code>). Without words, stdin holds row ids, as
+<li><p>A word is a row id, or a name it matches as a shell glob (<code class="docutils literal notranslate"><span class="pre">'rate-*'</span></code>). Without words, stdin holds row ids, as
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span></code> prints them, and <code class="docutils literal notranslate"><span class="pre">CMD</span></code> reads nothing.</p></li>
-<li><p>It prints <code class="docutils literal notranslate"><span class="pre">FOLDER</span> <span class="pre">TAB</span> <span class="pre">ID</span></code> for each chosen row: the folder it runs into, or the one a done row has.</p></li>
+<li><p>It prints <code class="docutils literal notranslate"><span class="pre">FOLDER</span> <span class="pre">TAB</span> <span class="pre">ID</span></code> for each chosen row, giving the folder it runs into, or the one a done row has.</p></li>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">failed</span></code> row is skipped and named on stderr; a <code class="docutils literal notranslate"><span class="pre">dropped</span></code> row never runs.</p></li>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">queued</span></code> row whose job writes its own output (<code class="docutils literal notranslate"><span class="pre">output=</span></code>) is left to that job.</p></li>
 <li><p>A row another <code class="docutils literal notranslate"><span class="pre">run</span></code> on this host has claimed is left to it, so two runs can work through one list.</p></li>
-<li><p>A <code class="docutils literal notranslate"><span class="pre">done</span></code> row whose output folder on this host is gone stays done: <code class="docutils literal notranslate"><span class="pre">run</span></code> names the folder on stderr and exits 1.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">done</span></code> row whose output folder on this host is gone stays done, and <code class="docutils literal notranslate"><span class="pre">run</span></code> names the folder on stderr and exits 1.</p></li>
 </ul>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span><span class="s1">'lr-*'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span><span class="s1">'rate-*'</span>
 <span class="go">/scratch/user/runs/my-project/3c81f0a9d2e4   3c81f0a9d2e4</span>
 <span class="go">/scratch/user/runs/my-project/1c9e4b7a20d3   1c9e4b7a20d3</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>lr-0.1
+<span class="gp">$ </span>schlenk<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>rate-0.1
 <span class="go">/scratch/user/runs/my-project/1c9e4b7a20d3   1c9e4b7a20d3</span>
-<span class="go">would run 1c9e4b7a20d3 lr-0.1</span>
+<span class="go">would run 1c9e4b7a20d3 rate-0.1</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--force</span></code> also runs <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code> and <code class="docutils literal notranslate"><span class="pre">running</span></code> rows. It writes into a fresh folder and keeps the one the
@@ -445,7 +449,7 @@ row had as <code class="docutils literal notranslate"><span class="pre">ID.prev-
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>failed<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>run<span class="w"> </span>--force
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">SCHLENK_JOB</span></code> may not name the shell that calls schlenk (<code class="docutils literal notranslate"><span class="pre">HOST:pidN</span></code>, <code class="docutils literal notranslate"><span class="pre">N</span></code> that shell's pid): every run from it
+<p><code class="docutils literal notranslate"><span class="pre">SCHLENK_JOB</span></code> may not name the shell that calls schlenk (<code class="docutils literal notranslate"><span class="pre">HOST:pidN</span></code>, <code class="docutils literal notranslate"><span class="pre">N</span></code> that shell's pid), because every run from it
 would record that job.</p>
 </section>
 <section id="exit-status">
@@ -465,13 +469,17 @@ would record that job.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CMD</span></code>'s status</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">127</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code>: <code class="docutils literal notranslate"><span class="pre">CMD</span></code> could not be started, for example it is no program on the path. schlenk prints <code class="docutils literal notranslate"><span class="pre">CMD:</span></code> and
+the reason, and a recorded row ends <code class="docutils literal notranslate"><span class="pre">failed</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">NAME|ID...</span></code>: every chosen row that ran ended well.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p>A row failed, a word matched no row, or a done row's folder is gone.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
 <td><p>A usage error, no run root, no env backend, a refused mount.</p></td>
 </tr>
 </tbody>

@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../typ_registry/">registry.typ_registry</a></li>
@@ -372,7 +374,7 @@ entry also goes when its target is garbage collected.</p>
 <span class="sig-prename descclassname"><span class="pre">registry.schema.</span></span><span class="sig-name descname"><span class="pre">derive_config_schema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#registry.schema.derive_config_schema" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>a pydantic model named <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;ConfigSchema</span></code> with one field per parameter.</p>
+<dd class="field-odd"><p>a pydantic class named <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;ConfigSchema</span></code> with one field per parameter.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>type[pydantic.BaseModel]</p>
@@ -385,7 +387,7 @@ entry also goes when its target is garbage collected.</p>
 <span class="sig-prename descclassname"><span class="pre">registry.schema.</span></span><span class="sig-name descname"><span class="pre">derive_meta_schema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#registry.schema.derive_meta_schema" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>a model named <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;MetaSchema</span></code> with one field per compute marker, typed by the return annotation of
+<dd class="field-odd"><p>a class named <code class="docutils literal notranslate"><span class="pre">&lt;Name&gt;MetaSchema</span></code> with one field per compute marker, typed by the return annotation of
 its <code class="docutils literal notranslate"><span class="pre">compute</span></code>, and extra keys allowed; <code class="docutils literal notranslate"><span class="pre">None</span></code> without compute markers.</p>
 </dd>
 </dl>
@@ -429,13 +431,13 @@ its <code class="docutils literal notranslate"><span class="pre">compute</span><
 <h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_schema</span>
 
-<span class="n">schema</span> <span class="o">=</span> <span class="n">get_schema</span><span class="p">(</span><span class="n">MyModel</span><span class="p">)</span>   <span class="c1"># MyModel(hidden: int = 64, dropout: float = 0.1), registered</span>
+<span class="n">schema</span> <span class="o">=</span> <span class="n">get_schema</span><span class="p">(</span><span class="n">MyPart</span><span class="p">)</span>   <span class="c1"># MyPart(hidden: int = 64, dropout: float = 0.1), registered</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">schema</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">schema</span><span class="o">.</span><span class="n">meta</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">schema</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">model_json_schema</span><span class="p">()[</span><span class="s2">"properties"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">schema</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">hidden</span><span class="o">=</span><span class="s2">"3"</span><span class="p">)</span><span class="o">.</span><span class="n">model_dump</span><span class="p">())</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyModelConfigSchema None
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyPartConfigSchema None
 {'hidden': {'default': 64, 'title': 'Hidden', 'type': 'integer'}, 'dropout': {'default': 0.1, 'title': 'Dropout', 'type': 'number'}}
 {'hidden': 3, 'dropout': 0.1}
 </pre></div>

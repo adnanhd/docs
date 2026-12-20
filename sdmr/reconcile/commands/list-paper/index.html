@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-rule/">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../list/">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/domains/">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -257,7 +261,7 @@
         <article role="main" id="furo-main-content">
           <section id="paper-lists">
 <span id="reconcile-cmd-list-paper"></span><h1>Paper lists<a class="headerlink" href="#paper-lists" title="Link to this heading">¶</a></h1>
-<p>These lists hold the numbers of a paper to the runs that produced them. None of them writes.</p>
+<p>These lists tie the values a document quotes (the numbers of a paper, for example) to the runs that produced them. None of them writes.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>reconcile list deliverables [--ended] [--job=HOST:ID] [DIR...]
@@ -280,7 +284,7 @@ reconcile list missing TEXDIR
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">deliverables</span></code></p></td>
-<td><p>see each number of the paper, where it stands in the tex and which run gave it</p></td>
+<td><p>see each deliverable, where it stands in the tex and which run gave it</p></td>
 <td><p>id kind role value tex source commit job</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span></code></p></td>
@@ -323,7 +327,7 @@ reconcile list missing TEXDIR
 </table>
 </div>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span>
-<span class="go">results/table-1/acc  table   data    91.3    tex/sec/results.tex:42  host1:/scratch/user/my-project/train-lr0.01/result.json         host1:123456</span>
+<span class="go">results/table-1/acc  table   data    91.3    tex/sec/results.tex:42  host1:/scratch/user/my-project/run-rate0.01/result.json         host1:123456</span>
 </pre></div>
 </div>
 <p>For a project repo, <code class="docutils literal notranslate"><span class="pre">.deliverables/&lt;experiment&gt;.toml</span></code> gives two keys:</p>
@@ -373,6 +377,13 @@ checked.</p></li>
 </pre></div>
 </div>
 <p>Both lists run at the priority of <code class="docutils literal notranslate"><span class="pre">io_class</span></code> and <code class="docutils literal notranslate"><span class="pre">nice</span></code>.</p>
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">deliverables</span></code> exits 1 when a <code class="docutils literal notranslate"><span class="pre">DIR</span></code> is no session folder, when a git repo holds no file of the claims in
+<code class="docutils literal notranslate"><span class="pre">deliverables.claims</span></code>, or when a source or claim command failed; the other folders still print. Giving <code class="docutils literal notranslate"><span class="pre">--ended</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--job</span></code> or a session folder together with a project repo is a usage error, exit 2. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">missing</span></code>
+exit 1 on a stdin record that is not an item record (<a class="reference internal" href="../../troubleshooting/#reconcile-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>).</p>
 </section>
 </section>
 
@@ -432,6 +443,7 @@ checked.</p></li>
 <li><a class="reference internal" href="#list-deliverables">list deliverables</a></li>
 <li><a class="reference internal" href="#list-stale">list stale</a></li>
 <li><a class="reference internal" href="#list-missing">list missing</a></li>
+<li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>
 </li>
 </ul>

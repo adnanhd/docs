@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../demand/">demandflow.demand</a></li>
@@ -277,11 +279,11 @@ of the value as compact JSON with sorted keys; else of <code class="docutils lit
 
 <span class="n">content_hash</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span> <span class="o">==</span> <span class="n">content_hash</span><span class="p">({</span><span class="s2">"b"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>   <span class="c1"># True</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Dataset</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Table</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">__content_hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="s2">"dataset:"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__content_hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="s2">"table:"</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span>
 
-<span class="n">content_hash</span><span class="p">(</span><span class="n">Dataset</span><span class="p">(</span><span class="s2">"d"</span><span class="p">))</span>      <span class="c1"># 'dataset:d'</span>
+<span class="n">content_hash</span><span class="p">(</span><span class="n">Table</span><span class="p">(</span><span class="s2">"d"</span><span class="p">))</span>      <span class="c1"># 'table:d'</span>
 </pre></div>
 </div>
 <p>Two equal objects with the default <code class="docutils literal notranslate"><span class="pre">repr</span></code> and no <code class="docutils literal notranslate"><span class="pre">__content_hash__</span></code> get different hashes: the <code class="docutils literal notranslate"><span class="pre">repr</span></code>
@@ -307,7 +309,7 @@ holds the address.</p>
 </dl>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow.hasher</span><span class="w"> </span><span class="kn">import</span> <span class="n">content_hash</span><span class="p">,</span> <span class="n">node_key</span>
 
-<span class="n">node_key</span><span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"lr"</span><span class="p">:</span> <span class="n">content_hash</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)})</span>    <span class="c1"># '50e8d1d4a597d6a1'</span>
+<span class="n">node_key</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"rate"</span><span class="p">:</span> <span class="n">content_hash</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)})</span>    <span class="c1"># '612cb788cd95dd31'</span>
 </pre></div>
 </div>
 </dd></dl>

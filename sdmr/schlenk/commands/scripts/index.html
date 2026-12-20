@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init</a></li>
@@ -264,7 +267,7 @@
         <article role="main" id="furo-main-content">
           <section id="scripts">
 <span id="schlenk-cmd-scripts"></span><h1>Scripts<a class="headerlink" href="#scripts" title="Link to this heading">¶</a></h1>
-<p>The scripts in <code class="docutils literal notranslate"><span class="pre">scripts/</span></code> of the repository compose with schlenk through its records. They are no commands of it:
+<p>The scripts in <code class="docutils literal notranslate"><span class="pre">scripts/</span></code> of the repository compose with schlenk through its records. They are no commands of it, so
 call them by their path, in the project's folder. <code class="docutils literal notranslate"><span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">estimate</span></code> and <code class="docutils literal notranslate"><span class="pre">compare</span></code> print their help with
 <code class="docutils literal notranslate"><span class="pre">-h</span></code>.</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -310,7 +313,7 @@ call them by their path, in the project's folder. <code class="docutils literal 
 <ul class="simple">
 <li><p>a header line <code class="docutils literal notranslate"><span class="pre">#field</span> <span class="pre">TAB</span> <span class="pre">...</span></code> names the columns of the lines after it;</p></li>
 <li><p>a line whose first field matches <code class="docutils literal notranslate"><span class="pre">NAME</span></code>, each <code class="docutils literal notranslate"><span class="pre">{FIELD}</span></code> standing for one or more characters other than <code class="docutils literal notranslate"><span class="pre">/</span></code>,
-gives the fields it matches, so a list of names such as <code class="docutils literal notranslate"><span class="pre">table/method/lr</span></code> fills a command;</p></li>
+gives the fields it matches, so a list of names such as <code class="docutils literal notranslate"><span class="pre">table/method/rate</span></code> fills a command;</p></li>
 <li><p>without stdin, one row with no fields.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-s</span> <span class="pre">SEEDS</span></code> makes one row per seed <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">SEEDS-1</span></code>, <code class="docutils literal notranslate"><span class="pre">{seed}</span></code> its number.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SLOTS</span></code> are slot names, comma-separated, or <code class="docutils literal notranslate"><span class="pre">-</span></code>.</p></li>
@@ -318,10 +321,10 @@ gives the fields it matches, so a list of names such as <code class="docutils li
 <li><p>Exit 2 on a <code class="docutils literal notranslate"><span class="pre">{FIELD}</span></code> left unfilled, a field name that is no param key, or a value with a comma.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'#opt\tlr\nsgd\t0.01\nadam\t0.001\n'</span><span class="w"> </span><span class="p">|</span>
-<span class="go">    scripts/rows -s 2 'grid/{opt}/{lr}' code 'python code/train.py --opt {opt} --lr {lr} --seed {seed}' |</span>
+<span class="go">    scripts/rows -s 2 'grid/{opt}/{rate}' code 'python code/run.py --opt {opt} --rate {rate} --seed {seed}' |</span>
 <span class="go">    schlenk add row | cut -f1,2,12</span>
-<span class="go">0b3d9e7c51a2 grid/sgd/0.01   lr=0.01,opt=sgd,seed=0</span>
-<span class="go">6f1a8c2e07d4 grid/sgd/0.01   lr=0.01,opt=sgd,seed=1</span>
+<span class="go">0b3d9e7c51a2 grid/alpha/0.01 rate=0.01,opt=alpha,seed=0</span>
+<span class="go">6f1a8c2e07d4 grid/alpha/0.01 rate=0.01,opt=alpha,seed=1</span>
 <span class="go">...</span>
 </pre></div>
 </div>
@@ -385,7 +388,7 @@ that task alone.</p></li>
 the <code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code> setting, else <code class="docutils literal notranslate"><span class="pre">HOST</span></code>.</p></li>
 <li><p>A started job gives the row <code class="docutils literal notranslate"><span class="pre">running</span></code> from its start; an ended one <code class="docutils literal notranslate"><span class="pre">done</span></code> (<code class="docutils literal notranslate"><span class="pre">COMPLETED</span></code>) or <code class="docutils literal notranslate"><span class="pre">failed</span></code>, with
 its end. A pending job prints nothing.</p></li>
-<li><p>A process that is gone gives no end: stderr names the row and the <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">rows</span></code> call that records its end.</p></li>
+<li><p>A process that is gone gives no end. Stderr names the row and the <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">rows</span></code> call that records its end.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside<span class="w"> </span><span class="p">|</span><span class="w"> </span>scripts/track<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows
 </pre></div>
@@ -403,11 +406,11 @@ file. <code class="docutils literal notranslate"><span class="pre">VERDICT</span
 <ul class="simple">
 <li><p>A side is a row id, or a folder on this host written with a leading <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">./</span></code> or <code class="docutils literal notranslate"><span class="pre">../</span></code>.</p></li>
 <li><p>The files are those a glob of <code class="docutils literal notranslate"><span class="pre">compare.files</span></code> matches, less those <code class="docutils literal notranslate"><span class="pre">compare.exclude</span></code> names.</p></li>
-<li><p>A row whose folder is on another host is named, not read: pass the folder it was pulled to.</p></li>
+<li><p>A row whose folder is on another host is named and not read. Pass the folder it was pulled to.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/compare<span class="w"> </span>3c81f0a9d2e4<span class="w"> </span>4d0b8e2f61a9
-<span class="go">metrics.json same    5e8a1f...       5e8a1f...</span>
-<span class="go">model.pt     differ  c2d07b...       91fa3e...</span>
+<span class="go">scores.json  same    5e8a1f...       5e8a1f...</span>
+<span class="go">state.pt     differ  c2d07b...       91fa3e...</span>
 </pre></div>
 </div>
 <p>Exit 0 when every file is the same, 1 when one differs or is absent, 2 when <code class="docutils literal notranslate"><span class="pre">compare.files</span></code> is unset, a folder is

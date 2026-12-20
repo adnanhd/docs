@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-rule/">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/domains/">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -396,7 +400,7 @@ reconcile list config
 <section id="list-runs-list-bugs-list-rows">
 <h2>list runs, list bugs, list rows<a class="headerlink" href="#list-runs-list-bugs-list-rows" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span>
-<span class="go">train-lr0.01 host1:123456    1       host1   2026-12-19 10:00        2h      2026-12-19 11:42        COMPLETED       test loss 0.231 host1:/scratch/user/my-project/train-lr0.01/train.log   a1b2c3d4::baseline trained      host1:/scratch/user/my-project/train-lr0.01     baseline training</span>
+<span class="go">run-rate0.01 host1:123456    1       host1   2026-12-19 10:00        2h      2026-12-19 11:42        COMPLETED       test loss 0.231 host1:/scratch/user/my-project/run-rate0.01/run.log     a1b2c3d4::baseline done host1:/scratch/user/my-project/run-rate0.01     baseline run</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
 </pre></div>
 </div>
@@ -410,10 +414,10 @@ reconcile list config
 <section id="list-jobs-list-places-list-targets">
 <h2>list jobs, list places, list targets<a class="headerlink" href="#list-jobs-list-places-list-targets" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span><span class="nb">jobs</span>
-<span class="go">eval-seed1   host2   pid4211</span>
-<span class="go">train-lr0.01 host1   123456</span>
+<span class="go">check-seed1  host2   pid4211</span>
+<span class="go">run-rate0.01 host1   123456</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>places
-<span class="go">train-lr0.01 host1   /scratch/user/my-project/train-lr0.01</span>
+<span class="go">run-rate0.01 host1   /scratch/user/my-project/run-rate0.01</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>targets
 <span class="go">host1        cpus    256</span>
 </pre></div>
@@ -424,8 +428,8 @@ reconcile list config
 <h2>list problems<a class="headerlink" href="#list-problems" title="Link to this heading">¶</a></h2>
 <p>Each record is <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;:&lt;line&gt;</span> <span class="pre">TAB</span> <span class="pre">&lt;check&gt;</span> <span class="pre">TAB</span> <span class="pre">&lt;detail&gt;</span></code>; line <code class="docutils literal notranslate"><span class="pre">0</span></code> means the whole file.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
-<span class="go">.../PLAN.md:0        plan-behind     PLAN.md was last written 2026-12-19 10:05, before run train-lr0.01 ended at 2026-12-19 11:42: write its result into step 1</span>
-<span class="go">.../PLAN.md:12       step-link       Doing step 2 carries no [[id:...]] link to its L3 in the lab's org file: have its governor open the L3 and put its id</span>
+<span class="go">.../plan.md:0        plan-behind     plan.md was last written 2026-12-19 10:05, before run run-rate0.01 ended at 2026-12-19 11:42: write its result into step 1</span>
+<span class="go">.../plan.md:12       step-link       Doing step 2 carries no [[id:...]] link to its L3 in the lab's org file: have its governor open the L3 and put its id on the step line</span>
 <span class="go">.../scratch.txt:0    stray-file      scratch.txt is no file of the session folder: move it out, or name it in session_entries</span>
 </pre></div>
 </div>
@@ -472,8 +476,8 @@ names each.</p></li>
 </tbody>
 </table>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>claims<span class="w"> </span><span class="nv">$D</span>/PLAN.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6
-<span class="go">plan-behind:.../PLAN.md:0    agrees</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>claims<span class="w"> </span><span class="nv">$D</span>/plan.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6
+<span class="go">plan-behind:.../plan.md:0    agrees</span>
 </pre></div>
 </div>
 <p>Settle the <code class="docutils literal notranslate"><span class="pre">differs</span></code> records with <code class="docutils literal notranslate"><span class="pre">apply</span></code>:
@@ -507,7 +511,7 @@ names each.</p></li>
 </table>
 </div>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>failures
-<span class="go">slurm:host1:123460   run eval-lr0.01 (my-project): host1 job 123460 eval-lr0.01 PENDING DependencyNeverSatisfied, it will never start</span>
+<span class="go">slurm:host1:123460   run check-rate0.01: host1 job 123460 check-rate0.01 PENDING DependencyNeverSatisfied, it will never start</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>idle
 <span class="go">cpus:host1   host1: 64 of 256 CPUs busy (normal 64); ...</span>
 </pre></div>
@@ -515,6 +519,9 @@ names each.</p></li>
 <ul class="simple">
 <li><p>Answers are reused for <code class="docutils literal notranslate"><span class="pre">slurm.failure_cache</span></code> seconds.</p></li>
 <li><p>A host that cannot be read is named on stderr, and the exit status is 1.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">idle</span></code> also prints a record <code class="docutils literal notranslate"><span class="pre">free:&lt;host&gt;:&lt;share&gt;:&lt;resource&gt;</span></code> for each share whose free CPUs reach
+<code class="docutils literal notranslate"><span class="pre">slurm.free_cpus</span></code>, or free GPUs <code class="docutils literal notranslate"><span class="pre">slurm.free_gpus</span></code>, when a session with open steps names its host; 0 turns a
+resource off.</p></li>
 </ul>
 </section>
 <section id="list-capacity">
@@ -531,7 +538,7 @@ one record per share and resource.</p>
 <section id="list-steps">
 <h2>list steps<a class="headerlink" href="#list-steps" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span><span class="nv">$D</span>
-<span class="go">~/.claude/projects/-home-user-src-my-project 2,3     host1,host2</span>
+<span class="go">/home/&lt;user&gt;/sessions/-home-user-src-my-project      2,3     host1,host2</span>
 </pre></div>
 </div>
 <p>The steps are the numbered lines of the sections <code class="docutils literal notranslate"><span class="pre">plan.open</span></code> names; the hosts are those its runs file names.</p>
@@ -539,8 +546,8 @@ one record per share and resource.</p>
 <section id="list-losses">
 <h2>list losses<a class="headerlink" href="#list-losses" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>losses<span class="w"> </span><span class="nv">$D</span>
-<span class="go">lr sweep at 1e-3     test loss 0.41, above the baseline      learning rate too high for the warmup   curve, ablation step 4</span>
-<span class="go">eval on the noisy split      accuracy 0.52   open</span>
+<span class="go">rate sweep at 1e-3   test loss 0.41, above the baseline      rate too high for the warmup    curve, ablation step 4</span>
+<span class="go">check on the noisy split     score 0.52      open</span>
 </pre></div>
 </div>
 <p>The fields are the parts of <code class="docutils literal notranslate"><span class="pre">plan.loss_parts</span></code>, split on <code class="docutils literal notranslate"><span class="pre">plan.loss_separator</span></code>; a part the line lacks is empty.
@@ -550,9 +557,9 @@ The experiment is the id <code class="docutils literal notranslate"><span class=
 <h2>list config<a class="headerlink" href="#list-config" title="Link to this heading">¶</a></h2>
 <p>Prints every key of the check settings with its value as TOML and the file that set it, then each folder.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(lock_wait|record_limit|dir.config)'</span>
-<span class="go">lock_wait    120     ~/.config/reconcile/checks.toml</span>
+<span class="go">lock_wait    120     /home/&lt;user&gt;/.config/reconcile/checks.toml</span>
 <span class="go">record_limit 30720   default</span>
-<span class="go">dir.config   "~/.config/reconcile"   default</span>
+<span class="go">dir.config   "/home/&lt;user&gt;/.config/reconcile"        default</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">default</span></code> marks a value of the shipped layer. Domain files are shown by <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">domains</span></code>, <code class="docutils literal notranslate"><span class="pre">sources</span></code> and <code class="docutils literal notranslate"><span class="pre">maps</span></code>.</p>

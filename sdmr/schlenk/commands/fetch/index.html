@@ -190,19 +190,22 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/start-project/">Start a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sweep-params/">Plan a parameter sweep</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/reproduce/">Reproduce a row</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-on-cluster/">Run rows on a Slurm cluster</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Record a row that its own job runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/own-job/">Run a row from a job script of its own</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/new-commit/">Move experiments to a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/tag-rows/">Tag the rows behind a table</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/rerun/">Run rows again</a></li>
@@ -212,7 +215,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/changed-tree/">Handle a dataset changed in place</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/free-cache/">Free a host's image cache</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init</a></li>
@@ -298,8 +301,9 @@ schlenk list images [--unused-for DAYS] [--human-readable]
 <td><p><code class="docutils literal notranslate"><span class="pre">REV</span></code>; for a <code class="docutils literal notranslate"><span class="pre">tree</span></code> path, the revision the folder has now</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV]:SLOT[:ro|:rw]</span></code></p></td>
-<td><p>under a lock: slot <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> now points at that path, at <code class="docutils literal notranslate"><span class="pre">REV</span></code> or its newest revision; a slot no lock has
-gets a new line in the lock here</p></td>
+<td><p>under a lock: slot <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> at that path, at <code class="docutils literal notranslate"><span class="pre">REV</span></code>; without <code class="docutils literal notranslate"><span class="pre">&#64;REV</span></code> a slot pinned at that path keeps its
+revision, and a new slot or one that pointed at another path takes the newest (<code class="docutils literal notranslate"><span class="pre">&#64;HEAD</span></code> moves a git pin to the
+newest commit); a slot no lock has gets a new line in the lock here</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV][:DIR][:ro|:rw]</span></code></p></td>
 <td><p>without a lock: the slot word, pinned in <code class="docutils literal notranslate"><span class="pre">$SCHLENK_HOME/slots.lock</span></code></p></td>
@@ -307,13 +311,13 @@ gets a new line in the lock here</p></td>
 </tbody>
 </table>
 </div>
-<p>Without words, the slots are read on stdin: slot names under a lock, else <code class="docutils literal notranslate"><span class="pre">REF</span> <span class="pre">TAB</span> <span class="pre">DIR</span> <span class="pre">[TAB</span> <span class="pre">MODE]</span></code>.</p>
+<p>Without words, the slots are read on stdin, as slot names under a lock, else as <code class="docutils literal notranslate"><span class="pre">REF</span> <span class="pre">TAB</span> <span class="pre">DIR</span> <span class="pre">[TAB</span> <span class="pre">MODE]</span></code>.</p>
 <p>Output: <code class="docutils literal notranslate"><span class="pre">SLOT</span> <span class="pre">TAB</span> <span class="pre">IMAGE</span></code> per slot, the image's path in its cache store. <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints <code class="docutils literal notranslate"><span class="pre">SLOT</span> <span class="pre">TAB</span> <span class="pre">-</span></code> and
 <code class="docutils literal notranslate"><span class="pre">would</span> <span class="pre">fetch</span> <span class="pre">SLOT</span></code> on stderr.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>code
-<span class="go">code ~/.cache/schlenk/scratch/code/src/my-model@3f2a9c0d5e7b1a4c8d6e2f0b9a7c5e3d1f8b6a4c.sqfs</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-model-v2@b7d41e9:code
-<span class="go">code ~/.cache/schlenk/scratch/code/src/my-model-v2@b7d41e93c0a2f5d8e6b1c4a7f9d2e0b3c5a8f1d6.sqfs</span>
+<span class="go">code ~/.cache/schlenk/scratch/code/src/my-app@3f2a9c0d5e7b1a4c8d6e2f0b9a7c5e3d1f8b6a4c.sqfs</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-app-v2@b7d41e9:code
+<span class="go">code ~/.cache/schlenk/scratch/code/src/my-app-v2@b7d41e93c0a2f5d8e6b1c4a7f9d2e0b3c5a8f1d6.sqfs</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>-n<span class="w"> </span>fetch<span class="w"> </span>code
 <span class="go">would fetch code</span>
 <span class="go">code -</span>
@@ -444,9 +448,9 @@ stdin, and prints <code class="docutils literal notranslate"><span class="pre">R
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--stale</span></code> keeps only the <code class="docutils literal notranslate"><span class="pre">tree</span></code> pins whose store no longer holds the pinned revision, and adds the revision the
 folder has now before the lock field.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins
-<span class="go">code src:my-model    3f2a9c0d...     8e4d2b61...     ro      2048000 ~/src/my-model  ~/src/my-project/Schlenk.lock   -</span>
-<span class="go">data data:cifar10    9b1e07c4...     d07a9c35...     ro      166707200       host1:/srv/data/cifar10 ~/src/my-project/Schlenk.lock   tree1:sha256:...</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span>--human-readable
+<span class="go">code src:my-app      3f2a9c0d...     8e4d2b61...     ro      2.0M    ~/src/my-app    ~/src/my-project/Schlenk.lock   -</span>
+<span class="go">data data:images     9b1e07c4...     d07a9c35...     ro      159M    host1:/srv/data/images  ~/src/my-project/Schlenk.lock   tree1:sha256:...</span>
 </pre></div>
 </div>
 </section>
@@ -492,8 +496,8 @@ folder has now before the lock field.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--unused-for</span> <span class="pre">DAYS</span></code> keeps the cached images last used <code class="docutils literal notranslate"><span class="pre">DAYS</span></code> or more days ago, or never.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>images<span class="w"> </span>--human-readable
-<span class="go">src:my-model@3f2a9c0d...     4f92e1c8...     ~/.cache/schlenk/scratch/code/src/my-model@3f2a9c0d....sqfs     14M     2026-12-14</span>
-<span class="go">data:cifar10@9b1e07c4...     d07a9c35...     ~/.cache/schlenk/data/cifar10@9b1e07c4....sqfs  159M    -</span>
+<span class="go">src:my-app@3f2a9c0d...       4f92e1c8...     ~/.cache/schlenk/scratch/code/src/my-app@3f2a9c0d....sqfs       14M     2026-12-14</span>
+<span class="go">data:images@9b1e07c4...      d07a9c35...     ~/.cache/schlenk/data/images@9b1e07c4....sqfs   159M    -</span>
 </pre></div>
 </div>
 </section>

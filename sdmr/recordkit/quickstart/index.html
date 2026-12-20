@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-settings/">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/read-records/">Read records on stdin</a></li>
@@ -205,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/print-version/">Print the version with -V</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/record/">recordkit::record</a></li>
@@ -325,7 +327,7 @@ and reproducibility) tools. It assumes cargo and a recordkit checkout in the sam
 <span class="w">        </span><span class="p">}</span>
 <span class="w">        </span><span class="p">[</span><span class="s">"list"</span><span class="p">,</span><span class="w"> </span><span class="s">"roots"</span><span class="p">]</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">            </span><span class="n">priority</span><span class="p">::</span><span class="n">set</span><span class="p">(</span><span class="o">&amp;</span><span class="n">settings</span><span class="p">.</span><span class="n">io_class</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">settings</span><span class="p">.</span><span class="n">nice</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
-<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">records</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="s">"laptop"</span><span class="p">,</span><span class="w"> </span><span class="s">"/data/results"</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="s">"server1"</span><span class="p">,</span><span class="w"> </span><span class="s">"/srv/results"</span><span class="p">]];</span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">records</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[[</span><span class="s">"host1"</span><span class="p">,</span><span class="w"> </span><span class="s">"/mnt/results"</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="s">"host2"</span><span class="p">,</span><span class="w"> </span><span class="s">"/srv/results"</span><span class="p">]];</span>
 <span class="w">            </span><span class="n">print</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="s">"host"</span><span class="p">,</span><span class="w"> </span><span class="s">"root"</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="n">records</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">r</span><span class="o">|</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">).</span><span class="n">to_vec</span><span class="p">()))</span><span class="o">?</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">        </span><span class="p">[</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="p">]</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
@@ -385,26 +387,27 @@ and reproducibility) tools. It assumes cargo and a recordkit checkout in the sam
 </div>
 <p>On a terminal the records are aligned under their field names; in a pipe they are TSV, one record a line:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>roots
-<span class="go">host     root</span>
-<span class="go">laptop   /data/results</span>
-<span class="go">server1  /srv/results</span>
+<span class="go">host   root</span>
+<span class="go">host1  /mnt/results</span>
+<span class="go">host2  /srv/results</span>
 <span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>roots<span class="w"> </span><span class="p">|</span><span class="w"> </span>cat
-<span class="go">laptop       /data/results</span>
-<span class="go">server1      /srv/results</span>
+<span class="go">host1        /mnt/results</span>
+<span class="go">host2        /srv/results</span>
 </pre></div>
 </div>
 </section>
 <section id="see-the-settings">
 <h2>4. See the settings<a class="headerlink" href="#see-the-settings" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">align        true    default</span>
-<span class="go">io_class     "idle"  default</span>
-<span class="go">nice "19"    default</span>
-<span class="go">dir.config   ~/.config/mytool        default</span>
-<span class="go">dir.data     ~/.local/share/mytool   default</span>
-<span class="go">dir.state    ~/.local/state/mytool   default</span>
-<span class="go">dir.cache    ~/.cache/mytool default</span>
-<span class="go">dir.runtime  /run/user/1000/mytool   xdg</span>
+<span class="go">key          value                             origin</span>
+<span class="go">align        true                              default</span>
+<span class="go">io_class     "idle"                            default</span>
+<span class="go">nice         "19"                              default</span>
+<span class="go">dir.config   /home/&lt;user&gt;/.config/mytool       default</span>
+<span class="go">dir.data     /home/&lt;user&gt;/.local/share/mytool  default</span>
+<span class="go">dir.state    /home/&lt;user&gt;/.local/state/mytool  default</span>
+<span class="go">dir.cache    /home/&lt;user&gt;/.cache/mytool        default</span>
+<span class="go">dir.runtime  /run/user/1000/mytool             xdg</span>
 </pre></div>
 </div>
 <p>Each record is the key, its value as TOML and the file that set it; <code class="docutils literal notranslate"><span class="pre">default</span></code> marks a built-in value.</p>
@@ -414,10 +417,10 @@ and reproducibility) tools. It assumes cargo and a recordkit checkout in the sam
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/mytool/mytool.d
 <span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'nice = "10"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/mytool/mytool.toml
 <span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'align = false'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/mytool/mytool.d/50-plain.toml
-<span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-<span class="go">align        false   ~/.config/mytool/mytool.d/50-plain.toml</span>
+<span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span>,3p
+<span class="go">align        false   /home/&lt;user&gt;/.config/mytool/mytool.d/50-plain.toml</span>
 <span class="go">io_class     "idle"  default</span>
-<span class="go">nice "10"    ~/.config/mytool/mytool.toml</span>
+<span class="go">nice "10"    /home/&lt;user&gt;/.config/mytool/mytool.toml</span>
 </pre></div>
 </div>
 <p>A drop-in in <code class="docutils literal notranslate"><span class="pre">mytool.d</span></code> wins over <code class="docutils literal notranslate"><span class="pre">mytool.toml</span></code>, which wins over the defaults.</p>
@@ -427,7 +430,7 @@ and reproducibility) tools. It assumes cargo and a recordkit checkout in the sam
 <p>A misspelt key or an unknown value is a usage error, exit 2, that names the closest valid one:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'nise = "10"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/mytool/mytool.toml
 <span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">mytool: ~/.config/mytool/mytool.toml: unknown key `nise`; the closest is `nice`</span>
+<span class="go">mytool: /home/&lt;user&gt;/.config/mytool/mytool.toml: unknown key `nise`; the closest is `nice`</span>
 <span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
 <span class="go">2</span>
 <span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'nice = "40"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/mytool/mytool.toml
@@ -444,7 +447,7 @@ and reproducibility) tools. It assumes cargo and a recordkit checkout in the sam
 <span class="go">mytool 0.1.0</span>
 </pre></div>
 </div>
-<p>Outside git the version is bare. Built from a git checkout it reads <code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">0.1.0</span> <span class="pre">(3bac112</span> <span class="pre">2026-12-19)</span></code>: the
+<p>Outside git the version is bare. Built from a git checkout it reads <code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">0.1.0</span> <span class="pre">(3bac112</span> <span class="pre">2026-12-19)</span></code>, with the
 commit, <code class="docutils literal notranslate"><span class="pre">-dirty</span></code> when a tracked file differs, and the commit's date.</p>
 </section>
 <section id="next">

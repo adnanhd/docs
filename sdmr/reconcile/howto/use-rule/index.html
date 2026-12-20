@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Fix a config error" href="../fix-config/"><link rel="prev" title="Concepts" href="../../concepts/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Fix a config error" href="../fix-config/"><link rel="prev" title="Change a setting" href="../change-a-setting/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Fix a problem line - reconcile</title>
@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../record-run/">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/domains/">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -261,12 +265,12 @@
 <ol class="arabic">
 <li><p>List the problems:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
-<span class="go">.../RUNS.md:4     result-missing  RUNS.md run train-lr0.01: COMPLETED with no result</span>
-<span class="go">.../PLAN.md:12    step-link       Doing step 2 carries no [[id:...]] link to its L3 in the lab's org file: ...</span>
+<span class="go">.../runs.md:4     result-missing  runs.md run-rate0.01: COMPLETED with no result</span>
+<span class="go">.../plan.md:12    step-link       Doing step 2 carries no [[id:...]] link to its L3 in the lab's org file: ...</span>
 </pre></div>
 </div>
 </li>
-<li><p>Look the check up in <a class="reference internal" href="../../configuration/checks/#reconcile-configuration-checks"><span class="std std-ref">Check names</span></a>: it names the rule and what it flags.</p></li>
+<li><p>Look the check up in <a class="reference internal" href="../../configuration/checks/#reconcile-configuration-checks"><span class="std std-ref">Check names</span></a>, which names the rule and what it flags.</p></li>
 <li><p>Read the rule and the settings it uses:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^table.runs.rule'</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^claims.plan-behind'</span>
@@ -298,7 +302,7 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">target</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plan-behind</span></code></p></td>
-<td><p>write the run's result into its step of <code class="docutils literal notranslate"><span class="pre">PLAN.md</span></code></p></td>
+<td><p>write the run's result into its step of <code class="docutils literal notranslate"><span class="pre">plan.md</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">step-link</span></code>, <code class="docutils literal notranslate"><span class="pre">step-l3</span></code>, <code class="docutils literal notranslate"><span class="pre">checklist</span></code>, item checks</p></td>
 <td><p>edit the L3 heading or checklist item in the org file</p></td>
@@ -368,14 +372,14 @@
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../../concepts/">
+          <a class="prev-page" href="../change-a-setting/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Concepts</div>
+                <div class="title">Change a setting</div>
                 
               </div>
             </a>

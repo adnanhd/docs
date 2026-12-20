@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/back-up/">Back up a folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-repository/">Keep the repository on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/restore-files/">Restore files</a></li>
@@ -205,8 +207,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/remove-archives/">Remove old archives</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-repository/">Check the repository</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/keep-key/">Keep the key and the passphrase safe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, include, exclude</a></li>
@@ -273,20 +276,16 @@ only a filtered view of it on its disk.
 paths whatever its home directory, and records the host in the archive's comment <strong>host=</strong><em>&lt;host&gt;</em>; a path included
 from outside the source is stored by its absolute path.</p>
 <p>The index holds every regular file of every archive: path, archive, host, mtime, size and SHA-256, from <strong>borg list
---json-lines</strong>.
-It is cached under <em>$XDG_STATE_HOME</em> and rebuilt from the repository when an archive is missing from it, or by
-<strong>index</strong>.
-The logical archive is the newest entry of each path for each host.
-<strong>list</strong> prints it, <strong>restore</strong> extracts from it, and <strong>release</strong> deletes the local files it holds, each only when its
-SHA-256 equals an index entry.
+--json-lines</strong>; it is cached under <em>$XDG_STATE_HOME</em> and rebuilt from the repository when an archive is missing from
+it, or by <strong>index</strong>.
+The logical archive is the newest entry of each path for each host; <strong>list</strong> prints it, <strong>restore</strong> extracts from it,
+and <strong>release</strong> deletes the local files it holds, each only when its SHA-256 equals an index entry.
 A path two hosts stored with different content is restored twice, the newest at its name and the other at
-<em>&lt;name&gt;.&lt;host&gt;</em>.
-With no filter (<strong>--host</strong>, <strong>--within</strong>, <strong>--older</strong>, <strong>--max</strong> or paths), this host's <strong>FILTER</strong> lines in the
-manifest select.</p>
+<em>&lt;name&gt;.&lt;host&gt;</em>.</p>
 <p>Records go to standard output, one per line, tab-separated, the id first; messages to standard error.
-Every writing command takes <strong>-n</strong> to only report what it would do.
-Run it in the source or below, or name that with <strong>-C</strong>.
-A file released here stays in the logical archive only while an archive holding it is kept: deleting archives can
+Every writing command takes <strong>-n</strong> to only report what it would do; run it in the source or below, or name that with
+<strong>-C</strong>.
+A file released here stays in the logical archive only while an archive holding it is kept, so deleting archives can
 drop it.</p>
 </section>
 <section id="examples">
@@ -365,12 +364,13 @@ source's. With <code class="docutils literal notranslate"><span class="pre">STOR
 <div class="line"><strong>archivectl list config</strong></div>
 </div>
 <p>One record per file of the logical archive, the newest each host stored: path, host, archive, mtime, size, sha256, and
-yes when the file here has that content, else no. Content one host has twice is shown once. With no filter, the
-<code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of this host select, or else every file. archives prints one record per archive, oldest first:
-number, date, size, files, the size deleting it frees, and its comment. entries prints the index: path, archive, host,
-mtime, size, sha256. config prints one record per directory archivectl keeps: config, data (the default backup root),
-state (logs, archive numbers, the index) and cache (what list archives <code class="docutils literal notranslate"><span class="pre">--cached</span></code> prints), its path, and env, sdmr
-(cache only), xdg or default for its source, then <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code>, its value and source.</p>
+yes when the file here has that content, else no. Content one host has twice is shown once. With no filter, this
+host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines select, else every file.</p>
+<p>archives prints one record per archive, oldest first: number, date, size, files, the size deleting it frees, and its
+comment. entries prints the index: path, archive, host, mtime, size, sha256. config prints one record per directory
+archivectl keeps: config, data (the default backup root), state (logs, archive numbers, the index) and cache (what
+list archives <code class="docutils literal notranslate"><span class="pre">--cached</span></code> prints), its path, and env, sdmr (cache only), xdg or default for its source, then
+<code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code>, its value and source.</p>
 <dl class="simple">
 <dt><strong>--host</strong> <em>&lt;h&gt;</em></dt><dd><p>Only the files host <code class="docutils literal notranslate"><span class="pre">&lt;h&gt;</span></code> stored.</p>
 </dd>
@@ -399,9 +399,9 @@ state (logs, archive numbers, the index) and cache (what list archives <code cla
 <section id="archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path">
 <span id="restore"></span><h3>archivectl restore [-n] [--to &lt;dir&gt;] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]<a class="headerlink" href="#archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path" title="Link to this heading">¶</a></h3>
 <p>Extract the newest version of each file the filters select, whichever host stored it, into the source, or the paths
-given or piped in, as list prints them. With no filter, the <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of this host select. A path two hosts
-stored with different content is written twice: the newest at its name, the other at <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>. A file here
-whose content the index does not hold is kept and not written over.</p>
+given or piped in, as list prints them. With no filter, this host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines select. A path two hosts stored
+with different content is written twice, the newest at its name and the other at <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>; a file here whose
+content the index does not hold is kept and not overwritten.</p>
 <dl class="simple">
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be extracted and write nothing.</p>
 </dd>
@@ -556,7 +556,7 @@ unless <strong>ARCHIVECTL_CACHE_DIR</strong> names it, and a relative value is i
 <dt><em>.archivectl</em></dt><dd><p>The configuration of a backup source, in its directory; see <strong>archivectl</strong>(5).</p>
 </dd>
 <dt><em>$BORG_BACKUP_ROOT/&lt;name&gt;/</em></dt><dd><p>The repository of a source, its archives named <em>&lt;N&gt;_&lt;YYYY-MM-DD_HHMMSS&gt;</em>, the host in the comment.
-<em>&lt;name&gt;</em> is the source's path with its leading <strong>/</strong> left out and every other one written <strong>__</strong>: <em>/srv/data/test</em>
+<em>&lt;name&gt;</em> is the source's path with its leading <strong>/</strong> left out and every other one written <strong>__</strong>, so <em>/srv/data/test</em>
 is kept in <em>srv__data__test</em>.</p>
 </dd>
 <dt><em>$XDG_STATE_HOME/archivectl/&lt;name&gt;.log</em>, <em>$XDG_STATE_HOME/archivectl/&lt;repo&gt;.sequence</em></dt><dd><p>What every writing command did, readable by you only, and the last number in the repository, &lt;repo&gt; written as

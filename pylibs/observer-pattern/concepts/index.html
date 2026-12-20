@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Publish and subscribe to topics" href="../howto/publish-subscribe/"><link rel="prev" title="Quickstart" href="../quickstart/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Install" href="../howto/install/"><link rel="prev" title="Quickstart" href="../quickstart/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Concepts - observer-pattern</title>
@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/queue/">eventforge.queue</a></li>
@@ -269,7 +271,7 @@ keeps one channel per topic on top of it, and a channel hands each event to its 
 Tasks, RPC and meters are built from the same channels.</p>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
-<p>The diagram shows the event model (Observable, Eventful, Dispatcher), the meters and reporters built on it, the task runner and executor, and the queue classes with their transports.</p>
+<p>The diagram shows the event structure (Observable, Eventful, Dispatcher), the meters and reporters built on it, the task runner and executor, and the queue classes with their transports.</p>
 <pre  class="mermaid">
         classDiagram
   class Observable {
@@ -375,7 +377,7 @@ Tasks, RPC and meters are built from the same channels.</p>
 </section>
 <section id="messages-and-topics">
 <h2>Messages and topics<a class="headerlink" href="#messages-and-topics" title="Link to this heading">¶</a></h2>
-<p>A <a class="reference internal" href="../api/types/#eventforge.types.Message" title="eventforge.types.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> is a pydantic model:</p>
+<p>A <a class="reference internal" href="../api/types/#eventforge.types.Message" title="eventforge.types.Message"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></a> is a pydantic class:</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -412,7 +414,7 @@ Tasks, RPC and meters are built from the same channels.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reply_to</span></code>, <code class="docutils literal notranslate"><span class="pre">correlation_id</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Set by a request: the topic the reply goes to, and the id that pairs the two.</p></td>
+<td><p>Set by a request, with the topic the reply goes to and the id that pairs the two.</p></td>
 </tr>
 </tbody>
 </table>
@@ -494,7 +496,7 @@ authentication and no encryption. The broker transports also send JSON.</p>
 </section>
 <section id="channels-and-dispatchers">
 <h2>Channels and dispatchers<a class="headerlink" href="#channels-and-dispatchers" title="Link to this heading">¶</a></h2>
-<p>An <a class="reference internal" href="../api/observers/#eventforge.observers.Eventful" title="eventforge.observers.Eventful"><code class="xref py py-class docutils literal notranslate"><span class="pre">Eventful</span></code></a> is one channel: a list of subscribers and a
+<p>An <a class="reference internal" href="../api/observers/#eventforge.observers.Eventful" title="eventforge.observers.Eventful"><code class="xref py py-class docutils literal notranslate"><span class="pre">Eventful</span></code></a> is one channel made of a list of subscribers and a
 <a class="reference internal" href="../api/dispatchers/#eventforge.observers.Dispatcher" title="eventforge.observers.Dispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dispatcher</span></code></a>. <code class="docutils literal notranslate"><span class="pre">fire(*args,</span> <span class="pre">**kwargs)</span></code> hands the arguments to the dispatcher, which
 decides which subscribers run and how.</p>
 <p>An <a class="reference internal" href="../api/observers/#eventforge.observers.Observable" title="eventforge.observers.Observable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Observable</span></code></a> is an object with Eventful attributes. <code class="docutils literal notranslate"><span class="pre">obj.on(&quot;name&quot;,</span> <span class="pre">fn)</span></code> and
@@ -698,12 +700,12 @@ unsubscribed (<a class="reference internal" href="../troubleshooting/#observer-p
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../howto/publish-subscribe/">
+          <a class="next-page" href="../howto/install/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Publish and subscribe to topics</div>
+                <div class="title">Install</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

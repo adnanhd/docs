@@ -190,21 +190,24 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../howto/add-cells/">Add the numbers of a paper and the archived folders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/add-cells/">Add deliverables and archived folders</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/container/">Record the container image</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/usage/">Record the GPU and library versions of a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/describe/">Name the author, license and code links</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/restore/">Restore rows from a crate</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/validate/">Validate a crate</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/create/">create</a></li>
@@ -212,6 +215,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
 </ul>
@@ -253,7 +257,7 @@
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
-<div class="line"><strong>cratectl</strong> [<em>OPTION</em>...] <strong>create</strong> [<strong>-i</strong> <em>FILE</em>]... [<strong>-d</strong> <em>FILE</em>]... [<strong>-p</strong> <em>FILE</em>]... [<strong>-u</strong> <em>FILE</em>]... [<em>PROJECT</em>]</div>
+<div class="line"><strong>cratectl</strong> [<em>OPTION</em>...] <strong>create</strong> [<strong>-i</strong>|<strong>-d</strong>|<strong>-p</strong>|<strong>-u</strong> <em>FILE</em>]... [<em>PROJECT</em>]</div>
 <div class="line"><strong>cratectl</strong> <strong>list rows</strong>|<strong>items</strong>|<strong>deliverables</strong>|<strong>usage</strong></div>
 <div class="line"><strong>cratectl</strong> <strong>list config</strong></div>
 </div>
@@ -265,42 +269,46 @@
 ro-crate-metadata.json on stdout: RO-Crate 1.3, conforming to the Process Run Crate 0.6 profile. <em>PROJECT</em> names the
 crate; without it the <strong>crate.name</strong> setting does. Four more streams come from files, each as the tool that owns it
 prints it: items, as <strong>tierctl list items</strong> prints them (<strong>-i</strong>); deliverables, as <strong>reconcile list deliverables</strong>
-prints them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong> prints them (<strong>-p</strong>), which name the container image of a row (see
-<strong>container.slot</strong>); and usage facts of a row, as records of id, name and value (<strong>-u</strong>). An option may come several
-times; its <em>FILE</em> is never <strong>-</strong>, as stdin holds the rows. cratectl reads no other tool's config or state and writes
-nothing but stdout.</p>
-<p>Only rows in the state done or failed have a crate, as a missing actionStatus reads as success; a row in a state of the
-<strong>status.refused</strong> setting is refused, with a line on stderr, and the others go into the crate. So is a row whose time
-is not YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip, whose slot has no name, whose pin is not
+prints them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong> prints them (<strong>-p</strong>), which name the container image of a row
+(see <strong>container.slot</strong>); and usage facts of a row, as records of id, name and value (<strong>-u</strong>).</p>
+<p>An option may come several times; its <em>FILE</em> is never <strong>-</strong>, as stdin holds the rows. cratectl reads no other tool's
+config or state and writes nothing but stdout.</p>
+<p>Only rows in the state done or failed have a crate, as a missing actionStatus reads as success; a row in a state of
+the <strong>status.refused</strong> setting is refused, with a line on stderr, and the others go into the crate. So is a row whose
+time is not YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip, whose slot has no name, whose pin is not
 SLOT=REVISION of one of its slots, whose params are not KEY=VALUE pairs with each key once, whose id comes twice, or
-whose command names no program. A record that does not fit its layout is refused the same way, and so is one with a
-field that is not escaped as under OUTPUT; a \xNN of a byte that is no UTF-8 text is such a field, as a crate holds
-text.</p>
-<p>Each row becomes a CreateAction named #ID, with its name and command as name and description; start and end as
-startTime and endTime, in the <strong>zone</strong> setting's zone; a status; its host as a Place, its job as a PropertyValue; its
-slots as PropertyValues, each valued with its pin, and its params as PropertyValues named for the key, valued and numbered
-in order, as object; its VAR=value words in front of the program and its usage facts, such as the GPU, the CUDA version
-and the interpreter, as PropertyValues, as environment; its container image, when <strong>container.slot</strong> is set and the row
-pins that slot, as containerImage, a ContainerImage named for the path of the pin, with the sha256 and bytes of the pin and
-the type of the <strong>container.type</strong> setting; its tool as a SoftwareApplication, the first word of the
-command that is none of the <strong>launchers</strong>, an option or an assignment, read inside a container, submit or shell command as
-the <strong>launchers</strong> setting says; and its output folder and the deliverables in it
-as result. The tool's url is the <strong>tool.url</strong> setting and its version the commit of the cells, else <strong>tool.version</strong>.</p>
+whose command names no program.</p>
+<p>A record that does not fit its layout is refused the same way, and so is one with a field that is not escaped as under
+OUTPUT; a \xNN of a byte that is no UTF-8 text is such a field, as a crate holds text.</p>
+<p>Each row becomes a CreateAction named #ID, with its name and command as name and description. Start and end become
+startTime and endTime, in the <strong>zone</strong> setting's zone, and a status follows. Its host is a Place and its job a
+PropertyValue.</p>
+<p>Its slots are PropertyValues, each valued with its pin, and its params are PropertyValues named for the key, valued and
+numbered in order, as object. Its VAR=value words in front of the program and its usage facts, such as the GPU, the
+CUDA version and the interpreter, are PropertyValues, as environment.</p>
+<p>Its container image, when <strong>container.slot</strong> is set and the row pins that slot, is containerImage: a ContainerImage
+named for the path of the pin, with the sha256 and bytes of the pin and the type of the <strong>container.type</strong> setting. Its
+tool is a SoftwareApplication, the first word of the command that is none of the <strong>launchers</strong>, an option or an
+assignment, read inside a container, submit or shell command as the <strong>launchers</strong> setting says. Its output folder and
+the deliverables in it are result.</p>
+<p>The tool's url is the <strong>tool.url</strong> setting and its version the commit of the cells, else <strong>tool.version</strong>.</p>
 <p>The folder is a Dataset whose id is the address of the items that have the folder as source, else a local id, and
 whose alternateName is HOST:PATH; its sha256, contentSize and datePublished are the items' digest, bytes and promotion
 date, its commit, job and copies are PropertyValues, and its items are its variableMeasured. A cell, an item or a
 deliverable whose source is HOST:PATH of a row's output, is a PropertyValue with name, value, additionalType for its
 kind and category for its role; its tex FILE:LINE is a CreativeWork named FILE it is the subject of, with LINE as its
-position. The cells of one folder must agree on commit and job, and its items on address, bytes, sha256, promoted and
-copies, as tierctl prints them once for a folder; a cell that does not is refused, and so is a folder whose address
-another folder has. A folder that two rows name gives its cells to the first. Items and deliverables of no folder of a
-row of the crate are counted on stderr and left out.</p>
+position.</p>
+<p>The cells of one folder must agree on commit and job, and its items on address, bytes, sha256, promoted and copies, as
+tierctl prints them once for a folder; a cell that does not is refused, and so is a folder whose address another
+folder has. A folder that two rows name gives its cells to the first. Items and deliverables of no folder of a row of
+the crate are counted on stderr and left out.</p>
 <p>list reads one crate on stdin and prints the records of a stream that it holds, in the layout and escapes the owning
 tool uses: <strong>cratectl create | cratectl list rows</strong> prints the rows create took, byte for byte and in their order, and
 <strong>cratectl list rows | schlenk add row</strong> can read them. list items, list deliverables and list usage print the records
-create took of their stream, those of a row together, in the order of the rows. The environment variables, the params
-and the image are not streams of their own: the params are the last field of a row, the variables are in its command,
-and the image is the pin the row names. A crate is read with the settings that made it.</p>
+create took of their stream, those of a row together, in the order of the rows.</p>
+<p>The environment variables, the params and the image are no streams of their own. The params are the last field of a
+row, the variables are in its command, and the image is the pin the row names. A crate is read with the settings that
+made it.</p>
 </section>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
@@ -343,6 +351,8 @@ nothing is printed</p>
 </dd>
 <dt>2</dt><dd><p>a usage error, a file or stdin that cannot be read or is not UTF-8, stdin that is a terminal, a crate that list
 cannot read, or a bad settings file; nothing is printed</p>
+</dd>
+<dt>130</dt><dd><p>interrupted by Control-C</p>
 </dd>
 </dl>
 </section>

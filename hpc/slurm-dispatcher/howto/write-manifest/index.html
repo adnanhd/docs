@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Submit a grid" href="../submit-grid/"><link rel="prev" title="Concepts" href="../../concepts/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Submit a grid" href="../submit-grid/"><link rel="prev" title="Install" href="../install/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Write a manifest for a grid - slurm-dispatcher</title>
@@ -190,25 +190,29 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Write a manifest for a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../submit-grid/">Submit a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../submit-limit/">Submit a grid larger than the submit limit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../rerun-missing/">Run the missing cells again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../set-chains/">Set how many cells run at once</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../find-jobs/">Find the job of a cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../commands/">The command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../commands/">Commands</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manifest/">Manifest</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -253,14 +257,14 @@ commands stay in step.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="n">cells</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">lr</span><span class="p">,</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">([</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
-    <span class="n">run</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"lr</span><span class="si">{</span><span class="n">lr</span><span class="si">}</span><span class="s2">-seed</span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">for</span> <span class="n">rate</span><span class="p">,</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">([</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
+    <span class="n">run</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"rate</span><span class="si">{</span><span class="n">rate</span><span class="si">}</span><span class="s2">-seed</span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">cells</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-        <span class="s2">"name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"train-</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"run-</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="s2">"cluster"</span><span class="p">:</span> <span class="s2">"gpu-queue"</span><span class="p">,</span>
         <span class="s2">"time"</span><span class="p">:</span> <span class="s2">"02:00:00"</span><span class="p">,</span>
         <span class="s2">"out"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"out/</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">/results.json"</span><span class="p">,</span>
-        <span class="s2">"command"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"python train.py --lr </span><span class="si">{</span><span class="n">lr</span><span class="si">}</span><span class="s2"> --seed </span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2"> --out out/</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"command"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"python run.py --rate </span><span class="si">{</span><span class="n">rate</span><span class="si">}</span><span class="s2"> --seed </span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2"> --out out/</span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="p">})</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"grid.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">handle</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -274,10 +278,10 @@ commands stay in step.</p>
 <li><p>Run it and look at the cells:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python3<span class="w"> </span>make_grid.py
 <span class="gp">$ </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[].name'</span><span class="w"> </span>grid.json
-<span class="go">train-lr0.01-seed0</span>
-<span class="go">train-lr0.01-seed1</span>
-<span class="go">train-lr0.1-seed0</span>
-<span class="go">train-lr0.1-seed1</span>
+<span class="go">run-rate0.01-seed0</span>
+<span class="go">run-rate0.01-seed1</span>
+<span class="go">run-rate0.1-seed0</span>
+<span class="go">run-rate0.1-seed1</span>
 </pre></div>
 </div>
 </li>
@@ -306,14 +310,14 @@ commands stay in step.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../../concepts/">
+          <a class="prev-page" href="../install/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Concepts</div>
+                <div class="title">Install</div>
                 
               </div>
             </a>

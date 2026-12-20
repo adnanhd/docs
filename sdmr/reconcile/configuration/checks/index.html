@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-rule/">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../domains/">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -377,7 +381,7 @@ with a result and no job.</p></td>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plan-behind</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">plan-behind</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">PLAN.md</span></code> last written more than 60 s before the newest end of an ended run of <code class="docutils literal notranslate"><span class="pre">RUNS.md</span></code>, when that end lies
+<td><p><code class="docutils literal notranslate"><span class="pre">plan.md</span></code> last written more than 60 s before the newest end of an ended run of <code class="docutils literal notranslate"><span class="pre">runs.md</span></code>, when that end lies
 less than an hour after now. Write the result into its step.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stray-file</span></code></p></td>
@@ -444,28 +448,30 @@ log (<a class="reference internal" href="../../commands/list-paper/#reconcile-cm
 </tbody>
 </table>
 </div>
-<p>A claim you add prints its own checks: one without a value uses the check each printed line names, one with a
-value uses the claim's name.</p>
+<p>A claim you add prints its own checks. One without a value uses the check each printed line names, and one with
+a value uses the claim's name.</p>
 </section>
 <section id="domain-map-checks">
 <h2>Domain map checks<a class="headerlink" href="#domain-map-checks" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">problems.maps</span></code> names domain maps whose conflicts <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> prints for a session folder.</p>
 <ul class="simple">
-<li><p>The check is the conflict's second field: a <code class="docutils literal notranslate"><span class="pre">forbid</span></code> rule name, <code class="docutils literal notranslate"><span class="pre">record</span></code>, <code class="docutils literal notranslate"><span class="pre">states</span></code> or a field name.</p></li>
+<li><p>The check is the conflict's second field, which is a <code class="docutils literal notranslate"><span class="pre">forbid</span></code> rule name, <code class="docutils literal notranslate"><span class="pre">record</span></code>, <code class="docutils literal notranslate"><span class="pre">states</span></code> or a field name.</p></li>
 <li><p>The detail starts with <code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.&lt;map&gt;</span> <span class="pre">&lt;key&gt;:</span></code> and lists each source.</p></li>
 <li><p>The problem lands on the line of the key's record in a file of the folder, else on the folder.</p></li>
 </ul>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.../RUNS.md:4        run-without-row rows.run-without-row host1:123456: session_runs=present ledger_runs=missing
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.../runs.md:4        run-without-row rows.run-without-row host1:123456: session_runs=present ledger_runs=missing
 </pre></div>
 </div>
 <p>The example drop-ins <code class="docutils literal notranslate"><span class="pre">examples/rows.d/records.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">pins.toml</span></code> of the repository define such rules:
-<code class="docutils literal notranslate"><span class="pre">run-without-row</span></code>, <code class="docutils literal notranslate"><span class="pre">unfiled</span></code>, <code class="docutils literal notranslate"><span class="pre">planned-without-row</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverable-row-missing</span></code>, <code class="docutils literal notranslate"><span class="pre">pin-stale</span></code> (a planned row
-only), <code class="docutils literal notranslate"><span class="pre">pin-unenforced</span></code> (a queued, running or done row that a job of its own ran, at a pin other than the lock's:
-schlenk mounted no pin for it, so the pin need not hold what ran; a row tagged <code class="docutils literal notranslate"><span class="pre">pin-verified</span></code> is left out, the tag
-set once <code class="docutils literal notranslate"><span class="pre">&lt;output&gt;/pin-verified.tsv</span></code> shows each file its job read equal to the pinned one), <code class="docutils literal notranslate"><span class="pre">pin-mixed</span></code>,
-<code class="docutils literal notranslate"><span class="pre">dropped-output</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverable-untied</span></code> (a number of a paper whose source lies in no done row's output folder, on
-any host, and that no repo's <code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> ties to a row, read in the ledger's folder, its parent
-and each of its submodules; the nearest row it names is one of the same project) and others.</p>
+<code class="docutils literal notranslate"><span class="pre">run-without-row</span></code>, <code class="docutils literal notranslate"><span class="pre">unfiled</span></code>, <code class="docutils literal notranslate"><span class="pre">planned-without-row</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverable-row-missing</span></code>, <code class="docutils literal notranslate"><span class="pre">pin-stale</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pin-unenforced</span></code>, <code class="docutils literal notranslate"><span class="pre">pin-mixed</span></code>, <code class="docutils literal notranslate"><span class="pre">dropped-output</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverable-untied</span></code> and others.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pin-stale</span></code> reads a planned row only. <code class="docutils literal notranslate"><span class="pre">pin-unenforced</span></code> names a queued, running or done row that a job of its own
+ran, at a pin other than the lock's. schlenk mounted no pin for such a row, so the pin need not hold what ran. A row
+tagged <code class="docutils literal notranslate"><span class="pre">pin-verified</span></code> is left out; the tag is set once <code class="docutils literal notranslate"><span class="pre">&lt;output&gt;/pin-verified.tsv</span></code> shows each file its job read
+equal to the pinned one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">deliverable-untied</span></code> names a number of a paper whose source lies in no done row's output folder, on any host, and
+that no repo's <code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> ties to a row. That file is read in the ledger's folder, its parent
+and each of its submodules. The nearest row the check names is one of the same project.</p>
 </section>
 <section id="checks-of-the-binary">
 <h2>Checks of the binary<a class="headerlink" href="#checks-of-the-binary" title="Link to this heading">¶</a></h2>

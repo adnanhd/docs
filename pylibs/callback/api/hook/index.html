@@ -190,18 +190,21 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/pass-state/">Give a callback the current state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/edit-callbacks/">Remove or reorder callbacks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-arguments/">Check the arguments before a function runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/skip-metric/">Let a metric fail without stopping the others</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">hook</a></li>
@@ -244,8 +247,8 @@
         <article role="main" id="furo-main-content">
           <section id="module-hook">
 <span id="hook"></span><span id="callback-api-hook"></span><h1>hook<a class="headerlink" href="#module-hook" title="Link to this heading">¶</a></h1>
-<p>Hooks: points in code where callbacks are added later. Importing the module runs a demonstration that prints four
-lines (<a class="reference internal" href="../../troubleshooting/#callback-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>).</p>
+<p>Hooks: points in code where callbacks are added later. <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">hook.py</span></code> runs the demonstration below;
+importing the module runs nothing.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="hook.Hook">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hook.</span></span><span class="sig-name descname"><span class="pre">Hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hook.Hook" title="Link to this definition">¶</a></dt>
@@ -282,10 +285,10 @@ lines (<a class="reference internal" href="../../troubleshooting/#callback-troub
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hook</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hook</span>
 
 <span class="nd">@Hook</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">batch_end</span><span class="p">():</span> <span class="k">pass</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_end</span><span class="p">():</span> <span class="k">pass</span>
 
-<span class="n">batch_end</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"batch done"</span><span class="p">))</span>
-<span class="n">batch_end</span><span class="p">()</span>                 <span class="c1"># prints: batch done</span>
+<span class="n">item_end</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"item done"</span><span class="p">))</span>
+<span class="n">item_end</span><span class="p">()</span>                 <span class="c1"># prints: item done</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -309,21 +312,22 @@ lines (<a class="reference internal" href="../../troubleshooting/#callback-troub
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hook</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hook</span><span class="p">,</span> <span class="n">OnHook</span>
 
 <span class="nd">@Hook</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">batch_end</span><span class="p">():</span> <span class="k">pass</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_end</span><span class="p">():</span> <span class="k">pass</span>
 
-<span class="nd">@OnHook</span><span class="p">(</span><span class="n">batch_end</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">on_batch_end</span><span class="p">(</span><span class="n">func</span><span class="p">):</span> <span class="k">pass</span>
+<span class="nd">@OnHook</span><span class="p">(</span><span class="n">item_end</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">on_item_end</span><span class="p">(</span><span class="n">func</span><span class="p">):</span> <span class="k">pass</span>
 
-<span class="n">on_batch_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"batch done"</span><span class="p">))</span>
-<span class="n">batch_end</span><span class="p">()</span>                 <span class="c1"># prints: batch done</span>
+<span class="n">on_item_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"item done"</span><span class="p">))</span>
+<span class="n">item_end</span><span class="p">()</span>                 <span class="c1"># prints: item done</span>
 </pre></div>
 </div>
 </dd></dl>
 
-<section id="demonstration-objects">
-<h2>Demonstration objects<a class="headerlink" href="#demonstration-objects" title="Link to this heading">¶</a></h2>
-<p>The module defines these at import time, adds a callback to each hook, prints each hook's <code class="docutils literal notranslate"><span class="pre">callbacks</span></code> and calls
-the hook.</p>
+<section id="the-demonstration">
+<h2>The demonstration<a class="headerlink" href="#the-demonstration" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">demo()</span></code> makes the objects below inside the function, adds a callback to each hook, prints each hook's <code class="docutils literal notranslate"><span class="pre">callbacks</span></code>
+and calls the hook. <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">hook.py</span></code> runs it; they are local to the function, so <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">hook</span></code> defines none of
+them.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -337,7 +341,7 @@ the hook.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pre_initiative</span></code>, <code class="docutils literal notranslate"><span class="pre">post_initiative</span></code></p></td>
-<td><p>Hooks. Their <code class="docutils literal notranslate"><span class="pre">callbacks</span></code> hold <code class="docutils literal notranslate"><span class="pre">dummy_func_1</span></code> and <code class="docutils literal notranslate"><span class="pre">dummy_func_2</span></code>.</p></td>
+<td><p>The hooks; their <code class="docutils literal notranslate"><span class="pre">callbacks</span></code> hold <code class="docutils literal notranslate"><span class="pre">dummy_func_1</span></code> and <code class="docutils literal notranslate"><span class="pre">dummy_func_2</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">on_pre_initiative</span></code>, <code class="docutils literal notranslate"><span class="pre">on_post_initiative</span></code></p></td>
 <td><p>Their interfaces, made with <code class="docutils literal notranslate"><span class="pre">OnHook</span></code>.</p></td>
@@ -409,7 +413,7 @@ the hook.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#hook.OnHook"><code class="docutils literal notranslate"><span class="pre">OnHook()</span></code></a></li>
-<li><a class="reference internal" href="#demonstration-objects">Demonstration objects</a></li>
+<li><a class="reference internal" href="#the-demonstration">The demonstration</a></li>
 </ul>
 </li>
 </ul>

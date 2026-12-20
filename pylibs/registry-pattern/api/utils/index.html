@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../typ_registry/">registry.typ_registry</a></li>
@@ -305,7 +307,7 @@
 </tbody>
 </table>
 </div>
-<p>These are not pydantic's <code class="docutils literal notranslate"><span class="pre">ValidationError</span></code>: invalid <code class="docutils literal notranslate"><span class="pre">data</span></code> in a build raises <code class="docutils literal notranslate"><span class="pre">pydantic.ValidationError</span></code>.
+<p>These classes are the library's own. Invalid <code class="docutils literal notranslate"><span class="pre">data</span></code> in a build raises <code class="docutils literal notranslate"><span class="pre">pydantic.ValidationError</span></code> instead.
 <a class="reference internal" href="../../troubleshooting/#registry-pattern-troubleshooting"><span class="std std-ref">Troubleshooting</span></a> lists the messages.</p>
 <dl class="py exception">
 <dt class="sig sig-object py" id="registry.utils.ValidationError">
@@ -354,12 +356,12 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">RegistryError</span>
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">Models</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"Missing"</span><span class="p">)</span>
+    <span class="n">Parts</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"Missing"</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">RegistryError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">suggestions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">context</span><span class="p">[</span><span class="s2">"registry_size"</span><span class="p">])</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Key 'Missing' is not found in the mapping | Key 'Missing' not found in Models | 1
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Key 'Missing' is not found in the mapping | Key 'Missing' not found in Parts | 1
 </pre></div>
 </div>
 </section>
@@ -404,8 +406,8 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compose(*functions,</span> <span class="pre">wrap=True)</span></code>, <code class="docutils literal notranslate"><span class="pre">compose_two_funcs(f,</span> <span class="pre">g,</span> <span class="pre">wrap=True)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">compose(f,</span> <span class="pre">g)(x)</span> <span class="pre">==</span> <span class="pre">f(g(x))</span></code>; <code class="docutils literal notranslate"><span class="pre">compose_two_funcs(f,</span> <span class="pre">g)(x)</span> <span class="pre">==</span> <span class="pre">g(f(x))</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pydantic_to_dict(model)</span></code></p></td>
-<td><p>the fields of a pydantic model as a <code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pydantic_to_dict(part)</span></code></p></td>
+<td><p>the fields of a pydantic class as a <code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build_error_context(operation,</span> <span class="pre">registry_cls=None,</span> <span class="pre">key=None,</span> <span class="pre">artifact=None,</span> <span class="pre">**extra)</span></code></p></td>
 <td><p>a <code class="docutils literal notranslate"><span class="pre">context</span></code> dict for <code class="docutils literal notranslate"><span class="pre">ValidationError</span></code></p></td>
@@ -421,12 +423,12 @@
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">compose</span><span class="p">,</span> <span class="n">get_callable_signature</span>
 
-<span class="n">name</span><span class="p">,</span> <span class="n">sig</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="n">get_callable_signature</span><span class="p">(</span><span class="n">MyModel</span><span class="p">)</span>
+<span class="n">name</span><span class="p">,</span> <span class="n">sig</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="n">get_callable_signature</span><span class="p">(</span><span class="n">MyPart</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">sig</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">compose</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyModel (hidden: int = 64, dropout: float = 0.1) -&gt; None
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyPart (hidden: int = 64, dropout: float = 0.1) -&gt; None
 7
 </pre></div>
 </div>

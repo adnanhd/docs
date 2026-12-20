@@ -190,20 +190,23 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/send-schlenk-runs/">Send the runs of a schlenk project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-wandb/">Send the runs to wandb</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-runs/">Check what the tracker holds</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/push/">push</a></li>
@@ -211,6 +214,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
 </ul>
@@ -264,7 +268,7 @@
 run on the tracker what its events say. The <strong>tracker</strong> setting names the tracker: an MLflow tracking server, spoken
 to over its REST API, or wandb, through the wandb client.</p>
 <p>push reads the events from the files <em>EVENTS</em> in their order, <strong>-</strong> for stdin, and from stdin when no file is given.</p>
-<p>The events of one run share a key: the value of the run facet field FACET.FIELD the <strong>key</strong> setting names, else the
+<p>The events of one run share a key, the value of the run facet field FACET.FIELD the <strong>key</strong> setting names, else the
 run id. A run is found again by its key, so sending the same events again changes nothing.</p>
 <p>list runs prints the runs push made, those with a key, of the experiments named, else of every experiment.</p>
 </section>
@@ -284,7 +288,7 @@ gives, else NAMESPACE:NAME: a param and a dataset input in MLflow, a config fiel
 <li><p>the files of the run, see FILES;</p></li>
 <li><p>the numbers of the last record of the <strong>usage</strong> file as USAGE.COLUMN: metrics at the run's end in MLflow, summary
 fields in wandb;</p></li>
-<li><p>the end: the status FINISHED, FAILED or KILLED at the time of a COMPLETE, FAIL or ABORT event.</p></li>
+<li><p>the status FINISHED, FAILED or KILLED at the end, at the time of a COMPLETE, FAIL or ABORT event.</p></li>
 </ul>
 <p>A name MLflow refuses in a tag, param or metric has each character it refuses as _; a value longer than the server
 takes is cut to the <strong>limit.</strong>* settings.</p>
@@ -294,7 +298,7 @@ key when the key holds only letters, digits, - and _, else the version 5 UUID of
 </section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<p>An output dataset of an event is a path on a host: its namespace names the host, its name the path.</p>
+<p>An output dataset of an event is a path on a host, its namespace naming the host and its name the path.</p>
 <ul class="simple">
 <li><p>A file below an output folder is sent when a pattern of the <strong>files</strong> setting names it. A pattern is a path below
 the folder; *, ? and [] match within one name and never across a folder, so checkpoints/*.pt names the .pt files
@@ -304,16 +308,17 @@ of the folder checkpoints.</p></li>
 <p>With <strong>files</strong> empty no file is sent and no host is read.</p>
 <p>On the tracker a file has its path below the output folder as its name; an output file below no output folder has
 its own name. Of two files with one name the first is sent and the other is named on stderr. A link is sent as the
-file it points to. In MLflow the files are the artifacts of the run. In wandb they are one artifact, named by the
-run id, of the type the <strong>wandb.type</strong> setting gives.</p>
+file it points to.</p>
+<p>In MLflow the files are the artifacts of the run. In wandb they are one artifact, named by the run id, of the type the
+<strong>wandb.type</strong> setting gives.</p>
 <p>A file is read here when its host is the <strong>host</strong> setting, else over ssh, with one listing and one tar stream a
 host.</p>
 </section>
 <section id="credentials">
 <h2>Credentials<a class="headerlink" href="#credentials" title="Link to this heading">¶</a></h2>
 <p>trackctl reads, asks for and keeps no secret. It sends none to the MLflow server. The wandb client finds its own:
-the WANDB_API_KEY variable, or the login <strong>wandb login</strong> wrote. On a terminal the wandb client asks for a missing
-key; under trackctl it does not ask, and a missing login is an error.</p>
+the WANDB_API_KEY variable, or the login <strong>wandb login</strong> wrote.</p>
+<p>On a terminal the wandb client asks for a missing key; under trackctl it does not ask, and a missing login is an error.</p>
 <p>The wandb tracker needs the wandb package where trackctl is installed.</p>
 </section>
 <section id="options">
@@ -335,7 +340,7 @@ character.</p>
 YYYY-MM-DD HH:MM in the <strong>zone</strong> setting's zone (- for none), and the run name.</p>
 <p>push -n prints one record for each file it would send: the key of the run, the tracker, the file as PATH on this
 host, else HOST:PATH, and its size in bytes. A run with no file prints one record with - for the file and the size.</p>
-<p>list config prints each setting, its value and its origin: default, or the file it comes from.</p>
+<p>list config prints each setting, its value and its origin, which is default or the file it comes from.</p>
 </section>
 <section id="settings">
 <h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
@@ -357,7 +362,7 @@ documentation.</p>
 <p>0 when everything was sent; 1 when part was not: an events file that cannot be read, a line that is no run event, a
 run the tracker refused, a start the tracker holds otherwise, a host whose files were not read, or two files with
 one name, each named on stderr while the other runs are still sent; 2 for a usage error, a bad setting, or a
-tracker that does not answer.</p>
+tracker that does not answer; 130 when interrupted by Control-C.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>

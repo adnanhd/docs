@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../queue/">eventforge.queue</a></li>
@@ -309,27 +311,27 @@ reporters on <a class="reference internal" href="../meters/#observer-pattern-api
 <a class="reference internal" href="#eventforge.observers.Eventful" title="eventforge.observers.Eventful"><code class="xref py py-class docutils literal notranslate"><span class="pre">Eventful</span></code></a>: <code class="docutils literal notranslate"><span class="pre">obj.on(&quot;done&quot;,</span> <span class="pre">fn)</span></code> is <code class="docutils literal notranslate"><span class="pre">obj.done.on(fn)</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">Eventful</span><span class="p">,</span> <span class="n">Observable</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Trainer</span><span class="p">(</span><span class="n">Observable</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Runner</span><span class="p">(</span><span class="n">Observable</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">epoch_end</span> <span class="o">=</span> <span class="n">Eventful</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">step_end</span> <span class="o">=</span> <span class="n">Eventful</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">finished</span> <span class="o">=</span> <span class="n">Eventful</span><span class="p">()</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epochs</span><span class="p">):</span>
-        <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">epoch_end</span><span class="o">.</span><span class="n">fire</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span> <span class="n">loss</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">step_end</span><span class="o">.</span><span class="n">fire</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">step</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fire</span><span class="p">(</span><span class="s2">"finished"</span><span class="p">,</span> <span class="s2">"done"</span><span class="p">)</span>
 
-<span class="n">trainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="p">()</span>
-<span class="n">trainer</span><span class="o">.</span><span class="n">epoch_end</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="k">lambda</span> <span class="n">epoch</span><span class="p">,</span> <span class="n">loss</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epoch </span><span class="si">{</span><span class="n">epoch</span><span class="si">}</span><span class="s2"> loss </span><span class="si">{</span><span class="n">loss</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
-<span class="n">trainer</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"finished"</span><span class="p">,</span> <span class="nb">print</span><span class="p">)</span>
-<span class="n">trainer</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">trainer</span><span class="o">.</span><span class="n">events</span><span class="p">())</span>
+<span class="n">runner</span> <span class="o">=</span> <span class="n">Runner</span><span class="p">()</span>
+<span class="n">runner</span><span class="o">.</span><span class="n">step_end</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="k">lambda</span> <span class="n">step</span><span class="p">,</span> <span class="n">cost</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> cost </span><span class="si">{</span><span class="n">cost</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+<span class="n">runner</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"finished"</span><span class="p">,</span> <span class="nb">print</span><span class="p">)</span>
+<span class="n">runner</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">runner</span><span class="o">.</span><span class="n">events</span><span class="p">())</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>epoch 0 loss 1.0
-epoch 1 loss 0.5
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>step 0 cost 1.0
+step 1 cost 0.5
 done
-['epoch_end', 'finished']
+['finished', 'step_end']
 </pre></div>
 </div>
 <dl class="py method">
@@ -348,18 +350,21 @@ done
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Observable.fire">
-<span class="sig-name descname"><span class="pre">fire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Observable.fire" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">fire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Observable.fire" title="Link to this definition">¶</a></dt>
 <dd><p>Fire the channel named <code class="docutils literal notranslate"><span class="pre">event</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>AttributeError</strong> -- As <a class="reference internal" href="#eventforge.observers.on" title="eventforge.observers.on"><code class="xref py py-meth docutils literal notranslate"><span class="pre">on()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Observable.hook">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#eventforge.observers.Observable.hook" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Observable.hook" title="Link to this definition">¶</a></dt>
 <dd><p>Decorator that subscribes <code class="docutils literal notranslate"><span class="pre">fn</span></code> to channels of the class named by <code class="docutils literal notranslate"><span class="pre">Annotated[T,</span> <span class="pre">Topic(&quot;name&quot;)]</span></code> parameters
 (<a class="reference internal" href="../annotations/#observer-pattern-api-annotations"><span class="std std-ref">eventforge.annotations</span></a>). With one such parameter <code class="docutils literal notranslate"><span class="pre">fn</span></code> gets each fire. With several it is
 called once every named channel has fired, with the latest value of each, and the stored values are cleared.</p>
@@ -370,6 +375,9 @@ called once every named channel has fired, with the latest value of each, and th
 <li><p><strong>AttributeError</strong> -- <code class="docutils literal notranslate"><span class="pre">&lt;Class&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">Eventful</span> <span class="pre">attribute</span> <span class="pre">'&lt;topic&gt;'</span></code>.</p></li>
 </ul>
 </dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Callable[..., Any]</p>
+</dd>
 </dl>
 <p>With several channels, a defect logs an error on each fire before the last
 (<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-hook-barrier"><span class="std std-ref">known issue</span></a>).</p>
@@ -377,10 +385,13 @@ called once every named channel has fired, with the latest value of each, and th
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Observable.events">
-<span class="sig-name descname"><span class="pre">events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#eventforge.observers.Observable.events" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">events</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Observable.events" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The names of the public <a class="reference internal" href="#eventforge.observers.Eventful" title="eventforge.observers.Eventful"><code class="xref py py-class docutils literal notranslate"><span class="pre">Eventful</span></code></a> attributes.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>List[str]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -399,7 +410,7 @@ logging their exceptions.</p>
 <li><p><strong>dispatcher</strong> -- Default <a class="reference internal" href="../dispatchers/#eventforge.observers.BroadcastDispatcher" title="eventforge.observers.BroadcastDispatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">BroadcastDispatcher</span></code></a>.</p></li>
 <li><p><strong>owner</strong> -- The <a class="reference internal" href="#eventforge.observers.Observable" title="eventforge.observers.Observable"><code class="xref py py-class docutils literal notranslate"><span class="pre">Observable</span></code></a> whose class-level subscribers <code class="docutils literal notranslate"><span class="pre">fire</span></code> calls; <a class="reference internal" href="../meters/#eventforge.observers.Meter" title="eventforge.observers.Meter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Meter</span></code></a> sets it.</p></li>
 <li><p><strong>name</strong> -- The channel's name. A class attribute takes its attribute name.</p></li>
-<li><p><strong>schema</strong> -- A pydantic model. <code class="docutils literal notranslate"><span class="pre">fire</span></code> validates its first positional argument, or its keyword arguments,
+<li><p><strong>schema</strong> -- A pydantic class. <code class="docutils literal notranslate"><span class="pre">fire</span></code> validates its first positional argument, or its keyword arguments,
 against it.</p></li>
 <li><p><strong>qos</strong> -- Default <code class="docutils literal notranslate"><span class="pre">EventfulQoS()</span></code>.</p></li>
 <li><p><strong>interceptors</strong> -- Called around each subscriber.</p></li>
@@ -409,20 +420,20 @@ against it.</p></li>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">DispatchInterceptor</span><span class="p">,</span> <span class="n">Eventful</span><span class="p">,</span> <span class="n">EventfulQoS</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Metric</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">value</span><span class="p">:</span> <span class="nb">float</span>
 
-<span class="n">metrics</span> <span class="o">=</span> <span class="n">Eventful</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="n">Metric</span><span class="p">,</span> <span class="n">qos</span><span class="o">=</span><span class="n">EventfulQoS</span><span class="p">(</span><span class="n">history</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">metrics</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"loss"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">})</span>
-<span class="n">metrics</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"loss"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">})</span>
-<span class="n">metrics</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"loss"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">})</span>
-<span class="n">metrics</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"replayed:"</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">Eventful</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="n">Reading</span><span class="p">,</span> <span class="n">qos</span><span class="o">=</span><span class="n">EventfulQoS</span><span class="p">(</span><span class="n">history</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">stats</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"cost"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">})</span>
+<span class="n">stats</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"cost"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">})</span>
+<span class="n">stats</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"cost"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">})</span>
+<span class="n">stats</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"replayed:"</span><span class="p">,</span> <span class="n">m</span><span class="p">))</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">metrics</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"loss"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">})</span>
+    <span class="n">stats</span><span class="o">.</span><span class="n">fire</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"cost"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">})</span>
 <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">metrics</span><span class="o">.</span><span class="n">serialize</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"acc"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="s2">"0.9"</span><span class="p">}))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">serialize</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"acc"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="s2">"0.9"</span><span class="p">}))</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Timer</span><span class="p">(</span><span class="n">DispatchInterceptor</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">after</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subscriber</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">error</span><span class="p">):</span>
@@ -436,9 +447,9 @@ against it.</p></li>
 <span class="n">timed</span><span class="o">.</span><span class="n">fire</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>replayed: {'name': 'loss', 'value': 0.4}
-replayed: {'name': 'loss', 'value': 0.3}
-ValidationError 1 validation error for Metric
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>replayed: {'name': 'cost', 'value': 0.4}
+replayed: {'name': 'cost', 'value': 0.3}
+ValidationError 1 validation error for Reading
 {'name': 'acc', 'value': 0.9}
 show 1
 after show None
@@ -446,28 +457,34 @@ after show None
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.subscribe">
-<span class="sig-name descname"><span class="pre">subscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#eventforge.observers.Eventful.subscribe" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">subscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Eventful.subscribe" title="Link to this definition">¶</a></dt>
 <dd><p>Add <code class="docutils literal notranslate"><span class="pre">fn</span></code>, then replay the stored fires to it when <code class="docutils literal notranslate"><span class="pre">qos.history</span></code> is above <code class="docutils literal notranslate"><span class="pre">0</span></code>. <code class="docutils literal notranslate"><span class="pre">on</span></code> is the same method.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">fn</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Callable[..., Any]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.unsubscribe">
-<span class="sig-name descname"><span class="pre">unsubscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#eventforge.observers.Eventful.unsubscribe" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">unsubscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Eventful.unsubscribe" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when <code class="docutils literal notranslate"><span class="pre">fn</span></code> was subscribed.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.fire">
-<span class="sig-name descname"><span class="pre">fire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Eventful.fire" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">fire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Eventful.fire" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -475,36 +492,50 @@ after show None
 <li><p><strong>Exception</strong> -- What a subscriber raised, with the default dispatcher.</p></li>
 </ul>
 </dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.hook">
-<span class="sig-name descname"><span class="pre">hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#eventforge.observers.Eventful.hook" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Eventful.hook" title="Link to this definition">¶</a></dt>
 <dd><p>Decorator for a channel declared as a class attribute: <code class="docutils literal notranslate"><span class="pre">&#64;MyClass.channel.hook</span></code> subscribes <code class="docutils literal notranslate"><span class="pre">fn</span></code> to that
 channel for every instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>TypeError</strong> -- <code class="docutils literal notranslate"><span class="pre">hook()</span> <span class="pre">requires</span> <span class="pre">Eventful</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">a</span> <span class="pre">class</span> <span class="pre">attribute</span> <span class="pre">(needs</span> <span class="pre">__set_name__)</span></code>.</p>
 </dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Callable[..., Any]</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.serialize">
-<span class="sig-name descname"><span class="pre">serialize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#eventforge.observers.Eventful.serialize" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">serialize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Eventful.serialize" title="Link to this definition">¶</a></dt>
 <dd><p>Validate the payload against <code class="docutils literal notranslate"><span class="pre">schema</span></code> and return it as a dict.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>TypeError</strong> -- <code class="docutils literal notranslate"><span class="pre">serialize()</span> <span class="pre">requires</span> <span class="pre">a</span> <span class="pre">schema</span> <span class="pre">on</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.set_dispatcher">
-<span class="sig-name descname"><span class="pre">set_dispatcher</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dispatcher</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../dispatchers/#eventforge.observers.Dispatcher" title="eventforge.observers.Dispatcher"><span class="pre">Dispatcher</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Eventful.set_dispatcher" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">set_dispatcher</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dispatcher</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../dispatchers/#eventforge.observers.Dispatcher" title="eventforge.observers.Dispatcher"><span class="pre">Dispatcher</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Eventful.set_dispatcher" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="eventforge.observers.Eventful.subscribers">
@@ -566,14 +597,24 @@ channel for every instance.</p>
 <dd><p>Base class with two methods that do nothing; override either.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.DispatchInterceptor.before">
-<span class="sig-name descname"><span class="pre">before</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subscriber</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.DispatchInterceptor.before" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">before</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subscriber</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.DispatchInterceptor.before" title="Link to this definition">¶</a></dt>
 <dd><p>Called before each subscriber.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.DispatchInterceptor.after">
-<span class="sig-name descname"><span class="pre">after</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subscriber</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.DispatchInterceptor.after" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">after</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subscriber</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.DispatchInterceptor.after" title="Link to this definition">¶</a></dt>
 <dd><p>Called after each subscriber with its wall time in seconds and its exception or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>

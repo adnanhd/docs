@@ -190,20 +190,23 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../send-schlenk-runs/">Send the runs of a schlenk project</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../use-wandb/">Send the runs to wandb</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-runs/">Check what the tracker holds</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/push/">push</a></li>
@@ -211,6 +214,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -250,7 +254,7 @@
 <p>By default the shipped settings send <code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">stderr</span></code>, <code class="docutils literal notranslate"><span class="pre">usage</span></code> and <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> of each output folder.</p>
 <ol class="arabic">
 <li><p>Add a pattern for the files to <code class="docutils literal notranslate"><span class="pre">files</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.config/trackctl/config.toml</span></code>. Repeat the shipped ones you
-keep: a later file replaces the whole list.</p>
+keep, as a later file replaces the whole list.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stderr"</span><span class="p">,</span><span class="w"> </span><span class="s2">"usage"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Schlenk.lock"</span><span class="p">,</span><span class="w"> </span><span class="s2">"checkpoints/*.pt"</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -259,20 +263,20 @@ not those of a folder below it.</p>
 </li>
 <li><p>Check that the setting took:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^files'</span>
-<span class="go">files     stdout stderr usage Schlenk.lock checkpoints/*.pt       ~/.config/trackctl/config.toml</span>
+<span class="go">files     stdout stderr usage Schlenk.lock checkpoints/*.pt       /home/&lt;user&gt;/.config/trackctl/config.toml</span>
 </pre></div>
 </div>
 </li>
 <li><p>See the files of a run:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n<span class="w"> </span>events.jsonl
 <span class="go">3c81f0a9d2e4      mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/Schlenk.lock 300</span>
-<span class="go">3c81f0a9d2e4      mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/checkpoints/model.pt 1200</span>
+<span class="go">3c81f0a9d2e4      mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/checkpoints/state.pt 1200</span>
 <span class="go">...</span>
 </pre></div>
 </div>
 </li>
 <li><p>Send them with <code class="docutils literal notranslate"><span class="pre">trackctl</span> <span class="pre">push</span> <span class="pre">events.jsonl</span></code>. In MLflow each file is an artifact of the run under its path below
-the output folder, such as <code class="docutils literal notranslate"><span class="pre">checkpoints/model.pt</span></code>.</p></li>
+the output folder, such as <code class="docutils literal notranslate"><span class="pre">checkpoints/state.pt</span></code>.</p></li>
 </ol>
 <p>A job can name a file as an output of its own, such as its final weights. That file is sent whatever patterns
 <code class="docutils literal notranslate"><span class="pre">files</span></code> holds, under its path below another output folder of its host, else under its own name.</p>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Give a callback the current state" href="../howto/pass-state/"><link rel="prev" title="callback" href="../">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="Concepts" href="../concepts/"><link rel="prev" title="callback" href="../">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Quickstart - callback</title>
@@ -190,18 +190,21 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/pass-state/">Give a callback the current state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/edit-callbacks/">Remove or reorder callbacks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-arguments/">Check the arguments before a function runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/skip-metric/">Let a metric fail without stopping the others</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/hook/">hook</a></li>
@@ -249,79 +252,74 @@ start of an epoch. It assumes callback is installed (<a class="reference interna
 <section id="add-a-hook-to-a-loop">
 <h2>1. Add a hook to a loop<a class="headerlink" href="#add-a-hook-to-a-loop" title="Link to this heading">¶</a></h2>
 <p>Make the hook and the function that adds callbacks to it, call the hook where the extension point belongs, and add
-two callbacks. Save this as <code class="docutils literal notranslate"><span class="pre">train.py</span></code>:</p>
+two callbacks. Save this as <code class="docutils literal notranslate"><span class="pre">run.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hook</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hook</span><span class="p">,</span> <span class="n">OnHook</span>
 
 
 <span class="nd">@Hook</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">epoch_end</span><span class="p">():</span> <span class="k">pass</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">step_end</span><span class="p">():</span> <span class="k">pass</span>
 
 
-<span class="nd">@OnHook</span><span class="p">(</span><span class="n">epoch_end</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="n">func</span><span class="p">):</span> <span class="k">pass</span>
+<span class="nd">@OnHook</span><span class="p">(</span><span class="n">step_end</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">on_step_end</span><span class="p">(</span><span class="n">func</span><span class="p">):</span> <span class="k">pass</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
-    <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"epoch"</span><span class="p">,</span> <span class="n">epoch</span><span class="p">)</span>
-        <span class="n">epoch_end</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+        <span class="n">step_end</span><span class="p">()</span>
 
 
-<span class="n">on_epoch_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"save checkpoint"</span><span class="p">))</span>
-<span class="n">on_epoch_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"write log"</span><span class="p">))</span>
-<span class="n">train</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">on_step_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"save snapshot"</span><span class="p">))</span>
+<span class="n">on_step_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"write log"</span><span class="p">))</span>
+<span class="n">run</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>train.py
-<span class="go">[&lt;function dummy_func_1 at 0x...&gt;]</span>
-<span class="go">Inside pre_initiative!</span>
-<span class="go">[&lt;function dummy_func_2 at 0x...&gt;]</span>
-<span class="go">Inside post_initiative!</span>
-<span class="go">epoch 0</span>
-<span class="go">save checkpoint</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>run.py
+<span class="go">step 0</span>
+<span class="go">save snapshot</span>
 <span class="go">write log</span>
-<span class="go">epoch 1</span>
-<span class="go">save checkpoint</span>
+<span class="go">step 1</span>
+<span class="go">save snapshot</span>
 <span class="go">write log</span>
 </pre></div>
 </div>
-<p>The first four lines are the demonstration that <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">hook</span></code> runs. The callbacks run in the order they were
-added. A callback gets no arguments, so it cannot see <code class="docutils literal notranslate"><span class="pre">epoch</span></code>.</p>
+<p>The callbacks run in the order they were added. A callback gets no arguments, so it cannot see <code class="docutils literal notranslate"><span class="pre">step</span></code>.</p>
 </section>
 <section id="run-an-event-before-a-function">
 <h2>2. Run an event before a function<a class="headerlink" href="#run-an-event-before-a-function" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">add_event</span></code> calls the event with the arguments of each call, then the function. Save this as <code class="docutils literal notranslate"><span class="pre">train2.py</span></code>:</p>
+<p><code class="docutils literal notranslate"><span class="pre">add_event</span></code> calls the event with the arguments of each call, then the function. Save this as <code class="docutils literal notranslate"><span class="pre">run2.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hide</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_event</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">log_call</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"train called with"</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"run called with"</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
 
 
 <span class="nd">@add_event</span><span class="p">(</span><span class="n">log_call</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">epochs</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
-    <span class="k">return</span> <span class="s2">"trained </span><span class="si">%d</span><span class="s2"> epochs at lr=</span><span class="si">%g</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">epochs</span><span class="p">,</span> <span class="n">lr</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">0.01</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s2">"ran </span><span class="si">%d</span><span class="s2"> steps at rate=</span><span class="si">%g</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">rate</span><span class="p">)</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="n">train</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>train2.py
-<span class="go">train called with (2,) {'lr': 0.1}</span>
-<span class="go">trained 2 epochs at lr=0.1</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>run2.py
+<span class="go">run called with (2,) {'rate': 0.1}</span>
+<span class="go">ran 2 steps at rate=0.1</span>
 </pre></div>
 </div>
 </section>
 <section id="call-metrics-at-the-start-of-an-epoch">
 <h2>3. Call metrics at the start of an epoch<a class="headerlink" href="#call-metrics-at-the-start-of-an-epoch" title="Link to this heading">¶</a></h2>
 <p>A metric is any object with an <code class="docutils literal notranslate"><span class="pre">on_epoch_begin()</span></code> method. <code class="docutils literal notranslate"><span class="pre">Hooker.train()</span></code> calls it for each metric added.
-Save this as <code class="docutils literal notranslate"><span class="pre">train3.py</span></code>:</p>
+Save this as <code class="docutils literal notranslate"><span class="pre">run3.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hide</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hooker</span><span class="p">,</span> <span class="n">BaseCallbackException</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Accuracy</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Score</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_begin</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"accuracy: reset counters"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"score: reset counters"</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">EarlyStop</span><span class="p">:</span>
@@ -330,13 +328,13 @@ Save this as <code class="docutils literal notranslate"><span class="pre">train3
 
 
 <span class="n">hooker</span> <span class="o">=</span> <span class="n">Hooker</span><span class="p">()</span>
-<span class="n">hooker</span><span class="o">.</span><span class="n">add_metric</span><span class="p">(</span><span class="n">Accuracy</span><span class="p">())</span>
+<span class="n">hooker</span><span class="o">.</span><span class="n">add_metric</span><span class="p">(</span><span class="n">Score</span><span class="p">())</span>
 <span class="n">hooker</span><span class="o">.</span><span class="n">add_metric</span><span class="p">(</span><span class="n">EarlyStop</span><span class="p">())</span>
 <span class="n">hooker</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>train3.py
-<span class="go">accuracy: reset counters</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>run3.py
+<span class="go">score: reset counters</span>
 <span class="go">bce raised</span>
 </pre></div>
 </div>
@@ -357,12 +355,12 @@ stops <code class="docutils literal notranslate"><span class="pre">train()</span
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../howto/pass-state/">
+          <a class="next-page" href="../concepts/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Give a callback the current state</div>
+                <div class="title">Concepts</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

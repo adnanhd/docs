@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../queue/">eventforge.queue</a></li>
@@ -310,10 +312,10 @@ first delivery.</p></li>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">QueueFullError</span><span class="p">,</span> <span class="n">WorkQueue</span>
 
 <span class="n">wq</span> <span class="o">=</span> <span class="n">WorkQueue</span><span class="p">(</span><span class="n">max_work_queue_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_retries</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">wq</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">"jobs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"train.py"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
-<span class="n">wq</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">"jobs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"train.py"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">})</span>
+<span class="n">wq</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">"jobs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"run.py"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
+<span class="n">wq</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">"jobs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"run.py"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">})</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">wq</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">"jobs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"train.py"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">})</span>
+    <span class="n">wq</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="s2">"jobs"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"run.py"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">})</span>
 <span class="k">except</span> <span class="n">QueueFullError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"QueueFullError:"</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
 
@@ -332,15 +334,15 @@ first delivery.</p></li>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>QueueFullError: Work queue for topic 'jobs' is full (2 messages)
-{'script': 'train.py', 'lr': 0.01}
+{'script': 'run.py', 'rate': 0.01}
 True False
 retry 1
-{'script': 'train.py', 'lr': 0.1} max_retries_exceeded
+{'script': 'run.py', 'rate': 0.1} max_retries_exceeded
 </pre></div>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.enqueue">
-<span class="sig-name descname"><span class="pre">enqueue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.enqueue" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">enqueue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.enqueue" title="Link to this definition">¶</a></dt>
 <dd><p>Add a message to the pending list of <code class="docutils literal notranslate"><span class="pre">topic</span></code> and hand it to a consumer if one is registered.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -355,12 +357,15 @@ retry 1
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#eventforge.work_queue.QueueFullError" title="eventforge.work_queue.QueueFullError"><strong>QueueFullError</strong></a> -- <code class="docutils literal notranslate"><span class="pre">max_work_queue_size</span></code> is set and reached.</p>
 </dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.consume">
-<span class="sig-name descname"><span class="pre">consume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">handler</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">consumer_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.consume" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">consume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">handler</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">consumer_group</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.consume" title="Link to this definition">¶</a></dt>
 <dd><p>Register a push consumer. Within one group the messages go to the consumers in turn; each group gets every
 message. Each delivery runs the handler in a new thread, and a handler that raises nacks the message.</p>
 <dl class="field-list simple">
@@ -370,12 +375,15 @@ message. Each delivery runs the handler in a new thread, and a handler that rais
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A consumer id for <a class="reference internal" href="#eventforge.work_queue.WorkQueue.remove_consumer" title="eventforge.work_queue.WorkQueue.remove_consumer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_consumer()</span></code></a>.</p>
 </dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.dequeue">
-<span class="sig-name descname"><span class="pre">dequeue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message"><span class="pre">Message</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.dequeue" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">dequeue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.dequeue" title="Link to this definition">¶</a></dt>
 <dd><p>Take one pending message, the pull form of <a class="reference internal" href="#eventforge.work_queue.WorkQueue.consume" title="eventforge.work_queue.WorkQueue.consume"><code class="xref py py-meth docutils literal notranslate"><span class="pre">consume()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -384,12 +392,15 @@ message. Each delivery runs the handler in a new thread, and a handler that rais
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The message with a <code class="docutils literal notranslate"><span class="pre">_wq_delivery_id</span></code> header, or <code class="docutils literal notranslate"><span class="pre">None</span></code> after the timeout or once closed.</p>
 </dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Optional[<a class="reference internal" href="../types/#eventforge.types.Message" title="eventforge.types.Message">Message</a>]</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.ack">
-<span class="sig-name descname"><span class="pre">ack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delivery_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.ack" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">ack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delivery_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.ack" title="Link to this definition">¶</a></dt>
 <dd><p>Mark a delivered message done.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -398,56 +409,76 @@ message. Each delivery runs the handler in a new thread, and a handler that rais
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">False</span></code> when the id is not in flight: acked before, or already requeued.</p>
 </dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.nack">
-<span class="sig-name descname"><span class="pre">nack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delivery_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requeue</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.nack" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">nack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delivery_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requeue</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.nack" title="Link to this definition">¶</a></dt>
 <dd><p>Reject a delivered message. It goes back to the front of the pending list, or to the dead-letter topic when
 <code class="docutils literal notranslate"><span class="pre">requeue</span></code> is false or this was delivery <code class="docutils literal notranslate"><span class="pre">max_retries</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code> when the id is not in flight.</p>
 </dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.remove_consumer">
-<span class="sig-name descname"><span class="pre">remove_consumer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">consumer_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.remove_consumer" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">remove_consumer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">consumer_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.remove_consumer" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when the consumer was found and removed.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.pending_count">
-<span class="sig-name descname"><span class="pre">pending_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.pending_count" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">pending_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.pending_count" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Messages of <code class="docutils literal notranslate"><span class="pre">topic</span></code> not yet delivered.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.in_flight_count">
-<span class="sig-name descname"><span class="pre">in_flight_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.in_flight_count" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">in_flight_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.in_flight_count" title="Link to this definition">¶</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Messages delivered and not acked, of <code class="docutils literal notranslate"><span class="pre">topic</span></code> or of all topics.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>int</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.work_queue.WorkQueue.close">
-<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.close" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.work_queue.WorkQueue.close" title="Link to this definition">¶</a></dt>
 <dd><p>Stop the timeout thread, drop every pending and in-flight message and consumer, wake every waiting
 <code class="docutils literal notranslate"><span class="pre">dequeue</span></code>, and close the transport.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <p>Headers the work queue sets:</p>

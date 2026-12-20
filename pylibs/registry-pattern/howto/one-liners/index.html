@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Accept an object or an envelope in a pydantic model" href="../buildable/"><link rel="prev" title="Build the objects of a config file" href="../config-file/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Accept an object or an envelope in a pydantic class" href="../buildable/"><link rel="prev" title="Build the objects of a config file" href="../config-file/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Add from_X and to_X methods - registry-pattern</title>
@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/typ_registry/">registry.typ_registry</a></li>
@@ -275,26 +277,26 @@ method calls <code class="docutils literal notranslate"><span class="pre">serial
 <span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">serialize</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">):</span>
     <span class="k">pass</span>
 
 
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
+<span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPart</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">in_channels</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">in_channels</span> <span class="o">=</span> <span class="n">in_channels</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_args</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MyModel"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_args</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MyPart"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">build</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"argparse"</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MyModel"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MyPart"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">build</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"python"</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_yaml</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MyModel"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_yaml</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"MyPart"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">build</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="s2">"yaml"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -309,21 +311,21 @@ method calls <code class="docutils literal notranslate"><span class="pre">serial
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">parser</span> <span class="o">=</span> <span class="n">ArgumentParser</span><span class="p">()</span>
 <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--in-channels"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--hidden"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">64</span><span class="p">)</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">MyModel</span><span class="o">.</span><span class="n">from_args</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">([</span><span class="s2">"--hidden"</span><span class="p">,</span> <span class="s2">"16"</span><span class="p">]))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">in_channels</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">)</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">MyPart</span><span class="o">.</span><span class="n">from_args</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">([</span><span class="s2">"--hidden"</span><span class="p">,</span> <span class="s2">"16"</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">in_channels</span><span class="p">,</span> <span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="p">)</span>
 
-<span class="n">model</span> <span class="o">=</span> <span class="n">MyModel</span><span class="o">.</span><span class="n">from_yaml</span><span class="p">(</span><span class="s2">"in_channels: 1</span><span class="se">\n</span><span class="s2">hidden: 32</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">to_yaml</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">MyPart</span><span class="o">.</span><span class="n">from_yaml</span><span class="p">(</span><span class="s2">"in_channels: 1</span><span class="se">\n</span><span class="s2">hidden: 32</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">to_yaml</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>3 16
-{'type': 'MyModel', 'data': {'in_channels': 1, 'hidden': 32}, 'meta': {}}
+{'type': 'MyPart', 'data': {'in_channels': 1, 'hidden': 32}, 'meta': {}}
 data:
   hidden: 32
   in_channels: 1
 meta: {}
-type: MyModel
+type: MyPart
 </pre></div>
 </div>
 </li>
@@ -377,7 +379,7 @@ by its name (<a class="reference internal" href="../../troubleshooting/#registry
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Accept an object or an envelope in a pydantic model</div>
+                <div class="title">Accept an object or an envelope in a pydantic class</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

@@ -190,18 +190,21 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pass-state/">Give a callback the current state</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Remove or reorder callbacks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-arguments/">Check the arguments before a function runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../skip-metric/">Let a metric fail without stopping the others</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/hook/">hook</a></li>
@@ -244,22 +247,21 @@
         <article role="main" id="furo-main-content">
           <section id="remove-or-reorder-callbacks">
 <span id="callback-howto-edit-callbacks"></span><h1>Remove or reorder callbacks<a class="headerlink" href="#remove-or-reorder-callbacks" title="Link to this heading">¶</a></h1>
-<p>The example leaves out the four lines that <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">hook</span></code> prints.</p>
 <p><code class="docutils literal notranslate"><span class="pre">OnHook</span></code> only appends. The callbacks are the plain list <code class="docutils literal notranslate"><span class="pre">callbacks</span></code> of the hook, so edit that list.</p>
 <ol class="arabic">
 <li><p>Keep a reference to each callback you may remove:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">():</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"save"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">log</span><span class="p">():</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
 
-<span class="n">on_epoch_end</span><span class="p">(</span><span class="n">save</span><span class="p">)</span>
-<span class="n">on_epoch_end</span><span class="p">(</span><span class="n">log</span><span class="p">)</span>
+<span class="n">on_step_end</span><span class="p">(</span><span class="n">save</span><span class="p">)</span>
+<span class="n">on_step_end</span><span class="p">(</span><span class="n">log</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 <li><p>Remove one, or put one first:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">epoch_end</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">save</span><span class="p">)</span>
-<span class="n">epoch_end</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"first"</span><span class="p">))</span>
-<span class="n">epoch_end</span><span class="p">()</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">step_end</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">save</span><span class="p">)</span>
+<span class="n">step_end</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"first"</span><span class="p">))</span>
+<span class="n">step_end</span><span class="p">()</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>first

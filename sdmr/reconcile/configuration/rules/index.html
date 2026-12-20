@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-rule/">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/record-run/">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../domains/">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -282,7 +286,7 @@
 </tbody>
 </table>
 </div>
-<p>Each counts twice: <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> prints what it flags, and a write that would add such a line is refused.
+<p>Each counts twice, as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> prints what it flags and a write that would add such a line is refused.
 <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">-E</span> <span class="pre">'^(table\..*\.rule|claims\.|goals\.)'</span></code> shows the rules in force. Steps to add one
 are in <a class="reference internal" href="../../howto/add-rule/#reconcile-howto-add-rule"><span class="std std-ref">Add a check rule</span></a>.</p>
 <section id="cell-rules">
@@ -291,59 +295,72 @@ are in <a class="reference internal" href="../../howto/add-rule/#reconcile-howto
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
-<col style="width: 18.0%" />
 <col style="width: 16.0%" />
-<col style="width: 66.0%" />
+<col style="width: 16.0%" />
+<col style="width: 18.0%" />
+<col style="width: 50.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
 <th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check</span></code></p></td>
 <td><p>string, required</p></td>
+<td><p>required</p></td>
 <td><p>Check name of the problem; rules may share one.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">field</span></code></p></td>
 <td><p>string, required</p></td>
+<td><p>required</p></td>
 <td><p>Column checked, or <code class="docutils literal notranslate"><span class="pre">*</span></code> for every column but <code class="docutils literal notranslate"><span class="pre">except</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">except</span></code></p></td>
 <td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Columns <code class="docutils literal notranslate"><span class="pre">field</span> <span class="pre">=</span> <span class="pre">&quot;*&quot;</span></code> leaves out.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">when</span></code></p></td>
 <td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>Column to regex; the rule applies only where all match.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">when_filled</span></code></p></td>
 <td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 <td><p>Columns that must hold a value for the rule to apply.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">match</span></code></p></td>
 <td><p>regex</p></td>
+<td><p>unset</p></td>
 <td><p>The cell must match it.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">filled</span></code></p></td>
 <td><p>bool</p></td>
-<td><p>The cell must hold a value (not empty, not <code class="docutils literal notranslate"><span class="pre">-</span></code>, not a placeholder).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
+<td><p>The cell must hold a value (neither empty, <code class="docutils literal notranslate"><span class="pre">-</span></code> nor a placeholder).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no_placeholder</span></code></p></td>
 <td><p>bool</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>The cell may be <code class="docutils literal notranslate"><span class="pre">-</span></code> but no other placeholder.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">not_before</span></code></p></td>
 <td><p>column</p></td>
+<td><p>unset</p></td>
 <td><p>The cell, as a time, must not lie before that column.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">files</span></code></p></td>
 <td><p>list</p></td>
+<td><p>both, <code class="docutils literal notranslate"><span class="pre">[&quot;live&quot;,</span> <span class="pre">&quot;history&quot;]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">live</span></code>, <code class="docutils literal notranslate"><span class="pre">history</span></code>, or both (default): the files checked.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">detail</span></code></p></td>
 <td><p>string, required</p></td>
+<td><p>required</p></td>
 <td><p>Problem text. <code class="docutils literal notranslate"><span class="pre">{&lt;column&gt;}</span></code> is that cell; with <code class="docutils literal notranslate"><span class="pre">field</span> <span class="pre">=</span> <span class="pre">&quot;*&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">{=column}</span></code> and <code class="docutils literal notranslate"><span class="pre">{=value}</span></code> are the column
 checked and its cell.</p></td>
 </tr>
@@ -353,7 +370,7 @@ checked and its cell.</p></td>
 <ul class="simple">
 <li><p>A cell is flagged when it fails any of <code class="docutils literal notranslate"><span class="pre">match</span></code>, <code class="docutils literal notranslate"><span class="pre">filled</span></code>, <code class="docutils literal notranslate"><span class="pre">no_placeholder</span></code>, <code class="docutils literal notranslate"><span class="pre">not_before</span></code>.</p></li>
 <li><p>Every column a rule names must be in <code class="docutils literal notranslate"><span class="pre">table.&lt;kind&gt;.columns</span></code>, else the settings do not load.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">table.&lt;kind&gt;.rule</span></code> is an array: a file that sets it replaces every shipped rule of that table.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">table.&lt;kind&gt;.rule</span></code> is an array, so a file that sets it replaces every shipped rule of that table.</p></li>
 </ul>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[[table.runs.rule]]</span>
 <span class="n">check</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"result"</span>
@@ -375,28 +392,40 @@ checked and its cell.</p></td>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
+<col style="width: 12.0%" />
+<col style="width: 12.0%" />
 <col style="width: 14.0%" />
-<col style="width: 86.0%" />
+<col style="width: 62.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">file</span></code></p></td>
+<td><p>string</p></td>
+<td><p>required</p></td>
 <td><p>Glob. Relative: a file of each session folder (<code class="docutils literal notranslate"><span class="pre">.</span></code> is the folder). Starting with <code class="docutils literal notranslate"><span class="pre">/</span></code> or <code class="docutils literal notranslate"><span class="pre">~</span></code>: the files it
 finds. Empty turns the claim off.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">regex</span></code></p></td>
+<td><p>regex</p></td>
+<td><p>required</p></td>
 <td><p>Matched on each line. Group <code class="docutils literal notranslate"><span class="pre">value</span></code> is the value the line states; other lowercase groups become variables.
 Empty: the claim is of the whole file, line 0.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">command</span></code></p></td>
+<td><p>string</p></td>
+<td><p>required</p></td>
 <td><p>Run by <code class="docutils literal notranslate"><span class="pre">sh</span></code> in the file's folder. Its output, trailing newlines removed, is the value observed. Empty turns
 the claim off.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">apply</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
 <td><p>Optional. Run by <code class="docutils literal notranslate"><span class="pre">apply</span></code> for a claim that differs, in place of writing the observed value.</p></td>
 </tr>
 </tbody>
@@ -459,15 +488,15 @@ commits it as <code class="docutils literal notranslate"><span class="pre">&lt;n
 </table>
 </div>
 <p>A claim without a value:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># loss-open: each loss line of PLAN.md whose cause is still open.</span>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># loss-open: each loss line of plan.md whose cause is still open.</span>
 <span class="k">[claims.loss-open]</span>
-<span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"PLAN.md"</span>
+<span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"plan.md"</span>
 <span class="n">regex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span>
 <span class="n">command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'''grep -n 'cause: open' "$file" | sed "s|^\([0-9]*\):.*|$file:\1\tloss-open\tthe cause of this loss is open|"'''</span>
 </pre></div>
 </div>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>loss-open
-<span class="go">.../PLAN.md:35       loss-open       the cause of this loss is open</span>
+<span class="go">.../plan.md:35       loss-open       the cause of this loss is open</span>
 </pre></div>
 </div>
 <p>A claim with a value, after <code class="docutils literal notranslate"><span class="pre">examples/checks.d/books.toml</span></code> of the repository: each heading states its keyword, and
@@ -491,25 +520,37 @@ results table.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
-<col style="width: 24.0%" />
-<col style="width: 76.0%" />
+<col style="width: 22.0%" />
+<col style="width: 10.0%" />
+<col style="width: 18.0%" />
+<col style="width: 50.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
 <th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">folder</span></code></p></td>
+<td><p>string</p></td>
+<td><p>required</p></td>
 <td><p>Session folder whose <code class="docutils literal notranslate"><span class="pre">ROWS.tsv</span></code> holds the rows.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">l3</span></code></p></td>
+<td><p>string</p></td>
+<td><p>required</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">:ID:</span></code> of the L3 that holds the checklist.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">seeds</span></code></p></td>
+<td><p>integer</p></td>
+<td><p>required</p></td>
 <td><p>Seeds a cell needs.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cells.&quot;&lt;row&gt;</span> <span class="pre">&gt;</span> <span class="pre">&lt;cell&gt;&quot;</span></code></p></td>
+<td><p>table</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code>; the cell takes the goal's <code class="docutils literal notranslate"><span class="pre">seeds</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">prefix</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;,</span> <span class="pre">seeds</span> <span class="pre">=</span> <span class="pre">N</span> <span class="pre">}</span></code>: prefix of the cell's rows; its own seed count.</p></td>
 </tr>
 </tbody>
@@ -521,8 +562,8 @@ results table.</p>
 <span class="n">seeds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span>
 
 <span class="k">[goals.table-1.cells]</span>
-<span class="s2">"Dataset A &gt; baseline"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"t1/a/baseline-seed"</span><span class="w"> </span><span class="p">}</span>
-<span class="s2">"Dataset B &gt; ours"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"t1/b/ours-seed"</span><span class="p">,</span><span class="w"> </span><span class="n">seeds</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">}</span>
+<span class="s2">"Case A &gt; baseline"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"t1/a/baseline-seed"</span><span class="w"> </span><span class="p">}</span>
+<span class="s2">"Case B &gt; ours"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">prefix</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"t1/b/ours-seed"</span><span class="p">,</span><span class="w"> </span><span class="n">seeds</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">}</span>
 </pre></div>
 </div>
 <p>Checks it gives: <code class="docutils literal notranslate"><span class="pre">goal-tick</span></code>, <code class="docutils literal notranslate"><span class="pre">goal-untick</span></code>, <code class="docutils literal notranslate"><span class="pre">goal-item</span></code>, <code class="docutils literal notranslate"><span class="pre">goal-cell</span></code>, <code class="docutils literal notranslate"><span class="pre">goal-l3</span></code>

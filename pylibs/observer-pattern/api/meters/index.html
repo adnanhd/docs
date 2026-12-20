@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../queue/">eventforge.queue</a></li>
@@ -323,34 +325,34 @@ call <a class="reference internal" href="#eventforge.observers.Meter.attach" tit
 </dl>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">eventforge</span><span class="w"> </span><span class="kn">import</span> <span class="n">CPUMeter</span><span class="p">,</span> <span class="n">MemoryMeter</span><span class="p">,</span> <span class="n">Meter</span><span class="p">,</span> <span class="n">MetricsMeter</span><span class="p">,</span> <span class="n">TimingMeter</span><span class="p">,</span> <span class="n">task</span>
 
-<span class="n">loss</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"loss"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">])</span>
-<span class="n">best</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"best_loss"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">],</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
+<span class="n">cost</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"cost"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">[</span><span class="s2">"cost"</span><span class="p">])</span>
+<span class="n">best</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"best_cost"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">[</span><span class="s2">"cost"</span><span class="p">],</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
 <span class="n">timing</span> <span class="o">=</span> <span class="n">TimingMeter</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
 <span class="n">memory</span> <span class="o">=</span> <span class="n">MemoryMeter</span><span class="p">()</span>
 <span class="n">cpu</span> <span class="o">=</span> <span class="n">CPUMeter</span><span class="p">()</span>
 
-<span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">loss</span><span class="p">,</span> <span class="n">best</span><span class="p">,</span> <span class="n">timing</span><span class="p">,</span> <span class="n">memory</span><span class="p">,</span> <span class="n">cpu</span><span class="p">])</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="n">epoch</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"epoch"</span><span class="p">:</span> <span class="n">epoch</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="p">)}</span>
+<span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">cost</span><span class="p">,</span> <span class="n">best</span><span class="p">,</span> <span class="n">timing</span><span class="p">,</span> <span class="n">memory</span><span class="p">,</span> <span class="n">cpu</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_step</span><span class="p">(</span><span class="n">step</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"step"</span><span class="p">:</span> <span class="n">step</span><span class="p">,</span> <span class="s2">"cost"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">step</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="p">)}</span>
 
-<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
-    <span class="n">train_epoch</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="n">run_step</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">stats</span><span class="p">,</span> <span class="n">best</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">stats</span><span class="p">,</span> <span class="n">best</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">timing</span><span class="o">.</span><span class="n">reduction</span><span class="p">,</span> <span class="n">memory</span><span class="o">.</span><span class="n">reduction</span><span class="p">,</span> <span class="n">cpu</span><span class="o">.</span><span class="n">reduction</span><span class="p">,</span> <span class="n">timing</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">loss</span><span class="p">))</span>
-<span class="n">loss</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">stats</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">cost</span><span class="p">))</span>
+<span class="n">cost</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">stats</span><span class="p">)</span>
 
-<span class="n">lr</span> <span class="o">=</span> <span class="n">Meter</span><span class="p">(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"last"</span><span class="p">)</span>
-<span class="n">lr</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
-<span class="n">lr</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">lr</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">lr</span><span class="o">.</span><span class="n">sum</span><span class="p">,</span> <span class="n">lr</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">lr</span><span class="o">.</span><span class="n">max_val</span><span class="p">,</span> <span class="n">lr</span><span class="o">.</span><span class="n">min_val</span><span class="p">)</span>
+<span class="n">rate</span> <span class="o">=</span> <span class="n">Meter</span><span class="p">(</span><span class="s2">"rate"</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"last"</span><span class="p">)</span>
+<span class="n">rate</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">rate</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rate</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">rate</span><span class="o">.</span><span class="n">sum</span><span class="p">,</span> <span class="n">rate</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">rate</span><span class="o">.</span><span class="n">max_val</span><span class="p">,</span> <span class="n">rate</span><span class="o">.</span><span class="n">min_val</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'value': 0.611, 'count': 3.0} 0.333
 mean max mean 3
-MetricsMeter(loss: mean=0.6110, count=3)
+MetricsMeter(cost: mean=0.6110, count=3)
 {'value': 0.0, 'count': 0.0}
 0.01 0.11 2 0.1 0.01
 </pre></div>
@@ -388,14 +390,24 @@ MetricsMeter(loss: mean=0.6110, count=3)
 <p>State: <code class="docutils literal notranslate"><span class="pre">last</span></code>, <code class="docutils literal notranslate"><span class="pre">sum</span></code>, <code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">max_val</span></code>, <code class="docutils literal notranslate"><span class="pre">min_val</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.update">
-<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">val</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.update" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">val</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.update" title="Link to this definition">¶</a></dt>
 <dd><p>Add an observation: <code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">+=</span> <span class="pre">val</span> <span class="pre">*</span> <span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">count</span> <span class="pre">+=</span> <span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">last</span></code>, <code class="docutils literal notranslate"><span class="pre">max_val</span></code> and <code class="docutils literal notranslate"><span class="pre">min_val</span></code> from <code class="docutils literal notranslate"><span class="pre">val</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.reset">
-<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.reset" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.reset" title="Link to this definition">¶</a></dt>
 <dd><p>Set the state to zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">
@@ -417,42 +429,70 @@ MetricsMeter(loss: mean=0.6110, count=3)
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.measure">
-<span class="sig-name descname"><span class="pre">measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.measure" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.measure" title="Link to this definition">¶</a></dt>
 <dd><p>One observation of a call. The base returns <code class="docutils literal notranslate"><span class="pre">None</span></code>; a subclass overrides it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Optional[float]</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.on_start">
-<span class="sig-name descname"><span class="pre">on_start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.on_start" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">on_start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.on_start" title="Link to this definition">¶</a></dt>
 <dd><p>Called before the function. Does nothing in the base.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.on_success">
-<span class="sig-name descname"><span class="pre">on_success</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.on_success" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">on_success</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.on_success" title="Link to this definition">¶</a></dt>
 <dd><p>Calls <code class="docutils literal notranslate"><span class="pre">measure</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span></code> when the value is not <code class="docutils literal notranslate"><span class="pre">None</span></code>, stores the value in <code class="docutils literal notranslate"><span class="pre">ctx.metadata[name]</span></code> and
 fires <code class="docutils literal notranslate"><span class="pre">measurement</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.on_failure">
-<span class="sig-name descname"><span class="pre">on_failure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.on_failure" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">on_failure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.on_failure" title="Link to this definition">¶</a></dt>
 <dd><p>Does nothing in the base: no observation on failure.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.on_complete">
-<span class="sig-name descname"><span class="pre">on_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#eventforge.observers.Meter.on_complete" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">on_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Context" title="eventforge.observers.Context"><span class="pre">Context</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.on_complete" title="Link to this definition">¶</a></dt>
 <dd><p>Does nothing in the base.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="eventforge.observers.Meter.attach">
-<span class="sig-name descname"><span class="pre">attach</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Observable" title="eventforge.observers.Observable"><span class="pre">Observable</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#eventforge.observers.Meter" title="eventforge.observers.Meter"><span class="pre">Meter</span></a></span></span><a class="headerlink" href="#eventforge.observers.Meter.attach" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">attach</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../observers/#eventforge.observers.Observable" title="eventforge.observers.Observable"><span class="pre">Observable</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#eventforge.observers.Meter.attach" title="Link to this definition">¶</a></dt>
 <dd><p>Subscribe each <code class="docutils literal notranslate"><span class="pre">on_&lt;event&gt;</span></code> method to the channel <code class="docutils literal notranslate"><span class="pre">&lt;event&gt;</span></code> of <code class="docutils literal notranslate"><span class="pre">source</span></code>, when it has one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The meter.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#eventforge.observers.Meter" title="eventforge.observers.Meter">Meter</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -507,9 +547,9 @@ with its own <code class="docutils literal notranslate"><span class="pre">__init
 <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"eventforge.task"</span><span class="p">)</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
 <span class="n">collect</span> <span class="o">=</span> <span class="n">Collect</span><span class="p">()</span>
 <span class="n">LoggingReporter</span><span class="p">(</span><span class="n">log_args</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">log_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">accuracy</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"accuracy"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
+<span class="n">score</span> <span class="o">=</span> <span class="n">MetricsMeter</span><span class="p">(</span><span class="s2">"score"</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
 
-<span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">accuracy</span><span class="p">])</span>
+<span class="nd">@task</span><span class="p">(</span><span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">score</span><span class="p">])</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">split</span><span class="p">):</span>
     <span class="k">return</span> <span class="mf">0.9</span> <span class="k">if</span> <span class="n">split</span> <span class="o">==</span> <span class="s2">"test"</span> <span class="k">else</span> <span class="mf">0.95</span>
 
@@ -518,9 +558,9 @@ with its own <code class="docutils literal notranslate"><span class="pre">__init
 <span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="o">.</span><span class="n">seen</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>INFO eventforge: accuracy = 0.9 args=('test',) kwargs={} result=0.9
-INFO eventforge: accuracy = 0.95 args=() kwargs={'split': 'val'} result=0.95
-[('accuracy', 0.9), ('accuracy', 0.95)]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>INFO eventforge: score = 0.9 args=('test',) kwargs={} result=0.9
+INFO eventforge: score = 0.95 args=() kwargs={'split': 'val'} result=0.95
+[('score', 0.9), ('score', 0.95)]
 </pre></div>
 </div>
 <p>A subscription made this way cannot be removed (<a class="reference internal" href="../../troubleshooting/#observer-pattern-known-issue-reporter-unsubscribe"><span class="std std-ref">known issue</span></a>).</p>

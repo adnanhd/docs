@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,7 +190,12 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="../hpc/slurmctl/">slurmctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../hpc/slurm-dispatcher/">slurm-dispatcher</a></li>
+</ul>
+
 </div></div>
       </div>
       
@@ -216,21 +221,43 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="hpc">
 <span id="hpc-index"></span><h1>hpc<a class="headerlink" href="#hpc" title="Link to this heading">¶</a></h1>
-<p>Two tools submit and watch jobs on a Slurm cluster; the third is a solver for a resource allocation problem.
+<p>Two tools submit and watch jobs on a Slurm cluster.
 <a class="reference internal" href="../"><span class="doc">The common page</span></a> shows what each one reads and feeds.</p>
 <ul class="simple">
 <li><p><a class="reference external" href="../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span class="xref std std-ref">slurmctl</span></a> submits Slurm jobs with their git commit, and lists and acts on jobs, nodes,
 accounts and logs.</p></li>
 <li><p><a class="reference external" href="../hpc/slurm-dispatcher/#slurm-dispatcher-index" title="(in slurm-dispatcher)"><span class="xref std std-ref">slurm-dispatcher</span></a> submits an experiment grid as one Slurm job per cell, in chains.</p></li>
-<li><p><a class="reference external" href="../hpc/resalloc/#resalloc-index" title="(in resalloc)"><span class="xref std std-ref">resalloc</span></a> sends relief trucks to aid requests.</p></li>
 </ul>
+<section id="together">
+<h2>Together<a class="headerlink" href="#together" title="Link to this heading">¶</a></h2>
+<p>slurmctl is the one door to Slurm. It submits a job with the git commit, branch and remote it was submitted from, and
+it lists, cancels and updates jobs, reads their logs and reports the capacity of nodes and accounts. It keeps no job
+record, so everything it lists comes from Slurm itself and a job submitted by hand appears beside the others.</p>
+<p>slurm-dispatcher sits on top of slurmctl. It reads a manifest of cells, deals them into K chains in which each job
+waits for the one before it, and submits every cell through <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span></code>. At most K cells then run at once, and
+a cell whose output file exists is skipped.</p>
+</section>
+<section id="start-here">
+<h2>Start here<a class="headerlink" href="#start-here" title="Link to this heading">¶</a></h2>
+<p>Start with slurmctl. Its quickstart submits one job and finds it again, and the other pages of its guide build on that.
+Use slurm-dispatcher when an experiment grid has many independent cells and only K of them may run at once.</p>
+</section>
+<section id="passing-data">
+<h2>Passing data<a class="headerlink" href="#passing-data" title="Link to this heading">¶</a></h2>
+<p>slurm-dispatcher calls slurmctl and never Slurm's submit command itself. It reads the queued tasks from
+<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span></code> and <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span></code>, which print one record per line with the fields split by tabs, and
+it submits each cell with <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span></code>, so each job carries its commit. What it submitted is kept in a state
+file of one JSON line per cell (<a class="reference external" href="../hpc/slurm-dispatcher/howto/find-jobs/#slurm-dispatcher-howto-find-jobs" title="(in slurm-dispatcher)"><span>Find the job of a cell</span></a>).</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 </section>
 
         </article>
@@ -272,8 +299,29 @@ accounts and logs.</p></li>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">hpc</a><ul>
+<li><a class="reference internal" href="#together">Together</a></li>
+<li><a class="reference internal" href="#start-here">Start here</a></li>
+<li><a class="reference internal" href="#passing-data">Passing data</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

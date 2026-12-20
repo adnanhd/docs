@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/act-on-alert/">Act on an alert</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-processes/">Check a session's processes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-run-folders/">Check the folders of runs</a></li>
@@ -208,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/hook/">Show alerts to a session</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/fix-config/">Fix a config error</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Alert lists</a></li>
@@ -340,7 +343,7 @@ loose folders (<a class="reference internal" href="machine/#duwatch-configuratio
 </table>
 </div>
 <ul class="simple">
-<li><p>An empty value turns its feature off: no <code class="docutils literal notranslate"><span class="pre">scratch</span></code>, no <code class="docutils literal notranslate"><span class="pre">live</span></code> and <code class="docutils literal notranslate"><span class="pre">dead</span></code> alerts; no <code class="docutils literal notranslate"><span class="pre">python</span></code>, no walk.</p></li>
+<li><p>An empty value turns its feature off, as with no <code class="docutils literal notranslate"><span class="pre">scratch</span></code> (no <code class="docutils literal notranslate"><span class="pre">live</span></code> and <code class="docutils literal notranslate"><span class="pre">dead</span></code> alerts) or no <code class="docutils literal notranslate"><span class="pre">python</span></code> (no walk).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> overwrites the shipped files. Edit the user's files, never <code class="docutils literal notranslate"><span class="pre">defaults/</span></code>.</p></li>
 <li><p>A key the shipped files do not set keeps its compiled default.</p></li>
 </ul>
@@ -391,24 +394,10 @@ loose folders (<a class="reference internal" href="machine/#duwatch-configuratio
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">value</span> <span class="pre">source</span></code> for every key and folder (<a class="reference internal" href="../commands/list-hosts/#duwatch-cmd-list-hosts"><span class="std std-ref">list hosts, sessions, config</span></a>).</p>
-</section>
-<section id="change-a-key">
-<h2>Change a key<a class="headerlink" href="#change-a-key" title="Link to this heading">¶</a></h2>
-<ol class="arabic simple">
-<li><p>Find the key and its source: <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">'^&lt;key&gt;'</span></code>.</p></li>
-<li><p>Set it in the user's file (<code class="docutils literal notranslate"><span class="pre">~/.config/duwatch/limits.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">places.toml</span></code>, or
-<code class="docutils literal notranslate"><span class="pre">~/.local/share/duwatch/machine.toml</span></code>), or in a drop-in of its <code class="docutils literal notranslate"><span class="pre">.d/</span></code> folder.</p></li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">'^&lt;key&gt;'</span></code> again; your value and file must show.</p></li>
-</ol>
+<p>To change a key, follow <a class="reference internal" href="../howto/change-a-setting/#duwatch-howto-change-a-setting"><span class="std std-ref">Change a setting</span></a>.</p>
 <p>A misspelt key is an error, exit 2, naming the file and the closest key:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">duwatch: ~/.config/duwatch/limits.toml: unknown key `live_limt`; the closest is `live_limit`</span>
-</pre></div>
-</div>
-<p>To try a change first, point <code class="docutils literal notranslate"><span class="pre">DUWATCH_CONFIG_DIR</span></code> at a copy (<a class="reference internal" href="../environment/#duwatch-environment"><span class="std std-ref">Environment</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cp<span class="w"> </span>-r<span class="w"> </span>~/.config/duwatch<span class="w"> </span>/tmp/dw
-<span class="gp">$ </span><span class="nv">$EDITOR</span><span class="w"> </span>/tmp/dw/limits.toml
-<span class="gp">$ </span><span class="nv">DUWATCH_CONFIG_DIR</span><span class="o">=</span>/tmp/dw<span class="w"> </span>duwatch<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^live_limit'</span>
+<span class="go">duwatch: /home/&lt;user&gt;/.config/duwatch/limits.toml: unknown key `live_limt`; the closest is `live_limit`</span>
 </pre></div>
 </div>
 </section>
@@ -469,7 +458,6 @@ loose folders (<a class="reference internal" href="machine/#duwatch-configuratio
 <li><a class="reference internal" href="#order-the-files-are-read">Order the files are read</a></li>
 <li><a class="reference internal" href="#values">Values</a></li>
 <li><a class="reference internal" href="#show-the-settings">Show the settings</a></li>
-<li><a class="reference internal" href="#change-a-key">Change a key</a></li>
 </ul>
 </li>
 </ul>

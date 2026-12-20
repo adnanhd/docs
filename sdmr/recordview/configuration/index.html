@@ -190,13 +190,17 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../library/">Library</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/view-output/">Look at the output of a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/move-outputs/">Promote or demote the output of runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/queue-rows/">Queue planned rows on a cluster host</a></li>
@@ -204,7 +208,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/change-settings/">Change the start view or the lock names</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/build-a-view/">Build a view for your own tool</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/open/">recordview [VIEW]</a></li>
@@ -220,7 +224,6 @@
 </li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../library/">Library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
 </ul>
@@ -342,7 +345,7 @@ it is.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.program.HOST</span></code></p></td>
 <td><p>string</p></td>
-<td><p>none</p></td>
+<td><p>unset</p></td>
 <td><p>The full path of the queue script on <code class="docutils literal notranslate"><span class="pre">HOST</span></code>. <code class="docutils literal notranslate"><span class="pre">Q</span></code> refuses a host without it.</p></td>
 </tr>
 </tbody>
@@ -373,25 +376,10 @@ it is.</p></td>
 <code class="docutils literal notranslate"><span class="pre">dir.state</span></code> (<a class="reference internal" href="../commands/list-config/#recordview-cmd-list-config"><span class="std std-ref">list config</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>recordview<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^output'</span>
 <span class="go">output.files ["stdout", "stderr"]    default</span>
-<span class="go">output.pager "less -R"       ~/.config/recordview/recordview.d/10-pager.toml</span>
+<span class="go">output.pager "less -R"       /home/&lt;user&gt;/.config/recordview/recordview.d/10-pager.toml</span>
 </pre></div>
 </div>
-</section>
-<section id="change-a-key">
-<h2>Change a key<a class="headerlink" href="#change-a-key" title="Link to this heading">¶</a></h2>
-<ol class="arabic">
-<li><p>Find the key and the file that sets it: <code class="docutils literal notranslate"><span class="pre">recordview</span> <span class="pre">list</span> <span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">'^KEY'</span></code>.</p></li>
-<li><p>Set it in <code class="docutils literal notranslate"><span class="pre">recordview.toml</span></code> or a drop-in <code class="docutils literal notranslate"><span class="pre">recordview.d/NAME.toml</span></code>:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[demote]</span>
-<span class="n">expire</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"30d"</span>
-
-<span class="k">[queue.program]</span>
-<span class="n">host1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/home/&lt;user&gt;/src/my-project/scripts/queue"</span>
-</pre></div>
-</div>
-</li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">recordview</span> <span class="pre">list</span> <span class="pre">config</span></code> again; your value and file must show.</p></li>
-</ol>
+<p>To change a key, follow <a class="reference internal" href="../howto/change-a-setting/#recordview-howto-change-a-setting"><span class="std std-ref">Change a setting</span></a>.</p>
 <p>A key that is not one of these, a value of the wrong type, or a view in <code class="docutils literal notranslate"><span class="pre">open.default</span></code> that does not exist stops
 recordview with exit 2, naming the file and the closest valid spelling (<a class="reference internal" href="../troubleshooting/#recordview-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>).</p>
 </section>
@@ -458,7 +446,6 @@ restart. The folder is <code class="docutils literal notranslate"><span class="p
 <li><a class="reference internal" href="#files">Files</a></li>
 <li><a class="reference internal" href="#keys">Keys</a></li>
 <li><a class="reference internal" href="#show-the-settings">Show the settings</a></li>
-<li><a class="reference internal" href="#change-a-key">Change a key</a></li>
 <li><a class="reference internal" href="#state">State</a></li>
 </ul>
 </li>

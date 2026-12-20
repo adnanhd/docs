@@ -195,6 +195,18 @@
 <li class="toctree-l1"><a class="reference internal" href="../start-a-project/">Quickstart: start a project</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart: audit a project</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/tierctl/">tierctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/reconcile/">reconcile</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/trainctl/">trainctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/trackctl/">trackctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/cratectl/">cratectl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/duwatch/">duwatch</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/recordview/">recordview</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/recordkit/">recordkit</a></li>
+</ul>
 
 </div></div>
       </div>
@@ -228,11 +240,11 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart-audit-a-project">
 <span id="sdmr-audit-a-project"></span><h1>Quickstart: audit a project<a class="headerlink" href="#quickstart-audit-a-project" title="Link to this heading">¶</a></h1>
-<p>This quickstart checks an existing project, from the state of all sessions down to one cell of a paper table. Each
-step only reads; the pages it links to say how to fix what it finds. <code class="docutils literal notranslate"><span class="pre">$D</span></code> is a session folder,
-<code class="docutils literal notranslate"><span class="pre">~/src/my-project</span></code> the project's checkout.</p>
-<p>The project should hold two rules: every run went through <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, and every number of the paper is tied to
-a done schlenk row.</p>
+<p>This quickstart checks an existing project, from the state of all sessions down to one reported result, a cell of a
+paper table in the example. Each step only reads; the pages it links to say how to fix what it finds. <code class="docutils literal notranslate"><span class="pre">$D</span></code> is a
+session folder, <code class="docutils literal notranslate"><span class="pre">~/src/my-project</span></code> the project's checkout.</p>
+<p>The project should hold two rules. Every run went through <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, and every reported result, such as a number
+of a paper, is tied to a done schlenk row.</p>
 <section id="overview">
 <h2>1. Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>Start with the session folders and the machines (<a class="reference external" href="../../sdmr/reconcile/commands/list/#reconcile-cmd-list" title="(in reconcile)"><span>Session lists</span></a>):</p>
@@ -250,8 +262,8 @@ a done schlenk row.</p>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">jobs</span></code> prints the jobs of the live runs, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">failures</span></code> the jobs that failed or will never start, and
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> every failed check of the session files as <code class="docutils literal notranslate"><span class="pre">path:line</span> <span class="pre">check</span> <span class="pre">detail</span></code>, the path naming the session.</p>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> asks the clusters and the git hosts, so a pass over every folder takes minutes. A line
-<code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">&lt;lock&gt;</span></code> on stderr means another writer holds that file; it waits and goes on. A line
-<code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">answer</span> <span class="pre">in</span> <span class="pre">120</span> <span class="pre">s</span></code> names a source that did not answer: its records are missing from the output and the exit
+<code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">&lt;lock&gt;</span></code> on stderr means another writer holds that file; it waits and goes on.</p>
+<p>A line <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">answer</span> <span class="pre">in</span> <span class="pre">120</span> <span class="pre">s</span></code> names a source that did not answer. Its records are missing from the output and the exit
 status is 1. Run it again later for that source.</p>
 <p>What each check asks, and the setting behind it, is on <a class="reference external" href="../../sdmr/reconcile/configuration/checks/#reconcile-configuration-checks" title="(in reconcile)"><span>Check names</span></a>; how to fix a flagged line
 is on <a class="reference external" href="../../sdmr/reconcile/howto/use-rule/#reconcile-howto-use-rule" title="(in reconcile)"><span>Fix a problem line</span></a>.</p>
@@ -267,7 +279,7 @@ is on <a class="reference external" href="../../sdmr/reconcile/howto/use-rule/#r
 </pre></div>
 </div>
 <p>A runs record has 13 fields: run, job, step, host, start, expect, end, state, result, log, org, path and task. The
-<code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result, and <code class="docutils literal notranslate"><span class="pre">column</span></code> lines them up. <code class="docutils literal notranslate"><span class="pre">PLAN.md</span></code> in the session folder holds the
+<code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result, and <code class="docutils literal notranslate"><span class="pre">column</span></code> lines them up. <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> in the session folder holds the
 steps, results and losses those lists point to.</p>
 </section>
 <section id="location-of-the-data">
@@ -292,10 +304,10 @@ submodule; no command prints the pair, so find the lock:</p>
 <p><code class="docutils literal notranslate"><span class="pre">recordview</span></code> shows the rows of the project of the folder it starts in, and the tiers and copies of tierctl, as
 tabs of one terminal (<a class="reference external" href="../../sdmr/recordview/#recordview-index" title="(in recordview)"><span>recordview</span></a>).</p>
 </section>
-<section id="a-paper-table">
-<h2>4. A paper table<a class="headerlink" href="#a-paper-table" title="Link to this heading">¶</a></h2>
-<p>List the numbers of the paper with the run each came from, then check a repo's tied lines
-(<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
+<section id="a-reported-result">
+<h2>4. A reported result<a class="headerlink" href="#a-reported-result" title="Link to this heading">¶</a></h2>
+<p>List the reported values, such as the numbers of a paper, with the run each came from, then check a repo's tied
+lines (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>~/src/my-project
 </pre></div>
@@ -303,8 +315,8 @@ tabs of one terminal (<a class="reference external" href="../../sdmr/recordview/
 <p>The second form is what reconcile checks: each line <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">row</span> <span class="pre">commit</span> <span class="pre">score</span></code> of the repo's
 <code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> is recomputed from its row's log by the <code class="docutils literal notranslate"><span class="pre">read</span></code> command and <code class="docutils literal notranslate"><span class="pre">regex</span></code> of
 <code class="docutils literal notranslate"><span class="pre">.deliverables/&lt;experiment&gt;.toml</span></code>, and the record says whether the commit and the score agree or differ. A repo
-without that file has no number tied to a row yet; reconcile then answers with an error, and the paper's numbers
-are tied only through the session's lines below.</p>
+without that file has no value tied to a row yet; reconcile then answers with an error, and its values are tied
+only through the session's lines below.</p>
 <p>To recompute one cell of a table by hand, from the session's lines:</p>
 <ol class="arabic">
 <li><p>Take the deliverable lines of the cell; the fourth field is the printed value and the sixth its source files:</p>
@@ -313,7 +325,7 @@ are tied only through the session's lines below.</p>
 </div>
 </li>
 <li><p>Read each source file on its host, the part before the colon of the source:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ssh<span class="w"> </span>host1<span class="w"> </span>cat<span class="w"> </span>/scratch/user/runs/my-project/63293b2f5103/metrics.csv
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ssh<span class="w"> </span>host1<span class="w"> </span>cat<span class="w"> </span>/scratch/user/runs/my-project/63293b2f5103/scores.csv
 </pre></div>
 </div>
 </li>
@@ -336,7 +348,7 @@ is tied to a done row, and the session has to make it the output of a row of its
 <section id="reproducibility">
 <h2>5. Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading">¶</a></h2>
 <p>A row that <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> ran has its pins mounted and a run record per attempt; a row that a job of its own ran is
-only recorded (<a class="reference external" href="../../sdmr/schlenk/howto/own-job/#schlenk-howto-own-job" title="(in schlenk)"><span>Record a row that its own job runs</span></a>):</p>
+only recorded (<a class="reference external" href="../../sdmr/schlenk/howto/own-job/#schlenk-howto-own-job" title="(in schlenk)"><span>Run a row from a job script of its own</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>runs
 <span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside
 </pre></div>
@@ -357,7 +369,7 @@ repeat; <code class="docutils literal notranslate"><span class="pre">-n</span></
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">cmp</span></code> prints nothing when the two files are the same. Without the extra param, <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> names the old row and
-adds none: the same pins, command and params are the same row.</p>
+adds none, because the same pins, command and params are the same row.</p>
 </section>
 </section>
 
@@ -416,7 +428,7 @@ adds none: the same pins, command and params are the same row.</p>
 <li><a class="reference internal" href="#overview">1. Overview</a></li>
 <li><a class="reference internal" href="#one-project">2. One project</a></li>
 <li><a class="reference internal" href="#location-of-the-data">3. Location of the data</a></li>
-<li><a class="reference internal" href="#a-paper-table">4. A paper table</a></li>
+<li><a class="reference internal" href="#a-reported-result">4. A reported result</a></li>
 <li><a class="reference internal" href="#reproducibility">5. Reproducibility</a></li>
 </ul>
 </li>

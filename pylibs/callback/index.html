@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,18 +190,21 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/pass-state/">Give a callback the current state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/edit-callbacks/">Remove or reorder callbacks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/check-arguments/">Check the arguments before a function runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/skip-metric/">Let a metric fail without stopping the others</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/hook/">hook</a></li>
@@ -237,7 +240,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -272,59 +275,22 @@ import only the standard library:</p>
 <p>callback has no command and reads no file and no environment variable. Other libraries of this site:
 <a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span class="xref std std-ref">observer-pattern</span></a> holds eventforge, message-driven task execution, and
 <a class="reference external" href="../../pylibs/registry-pattern/#registry-pattern-index" title="(in registry-pattern)"><span class="xref std std-ref">registry-pattern</span></a> maps names to classes or functions.</p>
-<section id="components">
-<h2>Components<a class="headerlink" href="#components" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p>A hook is a <code class="docutils literal notranslate"><span class="pre">Hook</span></code> object that holds a list, <code class="docutils literal notranslate"><span class="pre">callbacks</span></code>. Calling the hook calls each callback with no
-arguments.</p></li>
-<li><p>An <code class="docutils literal notranslate"><span class="pre">OnHook</span></code> interface is a function that appends its argument to the hook's <code class="docutils literal notranslate"><span class="pre">callbacks</span></code>. The body of the
-decorated function never runs.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">add_event(event)</span></code> wraps a function so that <code class="docutils literal notranslate"><span class="pre">event(*args,</span> <span class="pre">**kwargs)</span></code> runs first, with the same arguments.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Hooker</span></code> keeps a list of metrics. <code class="docutils literal notranslate"><span class="pre">Hooker.train()</span></code> calls <code class="docutils literal notranslate"><span class="pre">on_epoch_begin()</span></code> of each one and catches
-<code class="docutils literal notranslate"><span class="pre">BaseCallbackException</span></code>.</p></li>
-<li><p>Importing <code class="docutils literal notranslate"><span class="pre">hook</span></code> runs a demonstration that prints four lines (<a class="reference internal" href="troubleshooting/#callback-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>).</p></li>
-</ul>
-</section>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>From a checkout of the repository:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span>.
-</pre></div>
-</div>
-<p>This installs the modules <code class="docutils literal notranslate"><span class="pre">hook</span></code> and <code class="docutils literal notranslate"><span class="pre">hide</span></code> as the distribution <code class="docutils literal notranslate"><span class="pre">callback</span></code> 0.1.0. Python 3 with no other
-package is enough.</p>
-</section>
-<section id="a-short-example">
-<h2>A short example<a class="headerlink" href="#a-short-example" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hook</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hook</span><span class="p">,</span> <span class="n">OnHook</span>
-
-<span class="nd">@Hook</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">epoch_end</span><span class="p">():</span> <span class="k">pass</span>
-
-<span class="nd">@OnHook</span><span class="p">(</span><span class="n">epoch_end</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="n">func</span><span class="p">):</span> <span class="k">pass</span>
-
-<span class="n">on_epoch_end</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"save checkpoint"</span><span class="p">))</span>
-<span class="n">epoch_end</span><span class="p">()</span>
-</pre></div>
-</div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[&lt;function dummy_func_1 at 0x...&gt;]
-Inside pre_initiative!
-[&lt;function dummy_func_2 at 0x...&gt;]
-Inside post_initiative!
-save checkpoint
-</pre></div>
-</div>
-<p>The first four lines come from the import of <code class="docutils literal notranslate"><span class="pre">hook</span></code>.</p>
+<p>Install it as <a class="reference internal" href="howto/install/#callback-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#callback-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+<a class="reference internal" href="concepts/#callback-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/pass-state/">Give a callback the current state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/edit-callbacks/">Remove or reorder callbacks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/check-arguments/">Check the arguments before a function runs</a></li>
@@ -332,12 +298,11 @@ save checkpoint
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/hook/">hook</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/hide/">hide</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/#classes">Classes</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
@@ -355,7 +320,6 @@ save checkpoint
 </li>
 </ul>
 </div>
-</section>
 </section>
 
         </article>
@@ -387,31 +351,8 @@ save checkpoint
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">callback</a><ul>
-<li><a class="reference internal" href="#components">Components</a></li>
-<li><a class="reference internal" href="#install">Install</a></li>
-<li><a class="reference internal" href="#a-short-example">A short example</a><ul>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

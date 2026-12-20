@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Organize registries in a tree" href="../registry-tree/"><link rel="prev" title="Concepts" href="../../concepts/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Organize registries in a tree" href="../registry-tree/"><link rel="prev" title="Install" href="../install/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Register classes and functions - registry-pattern</title>
@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/typ_registry/">registry.typ_registry</a></li>
@@ -269,7 +271,7 @@
 <li><p>Declare a registry for each kind of thing:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">FunctionalRegistry</span><span class="p">,</span> <span class="n">TypeRegistry</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">):</span>
     <span class="k">pass</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Steps</span><span class="p">(</span><span class="n">FunctionalRegistry</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"steps"</span><span class="p">):</span>
@@ -280,50 +282,50 @@
 used.</p>
 </li>
 <li><p>Register with the decorator, or by a call:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPart</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">MyModel</span><span class="p">,</span> <span class="n">split</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"test"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">split</span><span class="si">}</span><span class="s2">: hidden=</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="n">MyPart</span><span class="p">,</span> <span class="n">split</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"test"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">split</span><span class="si">}</span><span class="s2">: hidden=</span><span class="si">{</span><span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="si">}</span><span class="s2">"</span>
 
 <span class="n">Steps</span><span class="o">.</span><span class="n">register_artifact</span><span class="p">(</span><span class="n">evaluate</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>The name is the class or function <code class="docutils literal notranslate"><span class="pre">__name__</span></code>. A name registered twice raises <code class="docutils literal notranslate"><span class="pre">RegistryError</span></code>.</p>
 </li>
-<li><p>To validate <code class="docutils literal notranslate"><span class="pre">data</span></code> with your own pydantic model, pass it as <code class="docutils literal notranslate"><span class="pre">params_model</span></code>:</p>
+<li><p>To validate <code class="docutils literal notranslate"><span class="pre">data</span></code> with your own pydantic class, pass it as <code class="docutils literal notranslate"><span class="pre">params_model</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">TrainParams</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">lr</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-    <span class="n">epochs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RunParams</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
 
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span><span class="p">(</span><span class="n">params_model</span><span class="o">=</span><span class="n">TrainParams</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">TrainRun</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lr</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">epochs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">=</span> <span class="n">lr</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">epochs</span> <span class="o">=</span> <span class="n">epochs</span>
+<span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span><span class="p">(</span><span class="n">params_model</span><span class="o">=</span><span class="n">RunParams</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RunJob</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rate</span> <span class="o">=</span> <span class="n">rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">steps</span> <span class="o">=</span> <span class="n">steps</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">build({&quot;type&quot;:</span> <span class="pre">&quot;TrainRun&quot;,</span> <span class="pre">&quot;data&quot;:</span> <span class="pre">{&quot;lr&quot;:</span> <span class="pre">-1}})</span></code> now fails with <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">validation</span> <span class="pre">error</span> <span class="pre">for</span> <span class="pre">TrainParams</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">build({&quot;type&quot;:</span> <span class="pre">&quot;RunJob&quot;,</span> <span class="pre">&quot;data&quot;:</span> <span class="pre">{&quot;rate&quot;:</span> <span class="pre">-1}})</span></code> now fails with <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">validation</span> <span class="pre">error</span> <span class="pre">for</span> <span class="pre">RunParams</span></code>.</p>
 </li>
 <li><p>Check what is registered:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Models</span><span class="o">.</span><span class="n">iter_identifiers</span><span class="p">()),</span> <span class="n">Models</span><span class="o">.</span><span class="n">has_identifier</span><span class="p">(</span><span class="s2">"MyModel"</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">Models</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"MyModel"</span><span class="p">))</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Parts</span><span class="o">.</span><span class="n">iter_identifiers</span><span class="p">()),</span> <span class="n">Parts</span><span class="o">.</span><span class="n">has_identifier</span><span class="p">(</span><span class="s2">"MyPart"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Parts</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"MyPart"</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>['MyModel', 'TrainRun'] True
-&lt;class '__main__.MyModel'&gt;
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>['MyPart', 'RunJob'] True
+&lt;class '__main__.MyPart'&gt;
 </pre></div>
 </div>
 </li>
 <li><p>To register every class of a module, or every function:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">my_project.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">model_module</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">my_project.parts</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">part_module</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">my_project.steps</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">step_module</span>
 
-<span class="n">Models</span><span class="o">.</span><span class="n">register_module_subclasses</span><span class="p">(</span><span class="n">model_module</span><span class="p">)</span>
+<span class="n">Parts</span><span class="o">.</span><span class="n">register_module_subclasses</span><span class="p">(</span><span class="n">part_module</span><span class="p">)</span>
 <span class="n">Steps</span><span class="o">.</span><span class="n">register_module_functions</span><span class="p">(</span><span class="n">step_module</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -331,7 +333,7 @@ used.</p>
 <code class="docutils literal notranslate"><span class="pre">raise_error=False</span></code> a class that fails the registry's checks is skipped.</p>
 </li>
 <li><p>To remove an entry:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Models</span><span class="o">.</span><span class="n">unregister_identifier</span><span class="p">(</span><span class="s2">"TrainRun"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Parts</span><span class="o">.</span><span class="n">unregister_identifier</span><span class="p">(</span><span class="s2">"RunJob"</span><span class="p">)</span>
 <span class="n">Steps</span><span class="o">.</span><span class="n">unregister_artifact</span><span class="p">(</span><span class="n">evaluate</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -354,20 +356,20 @@ used.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">class</span> <span class="pre">Nets(TypeRegistry[Base],</span> <span class="pre">abstract=True)</span></code></p></td>
 <td><p>a class that does not inherit from <code class="docutils literal notranslate"><span class="pre">Base</span></code> (<code class="docutils literal notranslate"><span class="pre">InheritanceError</span></code>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">class</span> <span class="pre">Losses(FunctionalRegistry[[float,</span> <span class="pre">float],</span> <span class="pre">float],</span> <span class="pre">strict=True)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">class</span> <span class="pre">Costs(FunctionalRegistry[[float,</span> <span class="pre">float],</span> <span class="pre">float],</span> <span class="pre">strict=True)</span></code></p></td>
 <td><p>a function whose parameter or return annotations differ (<code class="docutils literal notranslate"><span class="pre">ConformanceError</span></code>)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Losses</span><span class="p">(</span><span class="n">FunctionalRegistry</span><span class="p">[[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Costs</span><span class="p">(</span><span class="n">FunctionalRegistry</span><span class="p">[[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
     <span class="k">pass</span>
 
-<span class="nd">@Losses</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="nd">@Costs</span><span class="o">.</span><span class="n">register_artifact</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">l1</span><span class="p">(</span><span class="n">pred</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
     <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="n">pred</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span>
 
-<span class="nd">@Losses</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="nd">@Costs</span><span class="o">.</span><span class="n">register_artifact</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">bad</span><span class="p">(</span><span class="n">pred</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
     <span class="k">return</span> <span class="mf">0.0</span>
 </pre></div>
@@ -398,14 +400,14 @@ used.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../../concepts/">
+          <a class="prev-page" href="../install/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Concepts</div>
+                <div class="title">Install</div>
                 
               </div>
             </a>

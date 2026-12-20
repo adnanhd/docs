@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/back-up/">Back up a folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/remote-repository/">Keep the repository on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/restore-files/">Restore files</a></li>
@@ -205,8 +207,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/remove-archives/">Remove old archives</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-repository/">Check the repository</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/keep-key/">Keep the key and the passphrase safe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init, include, exclude</a></li>
@@ -381,28 +384,28 @@ first.</p>
 <p>The filters combine. A path under which the archive has no file is named on stderr with the nearest one, the others
 are listed, and the status is <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
 <p>Here <code class="docutils literal notranslate"><span class="pre">host1</span></code> has the <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of <a class="reference internal" href="../../configuration/#archivectl-configuration"><span class="std std-ref">Configuration</span></a>: results changed in 30 days, plus
-<code class="docutils literal notranslate"><span class="pre">train.py</span></code> and <code class="docutils literal notranslate"><span class="pre">notes.md</span></code>. <code class="docutils literal notranslate"><span class="pre">data/train.csv</span></code> is outside its view:</p>
+<code class="docutils literal notranslate"><span class="pre">run.py</span></code> and <code class="docutils literal notranslate"><span class="pre">notes.md</span></code>. <code class="docutils literal notranslate"><span class="pre">data/input.csv</span></code> is outside its view:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-5,7
 <span class="go">notes.md     host1   3_2026-12-18_090000     2026-12-18T08:00:00     36      yes</span>
 <span class="go">notes.md     host2   2_2026-12-10_150000     2026-12-10T11:00:00     22      no</span>
-<span class="go">results/run1/metrics.json    host1   3_2026-12-18_090000     2026-12-01T06:30:00     16      yes</span>
-<span class="go">results/run2/metrics.json    host2   2_2026-12-10_150000     2026-12-10T11:00:00     16      no</span>
-<span class="go">results/run3/metrics.json    host1   3_2026-12-18_090000     2026-12-18T08:00:00     16      yes</span>
-<span class="go">train.py     host1   3_2026-12-18_090000     2026-11-20T06:00:00     40      yes</span>
+<span class="go">results/run1/summary.json    host1   3_2026-12-18_090000     2026-12-01T06:30:00     16      yes</span>
+<span class="go">results/run2/summary.json    host2   2_2026-12-10_150000     2026-12-10T11:00:00     16      no</span>
+<span class="go">results/run3/summary.json    host1   3_2026-12-18_090000     2026-12-18T08:00:00     16      yes</span>
+<span class="go">run.py       host1   3_2026-12-18_090000     2026-11-20T06:00:00     40      yes</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">notes.md</span></code> shows twice: the two hosts stored it with different content. <code class="docutils literal notranslate"><span class="pre">train.py</span></code> shows once: both stored the
+<p><code class="docutils literal notranslate"><span class="pre">notes.md</span></code> shows twice: the two hosts stored it with different content. <code class="docutils literal notranslate"><span class="pre">run.py</span></code> shows once: both stored the
 same content.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>--host<span class="w"> </span>host2<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3,7
 <span class="go">notes.md     host2   2_2026-12-10_150000     no</span>
-<span class="go">results/run2/metrics.json    host2   2_2026-12-10_150000     no</span>
-<span class="go">train.py     host2   2_2026-12-10_150000     yes</span>
+<span class="go">results/run2/summary.json    host2   2_2026-12-10_150000     no</span>
+<span class="go">run.py       host2   2_2026-12-10_150000     yes</span>
 <span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>--older<span class="w"> </span>15d<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,4
-<span class="go">data/train.csv       2026-11-20T06:00:00</span>
-<span class="go">results/run1/metrics.json    2026-12-01T06:30:00</span>
-<span class="go">train.py     2026-11-20T06:00:00</span>
+<span class="go">data/input.csv       2026-11-20T06:00:00</span>
+<span class="go">results/run1/summary.json    2026-12-01T06:30:00</span>
+<span class="go">run.py       2026-11-20T06:00:00</span>
 <span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>results<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>archivectl<span class="w"> </span>list<span class="w"> </span>run3<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
-<span class="go">results/run3/metrics.json    host1   3_2026-12-18_090000</span>
+<span class="go">results/run3/summary.json    host1   3_2026-12-18_090000</span>
 <span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>results/run9
 <span class="go">archivectl: the archive has no file at results/run9; did you mean results/run1?</span>
 </pre></div>
@@ -530,9 +533,9 @@ repository, a dry run excepted, so <code class="docutils literal notranslate"><s
 </table>
 </div>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>entries<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-<span class="go">train.py     1_2026-12-01_100000     host1   2026-11-20T06:00:00     40      a0a03ee8...</span>
-<span class="go">data/train.csv       1_2026-12-01_100000     host1   2026-11-20T06:00:00     18341   c665a286...</span>
-<span class="go">results/run1/metrics.json    1_2026-12-01_100000     host1   2026-12-01T06:30:00     16      f7bb69d0...</span>
+<span class="go">run.py       1_2026-12-01_100000     host1   2026-11-20T06:00:00     40      a0a03ee8...</span>
+<span class="go">data/input.csv       1_2026-12-01_100000     host1   2026-11-20T06:00:00     18341   c665a286...</span>
+<span class="go">results/run1/summary.json    1_2026-12-01_100000     host1   2026-12-01T06:30:00     16      f7bb69d0...</span>
 </pre></div>
 </div>
 </section>
@@ -554,9 +557,13 @@ repository, a dry run excepted, so <code class="docutils literal notranslate"><s
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">0</span></code> on success, also when nothing is printed. <code class="docutils literal notranslate"><span class="pre">1</span></code> when a path names nothing in the archive, or no source is found.
-<code class="docutils literal notranslate"><span class="pre">2</span></code> for an unknown option or kind, as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">archive</span></code> (<code class="docutils literal notranslate"><span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">archives?</span></code>), or a filter without a valid
-value. <code class="docutils literal notranslate"><span class="pre">3</span></code> for a wrong <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> or <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> word.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code> on success, also when nothing is printed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code> when a path names nothing in the archive, or no source is found.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">2</span></code> for an unknown option or kind, as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">archive</span></code> (<code class="docutils literal notranslate"><span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">archives?</span></code>), or a filter without a valid
+value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">3</span></code> for a wrong <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> or <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> word.</p></li>
+</ul>
 </section>
 </section>
 

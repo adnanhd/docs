@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/add-settings/">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/read-records/">Read records on stdin</a></li>
@@ -205,7 +207,7 @@
 <li class="toctree-l1"><a class="reference internal" href="howto/set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/print-version/">Print the version with -V</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/record/">recordkit::record</a></li>
@@ -248,7 +250,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -293,49 +295,22 @@ share for what they print and read. A tool built on it prints records that the n
 <p>recordkit reads no settings file of its own. The one file it owns is the shared sha256 cache.</p>
 <p>Tools built on it: <a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a>, <a class="reference external" href="../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span>reconcile</span></a>, <a class="reference external" href="../../sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span>duwatch</span></a>, <a class="reference external" href="../../sdmr/recordview/#recordview-index" title="(in recordview)"><span>recordview</span></a> and
 repos.</p>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>recordkit is not on crates.io. A tool takes it from a checkout beside its own:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[dependencies]</span>
-<span class="n">recordkit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"../recordkit"</span><span class="w"> </span><span class="p">}</span>
-
-<span class="k">[build-dependencies]</span>
-<span class="n">recordkit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"../recordkit"</span><span class="w"> </span><span class="p">}</span><span class="w">    </span><span class="c1"># for the version that -V prints</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> in the recordkit checkout installs only the man page, <code class="docutils literal notranslate"><span class="pre">recordkit(7)</span></code>, into
-<code class="docutils literal notranslate"><span class="pre">~/.local/share/man/man7</span></code>. The library has no binary and no completions.</p>
-</section>
-<section id="a-short-example">
-<h2>A short example<a class="headerlink" href="#a-short-example" title="Link to this heading">¶</a></h2>
-<p>The settings of a tool named <code class="docutils literal notranslate"><span class="pre">mytool</span></code>:</p>
-<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">config</span><span class="p">::</span><span class="n">Config</span><span class="p">;</span>
-<span class="k">use</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">dirs</span><span class="p">::</span><span class="n">Dirs</span><span class="p">;</span>
-
-<span class="kd">let</span><span class="w"> </span><span class="n">dirs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Dirs</span><span class="p">::</span><span class="n">of</span><span class="p">(</span><span class="s">"mytool"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w">                                </span><span class="c1">// ~/.config/mytool and its kin</span>
-<span class="kd">let</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Config</span><span class="p">::</span><span class="n">load</span><span class="p">(</span><span class="o">&amp;</span><span class="n">dirs</span><span class="p">.</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="s">"mytool"</span><span class="p">,</span><span class="w"> </span><span class="n">DEFAULTS</span><span class="p">)</span><span class="o">?</span><span class="p">;</span><span class="w">  </span><span class="c1">// then mytool.toml and mytool.d/*.toml</span>
-<span class="n">config</span><span class="p">.</span><span class="n">check_keys</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="s">"align"</span><span class="p">,</span><span class="w"> </span><span class="s">"io_class"</span><span class="p">,</span><span class="w"> </span><span class="s">"nice"</span><span class="p">])</span><span class="o">?</span><span class="p">;</span><span class="w">            </span><span class="c1">// a misspelt key exits 2</span>
-<span class="kd">let</span><span class="w"> </span><span class="n">records</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">records</span><span class="p">();</span><span class="w">                                </span><span class="c1">// key, value, origin: list config</span>
-</pre></div>
-</div>
-<p>The <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> of the tool that <a class="reference internal" href="quickstart/#recordkit-quickstart"><span class="std std-ref">Quickstart</span></a> builds, with <code class="docutils literal notranslate"><span class="pre">nice</span> <span class="pre">=</span> <span class="pre">&quot;10&quot;</span></code> in
-<code class="docutils literal notranslate"><span class="pre">~/.config/mytool/mytool.toml</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mytool<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-<span class="go">align        true    default</span>
-<span class="go">io_class     "idle"  default</span>
-<span class="go">nice "10"    ~/.config/mytool/mytool.toml</span>
-</pre></div>
-</div>
+<p>Install it as <a class="reference internal" href="howto/install/#recordkit-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#recordkit-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+<a class="reference internal" href="concepts/#recordkit-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/add-settings/">Add a setting</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="howto/add-settings/#add-a-key-per-host">Add a key per host</a></li>
 <li class="toctree-l2"><a class="reference internal" href="howto/add-settings/#let-a-user-change-a-key">Let a user change a key</a></li>
@@ -360,7 +335,7 @@ repos.</p>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/record/">recordkit::record</a></li>
@@ -402,7 +377,6 @@ repos.</p>
 </ul>
 </div>
 </section>
-</section>
 
         </article>
       </div>
@@ -433,30 +407,8 @@ repos.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">recordkit</a><ul>
-<li><a class="reference internal" href="#install">Install</a></li>
-<li><a class="reference internal" href="#a-short-example">A short example</a><ul>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

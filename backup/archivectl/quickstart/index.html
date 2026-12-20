@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/back-up/">Back up a folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-repository/">Keep the repository on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/restore-files/">Restore files</a></li>
@@ -205,8 +207,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/remove-archives/">Remove old archives</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-repository/">Check the repository</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/keep-key/">Keep the key and the passphrase safe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, include, exclude</a></li>
@@ -261,7 +264,7 @@
 holds, and brings one file back. It assumes borg and pass are installed and pass has a key (<code class="docutils literal notranslate"><span class="pre">pass</span> <span class="pre">init</span></code>).</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/my-project
 <span class="gp">$ </span>ls
-<span class="go">data  notes.md  results  train.py</span>
+<span class="go">data  notes.md  results  run.py</span>
 </pre></div>
 </div>
 <section id="make-the-folder-a-source">
@@ -284,12 +287,12 @@ holds, and brings one file back. It assumes borg and pass are installed and pass
 <h2>2. Choose what to store<a class="headerlink" href="#choose-what-to-store" title="Link to this heading">¶</a></h2>
 <p>With no <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> line, <code class="docutils literal notranslate"><span class="pre">store</span></code> archives the whole folder. Name the paths to narrow it, and the paths to leave
 out:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>include<span class="w"> </span>-n<span class="w"> </span>train.py<span class="w"> </span>data<span class="w"> </span>results<span class="w"> </span>notes.md
-<span class="go">archivectl: would add INCLUDE+=(train.py) to ~/my-project/.archivectl</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>include<span class="w"> </span>-n<span class="w"> </span>run.py<span class="w"> </span>data<span class="w"> </span>results<span class="w"> </span>notes.md
+<span class="go">archivectl: would add INCLUDE+=(run.py) to ~/my-project/.archivectl</span>
 <span class="go">archivectl: would add INCLUDE+=(data) to ~/my-project/.archivectl</span>
 <span class="go">archivectl: would add INCLUDE+=(results) to ~/my-project/.archivectl</span>
 <span class="go">archivectl: would add INCLUDE+=(notes.md) to ~/my-project/.archivectl</span>
-<span class="gp">$ </span>archivectl<span class="w"> </span>include<span class="w"> </span>train.py<span class="w"> </span>data<span class="w"> </span>results<span class="w"> </span>notes.md
+<span class="gp">$ </span>archivectl<span class="w"> </span>include<span class="w"> </span>run.py<span class="w"> </span>data<span class="w"> </span>results<span class="w"> </span>notes.md
 <span class="gp">$ </span>archivectl<span class="w"> </span>exclude<span class="w"> </span>-n<span class="w"> </span>results/tmp
 <span class="go">archivectl: would add EXCLUDE+=(results/tmp) to ~/my-project/.archivectl</span>
 </pre></div>
@@ -315,10 +318,10 @@ which starts with <code class="docutils literal notranslate"><span class="pre">h
 <p><code class="docutils literal notranslate"><span class="pre">list</span></code> prints one record per file: path, host, archive, mtime, size, SHA-256, and <code class="docutils literal notranslate"><span class="pre">yes</span></code> when the file here has
 that content.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list
-<span class="go">data/train.csv       host1   1_2026-12-01_100000     2026-11-20T06:00:00     18K     c665a286...     yes</span>
+<span class="go">data/input.csv       host1   1_2026-12-01_100000     2026-11-20T06:00:00     18K     c665a286...     yes</span>
 <span class="go">notes.md     host1   1_2026-12-01_100000     2026-12-01T06:30:00     22      e09a0f95...     yes</span>
-<span class="go">results/run1/metrics.json    host1   1_2026-12-01_100000     2026-12-01T06:30:00     16      f7bb69d0...     yes</span>
-<span class="go">train.py     host1   1_2026-12-01_100000     2026-11-20T06:00:00     40      a0a03ee8...     yes</span>
+<span class="go">results/run1/summary.json    host1   1_2026-12-01_100000     2026-12-01T06:30:00     16      f7bb69d0...     yes</span>
+<span class="go">run.py       host1   1_2026-12-01_100000     2026-11-20T06:00:00     40      a0a03ee8...     yes</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">status</span></code> prints one record of the source: source, repository, archives, newest number and date, bytes the repository

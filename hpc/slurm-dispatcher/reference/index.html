@@ -190,25 +190,29 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/write-manifest/">Write a manifest for a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-grid/">Submit a grid</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-limit/">Submit a grid larger than the submit limit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/rerun-missing/">Run the missing cells again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-chains/">Set how many cells run at once</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/find-jobs/">Find the job of a cell</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../commands/">The command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../commands/">Commands</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manifest/">Manifest</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
 </ul>
@@ -282,17 +286,17 @@ The default is the first cluster of the table CLUSTER_K in the script.</p>
     "cluster": "gpu-queue",
     "time": "18:00:00",
     "out": "/srv/data/results/knapsack/seed0/results.json",
-    "command": "apptainer exec image.sif python train.py --problem knapsack --seed 0"
+    "command": "apptainer exec image.sif python run.py --problem knapsack --seed 0"
   }
 ]
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster</span></code>, <code class="docutils literal notranslate"><span class="pre">out</span></code> and <code class="docutils literal notranslate"><span class="pre">command</span></code> are required, and a cell without one ends the run with an error that
-names the cell.
-<code class="docutils literal notranslate"><span class="pre">time</span></code> is the walltime of the cell.
+names the cell.</p>
+<p><code class="docutils literal notranslate"><span class="pre">time</span></code> is the walltime of the cell.
 Without it the time comes from <code class="docutils literal notranslate"><span class="pre">dataset</span></code>: 2 hours for <code class="docutils literal notranslate"><span class="pre">gm_mnist</span></code>, <code class="docutils literal notranslate"><span class="pre">gm_spair</span></code>, <code class="docutils literal notranslate"><span class="pre">sp_vertex</span></code>, <code class="docutils literal notranslate"><span class="pre">tsp</span></code>,
-<code class="docutils literal notranslate"><span class="pre">warcraft</span></code> and <code class="docutils literal notranslate"><span class="pre">pokemon</span></code>, 4 hours for <code class="docutils literal notranslate"><span class="pre">sp_edge</span></code>, 18 hours for <code class="docutils literal notranslate"><span class="pre">knapsack</span></code>, and 4 hours for any other.
-<code class="docutils literal notranslate"><span class="pre">gres</span></code>, <code class="docutils literal notranslate"><span class="pre">cpus</span></code> and <code class="docutils literal notranslate"><span class="pre">mem</span></code> are optional, and the defaults are <code class="docutils literal notranslate"><span class="pre">gpu:1</span></code>, <code class="docutils literal notranslate"><span class="pre">16</span></code> and <code class="docutils literal notranslate"><span class="pre">32G</span></code>.
+<code class="docutils literal notranslate"><span class="pre">warcraft</span></code> and <code class="docutils literal notranslate"><span class="pre">pokemon</span></code>, 4 hours for <code class="docutils literal notranslate"><span class="pre">sp_edge</span></code>, 18 hours for <code class="docutils literal notranslate"><span class="pre">knapsack</span></code>, and 4 hours for any other.</p>
+<p><code class="docutils literal notranslate"><span class="pre">gres</span></code>, <code class="docutils literal notranslate"><span class="pre">cpus</span></code> and <code class="docutils literal notranslate"><span class="pre">mem</span></code> are optional, and the defaults are <code class="docutils literal notranslate"><span class="pre">gpu:1</span></code>, <code class="docutils literal notranslate"><span class="pre">16</span></code> and <code class="docutils literal notranslate"><span class="pre">32G</span></code>.
 A cell is one GPU unless <code class="docutils literal notranslate"><span class="pre">gres</span></code> says otherwise, and the GPU partitions refuse a job with no GPU, so <code class="docutils literal notranslate"><span class="pre">--gres</span></code> is
 always sent.</p>
 </section>
@@ -318,13 +322,14 @@ names; edit it for another site.</p></li>
 <p>Before it submits, the command reads <code class="docutils literal notranslate"><span class="pre">MaxSubmitJobs</span></code> from sacctmgr, from the associations of the user and else from
 <code class="docutils literal notranslate"><span class="pre">MaxSubmitJobsPU</span></code> of the QOS list, and counts the queued and running tasks of the user.
 Slurm counts a running job and each array task as one against the limit, so the headroom is the limit less that count.
-The count covers every project of the user: <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span> <span class="pre">--all</span> <span class="pre">--state</span> <span class="pre">active</span></code> names the jobs, and
-<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">--state</span> <span class="pre">pending,running</span></code> lists their tasks, one record each.
-When slurmctl is missing or exits with an error, the command stops with a message and submits nothing, for a count that
+The count covers every project of the user.</p>
+<p>It takes the jobs from <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span> <span class="pre">--all</span> <span class="pre">--state</span> <span class="pre">active</span></code> and their tasks from
+<code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">--state</span> <span class="pre">pending,running</span></code>, one record each.</p>
+<p>When slurmctl is missing or exits with an error, the command stops with a message and submits nothing, for a count that
 failed is not 0.
-When the grid is larger than the headroom, only the first cells that fit are submitted, and the output says how many
-were deferred; running the command again later tops up.
 When no limit is found the header says <code class="docutils literal notranslate"><span class="pre">unknown</span></code> and nothing is capped.</p>
+<p>When the grid is larger than the headroom, only the first cells that fit are submitted, and the output says how many
+were deferred; running the command again later tops up.</p>
 </section>
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
@@ -342,26 +347,27 @@ The last line counts the cells and chains.</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">dispatch_state.jsonl</span></code></dt><dd><p>The default state file, in the current directory.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">combopt_manifest.py</span></code></dt><dd><p>A second script, installed in the same folder as the command, which writes a manifest from the jobs of a
-combopt-vision run that are stuck on a dependency.
-It is not a command of its own, and it is run as <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">combopt_manifest.py</span></code> from the root of that repository.
+<dt><code class="docutils literal notranslate"><span class="pre">stuck_manifest.py</span></code></dt><dd><p>A second script, installed in the same folder as the command, which writes a manifest from the jobs of a
+project run that are stuck on a dependency.
+It is not a command of its own, and it is run as <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">stuck_manifest.py</span></code> from the root of that project.
 See below.</p>
 </dd>
 </dl>
 </section>
-<section id="combopt-manifest-py">
-<h2>COMBOPT_MANIFEST.PY<a class="headerlink" href="#combopt-manifest-py" title="Link to this heading">¶</a></h2>
-<p><strong>python3 combopt_manifest.py</strong> [<strong>--root</strong> <em>DIR</em>] [<strong>--exp</strong> <em>DIR</em>] [<strong>--out</strong> <em>FILE</em>] [<strong>--cancel-out</strong> <em>FILE</em>]
+<section id="stuck-manifest-py">
+<h2>STUCK_MANIFEST.PY<a class="headerlink" href="#stuck-manifest-py" title="Link to this heading">¶</a></h2>
+<p><strong>python3 stuck_manifest.py</strong> [<strong>--root</strong> <em>DIR</em>] [<strong>--exp</strong> <em>DIR</em>] [<strong>--out</strong> <em>FILE</em>] [<strong>--cancel-out</strong> <em>FILE</em>]
 [<strong>--dataset</strong> <em>NAME</em>]</p>
-<p>It needs <code class="docutils literal notranslate"><span class="pre">infra/canonical_path.py</span></code> of the combopt-vision checkout <em>DIR</em> to be importable, and squeue on the PATH.
-It reads the pending jobs of the user from squeue, keeps those that are held for a <code class="docutils literal notranslate"><span class="pre">Dependency</span></code> or a
-<code class="docutils literal notranslate"><span class="pre">DependencyNeverSatisfied</span></code>, maps each job name to its torchfile, and writes to <strong>--out</strong>, <code class="docutils literal notranslate"><span class="pre">combopt_manifest.json</span></code>
-by default, one cell for each seed and learning rate whose <code class="docutils literal notranslate"><span class="pre">results.json</span></code> under <strong>--exp</strong> is missing.
-The command of a cell reruns <code class="docutils literal notranslate"><span class="pre">infra/run.slurm</span></code> with <code class="docutils literal notranslate"><span class="pre">TORCHFILE</span></code> and <code class="docutils literal notranslate"><span class="pre">SLURM_ARRAY_TASK_ID</span></code> set.
-The jobs that no other pending job depends on go to <strong>--cancel-out</strong>, <code class="docutils literal notranslate"><span class="pre">combopt_cancel.txt</span></code> by default, as safe to
+<p>It needs <code class="docutils literal notranslate"><span class="pre">infra/canonical_path.py</span></code> of the project checkout <em>DIR</em> to be importable, and squeue on the PATH.
+It reads the pending jobs of the user from squeue and keeps those that are held for a <code class="docutils literal notranslate"><span class="pre">Dependency</span></code> or a
+<code class="docutils literal notranslate"><span class="pre">DependencyNeverSatisfied</span></code>.</p>
+<p>It maps each job name to its torchfile and writes to <strong>--out</strong>, <code class="docutils literal notranslate"><span class="pre">stuck_manifest.json</span></code> by default, one cell for each
+seed and rate whose <code class="docutils literal notranslate"><span class="pre">results.json</span></code> under <strong>--exp</strong> is missing.
+The command of a cell reruns <code class="docutils literal notranslate"><span class="pre">infra/run.slurm</span></code> with <code class="docutils literal notranslate"><span class="pre">TORCHFILE</span></code> and <code class="docutils literal notranslate"><span class="pre">SLURM_ARRAY_TASK_ID</span></code> set.</p>
+<p>The jobs that no other pending job depends on go to <strong>--cancel-out</strong>, <code class="docutils literal notranslate"><span class="pre">stuck_cancel.txt</span></code> by default, as safe to
 cancel.
 The arms omega and mu are skipped.
-<strong>--dataset</strong> keeps the cells of one canonical dataset.
+<strong>--dataset</strong> keeps the cells of one canonical <code class="docutils literal notranslate"><span class="pre">dataset</span></code>.
 The defaults of <strong>--root</strong> and <strong>--exp</strong> are fixed paths of the machine the script was written for, so give both.</p>
 </section>
 <section id="exit-status">
@@ -382,7 +388,7 @@ slurm-dispatcher grid.json --k 30 --submit --state run1.jsonl
 <section id="environment">
 <h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>USER</strong></dt><dd><p>The user whose associations are asked for the submit limit, and whose pending jobs <code class="docutils literal notranslate"><span class="pre">combopt_manifest.py</span></code> reads.</p>
+<dt><strong>USER</strong></dt><dd><p>The user whose associations are asked for the submit limit, and whose pending jobs <code class="docutils literal notranslate"><span class="pre">stuck_manifest.py</span></code> reads.</p>
 </dd>
 </dl>
 </section>
@@ -465,7 +471,7 @@ The tests run the command with stand-ins for slurmctl and sacctmgr.</p>
 <li><a class="reference internal" href="#submit-limit">Submit limit</a></li>
 <li><a class="reference internal" href="#output">Output</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
-<li><a class="reference internal" href="#combopt-manifest-py">COMBOPT_MANIFEST.PY</a></li>
+<li><a class="reference internal" href="#stuck-manifest-py">STUCK_MANIFEST.PY</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 <li><a class="reference internal" href="#examples">Examples</a></li>
 <li><a class="reference internal" href="#environment">Environment</a></li>

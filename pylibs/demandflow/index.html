@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/demand/">demandflow.demand</a></li>
@@ -253,7 +255,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -291,48 +293,22 @@ between threads or processes.</p></td>
 <p>demandflow has no command and reads no file and no environment variable. The graph imports no zenoh; only the
 messaging part needs it. <a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span class="xref std std-ref">observer-pattern</span></a> (eventforge) is the push-mode
 counterpart on this site.</p>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>demandflow declares Python 3.8 or later and one dependency, <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh&gt;=1.0</span></code>. Topic schemas need
-<code class="docutils literal notranslate"><span class="pre">pydantic</span></code>, which is not a declared dependency.</p>
-<p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span></code> fails on the current checkout (<a class="reference internal" href="troubleshooting/#demandflow-issue-pip-install"><span class="std std-ref">pip install fails</span></a>). Install the dependency and
-put the checkout on the import path:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"eclipse-zenoh&gt;=1.0"</span>
-<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>/path/to/demandflow
-<span class="gp">$ </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import demandflow; print(demandflow.__version__)'</span>
-<span class="go">0.1.0</span>
-</pre></div>
-</div>
-</section>
-<section id="a-short-example">
-<h2>A short example<a class="headerlink" href="#a-short-example" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
-
-<span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
-
-<span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>
-
-<span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">double</span><span class="p">(</span><span class="n">add</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">add</span> <span class="o">*</span> <span class="mi">2</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">demand</span><span class="p">(</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>    <span class="c1"># 14</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">double</span></code> takes a parameter named <code class="docutils literal notranslate"><span class="pre">add</span></code>, so it reads the output of the node <code class="docutils literal notranslate"><span class="pre">add</span></code>. <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">y</span></code> are no
-node, so <code class="docutils literal notranslate"><span class="pre">demand</span></code> takes them as inputs.</p>
+<p>Install it as <a class="reference internal" href="howto/install/#demandflow-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#demandflow-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+<a class="reference internal" href="concepts/#demandflow-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/cache/">Reuse results across graphs and check them</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="howto/cache/#share-one-store-between-graphs">Share one store between graphs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="howto/cache/#check-that-cached-results-still-hold">Check that cached results still hold</a></li>
@@ -340,7 +316,7 @@ node, so <code class="docutils literal notranslate"><span class="pre">demand</sp
 </li>
 <li class="toctree-l1"><a class="reference internal" href="howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/time-nodes/">Time each node and source</a></li>
@@ -353,7 +329,7 @@ node, so <code class="docutils literal notranslate"><span class="pre">demand</sp
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/demand/">demandflow.demand</a></li>
@@ -393,7 +369,6 @@ node, so <code class="docutils literal notranslate"><span class="pre">demand</sp
 </ul>
 </div>
 </section>
-</section>
 
         </article>
       </div>
@@ -424,30 +399,8 @@ node, so <code class="docutils literal notranslate"><span class="pre">demand</sp
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">demandflow</a><ul>
-<li><a class="reference internal" href="#install">Install</a></li>
-<li><a class="reference internal" href="#a-short-example">A short example</a><ul>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

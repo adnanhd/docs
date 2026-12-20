@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Resolve a chain of stages" href="../relation/"><link rel="prev" title="Run a node only on an event" href="../trigger/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Run a training loop with checkpoints - demandflow</title>
+        <title>Run a loop with snapshots - demandflow</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -258,8 +260,8 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="run-a-training-loop-with-checkpoints">
-<span id="demandflow-howto-loop"></span><h1>Run a training loop with checkpoints<a class="headerlink" href="#run-a-training-loop-with-checkpoints" title="Link to this heading">¶</a></h1>
+          <section id="run-a-loop-with-snapshots">
+<span id="demandflow-howto-loop"></span><h1>Run a loop with snapshots<a class="headerlink" href="#run-a-loop-with-snapshots" title="Link to this heading">¶</a></h1>
 <p>A recurrence runs <code class="docutils literal notranslate"><span class="pre">fn</span></code> for a number of iterations and feeds each output back as the next input. With <code class="docutils literal notranslate"><span class="pre">memo</span></code>,
 <code class="docutils literal notranslate"><span class="pre">memo_load</span></code> and <code class="docutils literal notranslate"><span class="pre">memo_save</span></code>, an iteration whose result was saved is loaded instead of run.</p>
 <ol class="arabic">
@@ -269,24 +271,24 @@
 <span class="n">saved</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
 <span class="n">init</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mf">0.0</span><span class="p">])</span>
-<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"init"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"weights"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">init</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"init"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"state"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">next</span><span class="p">(</span><span class="n">init</span><span class="p">))</span>
 </pre></div>
 </div>
 </li>
 <li><p>Register the recurrence. <code class="docutils literal notranslate"><span class="pre">feedback</span></code> maps an output topic to the parameter it feeds next time:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="n">weights</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  training from"</span><span class="p">,</span> <span class="n">weights</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">weights</span> <span class="o">+</span> <span class="mf">0.5</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run_step</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  running from"</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">state</span> <span class="o">+</span> <span class="mf">0.5</span>
 
 <span class="n">g</span><span class="o">.</span><span class="n">recurrence</span><span class="p">(</span>
-    <span class="s2">"train"</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"weights"</span><span class="p">:</span> <span class="s2">"weights"</span><span class="p">},</span> <span class="n">fn</span><span class="o">=</span><span class="n">train_epoch</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-    <span class="n">feedback</span><span class="o">=</span><span class="p">{</span><span class="s2">"trained"</span><span class="p">:</span> <span class="s2">"weights"</span><span class="p">},</span> <span class="n">out</span><span class="o">=</span><span class="s2">"trained"</span><span class="p">,</span>
-    <span class="n">memo</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="s2">"epoch-</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">i</span><span class="p">,</span>
+    <span class="s2">"run"</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="s2">"state"</span><span class="p">:</span> <span class="s2">"state"</span><span class="p">},</span> <span class="n">fn</span><span class="o">=</span><span class="n">run_step</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">feedback</span><span class="o">=</span><span class="p">{</span><span class="s2">"done"</span><span class="p">:</span> <span class="s2">"state"</span><span class="p">},</span> <span class="n">out</span><span class="o">=</span><span class="s2">"done"</span><span class="p">,</span>
+    <span class="n">memo</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="s2">"step-</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">i</span><span class="p">,</span>
     <span class="n">memo_load</span><span class="o">=</span><span class="k">lambda</span> <span class="n">key</span><span class="p">:</span> <span class="n">saved</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">),</span>
     <span class="n">memo_save</span><span class="o">=</span><span class="k">lambda</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">saved</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span>
-    <span class="n">on_iteration</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"epoch"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span>
+    <span class="n">on_iteration</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span>
 <span class="p">)</span>
-<span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"trained"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"final"</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"done"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"final"</span><span class="p">,</span> <span class="n">w</span><span class="p">))</span>
 </pre></div>
 </div>
 </li>
@@ -296,21 +298,21 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  training from 0.0
-epoch 0 -&gt; 0.5
-  training from 0.5
-epoch 1 -&gt; 1.0
-  training from 1.0
-epoch 2 -&gt; 1.5
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  running from 0.0
+step 0 -&gt; 0.5
+  running from 0.5
+step 1 -&gt; 1.0
+  running from 1.0
+step 2 -&gt; 1.5
 final 1.5
-{'epoch-0': 0.5, 'epoch-1': 1.0, 'epoch-2': 1.5}
+{'step-0': 0.5, 'step-1': 1.0, 'step-2': 1.5}
 </pre></div>
 </div>
 </li>
 <li><p>Build the same graph again with the same <code class="docutils literal notranslate"><span class="pre">saved</span></code> and run it. Every iteration is loaded:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>epoch 0 -&gt; 0.5
-epoch 1 -&gt; 1.0
-epoch 2 -&gt; 1.5
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>step 0 -&gt; 0.5
+step 1 -&gt; 1.0
+step 2 -&gt; 1.5
 final 1.5
 </pre></div>
 </div>
@@ -321,7 +323,7 @@ final 1.5
 <li><p><code class="docutils literal notranslate"><span class="pre">flow()</span></code> does not run recurrences; call <code class="docutils literal notranslate"><span class="pre">run_recurrences()</span></code>. It runs every recurrence whose output is
 demanded, and publishes only the last iteration's output.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">memo_load</span></code> returning <code class="docutils literal notranslate"><span class="pre">None</span></code> counts as a miss.</p></li>
-<li><p>Write <code class="docutils literal notranslate"><span class="pre">memo_load</span></code> and <code class="docutils literal notranslate"><span class="pre">memo_save</span></code> to a file or a store of your own to keep checkpoints across processes.</p></li>
+<li><p>Write <code class="docutils literal notranslate"><span class="pre">memo_load</span></code> and <code class="docutils literal notranslate"><span class="pre">memo_save</span></code> to a file or a store of your own to keep snapshots across processes.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">iterations=0</span></code> raises <code class="docutils literal notranslate"><span class="pre">UnboundLocalError</span></code>, a known issue (<a class="reference internal" href="../../troubleshooting/#demandflow-issue-zero-iterations"><span class="std std-ref">iterations=0 raises UnboundLocalError</span></a>).</p></li>
 </ul>
 </section>

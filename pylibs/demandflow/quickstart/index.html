@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/demand/">demandflow.demand</a></li>
@@ -260,7 +262,7 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="demandflow-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial builds a small graph, demands results from it, sees the cache at work, and then streams batches
+<p>This tutorial builds a small graph, demands results from it, sees the cache at work, and then streams chunks
 through a second graph. It assumes demandflow can be imported (<a class="reference internal" href="../#demandflow-index"><span class="std std-ref">demandflow</span></a>).</p>
 <section id="build-a-graph">
 <h2>1. Build a graph<a class="headerlink" href="#build-a-graph" title="Link to this heading">¶</a></h2>
@@ -310,7 +312,7 @@ the topic of the same name. Save this as <code class="docutils literal notransla
 </div>
 <ul class="simple">
 <li><p>The first demand ran <code class="docutils literal notranslate"><span class="pre">load</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code> and <code class="docutils literal notranslate"><span class="pre">centered</span></code>, in that order.</p></li>
-<li><p>The second needed <code class="docutils literal notranslate"><span class="pre">load</span></code> and <code class="docutils literal notranslate"><span class="pre">mean</span></code> with the same <code class="docutils literal notranslate"><span class="pre">path</span></code>: both came from the cache, so nothing printed.</p></li>
+<li><p>The second needed <code class="docutils literal notranslate"><span class="pre">load</span></code> and <code class="docutils literal notranslate"><span class="pre">mean</span></code> with the same <code class="docutils literal notranslate"><span class="pre">path</span></code>, and both came from the cache, so nothing printed.</p></li>
 <li><p>A new <code class="docutils literal notranslate"><span class="pre">path</span></code> gives <code class="docutils literal notranslate"><span class="pre">load</span></code> new inputs, so it ran again.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">CachePolicy.FORCE</span></code> recomputes every node the target needs.</p></li>
 </ul>
@@ -319,41 +321,41 @@ the topic of the same name. Save this as <code class="docutils literal notransla
 <h2>3. Stream values<a class="headerlink" href="#stream-values" title="Link to this heading">¶</a></h2>
 <p>A source is a function that returns the next value on each call and raises <code class="docutils literal notranslate"><span class="pre">StopIteration</span></code> at the end.
 <code class="docutils literal notranslate"><span class="pre">flow()</span></code> pulls each source once and passes the value on; it returns <code class="docutils literal notranslate"><span class="pre">False</span></code> once no source gave a value.
-Save this as <code class="docutils literal notranslate"><span class="pre">batches.py</span></code>:</p>
+Save this as <code class="docutils literal notranslate"><span class="pre">chunks.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">demandflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DemandGraph</span>
 
 <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">()</span>
-<span class="n">batches</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]])</span>
-<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"loader"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"batch"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">batches</span><span class="p">),))</span>
+<span class="n">chunks</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]])</span>
+<span class="n">g</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s2">"loader"</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">"chunk"</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">chunks</span><span class="p">),))</span>
 
 
 <span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">batch_sum</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chunk_sum</span><span class="p">(</span><span class="n">chunk</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
 
 
 <span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">batch_max</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chunk_max</span><span class="p">(</span><span class="n">chunk</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
 
 
-<span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"batch_sum"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"batch sum"</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+<span class="n">g</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"chunk_sum"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"chunk sum"</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
 <span class="k">while</span> <span class="n">g</span><span class="o">.</span><span class="n">flow</span><span class="p">():</span>
     <span class="k">pass</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">pulls</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">fires</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>batches.py
-<span class="go">batch sum 3</span>
-<span class="go">batch sum 7</span>
-<span class="go">batch sum 11</span>
-<span class="go">{'loader': 3} {'batch_sum': 3, 'batch_max': 0}</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>chunks.py
+<span class="go">chunk sum 3</span>
+<span class="go">chunk sum 7</span>
+<span class="go">chunk sum 11</span>
+<span class="go">{'loader': 3} {'chunk_sum': 3, 'chunk_max': 0}</span>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Only <code class="docutils literal notranslate"><span class="pre">batch_sum</span></code> has a subscriber, so <code class="docutils literal notranslate"><span class="pre">batch_max</span></code> never ran: its count in <code class="docutils literal notranslate"><span class="pre">fires</span></code> is 0.</p></li>
+<li><p>Only <code class="docutils literal notranslate"><span class="pre">chunk_sum</span></code> has a subscriber, so <code class="docutils literal notranslate"><span class="pre">chunk_max</span></code> never ran and its count in <code class="docutils literal notranslate"><span class="pre">fires</span></code> is 0.</p></li>
 <li><p>The source returns a one-item tuple. In <code class="docutils literal notranslate"><span class="pre">flow()</span></code>, a tuple or list is spread over the outputs, one item each;
-a bare list <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">2]</span></code> would put <code class="docutils literal notranslate"><span class="pre">1</span></code> on <code class="docutils literal notranslate"><span class="pre">batch</span></code> (<a class="reference internal" href="../concepts/#demandflow-concepts-outputs"><span class="std std-ref">Outputs</span></a>).</p></li>
+a bare list <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">2]</span></code> would put <code class="docutils literal notranslate"><span class="pre">1</span></code> on <code class="docutils literal notranslate"><span class="pre">chunk</span></code> (<a class="reference internal" href="../concepts/#demandflow-concepts-outputs"><span class="std std-ref">Outputs</span></a>).</p></li>
 </ul>
 </section>
 <section id="next">

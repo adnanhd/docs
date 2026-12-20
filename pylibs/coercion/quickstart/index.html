@@ -190,19 +190,21 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/own-conversion/">Convert with your own function</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/booleans/">Read booleans from strings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/many-records/">Coerce many records and keep the bad ones apart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/nested-list/">Coerce a list of nested records</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/coercion/">coercion.coercion</a></li>
@@ -244,7 +246,7 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="coercion-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial cleans the record of a training run: it writes a schema, coerces a record to it, fills the missing
+<p>This tutorial cleans the record of a run: it writes a schema, coerces a record to it, fills the missing
 keys, and reads the error of a bad value. It assumes coercion is installed (<a class="reference internal" href="../#coercion-index"><span class="std std-ref">coercion</span></a>).</p>
 <section id="write-the-schema">
 <h2>1. Write the schema<a class="headerlink" href="#write-the-schema" title="Link to this heading">¶</a></h2>
@@ -254,8 +256,8 @@ every element.</p>
 
 <span class="n">schema</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"name"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-    <span class="s2">"epochs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="nb">float</span><span class="p">},</span>
+    <span class="s2">"steps"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="s2">"solver"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="nb">float</span><span class="p">},</span>
     <span class="s2">"layers"</span><span class="p">:</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span>
     <span class="s2">"tags"</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">],</span>
 <span class="p">}</span>
@@ -266,8 +268,8 @@ every element.</p>
 <h2>2. Coerce a record<a class="headerlink" href="#coerce-a-record" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"run-1"</span><span class="p">,</span>
-    <span class="s2">"epochs"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">,</span>
-    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"sgd"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"0.01"</span><span class="p">,</span> <span class="s2">"momentum"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">},</span>
+    <span class="s2">"steps"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">,</span>
+    <span class="s2">"solver"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"euler"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"0.01"</span><span class="p">,</span> <span class="s2">"momentum"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">},</span>
     <span class="s2">"layers"</span><span class="p">:</span> <span class="s2">"[64, 64, 10]"</span><span class="p">,</span>
     <span class="s2">"host"</span><span class="p">:</span> <span class="s2">"host1"</span><span class="p">,</span>
 <span class="p">}</span>
@@ -275,11 +277,11 @@ every element.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">coerce</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="n">record</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'name': 'run-1', 'epochs': 10, 'optimizer': {'name': 'sgd', 'lr': 0.01}, 'layers': [64, 64, 10], 'tags': []}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'name': 'run-1', 'steps': 10, 'solver': {'name': 'euler', 'rate': 0.01}, 'layers': [64, 64, 10], 'tags': []}
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">epochs</span></code> and <code class="docutils literal notranslate"><span class="pre">lr</span></code> are converted; <code class="docutils literal notranslate"><span class="pre">momentum</span></code> and <code class="docutils literal notranslate"><span class="pre">host</span></code> are not in the schema and are dropped.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">steps</span></code> and <code class="docutils literal notranslate"><span class="pre">rate</span></code> are converted; <code class="docutils literal notranslate"><span class="pre">momentum</span></code> and <code class="docutils literal notranslate"><span class="pre">host</span></code> are not in the schema and are dropped.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">layers</span></code> held a JSON string; it is read as a list, and each element converted to <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tags</span></code> was missing; a missing list becomes <code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">record</span></code> itself is not changed.</p></li>
@@ -288,24 +290,24 @@ every element.</p>
 <section id="fill-missing-keys">
 <h2>3. Fill missing keys<a class="headerlink" href="#fill-missing-keys" title="Link to this heading">¶</a></h2>
 <p>A missing key of a type gets <code class="docutils literal notranslate"><span class="pre">None</span></code>. The third argument maps a type to another default.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">coerce</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="p">{</span><span class="s2">"epochs"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">coerce</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="p">{</span><span class="s2">"epochs"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span> <span class="p">{</span><span class="nb">str</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="nb">float</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">}))</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">coerce</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">coerce</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="p">{</span><span class="s2">"steps"</span><span class="p">:</span> <span class="mi">5</span><span class="p">},</span> <span class="p">{</span><span class="nb">str</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="nb">float</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">}))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'epochs': 5, 'name': None, 'optimizer': {'name': None, 'lr': None}, 'layers': [], 'tags': []}
-{'epochs': 5, 'name': '', 'optimizer': {'name': '', 'lr': 0.01}, 'layers': [], 'tags': []}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'steps': 5, 'name': None, 'solver': {'name': None, 'rate': None}, 'layers': [], 'tags': []}
+{'steps': 5, 'name': '', 'solver': {'name': '', 'rate': 0.01}, 'layers': [], 'tags': []}
 </pre></div>
 </div>
 </section>
 <section id="read-an-error">
 <h2>4. Read an error<a class="headerlink" href="#read-an-error" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bad</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"sgd"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"fast"</span><span class="p">})</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bad</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"euler"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"fast"</span><span class="p">})</span>
 <span class="n">coerce</span><span class="p">(</span><span class="n">schema</span><span class="p">,</span> <span class="n">bad</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Traceback (most recent call last):
   ...
-ValueError: optimizer -&gt; lr: could not convert string to float: 'fast'
+ValueError: solver -&gt; rate: could not convert string to float: 'fast'
 </pre></div>
 </div>
 <p>The message starts with the path to the value, then the error of the conversion. Nothing is returned.</p>

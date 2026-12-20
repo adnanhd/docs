@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../observe/">Measure and report builds</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/typ_registry/">registry.typ_registry</a></li>
@@ -278,22 +280,22 @@ with the library; add your own for another source.</p>
 </div>
 </li>
 <li><p>Use it in an envelope:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">optimizer</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"SGD"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"$env://LR"</span><span class="p">}})</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">solver</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Euler"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"$env://RATE"</span><span class="p">}})</span>
 </pre></div>
 </div>
-<p>With <code class="docutils literal notranslate"><span class="pre">LR=0.1</span></code> in the environment, <code class="docutils literal notranslate"><span class="pre">optimizer.lr</span></code> is <code class="docutils literal notranslate"><span class="pre">0.1</span></code>: the string from the handler is converted by the
+<p>With <code class="docutils literal notranslate"><span class="pre">RATE=0.1</span></code> in the environment, <code class="docutils literal notranslate"><span class="pre">solver.rate</span></code> is <code class="docutils literal notranslate"><span class="pre">0.1</span></code>, because the string from the handler is converted by the
 config schema.</p>
 </li>
 <li><p>To check the references of a config without resolving them, use <a class="reference internal" href="../../api/factory/#registry.factory.parse_ref" title="registry.factory.parse_ref"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_ref()</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry.factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_ref</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">parse_ref</span><span class="p">(</span><span class="s2">"$model.parameters()"</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">parse_ref</span><span class="p">(</span><span class="s2">"$env://LR"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parse_ref</span><span class="p">(</span><span class="s2">"$part.parameters()"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parse_ref</span><span class="p">(</span><span class="s2">"$env://RATE"</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">parse_ref</span><span class="p">(</span><span class="s2">"$$HOME"</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>('local', (['model', 'parameters'], '()'))
-('scheme', ('env', 'env://LR'))
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>('local', (['part', 'parameters'], '()'))
+('scheme', ('env', 'env://RATE'))
 ('escape', '$HOME')
 </pre></div>
 </div>

@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/publish-subscribe/">Publish and subscribe to topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/run-in-parallel/">Run functions in a thread or process pool</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/measure-a-task/">Measure and log a function</a></li>
@@ -209,7 +211,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-a-broker/">Use Redis, NATS or Zenoh</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/balance-load/">Send each job to the least loaded machine</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/queue/">eventforge.queue</a></li>
@@ -264,7 +266,7 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="observer-pattern-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial publishes an event, turns a training function into a task with a meter, runs work in a thread pool
+<p>This tutorial publishes an event, turns a function into a task with a meter, runs work in a thread pool
 and calls a function by name. Each step is a script of its own; run it with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">step1.py</span></code> and so on. It needs
 only eventforge installed (<a class="reference internal" href="../#observer-pattern-index"><span class="std std-ref">observer-pattern</span></a>).</p>
 <section id="publish-and-subscribe">
@@ -279,11 +281,11 @@ to it. With no transport given, it runs in this process.</p>
 <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">topic</span><span class="p">,</span> <span class="n">message</span><span class="o">.</span><span class="n">payload</span><span class="p">)</span>
 
-<span class="n">message_id</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"jobs.started"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"train.py"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
+<span class="n">message_id</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"jobs.started"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"script"</span><span class="p">:</span> <span class="s2">"run.py"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">message_id</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>jobs.started {'script': 'train.py', 'lr': 0.01}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>jobs.started {'script': 'run.py', 'rate': 0.01}
 36
 </pre></div>
 </div>
@@ -298,22 +300,22 @@ code, and the result is published on <code class="docutils literal notranslate">
 <span class="n">queue</span> <span class="o">=</span> <span class="n">MessageQueue</span><span class="p">()</span>
 <span class="n">timing</span> <span class="o">=</span> <span class="n">TimingMeter</span><span class="p">()</span>
 
-<span class="nd">@queue</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"train.success"</span><span class="p">)</span>
+<span class="nd">@queue</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"run.success"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">done</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"success:"</span><span class="p">,</span> <span class="n">message</span><span class="o">.</span><span class="n">payload</span><span class="p">[</span><span class="s2">"result"</span><span class="p">])</span>
 
-<span class="nd">@task</span><span class="p">(</span><span class="n">queue</span><span class="o">=</span><span class="n">queue</span><span class="p">,</span> <span class="n">topic</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">timing</span><span class="p">])</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">lr</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"lr"</span><span class="p">:</span> <span class="n">lr</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">/</span> <span class="n">epochs</span><span class="p">,</span> <span class="mi">3</span><span class="p">)}</span>
+<span class="nd">@task</span><span class="p">(</span><span class="n">queue</span><span class="o">=</span><span class="n">queue</span><span class="p">,</span> <span class="n">topic</span><span class="o">=</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">on_execute</span><span class="o">=</span><span class="p">[</span><span class="n">timing</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"rate"</span><span class="p">:</span> <span class="n">rate</span><span class="p">,</span> <span class="s2">"cost"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">/</span> <span class="n">steps</span><span class="p">,</span> <span class="mi">3</span><span class="p">)}</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">train</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">queue</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"epochs"</span><span class="p">:</span> <span class="mi">5</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">queue</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"rate"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">5</span><span class="p">})</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">timing</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">timing</span><span class="o">.</span><span class="n">reduction</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>success: {'lr': 0.01, 'loss': 0.25}
-{'lr': 0.01, 'loss': 0.25}
-success: {'lr': 0.1, 'loss': 0.1}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>success: {'rate': 0.01, 'cost': 0.25}
+{'rate': 0.01, 'cost': 0.25}
+success: {'rate': 0.1, 'cost': 0.1}
 2 mean
 </pre></div>
 </div>

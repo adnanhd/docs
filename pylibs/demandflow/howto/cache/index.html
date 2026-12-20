@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Stream records through a graph" href="../stream/"><link rel="prev" title="Concepts" href="../../concepts/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Stream records through a graph" href="../stream/"><link rel="prev" title="Install" href="../install/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Reuse results across graphs and check them - demandflow</title>
@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/demand/">demandflow.demand</a></li>
@@ -274,9 +276,9 @@ gets a hit: the store, the key of each input, and the policy.</p>
     <span class="n">g</span> <span class="o">=</span> <span class="n">DemandGraph</span><span class="p">(</span><span class="n">memo</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
 
     <span class="nd">@g</span><span class="o">.</span><span class="n">compute</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"training at lr"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">lr</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">lr</span> <span class="o">*</span> <span class="n">config</span><span class="o">.</span><span class="n">epochs</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"running at rate"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">rate</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">rate</span> <span class="o">*</span> <span class="n">config</span><span class="o">.</span><span class="n">steps</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">g</span>
 </pre></div>
@@ -284,28 +286,28 @@ gets a hit: the store, the key of each input, and the policy.</p>
 </li>
 <li><p>Give the objects you pass as inputs a <code class="docutils literal notranslate"><span class="pre">__content_hash__</span></code>, so that equal objects get equal keys:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lr</span><span class="p">,</span> <span class="n">epochs</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">epochs</span> <span class="o">=</span> <span class="n">lr</span><span class="p">,</span> <span class="n">epochs</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span> <span class="o">=</span> <span class="n">rate</span><span class="p">,</span> <span class="n">steps</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__content_hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="s2">"lr=</span><span class="si">%g</span><span class="s2">,epochs=</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">epochs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"rate=</span><span class="si">%g</span><span class="s2">,steps=</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
 <li><p>Demand from two graphs:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">make_graph</span><span class="p">()</span><span class="o">.</span><span class="n">demand</span><span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">Config</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">make_graph</span><span class="p">()</span><span class="o">.</span><span class="n">demand</span><span class="p">(</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">Config</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">make_graph</span><span class="p">()</span><span class="o">.</span><span class="n">demand</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">Config</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">make_graph</span><span class="p">()</span><span class="o">.</span><span class="n">demand</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">Config</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>training at lr 0.1
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>running at rate 0.1
 1.0
 1.0
 1
 </pre></div>
 </div>
 <p>The second graph found the result of the first. Without <code class="docutils literal notranslate"><span class="pre">__content_hash__</span></code>, <code class="docutils literal notranslate"><span class="pre">Config</span></code> is hashed by its
-<code class="docutils literal notranslate"><span class="pre">repr</span></code>, which holds its address, and <code class="docutils literal notranslate"><span class="pre">train</span></code> would run twice.</p>
+<code class="docutils literal notranslate"><span class="pre">repr</span></code>, which holds its address, and <code class="docutils literal notranslate"><span class="pre">run</span></code> would run twice.</p>
 </li>
 </ol>
 <p>The store lives in memory; it is gone when the process ends.</p>
@@ -360,14 +362,14 @@ gets a hit: the store, the key of each input, and the policy.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../../concepts/">
+          <a class="prev-page" href="../install/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Concepts</div>
+                <div class="title">Install</div>
                 
               </div>
             </a>

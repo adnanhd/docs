@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,19 +190,20 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/inspect/">Sort the fields of a class by the shape of their type</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/branch/">Branch on the Python version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/override/">Mark a method that overrides a base method</a></li>
-<li class="toctree-l1"><a class="reference internal" href="howto/test/">Run the tests of the package</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/helpers/">Helpers and base names</a></li>
@@ -238,7 +239,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -249,60 +250,31 @@
 <code class="docutils literal notranslate"><span class="pre">typing</span></code> where the running Python has it, else from <code class="docutils literal notranslate"><span class="pre">typing_extensions</span></code>, else from a fallback of its own, and
 adds a few helpers. Code then imports <code class="docutils literal notranslate"><span class="pre">Literal</span></code>, <code class="docutils literal notranslate"><span class="pre">Protocol</span></code>, <code class="docutils literal notranslate"><span class="pre">Self</span></code> or <code class="docutils literal notranslate"><span class="pre">override</span></code> from one place on every
 Python it runs on.</p>
-<div class="admonition important">
-<p class="admonition-title">Important</p>
-<p>The package imports on Python 3.8. On Python 3.9 and later the import fails, a known issue
-(<a class="reference internal" href="troubleshooting/#typing-compat-issue-py39"><span class="std std-ref">No import on Python 3.9 and later</span></a>).</p>
-</div>
 <p>The package is imported as <code class="docutils literal notranslate"><span class="pre">typing_compat</span></code>. It has no command and reads no file and no environment variable.
 Another library of this site: <a class="reference external" href="../../pylibs/registry-pattern/#registry-pattern-index" title="(in registry-pattern)"><span class="xref std std-ref">registry-pattern</span></a> maps names to classes or functions.</p>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">setup.cfg</span></code> declares <code class="docutils literal notranslate"><span class="pre">python_requires</span> <span class="pre">&gt;=</span> <span class="pre">3.7</span></code> and one dependency, <code class="docutils literal notranslate"><span class="pre">typing_extensions</span></code>. With a Python 3.8
-environment, from a checkout of the repository:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.8<span class="w"> </span>.venv
-<span class="gp">$ </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span>.venv/bin/python<span class="w"> </span>.
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span></code> in an active Python 3.8 environment does the same. The install also puts a placeholder script,
-<code class="docutils literal notranslate"><span class="pre">your_command</span></code>, into the environment's <code class="docutils literal notranslate"><span class="pre">bin</span></code>; it does not run (<a class="reference internal" href="troubleshooting/#typing-compat-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>).</p>
-</section>
-<section id="a-short-example">
-<h2>A short example<a class="headerlink" href="#a-short-example" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing_compat</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">runtime_checkable</span><span class="p">,</span> <span class="n">UnionOf</span>
-
-<span class="n">Mode</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"train"</span><span class="p">,</span> <span class="s2">"eval"</span><span class="p">]</span>
-<span class="n">Number</span> <span class="o">=</span> <span class="n">UnionOf</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
-
-<span class="nd">@runtime_checkable</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Drawable</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">Number</span><span class="p">)</span>
-</pre></div>
-</div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>typing.Union[int, float]
-</pre></div>
-</div>
-<p>On Python 3.8, <code class="docutils literal notranslate"><span class="pre">Literal</span></code> and <code class="docutils literal notranslate"><span class="pre">Protocol</span></code> come from <code class="docutils literal notranslate"><span class="pre">typing</span></code>, and <code class="docutils literal notranslate"><span class="pre">Self</span></code> from <code class="docutils literal notranslate"><span class="pre">typing_extensions</span></code>.</p>
+<p>Install it as <a class="reference internal" href="howto/install/#typing-compat-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#typing-compat-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+<a class="reference internal" href="concepts/#typing-compat-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/inspect/">Sort the fields of a class by the shape of their type</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/branch/">Branch on the Python version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/override/">Mark a method that overrides a base method</a></li>
-<li class="toctree-l1"><a class="reference internal" href="howto/test/">Run the tests of the package</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/helpers/">Helpers and base names</a></li>
@@ -311,7 +283,6 @@ environment, from a checkout of the repository:</p>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#results-you-did-not-expect">Results you did not expect</a></li>
-<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#known-issues">Known issues</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="reference/">Reference</a><ul>
@@ -327,7 +298,6 @@ environment, from a checkout of the repository:</p>
 </li>
 </ul>
 </div>
-</section>
 </section>
 
         </article>
@@ -359,30 +329,8 @@ environment, from a checkout of the repository:</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">typing-compat</a><ul>
-<li><a class="reference internal" href="#install">Install</a></li>
-<li><a class="reference internal" href="#a-short-example">A short example</a><ul>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

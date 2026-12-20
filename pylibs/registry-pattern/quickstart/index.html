@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/typ_registry/">registry.typ_registry</a></li>
@@ -271,16 +273,16 @@ to data, and builds the objects of a YAML file. It needs a checkout installed wi
 <section id="register-the-classes">
 <h2>1. Register the classes<a class="headerlink" href="#register-the-classes" title="Link to this heading">¶</a></h2>
 <p>A registry is a subclass of <code class="docutils literal notranslate"><span class="pre">TypeRegistry</span></code>. <code class="docutils literal notranslate"><span class="pre">repo</span></code> names it; <code class="docutils literal notranslate"><span class="pre">&#64;register_artifact</span></code> adds a class under its own
-name. Save this as <code class="docutils literal notranslate"><span class="pre">models.py</span></code>:</p>
+name. Save this as <code class="docutils literal notranslate"><span class="pre">parts.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parts</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"parts"</span><span class="p">):</span>
     <span class="k">pass</span>
 
 
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
+<span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPart</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="n">dropout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">dropout</span>
@@ -289,23 +291,23 @@ name. Save this as <code class="docutils literal notranslate"><span class="pre">
         <span class="k">return</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"w</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Optimizers</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"optimizers"</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Solvers</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"solvers"</span><span class="p">):</span>
     <span class="k">pass</span>
 
 
-<span class="nd">@Optimizers</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SGD</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">lr</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="nd">@Solvers</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Euler</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="n">params</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">=</span> <span class="n">lr</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rate</span> <span class="o">=</span> <span class="n">rate</span>
 
 
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Trainer</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">MyModel</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">:</span> <span class="n">SGD</span><span class="p">,</span> <span class="n">epochs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">optimizer</span> <span class="o">=</span> <span class="n">optimizer</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">epochs</span> <span class="o">=</span> <span class="n">epochs</span>
+<span class="nd">@Parts</span><span class="o">.</span><span class="n">register_artifact</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Runner</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">part</span><span class="p">:</span> <span class="n">MyPart</span><span class="p">,</span> <span class="n">solver</span><span class="p">:</span> <span class="n">Euler</span><span class="p">,</span> <span class="n">steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">part</span> <span class="o">=</span> <span class="n">part</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">solver</span> <span class="o">=</span> <span class="n">solver</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">steps</span> <span class="o">=</span> <span class="n">steps</span>
 </pre></div>
 </div>
 </section>
@@ -314,13 +316,13 @@ name. Save this as <code class="docutils literal notranslate"><span class="pre">
 <p>An envelope is a mapping with <code class="docutils literal notranslate"><span class="pre">type</span></code>, the registered name, and <code class="docutils literal notranslate"><span class="pre">data</span></code>, the constructor's keyword arguments.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">build</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">models</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">parts</span>
 
-<span class="n">model</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">128</span><span class="p">}})</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">dropout</span><span class="p">)</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyPart"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">128</span><span class="p">}})</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">part</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">part</span><span class="o">.</span><span class="n">dropout</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyModel 128 0.1
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MyPart 128 0.1
 </pre></div>
 </div>
 <p>Arguments left out take the constructor's defaults.</p>
@@ -329,14 +331,14 @@ name. Save this as <code class="docutils literal notranslate"><span class="pre">
 <h2>3. See the validation<a class="headerlink" href="#see-the-validation" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">build</span></code> checks <code class="docutils literal notranslate"><span class="pre">data</span></code> against the type hints of <code class="docutils literal notranslate"><span class="pre">__init__</span></code> with pydantic. A value pydantic can convert is
 converted; any other raises <code class="docutils literal notranslate"><span class="pre">pydantic.ValidationError</span></code> and nothing is built.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="s2">"256"</span><span class="p">}})</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">))</span>
-<span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="s2">"wide"</span><span class="p">}})</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">part</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyPart"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="s2">"256"</span><span class="p">}})</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="p">))</span>
+<span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyPart"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="s2">"wide"</span><span class="p">}})</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>256
 ...
-pydantic_core._pydantic_core.ValidationError: 1 validation error for MyModelConfigSchema
+pydantic_core._pydantic_core.ValidationError: 1 validation error for MyPartConfigSchema
 hidden
   Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='wide', input_type=str]
 </pre></div>
@@ -344,65 +346,65 @@ hidden
 </section>
 <section id="nest-envelopes-and-refer-to-siblings">
 <h2>4. Nest envelopes and refer to siblings<a class="headerlink" href="#nest-envelopes-and-refer-to-siblings" title="Link to this heading">¶</a></h2>
-<p>An envelope inside <code class="docutils literal notranslate"><span class="pre">data</span></code> is built first. A string that starts with <code class="docutils literal notranslate"><span class="pre">$</span></code> is a reference: <code class="docutils literal notranslate"><span class="pre">$model</span></code> is the
-sibling built under <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">$model.parameters()</span></code> calls its method, and <code class="docutils literal notranslate"><span class="pre">$lr</span></code> comes from <code class="docutils literal notranslate"><span class="pre">ctx</span></code>.</p>
+<p>An envelope inside <code class="docutils literal notranslate"><span class="pre">data</span></code> is built first. A string that starts with <code class="docutils literal notranslate"><span class="pre">$</span></code> is a reference. <code class="docutils literal notranslate"><span class="pre">$part</span></code> is the
+sibling built under <code class="docutils literal notranslate"><span class="pre">part</span></code>, <code class="docutils literal notranslate"><span class="pre">$part.parameters()</span></code> calls its method, and <code class="docutils literal notranslate"><span class="pre">$rate</span></code> comes from <code class="docutils literal notranslate"><span class="pre">ctx</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cfg</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Trainer"</span><span class="p">,</span>
+    <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Runner"</span><span class="p">,</span>
     <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">32</span><span class="p">}},</span>
-        <span class="s2">"optimizer"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"SGD"</span><span class="p">,</span>
-            <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="s2">"$model.parameters()"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="s2">"$lr"</span><span class="p">},</span>
+        <span class="s2">"part"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyPart"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">32</span><span class="p">}},</span>
+        <span class="s2">"solver"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Euler"</span><span class="p">,</span>
+            <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="s2">"$part.parameters()"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">:</span> <span class="s2">"$rate"</span><span class="p">},</span>
         <span class="p">},</span>
-        <span class="s2">"epochs"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+        <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
     <span class="p">},</span>
 <span class="p">}</span>
-<span class="n">trainer</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="p">{</span><span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">trainer</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">trainer</span><span class="o">.</span><span class="n">optimizer</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">trainer</span><span class="o">.</span><span class="n">optimizer</span><span class="o">.</span><span class="n">lr</span><span class="p">,</span> <span class="n">trainer</span><span class="o">.</span><span class="n">epochs</span><span class="p">)</span>
+<span class="n">runner</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="p">{</span><span class="s2">"rate"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">runner</span><span class="o">.</span><span class="n">part</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">runner</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">runner</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">rate</span><span class="p">,</span> <span class="n">runner</span><span class="o">.</span><span class="n">steps</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>32 ['w0', 'w1'] 0.05 3
 </pre></div>
 </div>
-<p>A sibling is in scope only once it is built, so <code class="docutils literal notranslate"><span class="pre">model</span></code> comes before <code class="docutils literal notranslate"><span class="pre">optimizer</span></code>.</p>
+<p>A sibling is in scope only once it is built, so <code class="docutils literal notranslate"><span class="pre">part</span></code> comes before <code class="docutils literal notranslate"><span class="pre">solver</span></code>.</p>
 </section>
 <section id="write-the-object-back">
 <h2>5. Write the object back<a class="headerlink" href="#write-the-object-back" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">serialize</span></code> reads the constructor arguments back from the attributes of the same name.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">serialize</span>
 
-<span class="n">model</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">128</span><span class="p">}})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">model</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">serializator</span><span class="o">=</span><span class="s2">"json"</span><span class="p">))</span>
+<span class="n">part</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyPart"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">128</span><span class="p">}})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">part</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">serializator</span><span class="o">=</span><span class="s2">"json"</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'type': 'MyModel', 'data': {'hidden': 128, 'dropout': 0.1}, 'meta': {}}
-{"type": "MyModel", "data": {"hidden": 128, "dropout": 0.1}, "meta": {}}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{'type': 'MyPart', 'data': {'hidden': 128, 'dropout': 0.1}, 'meta': {}}
+{"type": "MyPart", "data": {"hidden": 128, "dropout": 0.1}, "meta": {}}
 </pre></div>
 </div>
 </section>
 <section id="build-from-a-file">
 <h2>6. Build from a file<a class="headerlink" href="#build-from-a-file" title="Link to this heading">¶</a></h2>
 <p>Save the envelopes as <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>. <code class="docutils literal notranslate"><span class="pre">repo</span></code> narrows the lookup to one registry.</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">model</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MyModel</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">part</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MyPart</span>
 <span class="w">  </span><span class="nt">data</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">hidden</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64</span>
-<span class="nt">optimizer</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SGD</span>
-<span class="w">  </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">optimizers</span>
+<span class="nt">solver</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Euler</span>
+<span class="w">  </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">solvers</span>
 <span class="w">  </span><span class="nt">data</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">params</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">w0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">w1</span><span class="p p-Indicator">]</span>
-<span class="w">    </span><span class="nt">lr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span>
+<span class="w">    </span><span class="nt">rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span>
 </pre></div>
 </div>
-<p>Load it with the loader for its extension and build each entry in <code class="docutils literal notranslate"><span class="pre">train.py</span></code>:</p>
+<p>Load it with the loader for its extension and build each entry in <code class="docutils literal notranslate"><span class="pre">run.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">build</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">registry.engines</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFileEngine</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">models</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">parts</span>
 
 <span class="n">config</span> <span class="o">=</span> <span class="n">ConfigFileEngine</span><span class="o">.</span><span class="n">get_artifact</span><span class="p">(</span><span class="s2">"yaml"</span><span class="p">)(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"config.yaml"</span><span class="p">))</span>
 <span class="n">objects</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">build</span><span class="p">(</span><span class="n">envelope</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">envelope</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
@@ -410,16 +412,16 @@ sibling built under <code class="docutils literal notranslate"><span class="pre"
     <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">obj</span><span class="o">.</span><span class="n">__meta__</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>train.py
-<span class="go">model MyModel {}</span>
-<span class="go">optimizer SGD {}</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>run.py
+<span class="go">part MyPart {}</span>
+<span class="go">solver Euler {}</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">__meta__</span></code> is the <code class="docutils literal notranslate"><span class="pre">meta</span></code> of the build, empty here; hooks and meters fill it. The command line lists what such a
 file would build:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>registry<span class="w"> </span>build<span class="w"> </span>-n<span class="w"> </span>config.yaml
-<span class="go">[dry-run] Would build: model (type=MyModel, repo=default)</span>
-<span class="go">[dry-run] Would build: optimizer (type=SGD, repo=optimizers)</span>
+<span class="go">[dry-run] Would build: part (type=MyPart, repo=default)</span>
+<span class="go">[dry-run] Would build: solver (type=Euler, repo=solvers)</span>
 </pre></div>
 </div>
 </section>

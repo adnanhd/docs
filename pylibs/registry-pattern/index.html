@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,24 +190,26 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/register/">Register classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/registry-tree/">Organize registries in a tree</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/hooks/">Check and annotate builds with hooks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/markers/">Write an Annotated marker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/config-file/">Build the objects of a config file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/observe/">Measure and report builds</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/ref-scheme/">Add a reference scheme</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/typ_registry/">registry.typ_registry</a></li>
@@ -258,7 +260,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -266,7 +268,7 @@
           <section id="registry-pattern">
 <span id="registry-pattern-index"></span><h1>registry-pattern<a class="headerlink" href="#registry-pattern" title="Link to this heading">¶</a></h1>
 <p>registry-pattern builds Python objects from plain data. You register classes and functions under a name, then
-<code class="docutils literal notranslate"><span class="pre">build</span></code> turns a mapping such as <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;MyModel&quot;,</span> <span class="pre">&quot;data&quot;:</span> <span class="pre">{&quot;hidden&quot;:</span> <span class="pre">128}}</span></code> into the object, checking the
+<code class="docutils literal notranslate"><span class="pre">build</span></code> turns a mapping such as <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;MyPart&quot;,</span> <span class="pre">&quot;data&quot;:</span> <span class="pre">{&quot;hidden&quot;:</span> <span class="pre">128}}</span></code> into the object, checking the
 arguments against the constructor's type hints. <code class="docutils literal notranslate"><span class="pre">serialize</span></code> writes such a mapping back from an object.</p>
 <ul class="simple">
 <li><p>A registry maps names to classes (<code class="docutils literal notranslate"><span class="pre">TypeRegistry</span></code>) or to functions (<code class="docutils literal notranslate"><span class="pre">FunctionalRegistry</span></code>).</p></li>
@@ -277,87 +279,23 @@ OpenTelemetry.</p></li>
 </ul>
 <p>The import name is <code class="docutils literal notranslate"><span class="pre">registry</span></code>. The package needs Python 3.8 or later, pydantic 2 and typing-extensions. It runs on
 POSIX systems only, since <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">registry</span></code> loads the <code class="docutils literal notranslate"><span class="pre">resource</span></code> and <code class="docutils literal notranslate"><span class="pre">syslog</span></code> modules.</p>
-<p>Related libraries: <a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span>observer-pattern</span></a> sends the same envelopes between threads, processes and hosts;
-<a class="reference external" href="../../pylibs/factory-pattern/#factory-pattern-index" title="(in factory-pattern)"><span>factory-pattern</span></a> keeps prototypes on top of a registry.</p>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>The package is not on PyPI. Install it from a checkout:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/adnanhd/registry-pattern.git
-<span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span>./registry-pattern
-<span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'./registry-pattern[yaml]'</span>
-</pre></div>
-</div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 35.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Extra</p></th>
-<th class="head"><p>Installs</p></th>
-<th class="head"><p>Needed for</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">yaml</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pyyaml</span></code></p></td>
-<td><p>the YAML validator and serializer, <code class="docutils literal notranslate"><span class="pre">registry.engines</span></code>, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">registry</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">otel</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">opentelemetry-api</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">torch</span></code>, <code class="docutils literal notranslate"><span class="pre">tensorboard</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">registry.experimental.torch_compat</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
-<td><p>the three above, plus the docs and dev tools</p></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Check it:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import registry; print(registry.__version__)'</span>
-<span class="go">0.5.1</span>
-</pre></div>
-</div>
-</section>
-<section id="example">
-<h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeRegistry</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">serialize</span>
-
-<span class="k">class</span><span class="w"> </span><span class="nc">Models</span><span class="p">(</span><span class="n">TypeRegistry</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">repo</span><span class="o">=</span><span class="s2">"models"</span><span class="p">):</span>
-    <span class="k">pass</span>
-
-<span class="nd">@Models</span><span class="o">.</span><span class="n">register_artifact</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MyModel</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="n">dropout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">hidden</span> <span class="o">=</span> <span class="n">hidden</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">dropout</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">build</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"MyModel"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="mi">128</span><span class="p">}})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">hidden</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">dropout</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">model</span><span class="p">))</span>
-</pre></div>
-</div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>128 0.1
-{'type': 'MyModel', 'data': {'hidden': 128, 'dropout': 0.1}, 'meta': {}}
-</pre></div>
-</div>
+<p>Related library: <a class="reference external" href="../../pylibs/observer-pattern/#observer-pattern-index" title="(in observer-pattern)"><span>observer-pattern</span></a> sends the same envelopes between threads, processes and hosts.</p>
+<p>Install it as <a class="reference internal" href="howto/install/#registry-pattern-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#registry-pattern-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+<a class="reference internal" href="concepts/#registry-pattern-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="concepts/">Concepts</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/register/">Register classes and functions</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="howto/register/#restrict-what-a-registry-takes">Restrict what a registry takes</a></li>
 </ul>
@@ -371,7 +309,7 @@ POSIX systems only, since <code class="docutils literal notranslate"><span class
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="howto/one-liners/">Add from_X and to_X methods</a></li>
-<li class="toctree-l1"><a class="reference internal" href="howto/buildable/">Accept an object or an envelope in a pydantic model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/buildable/">Accept an object or an envelope in a pydantic class</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/observe/">Measure and report builds</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="howto/observe/#log-lines">Log lines</a></li>
 <li class="toctree-l2"><a class="reference internal" href="howto/observe/#send-events-to-syslog-or-opentelemetry">Send events to syslog or OpenTelemetry</a></li>
@@ -381,7 +319,7 @@ POSIX systems only, since <code class="docutils literal notranslate"><span class
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/#from-registry">From <code class="docutils literal notranslate"><span class="pre">registry</span></code></a></li>
@@ -391,7 +329,9 @@ POSIX systems only, since <code class="docutils literal notranslate"><span class
 <li class="toctree-l1"><a class="reference internal" href="troubleshooting/">Troubleshooting</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#registering">Registering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#building">Building</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#markers">Markers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#missing-packages">Missing packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="troubleshooting/#utility-functions-and-custom-registries">Utility functions and custom registries</a></li>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#command-line">Command line</a></li>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#log-lines-and-warnings">Log lines and warnings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="troubleshooting/#quiet-surprises">Quiet surprises</a></li>
@@ -413,7 +353,6 @@ POSIX systems only, since <code class="docutils literal notranslate"><span class
 </li>
 </ul>
 </div>
-</section>
 </section>
 
         </article>
@@ -445,30 +384,8 @@ POSIX systems only, since <code class="docutils literal notranslate"><span class
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">registry-pattern</a><ul>
-<li><a class="reference internal" href="#install">Install</a></li>
-<li><a class="reference internal" href="#example">Example</a><ul>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>

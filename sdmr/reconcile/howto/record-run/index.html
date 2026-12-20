@@ -190,13 +190,16 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../use-rule/">Fix a problem line</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fix-config/">Fix a config error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../add-rule/">Add a check rule</a></li>
@@ -204,7 +207,7 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Record and close a run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sync-runs/">Bring the runs table in line with the scheduler</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
@@ -221,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../configuration/domains/">Domain keys</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
 </ul>
@@ -257,27 +261,27 @@
         <article role="main" id="furo-main-content">
           <section id="record-and-close-a-run">
 <span id="reconcile-howto-record-run"></span><h1>Record and close a run<a class="headerlink" href="#record-and-close-a-run" title="Link to this heading">¶</a></h1>
-<p>Every change to <code class="docutils literal notranslate"><span class="pre">RUNS.md</span></code> goes through reconcile, so each row is checked before it is written.</p>
+<p>Every change to <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> goes through reconcile, so each row is checked before it is written.</p>
 <section id="add-a-run">
 <h2>Add a run<a class="headerlink" href="#add-a-run" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p>Preview the row; the 13 fields are run, job, step, host, start, expect, end, state, result, log, org, path, task:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span><span class="w"> </span>train-lr0.01<span class="w"> </span>host1:123456<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 10:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>PENDING<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>host1:/scratch/user/my-project/train-lr0.01/train.log<span class="w"> </span><span class="s1">'a1b2c3d4::baseline trained'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>host1:/scratch/user/my-project/train-lr0.01<span class="w"> </span><span class="s1">'baseline training'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span><span class="w"> </span>run-rate0.01<span class="w"> </span>host1:123456<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 10:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>PENDING<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>host1:/scratch/user/my-project/run-rate0.01/run.log<span class="w"> </span><span class="s1">'a1b2c3d4::baseline done'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>host1:/scratch/user/my-project/run-rate0.01<span class="w"> </span><span class="s1">'baseline run'</span>
 </pre></div>
 </div>
 </li>
 <li><p>Run it again without <code class="docutils literal notranslate"><span class="pre">-n</span></code>.</p></li>
 </ol>
-<p>Several runs at once: print one record per line and pipe them into <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">-n</span> <span class="pre">run</span> <span class="pre">$D</span></code>.</p>
+<p>For several runs at once, print one record per line and pipe them into <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">-n</span> <span class="pre">run</span> <span class="pre">$D</span></code>.</p>
 </section>
 <section id="update-a-run">
 <h2>Update a run<a class="headerlink" href="#update-a-run" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p>Print the row, change the field with awk, and preview:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="s1">'$1=="train-lr0.01" {$7="2026-12-19 11:42"; $8="COMPLETED"; $9="test loss 0.231"; print}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'$1=="run-rate0.01" {$7="2026-12-19 11:42"; $8="COMPLETED"; $9="test loss 0.231"; print}'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
 </pre></div>
 </div>
@@ -313,15 +317,26 @@
 </tbody>
 </table>
 </div>
-<p>A row already in <code class="docutils literal notranslate"><span class="pre">RUNS-history.md</span></code> is updated there; use <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span> <span class="pre">--history</span></code> as input.</p>
+<p>A row already in <code class="docutils literal notranslate"><span class="pre">runs-history.md</span></code> is updated there; use <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span> <span class="pre">--history</span></code> as input.</p>
 </section>
 <section id="write-only-the-flagged-cells">
 <h2>Write only the flagged cells<a class="headerlink" href="#write-only-the-flagged-cells" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">fill</span> <span class="pre">run</span></code> writes a record's values only into the cells a check flags, and leaves the others:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1=="train-lr0.01" {$9="test loss 0.231"; print}'</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1=="run-rate0.01" {$9="test loss 0.231"; print}'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>fill<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
 </pre></div>
 </div>
+<p>With the domain of <code class="docutils literal notranslate"><span class="pre">examples/backfill.toml</span></code> installed as <code class="docutils literal notranslate"><span class="pre">backfill.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">examples/backfill.awk</span></code> finds the values
+for the flagged cells in the jobs file, the org items and the schedulers' job times. It prints on stderr each flagged
+cell it finds no value for:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="o">{</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="p">;</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span><span class="nv">$D</span><span class="p">;</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="p">|</span><span class="w"> </span>gawk<span class="w"> </span>-v<span class="w"> </span><span class="nv">folder</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">D</span><span class="p">##*/</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-f<span class="w"> </span>examples/backfill.awk<span class="w"> </span>&lt;<span class="o">(</span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="o">)</span><span class="w"> </span>&lt;<span class="o">(</span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>backfill<span class="o">)</span><span class="w"> </span>-<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>fill<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">-v</span> <span class="pre">sources=FILE</span></code> writes to FILE the record each value came from. <code class="docutils literal notranslate"><span class="pre">examples/ledger.py</span></code> derives the same way, from
+the sacct jobs, the slurmctl record file and the deliverables, the schlenk run record of each job of a session that no
+ledger holds, for <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">update</span> <span class="pre">rows</span></code>; its docstring names the source of each field.</p>
 </section>
 <section id="move-ended-runs">
 <h2>Move ended runs<a class="headerlink" href="#move-ended-runs" title="Link to this heading">¶</a></h2>
@@ -348,7 +363,7 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">-n</span> <span class="pre">bug</span> <span class="pre">$D</span> <span class="pre">b7</span> <span class="pre">my-tool</span> <span class="pre">2026-12-19</span> <span class="pre">'crash</span> <span class="pre">on</span> <span class="pre">empty</span> <span class="pre">input'</span> <span class="pre">'unchecked</span> <span class="pre">length'</span> <span class="pre">-</span> <span class="pre">-</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>loss</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">-n</span> <span class="pre">loss</span> <span class="pre">$D</span> <span class="pre">'lr</span> <span class="pre">sweep'</span> <span class="pre">'no</span> <span class="pre">gain</span> <span class="pre">over</span> <span class="pre">baseline'</span> <span class="pre">'lr</span> <span class="pre">too</span> <span class="pre">high'</span> <span class="pre">'logs,</span> <span class="pre">toy</span> <span class="pre">run'</span> <span class="pre">'step</span> <span class="pre">3'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">-n</span> <span class="pre">loss</span> <span class="pre">$D</span> <span class="pre">'rate</span> <span class="pre">sweep'</span> <span class="pre">'no</span> <span class="pre">gain</span> <span class="pre">over</span> <span class="pre">baseline'</span> <span class="pre">'rate</span> <span class="pre">too</span> <span class="pre">high'</span> <span class="pre">'logs,</span> <span class="pre">toy</span> <span class="pre">run'</span> <span class="pre">'step</span> <span class="pre">3'</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>target</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">-n</span> <span class="pre">target</span> <span class="pre">$D</span> <span class="pre">host1</span> <span class="pre">cpus</span> <span class="pre">64</span></code></p></td>

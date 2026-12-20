@@ -190,23 +190,25 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul>
+  <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/cache/">Reuse results across graphs and check them</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/stream/">Stream records through a graph</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/trigger/">Run a node only on an event</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a training loop with checkpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/loop/">Run a loop with snapshots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/relation/">Resolve a chain of stages</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/schema/">Validate the values of a topic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/time-nodes/">Time each node and source</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/messaging/">Send messages between processes</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/demand/">demandflow.demand</a></li>
@@ -274,9 +276,9 @@
 <p>Nothing runs unless something demands it.
 A <code class="docutils literal notranslate"><span class="pre">DemandGraph</span></code> wires functions as nodes, connected by named topics, and has two ways to run them.
 <code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">**kwargs)</span></code> resolves the graph once, from the target back, computes each node once and caches the
-results in a <code class="docutils literal notranslate"><span class="pre">MemoStore</span></code>, so a later demand that shares a subgraph hits the cache.
-<code class="docutils literal notranslate"><span class="pre">flow()</span></code> is the streaming mode: a source is pulled only when a subscriber demands its output, a node fires once all
-its input topics are fresh, and the subscribers then fire.
+results in a <code class="docutils literal notranslate"><span class="pre">MemoStore</span></code>, so a later demand that shares a subgraph hits the cache.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code> is the streaming mode, in which a source is pulled only when a subscriber demands its output, a node fires
+once all its input topics are fresh, and the subscribers then fire.
 <code class="docutils literal notranslate"><span class="pre">flow()</span></code> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> while any source emitted and <code class="docutils literal notranslate"><span class="pre">False</span></code> once all are exhausted.</p>
 <p>demandflow reads no file and no environment variable and has no command.
 It needs Python 3.8 or later and one dependency, <code class="docutils literal notranslate"><span class="pre">eclipse-zenoh&gt;=1.0</span></code>, which is imported only by the ROS2-style
@@ -326,7 +328,7 @@ target and allows upstream hits; <code class="docutils literal notranslate"><spa
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">ResourcePolicy</span></code></dt><dd><p>Exclusive or shared use of a resource, with a capacity, to control concurrency.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">Recurrence</span></code></dt><dd><p>Iterative computations such as epoch loops, skipping through the memo what an iteration repeats.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">Recurrence</span></code></dt><dd><p>Iterative computations such as loops over steps, skipping through the memo what an iteration repeats.</p>
 </dd>
 <dt>Triggers</dt><dd><p>Nodes driven by both data and events.</p>
 </dd>
@@ -345,7 +347,7 @@ transport.</p>
 </section>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">e</span> <span class="s2">".[dev]"</span>      <span class="c1"># pytest; ".[docs]" adds sphinx, furo and sphinx-autodoc-typehints</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">e</span> <span class="s2">".[dev]"</span>      <span class="c1"># pytest and pydantic; ".[docs]" adds sphinx, furo and sphinx-autodoc-typehints</span>
 </pre></div>
 </div>
 </section>

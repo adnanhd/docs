@@ -190,13 +190,15 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
-<ul class="current">
+  <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-capacity/">Find where a job can start</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-job/">Submit a job</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/submit-sweep/">Run many commands as one array</a></li>
@@ -207,8 +209,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/resubmit-failed/">Submit failed tasks again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-usage/">Find jobs that waste their allocation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/pack-logs/">Fold old logs into images</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/change-a-setting/">Change a setting</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/submit/">submit</a></li>
@@ -257,12 +260,12 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="slurmctl-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial submits a training script as a job array from a git project, follows its tasks, reads the log of a
+<p>This tutorial submits a script as a job array from a git project, follows its tasks, reads the log of a
 failed task, and submits that task again. It runs on a Slurm login node, in a project folder <code class="docutils literal notranslate"><span class="pre">~/my-project</span></code> with a
-batch script <code class="docutils literal notranslate"><span class="pre">train.slurm</span></code>.</p>
+batch script <code class="docutils literal notranslate"><span class="pre">run.slurm</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
 <span class="c1">#SBATCH --time=1:00:00</span>
-python<span class="w"> </span>train.py<span class="w"> </span>--seed<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_ARRAY_TASK_ID</span><span class="s2">"</span>
+python<span class="w"> </span>run.py<span class="w"> </span>--seed<span class="w"> </span><span class="s2">"</span><span class="nv">$SLURM_ARRAY_TASK_ID</span><span class="s2">"</span>
 </pre></div>
 </div>
 <section id="see-where-jobs-can-run">
@@ -278,7 +281,7 @@ records are aligned under a header.</p>
 </section>
 <section id="submit">
 <h2>2. Submit<a class="headerlink" href="#submit" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-p<span class="w"> </span>gpu<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-3<span class="w"> </span>train.slurm
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>submit<span class="w"> </span>-p<span class="w"> </span>gpu<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-3<span class="w"> </span>run.slurm
 <span class="go">1201</span>
 </pre></div>
 </div>
@@ -304,7 +307,7 @@ start Slurm expects.</p>
 <span class="go">1201_1.out   plain   7       2026-12-19 10:05        ~/.local/state/slurmctl/logs/2026-12-19/1201_1.out</span>
 <span class="gp">$ </span>slurmctl<span class="w"> </span>cat<span class="w"> </span>1201_1.err
 <span class="go">Traceback (most recent call last):</span>
-<span class="go">ValueError: lr must be positive</span>
+<span class="go">ValueError: rate must be positive</span>
 </pre></div>
 </div>
 </section>
@@ -313,7 +316,7 @@ start Slurm expects.</p>
 <p>Fix the code, commit, then see what <code class="docutils literal notranslate"><span class="pre">resubmit</span></code> would send:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>tasks<span class="w"> </span>--state<span class="w"> </span>failed<span class="w"> </span><span class="m">1201</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>slurmctl<span class="w"> </span>resubmit<span class="w"> </span>-n
 <span class="go">slurmctl: 1201_1: submitted at a1b2c3d4e5; HEAD is now f6e5d4c3b2</span>
-<span class="go">sbatch --parsable --comment=commit=f6e5d4c3b2...,branch=main,... --output=... --error=... --partition=gpu --array=1 train.slurm</span>
+<span class="go">sbatch --parsable --comment=commit=f6e5d4c3b2...,branch=main,... --output=... --error=... --partition=gpu --array=1 run.slurm</span>
 </pre></div>
 </div>
 <p>Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code> to submit. The new job prints its own id, and its comment carries the new commit.</p>
