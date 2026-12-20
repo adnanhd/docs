@@ -399,50 +399,57 @@ slot is used; <code class="docutils literal notranslate"><span class="pre">false
 of its output folder, such as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_THREADS</span> <span class="pre">CUDA_VISIBLE_DEVICES&quot;</span></code>; a variable that is not set is recorded
 as <code class="docutils literal notranslate"><span class="pre">-</span></code> and named on stderr. A name that is no variable name is an error.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare.files</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">env.root</span></code></p></td>
+<td><p>absolute folder</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;cache</span> <span class="pre">store&gt;/envs</span></code></p></td>
+<td><p>Where <code class="docutils literal notranslate"><span class="pre">run</span></code> builds the env of a <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> or <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in a folder it cannot
+write, such as a slot, one folder per key (<a class="reference internal" href="../commands/run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>). Put it on the filesystem of uv's cache, so
+uv can hardlink the packages; <code class="docutils literal notranslate"><span class="pre">~/</span></code> is expanded, and a relative folder is an error.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare.files</span></code></p></td>
 <td><p>globs</p></td>
 <td><p>unset</p></td>
 <td><p>The result files <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> compares, a space-separated list of globs relative to the output folder,
 <code class="docutils literal notranslate"><span class="pre">**</span></code> crossing folders, such as <code class="docutils literal notranslate"><span class="pre">&quot;metrics.json</span> <span class="pre">out/*.npy&quot;</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">compare</span></code> says so and exits 2.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare.exclude</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare.exclude</span></code></p></td>
 <td><p>globs</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">stdout</span> <span class="pre">stderr</span> <span class="pre">usage</span> <span class="pre">command</span> <span class="pre">environment</span> <span class="pre">Schlenk.lock</span></code></p></td>
 <td><p>The names <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> leaves out: the files a run writes itself.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.cap</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.cap</span></code></p></td>
 <td><p>integer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">100</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many of our tasks running.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.batch</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.batch</span></code></p></td>
 <td><p>integer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many tasks sent at once.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pack</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pack</span></code></p></td>
 <td><p>integer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: rows per task; <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">N</span></code> overrides it.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: count our pending tasks toward <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> too, for a host whose rule counts them.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code></p></td>
 <td><p>sbatch options</p></td>
 <td><p>unset</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the options of its array jobs, such as <code class="docutils literal notranslate"><span class="pre">&quot;-p</span> <span class="pre">gpu</span> <span class="pre">--gres=gpu:1</span> <span class="pre">--time=24:00:00&quot;</span></code>; never
 <code class="docutils literal notranslate"><span class="pre">--array</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code></p></td>
 <td><p>word</p></td>
 <td><p>unset</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the first field of the submit and the GrpJobs rows of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> to count
 with, when there are several; with <code class="docutils literal notranslate"><span class="pre">queue.pending</span></code> true, of the GrpSubmitJobs rows.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code></p></td>
 <td><p>word</p></td>
 <td><p>unset or empty, <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/track</span></code>: the name ssh reaches host <code class="docutils literal notranslate"><span class="pre">HOST</span></code> by.</p></td>

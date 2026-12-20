@@ -316,7 +316,7 @@ it prints only the pins of tree paths whose store no longer holds the pinned rev
 now before the lock: a tree changed in place after it was pinned shows there.</p>
 <p>fetch puts the image of each slot's revision into a cache store and pins it: without &#64;REV the pinned revision, else
 the newest. When the store of a slot's path is not registered on the host, fetch, mount and run take the pinned
-revision from the image <a class="reference external" href="mailto:STORE/PATH&#37;&#52;&#48;REV&#46;sqfs">STORE/PATH<span>&#64;</span>REV<span>&#46;</span>sqfs</a> (<a class="reference external" href="mailto:scratch/code/STORE/PATH&#37;&#52;&#48;REV&#46;sqfs">scratch/code/STORE/PATH<span>&#64;</span>REV<span>&#46;</span>sqfs</a> for git, hg and svn) of any local
+revision from the image STORE/PATH&#64;REV.sqfs (scratch/code/STORE/PATH&#64;REV.sqfs for git, hg and svn) of any local
 cache store, a ro one too, refuse it when its sha256 is not the one the lock pins, and pin it; a ro cache store is
 never written to, so an images folder restored from an archive serves a host that has none of the project's stores.
 It refuses a revision whose bytes the cache lacks room for. The revision of a tree path is computed from
@@ -331,11 +331,21 @@ schlenk works in. Under a lock the word needs its <em>SLOT</em>. evict deletes c
 skips a mounted one or one the origin cannot confirm. bind --docker prints the docker -v arguments of mounted slots.</p>
 <p>images.tsv keeps the day each image was last used: by a fetch, push, mount, unmount or bind, never under -n. list
 images --unused-for <em>DAYS</em> prints only the cached images last used <em>DAYS</em> or more days ago, or with no
-recorded use; piped to evict, they free the cache stores of a host.</p>
+recorded use; piped to evict, they free the cache stores of a host. An env that run made under env.root is listed
+there too, as env/<em>HASH</em> with - for its sha256, its folder in place of the cached file and the folder's bytes; evict
+env/<em>HASH</em> removes the folder, and refuses while a run uses it.</p>
 <p>run mounts the slots, fetching what is missing, runs CMD in the env its repo defines, pushes the rw slots when CMD
 exits 0, always unmounts, and exits with CMD's status; without slots it uses every slot of the lock. CMD's env comes
 from ./ or a slot dir: uv.lock or pyproject.toml, environment.yml, requirements.txt, Dockerfile or Containerfile; a
-lock line env IMAGE|FILE names a prebuilt image (.sif or a ref) or one file. CMD sees $SCHLENK_PINS, a file with the
+lock line env IMAGE|FILE names a prebuilt image (.sif or a ref) or one file. A uv.lock, pyproject.toml or
+requirements.txt in a folder run can write gets its env beside it: uv run --project there, or a .venv. One in a folder run
+cannot write, as every slot is (a ro slot is a read-only mount), gets its env under env.root instead, in the folder named
+by the first 12 hex digits of the sha256 of the file, of the uv.lock beside a pyproject.toml, of the interpreter's version
+and platform and, with uv, of the uv version and the slot's image: requirements.txt is installed with pip into a venv,
+pyproject.toml into a venv made by uv from a copy of its folder, uv.lock with uv sync --frozen from such a copy, and the
+folder itself is never written. The env is made once and run reuses it while the key stays, so a changed file, interpreter
+or revision makes a new one; it is built under a temporary name and moved into place, so runs at the same time make one.
+CMD sees $SCHLENK_PINS, a file with the
 pins of the slots run mounted under the lock's header without tree, then a location, a lock and a tree column, as list pins prints them; run
 removes it when it ends, so a job that keeps its pins copies it into its run folder under a name of its own. CMD
 reads slot SLOT as $SCHLENK_SLOTS/SLOT from any folder, so that the pins a row records are what it read.</p>
@@ -350,8 +360,9 @@ runs) and what it used (usage). Without a rows folder, run records nothing and n
 takes the run root from $SCHLENK_RUNS, else from the runs.HOST key, which .schlenk/config.toml sets for each host,
 and refuses without one. ROWS below gives the records. The output folder also keeps what the run was run with:
 command, the command as it ran, its {KEY} words filled from the row's params, and environment, NAME TAB VALUE records
-of the interpreter (python3), each GPU (gpu), the driver and CUDA version (driver, cuda) when nvidia-smi is here, and
-the variables the record_env key names. A row added or run under a lock with an env line that names a file pins
+of the interpreter (python3), each GPU (gpu), the driver and CUDA version (driver, cuda) when nvidia-smi is here, the
+variables the record_env key names, and for a run in an env under env.root or in a .venv that run made, the folder of the
+env (env) and each package installed in it as NAME==VERSION (package). A row added or run under a lock with an env line that names a file pins
 that file too, as env=SHA256, its sha256, read whole at each add row, run and move rows, with no cache; a container or SIF the command runs otherwise belongs in a pinned slot, so
 that the row's pins hold it; else the row records the call, and the image that ran is not part of it.</p>
 <p>add row records a call as a planned row without running it: -- CMD with lock slot names before it (every slot of
@@ -391,9 +402,9 @@ the pairs it changes. add tag leaves a dropped row and a row that has the tag, r
 tags prints the tags the rows have now, a word naming the tags it is or matches as a shell glob. The records are
 only appended (TAGS), so the row a tag named before stays in the file with its since and until. A tag is not empty
 and starts with neither # nor -.</p>
-<p>A report is a figure or table made from rows. add report --select SEL --script <a class="reference external" href="mailto:REPO&#37;&#52;&#48;COMMIT">REPO<span>&#64;</span>COMMIT</a> -- CMD records a report of
+<p>A report is a figure or table made from rows. add report --select SEL --script REPO&#64;COMMIT -- CMD records a report of
 kind script: the ids of the rows list rows gives for the SEL words at that moment, a NAME|ID word or a KEY=VALUE
-param as list rows takes them (--select repeats, as the words of list rows do), the script <a class="reference external" href="mailto:REPO&#37;&#52;&#48;COMMIT">REPO<span>&#64;</span>COMMIT</a> that makes it
+param as list rows takes them (--select repeats, as the words of list rows do), the script REPO&#64;COMMIT that makes it
 and CMD, shell-quoted as a row's. add report PATH [ID...] records a report of kind manual: a file already made, such
 as one an agent drew, by its absolute path and sha256, linked to the rows whose ids are given or are first on the
 lines of stdin, as list rows prints them; it carries no reproduction claim. A word that names no row, a param no row
@@ -639,7 +650,8 @@ a lock the folder the command starts in, where a relative DIR lies</p>
 <dl class="simple">
 <dt>$SCHLENK_HOME/stores.tsv</dt><dd><p>the stores: name, type, location, access</p>
 </dd>
-<dt>$SCHLENK_HOME/images.tsv</dt><dd><p>the cached images: ref, sha256 and the day of their last use</p>
+<dt>$SCHLENK_HOME/images.tsv</dt><dd><p>the cached images: ref, sha256 and the day of their last use; for an env under env.root env/HASH, -, the day and
+its folder</p>
 </dd>
 <dt>$SCHLENK_HOME/slots.lock</dt><dd><p>the pins of slots given as STORE:PATH:DIR words where there is no lock</p>
 </dd>
@@ -672,7 +684,9 @@ a note on stderr to rename it; a folder with both is an error</p>
 and where it comes from. An empty key turns its feature off. A key schlenk does not know is an error that names
 the file and the closest key.</p>
 <p>The full list of keys, with the type, default and effect of each, is the page Configuration of the schlenk
-documentation.</p>
+documentation. env.root, an absolute folder (~/ is the home folder), is where run makes the env of an env file in a
+folder it cannot write; its default is envs in the first local cache store, else in the cache folder. Put it on the
+filesystem of uv's cache, so that uv links the packages it installs instead of copying them.</p>
 </section>
 <section id="rows">
 <h2>Rows<a class="headerlink" href="#rows" title="Link to this heading">¶</a></h2>
@@ -758,7 +772,7 @@ and the line.</p>
 <p>The reports are kept in the folder reports beside the rows folder, .schlenk/reports, one file per host, <em>HOST</em>.tsv,
 and every reader reads all files. A file is TSV with a header line and the fields id, kind, rows, script, command,
 path, sha256 and time, each escaped as stdout's, - for an empty field: kind script or manual; rows the report's row
-ids, sorted, comma-separated; script <a class="reference external" href="mailto:REPO&#37;&#52;&#48;COMMIT">REPO<span>&#64;</span>COMMIT</a> and command CMD of a report of kind script; path and sha256 of the
+ids, sorted, comma-separated; script REPO&#64;COMMIT and command CMD of a report of kind script; path and sha256 of the
 file of one of kind manual; time when it was added, as the ledger writes times. The id is the first 12 hex digits of
 the sha256 of kind, rows, script, command, path and sha256, joined by tabs, with a newline. Records are only
 appended, one per report. A report is kept while one of its rows is not dropped. A line that is not those eight

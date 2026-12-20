@@ -341,13 +341,14 @@ refused;</p></li>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--project</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--project</span></code> in a folder <code class="docutils literal notranslate"><span class="pre">run</span></code> can write; in a slot, an env under <code class="docutils literal notranslate"><span class="pre">env.root</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">environment.yml</span></code></p></td>
 <td><p>conda, else micromamba; created when missing</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code></p></td>
-<td><p>a <code class="docutils literal notranslate"><span class="pre">.venv</span></code> beside it, made with pip when missing</p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">.venv</span></code> beside it, made with pip when missing, in a folder <code class="docutils literal notranslate"><span class="pre">run</span></code> can write; in a slot, an env under
+<code class="docutils literal notranslate"><span class="pre">env.root</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code>, <code class="docutils literal notranslate"><span class="pre">Containerfile</span></code></p></td>
 <td><p>built and run with podman, else docker; the slots mounted as in <code class="docutils literal notranslate"><span class="pre">$SCHLENK_DOCKER</span></code></p></td>
@@ -358,6 +359,14 @@ refused;</p></li>
 </tbody>
 </table>
 </div>
+<p>A slot is a read-only mount, so its env is built under <code class="docutils literal notranslate"><span class="pre">env.root</span></code> (<a class="reference internal" href="../../configuration/#schlenk-configuration"><span class="std std-ref">Configuration</span></a>), in the folder
+named by the first 12 hex digits of a sha256 over the env file, the <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> beside a <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, the
+interpreter's version and platform and, with uv, the uv version and the slot's image. <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> is installed
+with pip into a venv there; <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> are installed by uv from a copy of the slot, so the slot
+is never written. The env is made once and reused while its key stays; a changed file, interpreter or revision makes a
+new one. The output folder's <code class="docutils literal notranslate"><span class="pre">environment</span></code> file names the env (<code class="docutils literal notranslate"><span class="pre">env</span></code>) and each package in it (<code class="docutils literal notranslate"><span class="pre">package</span></code>,
+<code class="docutils literal notranslate"><span class="pre">NAME==VERSION</span></code>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code> lists each such env as <code class="docutils literal notranslate"><span class="pre">env/HASH</span></code> with its last use, so
+<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">images</span> <span class="pre">--unused-for</span> <span class="pre">30</span> <span class="pre">|</span> <span class="pre">schlenk</span> <span class="pre">evict</span></code> frees the old ones; <code class="docutils literal notranslate"><span class="pre">evict</span></code> leaves an env a run uses.</p>
 <p>A lock line <code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">IMAGE|FILE</span></code> overrides the search:</p>
 <ul class="simple">
 <li><p>a prebuilt image ref runs with podman, else docker, else <code class="docutils literal notranslate"><span class="pre">apptainer</span> <span class="pre">exec</span> <span class="pre">docker://</span></code>;</p></li>
