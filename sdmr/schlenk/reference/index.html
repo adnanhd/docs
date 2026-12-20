@@ -849,11 +849,12 @@ error; run -- CMD exits with CMD's status.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>schlenk create store hf &lt;hf-user&gt; --type hf
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>schlenk create store src ~/src --type git
+schlenk create store hf &lt;hf-user&gt; --type hf
 schlenk fetch hf:data/tic@&lt;rev&gt;:data
-schlenk mount git:model:code hf:data/tic:data
-schlenk run -t git:model@&lt;commit&gt;:code hf:data/tic:data hf:results/model/run1:out:rw -- python code/train.py
-apptainer exec $(schlenk bind git:model:code hf:data/tic:data | cut -f3-) model.sif python code/train.py
+schlenk mount src:model:code hf:data/tic:data
+schlenk run -t src:model@&lt;commit&gt;:code hf:data/tic:data hf:results/model/run1:out:rw -- python code/train.py
+apptainer exec $(schlenk bind src:model:code hf:data/tic:data | cut -f3-) model.sif python code/train.py
 schlenk list mounts | schlenk unmount
 schlenk list images | schlenk evict -n
 schlenk list images --unused-for 14 | schlenk evict
@@ -863,7 +864,7 @@ schlenk run --name I2.1 -- sh -c 'python train.py --seed 1 --out "$SCHLENK_OUT"'
 schlenk update rows I2.2 state=queued job=server1:4242
 schlenk update rows I2.3 state=done end='2026-12-06 14:00' start='2026-12-06 09:30'
 schlenk list rows --pin code=&lt;old&gt; 'I2.*' | schlenk update rows state=dropped
-schlenk fetch git:model-v2@&lt;commit&gt;:code
+schlenk fetch src:model-v2@&lt;commit&gt;:code
 schlenk list rows --pin code=&lt;old&gt; 'I2.*' | schlenk move rows
 schlenk list rows 'I2.*' | awk -F'\t' -v OFS='\t' '{ $4 = "code," $4 } 1' | schlenk move rows
 schlenk list rows 'I2.*' | schlenk add tag tab:main/I2

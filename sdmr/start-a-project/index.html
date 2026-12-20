@@ -238,30 +238,71 @@ host without one;</p></li>
 </ul>
 <section id="lock-and-ledger">
 <h2>1. Lock and ledger<a class="headerlink" href="#lock-and-ledger" title="Link to this heading">¶</a></h2>
-<p>At the top of the project, make the lock and the ledger, then pin each input
-(<a class="reference external" href="../../sdmr/schlenk/howto/start-project/#schlenk-howto-start-project" title="(in schlenk)"><span>Start a project</span></a>, <a class="reference external" href="../../sdmr/schlenk/commands/init/#schlenk-cmd-init" title="(in schlenk)"><span>init</span></a>, <a class="reference external" href="../../sdmr/schlenk/commands/fetch/#schlenk-cmd-fetch" title="(in schlenk)"><span>Pins and images</span></a>):</p>
+<p>At the top of the project, make the lock and the ledger (<a class="reference external" href="../../sdmr/schlenk/howto/start-project/#schlenk-howto-start-project" title="(in schlenk)"><span>Start a project</span></a>,
+<a class="reference external" href="../../sdmr/schlenk/commands/init/#schlenk-cmd-init" title="(in schlenk)"><span>init</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/src/my-project
 <span class="gp">$ </span>schlenk<span class="w"> </span>init
-<span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-code:code
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins
+<span class="go">/home/&lt;user&gt;/src/my-project/Schlenk.lock</span>
+<span class="go">/home/&lt;user&gt;/src/my-project/.schlenk/rows</span>
 </pre></div>
 </div>
-<p>The slot <code class="docutils literal notranslate"><span class="pre">code</span></code> is the top of the repo <code class="docutils literal notranslate"><span class="pre">my-code</span></code>, pinned at its commit and mounted read-only at <code class="docutils literal notranslate"><span class="pre">code/</span></code>. A file
-that changes the result belongs in a pinned slot, so the row holds its revision.</p>
+</section>
+<section id="stores">
+<h2>2. Stores<a class="headerlink" href="#stores" title="Link to this heading">¶</a></h2>
+<p>Each input comes from a store: a named place, made once on each host, that holds the repos or folders a project pins
+(<a class="reference external" href="../../sdmr/schlenk/commands/store/#schlenk-cmd-store" title="(in schlenk)"><span>Stores</span></a>). schlenk has no built-in store; a store's name is the one <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">store</span></code> gave it.
+<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">stores</span></code> prints the stores of this host, and prints nothing on a fresh one. Make the store that holds
+your code, by where the code is:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>~/src<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">src  git     /home/&lt;user&gt;/src        rw</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">src</span></code> is a folder of git repos on this host. The repos of a GitHub account are a store too, the public ones over
+https and the private ones over ssh, with the ssh key that reaches them (<code class="docutils literal notranslate"><span class="pre">OWNER</span></code> is the account):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>https://github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">gh   git     https://github.com/OWNER        rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>ssh://git@GitHub.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">ghs  git     ssh://git@GitHub.com/OWNER      rw</span>
+</pre></div>
+</div>
+</section>
+<section id="pins">
+<h2>3. Pins<a class="headerlink" href="#pins" title="Link to this heading">¶</a></h2>
+<p>Pin each input in a slot of the lock (<a class="reference external" href="../../sdmr/schlenk/commands/fetch/#schlenk-cmd-fetch" title="(in schlenk)"><span>Pins and images</span></a>). A slot word reads <code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV]:SLOT</span></code>: the
+store, the repo or folder below it, the revision (a commit, or <code class="docutils literal notranslate"><span class="pre">HEAD</span></code>; without it, the newest) and the slot, the
+folder of the project where the pin is mounted read-only when a row runs:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-code:code
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">code src:my-code     ab775a4c657074d138b0ced48971d70fbaefd9eb</span>
+</pre></div>
+</div>
+<p>The same from the GitHub stores: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">gh:my-code:code</span></code>, or <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">ghs:my-code&#64;6196d1f:code</span></code> for
+a private repo pinned at a commit. A file that changes the result belongs in a pinned slot, so the row holds its
+revision.</p>
+<p>A pinned slot keeps its revision: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">src:my-code:code</span></code> again, after a new commit of <code class="docutils literal notranslate"><span class="pre">my-code</span></code>, leaves
+the pin where it was. Name the revision to move it, <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> for the newest:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-code@HEAD:code
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">code src:my-code     5412ed4dacb05663b3a491e9b2df8d74a4009014</span>
+</pre></div>
+</div>
 </section>
 <section id="run-roots">
-<h2>2. Run roots<a class="headerlink" href="#run-roots" title="Link to this heading">¶</a></h2>
+<h2>4. Run roots<a class="headerlink" href="#run-roots" title="Link to this heading">¶</a></h2>
 <p>Set the run root of each host in <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code>; a row's output folder is <code class="docutils literal notranslate"><span class="pre">&lt;run</span> <span class="pre">root&gt;/&lt;row</span> <span class="pre">id&gt;</span></code>
-(<a class="reference external" href="../../sdmr/schlenk/configuration/#schlenk-configuration" title="(in schlenk)"><span>Configuration</span></a>):</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="p">.</span><span class="n">host1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/scratch/user/runs/my-project"</span>
-<span class="n">runs</span><span class="p">.</span><span class="n">host2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/data/user/runs/my-project"</span>
+(<a class="reference external" href="../../sdmr/schlenk/configuration/#schlenk-configuration" title="(in schlenk)"><span>Configuration</span></a>). The key is <code class="docutils literal notranslate"><span class="pre">runs.</span></code> and the host's name, the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting: the machine's name,
+unless the user's config sets another. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">config</span></code> shows it with the file that set it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>host
+<span class="go">host host1   default</span>
+<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'runs.host1 = "/scratch/user/runs/my-project"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.schlenk/config.toml
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">config</span></code> shows each key and the file that set it. Commit <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code>
-and <code class="docutils literal notranslate"><span class="pre">.schlenk/rows/</span></code>.</p>
+<p>Add a line for each host the project runs on. Commit <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code> and
+<code class="docutils literal notranslate"><span class="pre">.schlenk/rows/</span></code>.</p>
 </section>
 <section id="rows-and-runs">
-<h2>3. Rows and runs<a class="headerlink" href="#rows-and-runs" title="Link to this heading">¶</a></h2>
+<h2>5. Rows and runs<a class="headerlink" href="#rows-and-runs" title="Link to this heading">¶</a></h2>
 <p>Record each experiment as a row, its parameters as params, then run it (<a class="reference external" href="../../sdmr/schlenk/commands/run/#schlenk-cmd-run" title="(in schlenk)"><span>run</span></a>,
 <a class="reference external" href="../../sdmr/schlenk/howto/sweep-params/#schlenk-howto-sweep-params" title="(in schlenk)"><span>Plan a parameter sweep</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>n-10<span class="w"> </span>--param<span class="w"> </span><span class="nv">n</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>code<span class="w"> </span>--<span class="w"> </span>python<span class="w"> </span>code/run.py<span class="w"> </span>--n<span class="w"> </span><span class="o">{</span>n<span class="o">}</span>
@@ -278,7 +319,7 @@ its files into <code class="docutils literal notranslate"><span class="pre">$SCH
 <p>On a host without a scheduler, <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> runs in a tmux window there.</p>
 </section>
 <section id="session-records">
-<h2>4. Session records<a class="headerlink" href="#session-records" title="Link to this heading">¶</a></h2>
+<h2>6. Session records<a class="headerlink" href="#session-records" title="Link to this heading">¶</a></h2>
 <p>The research session keeps <code class="docutils literal notranslate"><span class="pre">RUNS.md</span></code> with a row per run and <code class="docutils literal notranslate"><span class="pre">PLAN.md</span></code> with its steps; reconcile writes them and
 checks them (<a class="reference external" href="../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>). A run gets its row with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">-n</span></code> first, and its state
 and result with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">update</span> <span class="pre">run</span></code> (<a class="reference external" href="../../sdmr/reconcile/howto/record-run/#reconcile-howto-record-run" title="(in reconcile)"><span>Record and close a run</span></a>):</p>
@@ -289,7 +330,7 @@ and result with <code class="docutils literal notranslate"><span class="pre">rec
 <p><code class="docutils literal notranslate"><span class="pre">$D</span></code> is the session folder. A record that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> would flag is refused.</p>
 </section>
 <section id="deliverables">
-<h2>5. Deliverables<a class="headerlink" href="#deliverables" title="Link to this heading">¶</a></h2>
+<h2>7. Deliverables<a class="headerlink" href="#deliverables" title="Link to this heading">¶</a></h2>
 <p>Each number of the paper is a line of the session's <code class="docutils literal notranslate"><span class="pre">.deliverables.tsv</span></code> (<code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">kind</span> <span class="pre">role</span> <span class="pre">value</span> <span class="pre">tex</span> <span class="pre">source</span> <span class="pre">commit</span>
 <span class="pre">job</span></code>), its source a file in a row's output folder. The project repo's <code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> ties each
 id to its row, one line <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">row</span> <span class="pre">commit</span> <span class="pre">score</span></code> per number, and <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code> checks each line
@@ -299,7 +340,7 @@ against its row's log (<a class="reference external" href="../../sdmr/reconcile/
 </div>
 </section>
 <section id="results">
-<h2>6. Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
+<h2>8. Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
 <p>When a number is final, promote its output folder to the results tier; promote moves no byte, and the push of the
 plan copies the folder where the results tier wants it (<a class="reference external" href="../../sdmr/tierctl/howto/promote-results/#tierctl-howto-promote-results" title="(in tierctl)"><span>Record a run's results</span></a>,
 <a class="reference external" href="../../sdmr/tierctl/commands/promote/#tierctl-cmd-promote" title="(in tierctl)"><span>promote, demote, unrecord, convert</span></a>):</p>
@@ -364,11 +405,13 @@ plan copies the folder where the results tier wants it (<a class="reference exte
             <ul>
 <li><a class="reference internal" href="#">Quickstart: start a project</a><ul>
 <li><a class="reference internal" href="#lock-and-ledger">1. Lock and ledger</a></li>
-<li><a class="reference internal" href="#run-roots">2. Run roots</a></li>
-<li><a class="reference internal" href="#rows-and-runs">3. Rows and runs</a></li>
-<li><a class="reference internal" href="#session-records">4. Session records</a></li>
-<li><a class="reference internal" href="#deliverables">5. Deliverables</a></li>
-<li><a class="reference internal" href="#results">6. Results</a></li>
+<li><a class="reference internal" href="#stores">2. Stores</a></li>
+<li><a class="reference internal" href="#pins">3. Pins</a></li>
+<li><a class="reference internal" href="#run-roots">4. Run roots</a></li>
+<li><a class="reference internal" href="#rows-and-runs">5. Rows and runs</a></li>
+<li><a class="reference internal" href="#session-records">6. Session records</a></li>
+<li><a class="reference internal" href="#deliverables">7. Deliverables</a></li>
+<li><a class="reference internal" href="#results">8. Results</a></li>
 </ul>
 </li>
 </ul>

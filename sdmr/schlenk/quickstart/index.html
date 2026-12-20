@@ -269,12 +269,22 @@ row that runs later. It assumes a git repository <code class="docutils literal n
 <code class="docutils literal notranslate"><span class="pre">/srv/data/cifar10</span></code>, and a project folder <code class="docutils literal notranslate"><span class="pre">~/src/my-project</span></code> on host <code class="docutils literal notranslate"><span class="pre">host1</span></code>.</p>
 <section id="add-the-stores">
 <h2>1. Add the stores<a class="headerlink" href="#add-the-stores" title="Link to this heading">¶</a></h2>
-<p>A store is where trees come from (<a class="reference internal" href="../concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a>). Each path of a <code class="docutils literal notranslate"><span class="pre">git</span></code> store is a repository below its
+<p>A store is where trees come from (<a class="reference internal" href="../concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a>), made once on each host; schlenk has no built-in store,
+and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">stores</span></code> prints the ones this host has. Each path of a <code class="docutils literal notranslate"><span class="pre">git</span></code> store is a repository below its
 folder; each path of a <code class="docutils literal notranslate"><span class="pre">tree</span></code> store is a folder below it.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>~/src<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">src  git     ~/src   rw</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>~/src<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">src  git     /home/&lt;user&gt;/src        rw</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>/srv/data<span class="w"> </span>--type<span class="w"> </span>tree
 <span class="go">data tree    /srv/data       rw</span>
+</pre></div>
+</div>
+<p>The repos of a GitHub account are a <code class="docutils literal notranslate"><span class="pre">git</span></code> store too: the public ones over https, the private ones over ssh with the
+key that reaches them (<code class="docutils literal notranslate"><span class="pre">OWNER</span></code> is the account; <a class="reference internal" href="../commands/store/#schlenk-cmd-store"><span class="std std-ref">Stores</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>https://github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">gh   git     https://github.com/OWNER        rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>ssh://git@GitHub.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
+<span class="go">ghs  git     ssh://git@GitHub.com/OWNER      rw</span>
 </pre></div>
 </div>
 </section>
@@ -309,11 +319,21 @@ fetch adds a cache store, where the images are kept.</p>
 </pre></div>
 </div>
 <p>The fields are listed in <a class="reference internal" href="../commands/fetch/#schlenk-cmd-fetch"><span class="std std-ref">Pins and images</span></a>. Commit the lock with the project; it names the exact inputs.</p>
+<p>A pinned slot keeps its revision: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">code</span></code> again, after a new commit of <code class="docutils literal notranslate"><span class="pre">my-model</span></code>, leaves the pin
+where it was. A slot word <code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV:SLOT</span></code> moves it, <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> for the newest commit; the same word pins a slot
+from another store, such as <code class="docutils literal notranslate"><span class="pre">gh:my-model:code</span></code> or <code class="docutils literal notranslate"><span class="pre">ghs:my-model&#64;6196d1f:code</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-model@HEAD:code
+</pre></div>
+</div>
 </section>
 <section id="set-the-run-root">
 <h2>5. Set the run root<a class="headerlink" href="#set-the-run-root" title="Link to this heading">¶</a></h2>
-<p>A recorded run writes into <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>, <code class="docutils literal notranslate"><span class="pre">ID</span></code> the row's id. Set <code class="docutils literal notranslate"><span class="pre">RUNS</span></code> for this host in the project's settings:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'runs.host1 = "/scratch/user/runs/my-project"'</span><span class="w"> </span>&gt;&gt;.schlenk/config.toml
+<p>A recorded run writes into <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>, <code class="docutils literal notranslate"><span class="pre">ID</span></code> the row's id. Set <code class="docutils literal notranslate"><span class="pre">RUNS</span></code> for this host in the project's settings,
+under the key <code class="docutils literal notranslate"><span class="pre">runs.</span></code> and the host's name, the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting (the machine's name unless the user's config sets
+another):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>host
+<span class="go">host host1   default</span>
+<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'runs.host1 = "/scratch/user/runs/my-project"'</span><span class="w"> </span>&gt;&gt;.schlenk/config.toml
 </pre></div>
 </div>
 </section>
