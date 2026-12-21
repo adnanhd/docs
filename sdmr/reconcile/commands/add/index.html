@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="apply and commit" href="../apply/"><link rel="prev" title="Paper lists" href="../list-paper/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="apply and commit" href="../apply/"><link rel="prev" title="Checks of paper cells" href="../check/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Writes: add, update, fill, move, remove - reconcile</title>
@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../check/">Checks of paper cells</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../apply/">apply and commit</a></li>
 </ul>
@@ -379,33 +380,49 @@ answered (<code class="docutils literal notranslate"><span class="pre">plan.loss
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>reconcile: &lt;file&gt;:&lt;line&gt;: refused: &lt;check&gt;: &lt;detail&gt;
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span><span class="w"> </span>check-seed1<span class="w"> </span>host2:pid4211<span class="w"> </span><span class="m">2</span><span class="w"> </span>host2<span class="w"> </span><span class="s1">'2026-12-19 12:00'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span>-<span class="w"> </span>PENDING<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>host2:/data/user/my-project/check-seed1.log<span class="w"> </span><span class="s1">'a1b2c3d4::baseline checked'</span><span class="w"> </span>host2:/data/user/my-project/check-seed1<span class="w"> </span><span class="s1">'check'</span>
-<span class="go">reconcile: .../runs.md:5: refused: expect: PENDING run check-seed1 has no expect: write how long it should take</span>
+<p>The examples go on in the session folder of the <a class="reference internal" href="../../quickstart/#reconcile-quickstart"><span class="std std-ref">quickstart</span></a>. A run with no task names no
+work it serves:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project<span class="w"> </span>n-20<span class="w"> </span>host1:pid4212<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 12:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>RUNNING<span class="w"> </span><span class="s1">''</span><span class="w"> </span>/tmp/sdmr-tutorial/n-20/run.log<span class="w"> </span><span class="s1">''</span><span class="w"> </span>host1:/tmp/sdmr-tutorial/n-20<span class="w"> </span><span class="s1">''</span>
+<span class="go">reconcile: /home/&lt;user&gt;/sessions/my-project/runs.md:3: refused: task: run n-20 has no task: name the work it serves in a few words</span>
 </pre></div>
 </div>
-<p>(The <code class="docutils literal notranslate"><span class="pre">expect</span></code> check here is the example rule of <a class="reference internal" href="../../howto/add-rule/#reconcile-howto-add-rule"><span class="std std-ref">Add a check rule</span></a>.) Fix the field the detail names
-and run the command again.</p>
+<p>Fix the field the detail names and run the command again.</p>
 </section>
 <section id="session-examples">
 <h2>Session examples<a class="headerlink" href="#session-examples" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp"># </span><span class="nb">set</span><span class="w"> </span>the<span class="w"> </span>result<span class="w"> </span>of<span class="w"> </span>one<span class="w"> </span>run
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1=="run-rate0.01" {$9="test loss 0.231"; print}'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
-<span class="go">run-rate0.01 host1:123456    1       host1   2026-12-19 10:00        2h      2026-12-19 11:42        COMPLETED       test loss 0.231 ...</span>
-
-<span class="gp"># </span>close<span class="w"> </span>a<span class="w"> </span>bug
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>bugs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1=="b7" {$6="fixed"; $7="id:fix-7"; print}'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>bug<span class="w"> </span><span class="nv">$D</span>
-
-<span class="gp"># </span>keep<span class="w"> </span><span class="m">64</span><span class="w"> </span>CPUs<span class="w"> </span>busy<span class="w"> </span>on<span class="w"> </span>host1
-<span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>target<span class="w"> </span><span class="nv">$D</span><span class="w"> </span>host1<span class="w"> </span>cpus<span class="w"> </span><span class="m">64</span>
-
-<span class="gp"># </span>move<span class="w"> </span>every<span class="w"> </span>completed<span class="w"> </span>run<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span><span class="nb">history</span><span class="w"> </span>file
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8=="COMPLETED" {print $1}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
-
-<span class="gp"># </span>move<span class="w"> </span>the<span class="w"> </span>losses<span class="w"> </span>whose<span class="w"> </span>next<span class="w"> </span>step<span class="w"> </span>is<span class="w"> </span>step<span class="w"> </span><span class="m">4</span><span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>plan<span class="w"> </span><span class="nb">history</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>losses<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$5=="step 4"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>loss<span class="w"> </span><span class="nv">$D</span>
+<p>A run that ended, a bug and a loss line to work on:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project<span class="w"> </span>n-20<span class="w"> </span>host1:pid4212<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 12:00'</span><span class="w"> </span>2h<span class="w"> </span><span class="s1">'2026-12-19 13:42'</span><span class="w"> </span>COMPLETED<span class="w"> </span><span class="s1">'score 20'</span><span class="w"> </span>/tmp/sdmr-tutorial/n-20/run.log<span class="w"> </span><span class="s1">''</span><span class="w"> </span>host1:/tmp/sdmr-tutorial/n-20<span class="w"> </span><span class="s1">'the score of n=20'</span>
+<span class="go">n-20 host1:pid4212   1       host1   TIME    2h      TIME    COMPLETED       score 20        /tmp/sdmr-tutorial/n-20/run.log         host1:/tmp/sdmr-tutorial/n-20   the score of n=20</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>bug<span class="w"> </span>~/sessions/my-project<span class="w"> </span>b7<span class="w"> </span>my-tool<span class="w"> </span><span class="m">2026</span>-12-19<span class="w"> </span><span class="s1">'crash on empty input'</span><span class="w"> </span><span class="s1">'unchecked length'</span><span class="w"> </span>-<span class="w"> </span>-
+<span class="go">b7   my-tool 2026-12-19      crash on empty input    unchecked length        -       -</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>loss<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="s1">'rate sweep'</span><span class="w"> </span><span class="s1">'no gain over baseline'</span><span class="w"> </span><span class="s1">'rate too high'</span><span class="w"> </span><span class="s1">'logs, toy run'</span><span class="w"> </span><span class="s1">'step 4'</span>
+<span class="go">rate sweep   no gain over baseline   rate too high   logs, toy run   step 4</span>
+</pre></div>
+</div>
+<p>Set the result of one run:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "n-20" { $9 = "score 20.0"; print }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
+<span class="go">n-20 host1:pid4212   1       host1   TIME    2h      TIME    COMPLETED       score 20.0      /tmp/sdmr-tutorial/n-20/run.log         host1:/tmp/sdmr-tutorial/n-20   the score of n=20</span>
+</pre></div>
+</div>
+<p>Close a bug with its fix and a note:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>bugs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "b7" { $6 = "check the length"; $7 = "fixed in my-tool 1.2"; print }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>bug<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: /home/&lt;user&gt;/sessions/my-project/bugs.md:3: refused: bug-note: fixed, note 'fixed in my-tool 1.2' holds no id:&lt;confluence or repos.org heading id&gt; and does not say no tool</span>
+</pre></div>
+</div>
+<p>Keep 64 CPUs busy on host1:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>target<span class="w"> </span>~/sessions/my-project<span class="w"> </span>host1<span class="w"> </span>cpus<span class="w"> </span><span class="m">64</span>
+<span class="go">host1        cpus    64</span>
+</pre></div>
+</div>
+<p>Move every completed run to the history file:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8 == "COMPLETED" { print $1 }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">n-20 host1:pid4212   1       host1   TIME    2h      TIME    COMPLETED       score 20        /tmp/sdmr-tutorial/n-20/run.log         host1:/tmp/sdmr-tutorial/n-20   the score of n=20</span>
+</pre></div>
+</div>
+<p>Move the losses whose next step is step 4 to the plan history; a loss moves only once it is settled:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>losses<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$5 == "step 4"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>loss<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: /home/&lt;user&gt;/sessions/my-project/plan.md: refused: loss-next: loss rate sweep names step 4, which neither Done, Dropped nor the history has</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">-n</span></code> and <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">-n</span></code> print the rows they would write or move.</p>
@@ -418,10 +435,22 @@ and run the command again.</p>
 <li><p>A change after which the domain does not load is refused with exit 2, naming the key.</p></li>
 <li><p>The read command of a new or changed file source must parse the lines of its files.</p></li>
 </ul>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>notes<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/notes/*.txt'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>table<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["id", "state"]'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="s1">'options.row=^(?P&lt;id&gt;\d+) (?P&lt;state&gt;\w+)$'</span>
+<p>A domain <code class="docutils literal notranslate"><span class="pre">runs</span></code> and a file of notes for a source to read:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>domain<span class="w"> </span>runs<span class="w"> </span><span class="s1">'types=["add", "update", "fix"]'</span><span class="w"> </span>command.table<span class="o">=</span>reconcile-table
+<span class="go">runs types=["add", "update", "fix"]  command.table="reconcile-table"</span>
+<span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/notes
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'1 open'</span><span class="w"> </span><span class="s1">'2 closed'</span><span class="w"> </span>&gt;<span class="w"> </span>~/notes/jobs.txt
+</pre></div>
+</div>
+<p>A file written less than <code class="docutils literal notranslate"><span class="pre">settle</span></code> seconds ago (2 by default) is read once it stands still, and reconcile says that it
+waits for it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>notes<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/notes/*.txt'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>table<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["id", "state"]'</span><span class="w"> </span><span class="s1">'options.row=^(?P&lt;id&gt;\d+) (?P&lt;state&gt;\w+)$'</span>
+<span class="go">reconcile: waiting for /home/&lt;user&gt;/notes/jobs.txt</span>
+<span class="go">runs/notes   files="~/notes/*.txt"   read="table"    fields=["id", "state"]  options.row='^(?P&lt;id&gt;\\d+) (?P&lt;state&gt;\\w+)$'</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>notes<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/notes/*.txt'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>table<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["id", "state"]'</span><span class="w"> </span><span class="s1">'options.row=^(?P&lt;id&gt;\d+) (?P&lt;state&gt;\w+)$'</span>
 <span class="go">runs/notes   files="~/notes/*.txt"   read="table"    fields=["id", "state"]  options.row='^(?P&lt;id&gt;\\d+) (?P&lt;state&gt;\\w+)$'</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>sources<span class="w"> </span>runs<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^runs/notes'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>remove<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span>
+<span class="go">runs/notes   files="~/notes/*.txt"   read="table"    fields=["id", "state"]  options.row='^(?P&lt;id&gt;\\d+) (?P&lt;state&gt;\\w+)$'</span>
 </pre></div>
 </div>
 </section>
@@ -441,14 +470,14 @@ and run the command again.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../list-paper/">
+          <a class="prev-page" href="../check/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Paper lists</div>
+                <div class="title">Checks of paper cells</div>
                 
               </div>
             </a>

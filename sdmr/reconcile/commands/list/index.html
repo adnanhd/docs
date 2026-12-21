@@ -213,6 +213,7 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../apply/">apply and commit</a></li>
 </ul>
@@ -399,9 +400,22 @@ reconcile list config
 </section>
 <section id="list-runs-list-bugs-list-rows">
 <h2>list runs, list bugs, list rows<a class="headerlink" href="#list-runs-list-bugs-list-rows" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span>
-<span class="go">run-rate0.01 host1:123456    1       host1   2026-12-19 10:00        2h      2026-12-19 11:42        COMPLETED       test loss 0.231 host1:/scratch/user/my-project/run-rate0.01/run.log     a1b2c3d4::baseline done host1:/scratch/user/my-project/run-rate0.01     baseline run</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
+<p>The examples go on in the session folder of the <a class="reference internal" href="../../quickstart/#reconcile-quickstart"><span class="std std-ref">quickstart</span></a>, with one more run, a
+target and a loss line:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project<span class="w"> </span>n-20<span class="w"> </span>host1:pid4212<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 12:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>RUNNING<span class="w"> </span><span class="s1">''</span><span class="w"> </span>/tmp/sdmr-tutorial/n-20/run.log<span class="w"> </span><span class="s1">''</span><span class="w"> </span>host1:/tmp/sdmr-tutorial/n-20<span class="w"> </span><span class="s1">'the score of n=20'</span>
+<span class="go">n-20 host1:pid4212   1       host1   TIME    2h      -       RUNNING         /tmp/sdmr-tutorial/n-20/run.log         host1:/tmp/sdmr-tutorial/n-20   the score of n=20</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>target<span class="w"> </span>~/sessions/my-project<span class="w"> </span>host1<span class="w"> </span>cpus<span class="w"> </span><span class="m">64</span>
+<span class="go">host1        cpus    64</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>loss<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="s1">'rate sweep at 1e-3'</span><span class="w"> </span><span class="s1">'test loss 0.41, above the baseline'</span><span class="w"> </span><span class="s1">'rate too high for the warmup'</span><span class="w"> </span><span class="s1">'logs, ablation'</span><span class="w"> </span><span class="s1">'step 4'</span>
+<span class="go">rate sweep at 1e-3   test loss 0.41, above the baseline      rate too high for the warmup    logs, ablation  step 4</span>
+</pre></div>
+</div>
+<p>A fresh machine has no host records of tierctl, so the commands that name hosts say that they take host names as
+written.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project
+<span class="go">n-20 host1:pid4212   1       host1   TIME    2h      -       RUNNING         /tmp/sdmr-tutorial/n-20/run.log         host1:/tmp/sdmr-tutorial/n-20   the score of n=20</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
 </pre></div>
 </div>
 <ul class="simple">
@@ -414,12 +428,14 @@ reconcile list config
 <section id="list-jobs-list-places-list-targets">
 <h2>list jobs, list places, list targets<a class="headerlink" href="#list-jobs-list-places-list-targets" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span><span class="nb">jobs</span>
-<span class="go">check-seed1  host2   pid4211</span>
-<span class="go">run-rate0.01 host1   123456</span>
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">n-20 host1   pid4212</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>places
-<span class="go">run-rate0.01 host1   /scratch/user/my-project/run-rate0.01</span>
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">n-20 host1   /tmp/sdmr-tutorial/n-20</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>targets
-<span class="go">host1        cpus    256</span>
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">host1        cpus    64</span>
 </pre></div>
 </div>
 <p>The host is the canonical name <code class="docutils literal notranslate"><span class="pre">hosts_command</span></code> gives. Write target lines with <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">target</span></code> and <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">target</span></code>.</p>
@@ -427,10 +443,10 @@ reconcile list config
 <section id="list-problems">
 <h2>list problems<a class="headerlink" href="#list-problems" title="Link to this heading">¶</a></h2>
 <p>Each record is <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;:&lt;line&gt;</span> <span class="pre">TAB</span> <span class="pre">&lt;check&gt;</span> <span class="pre">TAB</span> <span class="pre">&lt;detail&gt;</span></code>; line <code class="docutils literal notranslate"><span class="pre">0</span></code> means the whole file.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
-<span class="go">.../plan.md:0        plan-behind     plan.md was last written 2026-12-19 10:05, before run run-rate0.01 ended at 2026-12-19 11:42: write its result into step 1</span>
-<span class="go">.../plan.md:12       step-link       Doing step 2 carries no [[id:...]] link to its L3 in the lab's org file: have its governor open the L3 and put its id on the step line</span>
-<span class="go">.../scratch.txt:0    stray-file      scratch.txt is no file of the session folder: move it out, or name it in session_entries</span>
+<p>A file the session folder does not keep is a problem:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>touch<span class="w"> </span>~/sessions/my-project/scratch.txt
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
+<span class="go">/home/&lt;user&gt;/sessions/my-project/scratch.txt:0       stray-file      scratch.txt is no file of the session folder: move it out, or name it in session_entries</span>
 </pre></div>
 </div>
 <ul class="simple">
@@ -476,8 +492,8 @@ names each.</p></li>
 </tbody>
 </table>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>claims<span class="w"> </span><span class="nv">$D</span>/plan.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6
-<span class="go">plan-behind:.../plan.md:0    agrees</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>claims<span class="w"> </span>~/sessions/my-project/plan.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6
+<span class="go">plan-behind:/home/&lt;user&gt;/sessions/my-project/plan.md:0       agrees</span>
 </pre></div>
 </div>
 <p>Settle the <code class="docutils literal notranslate"><span class="pre">differs</span></code> records with <code class="docutils literal notranslate"><span class="pre">apply</span></code>:
@@ -537,17 +553,17 @@ one record per share and resource.</p>
 </section>
 <section id="list-steps">
 <h2>list steps<a class="headerlink" href="#list-steps" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span><span class="nv">$D</span>
-<span class="go">/home/&lt;user&gt;/sessions/-home-user-src-my-project      2,3     host1,host2</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">/home/&lt;user&gt;/sessions/my-project     1       host1</span>
 </pre></div>
 </div>
 <p>The steps are the numbered lines of the sections <code class="docutils literal notranslate"><span class="pre">plan.open</span></code> names; the hosts are those its runs file names.</p>
 </section>
 <section id="list-losses">
 <h2>list losses<a class="headerlink" href="#list-losses" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>losses<span class="w"> </span><span class="nv">$D</span>
-<span class="go">rate sweep at 1e-3   test loss 0.41, above the baseline      rate too high for the warmup    curve, ablation step 4</span>
-<span class="go">check on the noisy split     score 0.52      open</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>losses<span class="w"> </span>~/sessions/my-project
+<span class="go">rate sweep at 1e-3   test loss 0.41, above the baseline      rate too high for the warmup    logs, ablation  step 4</span>
 </pre></div>
 </div>
 <p>The fields are the parts of <code class="docutils literal notranslate"><span class="pre">plan.loss_parts</span></code>, split on <code class="docutils literal notranslate"><span class="pre">plan.loss_separator</span></code>; a part the line lacks is empty.
@@ -557,7 +573,7 @@ The experiment is the id <code class="docutils literal notranslate"><span class=
 <h2>list config<a class="headerlink" href="#list-config" title="Link to this heading">¶</a></h2>
 <p>Prints every key of the check settings with its value as TOML and the file that set it, then each folder.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(lock_wait|record_limit|dir.config)'</span>
-<span class="go">lock_wait    120     /home/&lt;user&gt;/.config/reconcile/checks.toml</span>
+<span class="go">lock_wait    10      default</span>
 <span class="go">record_limit 30720   default</span>
 <span class="go">dir.config   "/home/&lt;user&gt;/.config/reconcile"        default</span>
 </pre></div>

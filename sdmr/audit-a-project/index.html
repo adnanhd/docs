@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="backup" href="../../backup/"><link rel="prev" title="Quickstart: start a project" href="../start-a-project/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Quickstart: one view of a project" href="../one-view-of-a-project/"><link rel="prev" title="Quickstart: start a project" href="../start-a-project/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Quickstart: audit a project - SDM&amp;R</title>
@@ -194,12 +194,14 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../start-a-project/">Quickstart: start a project</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart: audit a project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../one-view-of-a-project/">Quickstart: one view of a project</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/tierctl/">tierctl</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/reconcile/">reconcile</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/sdmr/">sdmr</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/trainctl/">trainctl</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/trackctl/">trackctl</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/cratectl/">cratectl</a></li>
@@ -240,27 +242,32 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart-audit-a-project">
 <span id="sdmr-audit-a-project"></span><h1>Quickstart: audit a project<a class="headerlink" href="#quickstart-audit-a-project" title="Link to this heading">¶</a></h1>
-<p>This quickstart checks an existing project, from the state of all sessions down to one reported result, a cell of a
-paper table in the example. Each step only reads; the pages it links to say how to fix what it finds. <code class="docutils literal notranslate"><span class="pre">$D</span></code> is a
-session folder, <code class="docutils literal notranslate"><span class="pre">~/src/my-project</span></code> the project's checkout.</p>
+<p>This quickstart checks the project of <a class="reference internal" href="../start-a-project/#sdmr-start-a-project"><span class="std std-ref">Quickstart: start a project</span></a>, from the state of all sessions down to one reported
+result, the score of <code class="docutils literal notranslate"><span class="pre">n-10</span></code> in the example. Each step only reads, except the repeat of a row in the last one. The
+pages it links to say how to fix what it finds.</p>
+<p>The session folder is <code class="docutils literal notranslate"><span class="pre">~/sessions/my-project</span></code> and the project's checkout <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial/my-project</span></code>. The
+commands run as they are, after those of the first quickstart, under bash and fish.</p>
 <p>The project should hold two rules. Every run went through <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, and every reported result, such as a number
 of a paper, is tied to a done schlenk row.</p>
 <section id="overview">
 <h2>1. Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>Start with the session folders and the machines (<a class="reference external" href="../../sdmr/reconcile/commands/list/#reconcile-cmd-list" title="(in reconcile)"><span>Session lists</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders
+<span class="go">/home/&lt;user&gt;/sessions/my-project</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>capacity
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">folders</span></code> names the session folders, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">capacity</span></code> the CPUs and GPUs in use and free.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">folders</span></code> names the session folders. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">capacity</span></code> gives the CPUs and GPUs in use and free of each share the
+capacity settings name, and prints nothing when they name none, as on a fresh host.</p>
 <p>The jobs and failures records name a job, not its session, so ask each folder in turn and put its name first:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span><span class="s2">"</span><span class="nv">$d</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s2">"s|^|</span><span class="si">${</span><span class="nv">d</span><span class="p">##*/</span><span class="si">}</span><span class="s2">\t|"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
-<span class="gp">$ </span><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>failures<span class="w"> </span><span class="s2">"</span><span class="nv">$d</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s2">"s|^|</span><span class="si">${</span><span class="nv">d</span><span class="p">##*/</span><span class="si">}</span><span class="s2">\t|"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
-<span class="gp">$ </span><span class="k">for</span><span class="w"> </span>d<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="s2">"</span><span class="nv">$d</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'reconcile list jobs {} | sed "s|^|{}\t|"'</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'reconcile list failures {} | sed "s|^|{}\t|"'</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-n1<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">jobs</span></code> prints the jobs of the live runs, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">failures</span></code> the jobs that failed or will never start, and
-<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> every failed check of the session files as <code class="docutils literal notranslate"><span class="pre">path:line</span> <span class="pre">check</span> <span class="pre">detail</span></code>, the path naming the session.</p>
+<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> every failed check of the session files as <code class="docutils literal notranslate"><span class="pre">path:line</span> <span class="pre">check</span> <span class="pre">detail</span></code>, the path naming the session.
+The example prints nothing, as its run is done and its files pass.</p>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> asks the clusters and the git hosts, so a pass over every folder takes minutes. A line
 <code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">&lt;lock&gt;</span></code> on stderr means another writer holds that file; it waits and goes on.</p>
 <p>A line <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">answer</span> <span class="pre">in</span> <span class="pre">120</span> <span class="pre">s</span></code> names a source that did not answer. Its records are missing from the output and the exit
@@ -272,33 +279,41 @@ is on <a class="reference external" href="../../sdmr/reconcile/howto/use-rule/#r
 <h2>2. One project<a class="headerlink" href="#one-project" title="Link to this heading">¶</a></h2>
 <p>Then read one session: its runs, the runs it moved to the history file, its open steps and its plan
 (<a class="reference external" href="../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9<span class="w"> </span><span class="p">|</span><span class="w"> </span>column<span class="w"> </span>-t<span class="w"> </span>-s<span class="w"> </span><span class="s1">$'\t'</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9<span class="w"> </span><span class="p">|</span><span class="w"> </span>column<span class="w"> </span>-t<span class="w"> </span>-s<span class="w"> </span><span class="s1">$'\t'</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span><span class="nv">$D</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9
+<span class="go">n-10 host1:pid4211   COMPLETED       score 10</span>
+<span class="go">n-20 host1:pid4212   COMPLETED       score 20</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">/home/&lt;user&gt;/sessions/my-project     1       host1</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
 <p>A runs record has 13 fields: run, job, step, host, start, expect, end, state, result, log, org, path and task. The
-<code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result, and <code class="docutils literal notranslate"><span class="pre">column</span></code> lines them up. <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> in the session folder holds the
-steps, results and losses those lists point to.</p>
+<code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result. <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> in the session folder holds the steps, results and losses those
+lists point to.</p>
 </section>
 <section id="location-of-the-data">
 <h2>3. Location of the data<a class="headerlink" href="#location-of-the-data" title="Link to this heading">¶</a></h2>
-<p>A session folder is named for the folder the session works in, with every character but a letter or a digit
-written <code class="docutils literal notranslate"><span class="pre">-</span></code>. Its schlenk ledger is the <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> in that folder or in a folder below it, such as a
-submodule; no command prints the pair, so find the lock:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>find<span class="w"> </span>~/src/my-group/my-project<span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">3</span><span class="w"> </span>-name<span class="w"> </span>Schlenk.lock<span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s1">'*/.git/*'</span>
+<p>A session works in a folder, and its schlenk ledger is the <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> in that folder or in a folder below it,
+such as a submodule; no command prints the pair, so find the lock:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>find<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">3</span><span class="w"> </span>-name<span class="w"> </span>Schlenk.lock<span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s1">'*/.git/*'</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/Schlenk.lock</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">~/src/my-project</span></code> below is the folder that holds it. The output folder of each live run, and of each row
-(<a class="reference external" href="../../sdmr/schlenk/commands/list-rows/#schlenk-cmd-list-rows" title="(in schlenk)"><span>Row lists</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>places<span class="w"> </span><span class="nv">$D</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>rows
-<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>outputs
+<p>The output folder of each live run, and of each row (<a class="reference external" href="../../sdmr/schlenk/commands/list-rows/#schlenk-cmd-list-rows" title="(in schlenk)"><span>Row lists</span></a>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">places</span></code> prints nothing
+here, as no run is live:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>places<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">ID   n-10    done</span>
+<span class="go">ID   n-20    done</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs
+<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
 </pre></div>
 </div>
 <p>To read a row's files here, pull its folder (<a class="reference external" href="../../sdmr/tierctl/howto/pull-outputs/#tierctl-howto-pull-outputs" title="(in tierctl)"><span>Bring run outputs here to read</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>pull
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>pull
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">recordview</span></code> shows the rows of the project of the folder it starts in, and the tiers and copies of tierctl, as
@@ -308,37 +323,34 @@ tabs of one terminal (<a class="reference external" href="../../sdmr/recordview/
 <h2>4. A reported result<a class="headerlink" href="#a-reported-result" title="Link to this heading">¶</a></h2>
 <p>List the reported values, such as the numbers of a paper, with the run each came from, then check a repo's tied
 lines (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>~/src/my-project
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>~/sessions/my-project
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="go">n/10 n-10    SHA1    10      SHA1    10      agrees</span>
 </pre></div>
 </div>
 <p>The second form is what reconcile checks: each line <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">row</span> <span class="pre">commit</span> <span class="pre">score</span></code> of the repo's
 <code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> is recomputed from its row's log by the <code class="docutils literal notranslate"><span class="pre">read</span></code> command and <code class="docutils literal notranslate"><span class="pre">regex</span></code> of
 <code class="docutils literal notranslate"><span class="pre">.deliverables/&lt;experiment&gt;.toml</span></code>, and the record says whether the commit and the score agree or differ. A repo
 without that file has no value tied to a row yet; reconcile then answers with an error, and its values are tied
-only through the session's lines below.</p>
-<p>To recompute one cell of a table by hand, from the session's lines:</p>
-<ol class="arabic">
-<li><p>Take the deliverable lines of the cell; the fourth field is the printed value and the sixth its source files:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "tab:results/n-10"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f4,6
+only through the session's lines.</p>
+<p>To recompute one value by hand, take the row and the printed score of its line, then read the log of that row, the
+file its command wrote into the output folder. Compare its score with the printed one. Where the table states an
+aggregation, such as the mean and the standard deviation over the seeds, apply it to the scores of the seeds first:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1,2,4<span class="w"> </span>/tmp/sdmr-tutorial/my-project/.deliverables/deliverables.tsv
+<span class="go">n/10 n-10    10</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cat<span class="w"> </span><span class="o">{}</span>/result.txt
+<span class="go">commit SHA1 score 10</span>
 </pre></div>
 </div>
-</li>
-<li><p>Read each source file on its host, the part before the colon of the source:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ssh<span class="w"> </span>host1<span class="w"> </span>cat<span class="w"> </span>/scratch/user/runs/my-project/63293b2f5103/scores.csv
-</pre></div>
-</div>
-</li>
-<li><p>Take the column and the aggregation the table states, such as the mean and the standard deviation of the last
-<code class="docutils literal notranslate"><span class="pre">score</span></code> over the seeds, and compare the result with the printed value.</p></li>
-</ol>
-<p>The session's deliverable line does not record the column or the aggregation today; step 3 takes them from the
-table's text. The repo form with row ids above is the one that reconcile checks.</p>
-<p>A source can be a summary file outside every row's output folder, such as a <code class="docutils literal notranslate"><span class="pre">scores.tsv</span></code> that collects the
-scores of several runs. The line then names neither the line and column of the file that hold the value nor the
-rows that wrote it, so the cell cannot be recomputed from its line. Find the row whose command wrote the file, if
-any, from the commands <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code> prints; a summary that no row wrote breaks the rule that every number
-is tied to a done row, and the session has to make it the output of a row of its own.</p>
+<p>A session's deliverable line does not record the column or the aggregation today; they come from the table's text. A
+source can be a summary file outside every row's output folder, such as a <code class="docutils literal notranslate"><span class="pre">scores.tsv</span></code> that collects the scores of
+several runs. The line then names neither the line and column of the file that hold the value nor the rows that wrote
+it, so the value cannot be recomputed from its line.</p>
+<p>Find the row whose command wrote the file, if any, from the commands <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code> prints; a summary that no
+row wrote breaks the rule that every number is tied to a done row, and the session has to make it the output of a row
+of its own.</p>
 <p>Numbers that left their tex line, and numbers of the tex that no line holds (<a class="reference external" href="../../sdmr/tierctl/commands/list-items/#tierctl-cmd-list-items" title="(in tierctl)"><span>Item lists</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>stale<span class="w"> </span>~/tex/my-paper
 <span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>missing<span class="w"> </span>~/tex/my-paper
@@ -349,27 +361,36 @@ is tied to a done row, and the session has to make it the output of a row of its
 <h2>5. Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading">¶</a></h2>
 <p>A row that <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> ran has its pins mounted and a run record per attempt; a row that a job of its own ran is
 only recorded (<a class="reference external" href="../../sdmr/schlenk/howto/own-job/#schlenk-howto-own-job" title="(in schlenk)"><span>Run a row from a job script of its own</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>runs
-<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>~/src/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>runs
+<span class="go">UUID ID      host1   -       done    TIME    TIME</span>
+<span class="go">UUID ID      host1   -       done    TIME    TIME</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code> prints one record per attempt of <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--outside</span></code> names the rows their own job
-ran.</p>
+ran. It prints nothing here, as every row ran under <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>.</p>
 <p>To check a done row, run it again at the same pins and compare the result files (<a class="reference external" href="../../sdmr/schlenk/howto/reproduce/#schlenk-howto-reproduce" title="(in schlenk)"><span>Reproduce a row</span></a>).
 A row's id is made of its pins, command and params, not its name, so the copy takes one more param that marks the
 repeat; <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the planned row first:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/src/my-project
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>-n<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>-n<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">ID   n-10-again      planned</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">ID   n-10-again      planned</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>n-10-again
+<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
+<span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span>n-10-again
-<span class="go">/scratch/user/runs/my-project/63293b2f5103   63293b2f5103</span>
-<span class="go">/scratch/user/runs/my-project/61d9302e35f5   61d9302e35f5</span>
-<span class="gp">$ </span>cmp<span class="w"> </span>/scratch/user/runs/my-project/63293b2f5103/result.txt<span class="w"> </span>/scratch/user/runs/my-project/61d9302e35f5/result.txt
+<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cat<span class="w"> </span><span class="o">{}</span>/result.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+<span class="go">      2 commit SHA1 score 10</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">cmp</span></code> prints nothing when the two files are the same. Without the extra param, <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> names the old row and
-adds none, because the same pins, command and params are the same row.</p>
+<p><code class="docutils literal notranslate"><span class="pre">uniq</span> <span class="pre">-c</span></code> merges equal lines and counts them, so one line with a count of 2 means the two files are the same.
+Without the extra param, <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> names the old row and adds none, because the same pins, command and params are
+the same row.</p>
 </section>
 </section>
 
@@ -378,12 +399,12 @@ adds none, because the same pins, command and params are the same row.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../../backup/">
+          <a class="next-page" href="../one-view-of-a-project/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">backup</div>
+                <div class="title">Quickstart: one view of a project</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/apply/">apply and commit</a></li>
 </ul>
@@ -544,6 +545,17 @@
 </dd>
 </dl>
 </section>
+<section id="reconcile-check-deliverable">
+<h3>reconcile check deliverable<a class="headerlink" href="#reconcile-check-deliverable" title="Link to this heading">¶</a></h3>
+<p><strong>reconcile check deliverable</strong> [<strong>--tex</strong>] [<em>ARG</em>]</p>
+<p>Deliverables recomputed and compared with their printed values</p>
+<dl class="simple">
+<dt><strong>--tex</strong> <em>&lt;TEXDIR&gt;</em></dt><dd><p>A folder where the tex paths of a list are looked for; repeatable</p>
+</dd>
+<dt>[<em>ARG</em>]</dt><dd><p>Session folders or lists, then the ids of the cells to check</p>
+</dd>
+</dl>
+</section>
 <section id="reconcile-apply">
 <h3>reconcile apply<a class="headerlink" href="#reconcile-apply" title="Link to this heading">¶</a></h3>
 <p><strong>reconcile apply</strong> [<strong>-n</strong>] [<em>ARG</em>]</p>
@@ -609,6 +621,9 @@ keyword does not fit the step's section as an L3's must, is <strong>step-todo</s
 <strong>runs-missing</strong>.</p>
 <p>The org cell of a history row names an item of its L3 (<strong>checklist</strong>) unless <strong>table.runs.history_except</strong> names
 <strong>checklist</strong>. A problem two folders give is printed once.</p>
+<p>With <strong>files.polis</strong> empty there are no L3s: the checks that read one are off, the cell rules <strong>org-cell</strong> and the
+<strong>placeholder</strong> of a COMPLETED run's org cell, and <strong>org-missing</strong>, <strong>checklist</strong>, <strong>org-promoted</strong>, <strong>step-link</strong> of an
+L3, <strong>step-l3</strong> and <strong>step-open</strong>. A run then keeps any org cell, empty or not.</p>
 <p><strong>files.prereg</strong> names the preregistration, one section per step under <strong>prereg.section</strong> with a <strong>prereg.filed</strong> line
 and the headings of <strong>prereg.headings</strong>, and <strong>files.prereg_history</strong> the file a section with its verdict moves to;
 <strong>list problems</strong> reports <strong>prereg-missing</strong>, <strong>prereg-heading</strong>, <strong>prereg-form</strong>, <strong>prereg-verdict</strong> and
@@ -670,6 +685,23 @@ the repo with the variables <strong>id</strong>, <strong>row</strong>, <strong>c
 <strong>tierctl cat</strong>, and <strong>regex</strong>, a Python regex whose last match gives the groups <strong>commit</strong> and <strong>score</strong>. <strong>list
 deliverables REPO</strong> prints each line's fields, named by <strong>deliverables.columns</strong>, what each claim observes and the
 state.</p>
+<p>A line of a session's <strong>.deliverables.tsv</strong> has the fields <strong>id kind role value tex source commit job row compute</strong>.
+<strong>row</strong> is <strong>-</strong> when the number names no row of a results table, and a line of eight or nine fields reads as one
+without <strong>compute</strong>. <strong>source</strong> holds file sets split by <strong>&quot; | &quot;</strong>, named <strong>a</strong>, <strong>b</strong> and <strong>c</strong> in order, each
+<strong>[HOST:]PATH</strong> with brace lists, which keep their written order, and <strong>*</strong> globs, whose matches are sorted.</p>
+<p><strong>compute</strong> is one expression. <strong>col(SET, FIELD[, ROW])</strong> gives one value per file of the set; FIELD is a CSV header, a
+column <strong>#N</strong>, a JSON path such as <strong>final.top1.constant.val</strong> or <strong>results.mme[&quot;score,none&quot;]</strong>, or a <strong>/REGEX/</strong> with
+one group, and ROW is <strong>last</strong>, <strong>first</strong>, <strong>max</strong>, <strong>min</strong> or an index. <strong>mean</strong>, <strong>sd</strong>, <strong>se</strong>, <strong>n</strong>, <strong>sum</strong>,
+<strong>min</strong>, <strong>max</strong> and <strong>paired_t(v, w)</strong> reduce them, <strong>+ - * /</strong> act on numbers and, paired by seed order, on vectors,
+and <strong>E +- E</strong> gives a value with its spread.</p>
+<p><strong>check deliverable</strong> prints <strong>id printed recomputed verdict detail</strong> for each cell. The verdict is <strong>same</strong> when the
+recompute, rounded as printed, is the printed value and the set holds as many files as the caption of the cell's table
+states seeds, unless the cell carries the superscript the caption names. <strong>differ</strong> names what differs, the files of the
+same pattern the line leaves out and the value over all of them, and <strong>no-compute</strong> names what the files hold.</p>
+<p><strong>deliverables.kept</strong>, one table per session folder, names the ids of lines the owner decided have no source file,
+each with the date of the decision and a note, as <strong>&quot;claim/main/L38/n2&quot; = &quot;2026-12-20 Re = 6e6, a setting of the CFD
+runs&quot;</strong>. <strong>list config</strong> prints one line per id, and a note without the date first is refused. A domain reads them from
+<strong>list config</strong>, as the rows domain's untied rule does to print such a line under a kind of its own.</p>
 <p>A line a claim without a value prints as <strong>PATH:LINE&lt;TAB&gt;CHECK&lt;TAB&gt;DETAIL</strong> is a problem at that place under that check,
 and one with <strong>&lt;TAB&gt;BYTES</strong> after it a size, which a write compares by its bytes. A claim's command finds this
 <strong>reconcile</strong> first on its PATH, and a claim of a session folder sees the folder as <strong>folder</strong>, the real one when a
@@ -689,11 +721,12 @@ not edit, and what an edited row then lacks, such as the result of a run that en
 plan's level that names no section (<strong>plan-heading</strong>) and a line of a section of steps that is no step line
 (<strong>step-form</strong>). The rows of the history files are held to what an update of one is held to, but for the checks
 <strong>table.&lt;kind&gt;.history_except</strong> names.</p>
-<p>A cell rule names a column, or <strong>*</strong> for each column but those of <strong>except</strong>, and applies to the rows whose cells match
-<strong>when</strong> and hold a value in each column of <strong>when_filled</strong>, in the files of <strong>files</strong> (<strong>live</strong>, <strong>history</strong>); the cell
-then matches <strong>match</strong>, holds a value with <strong>filled</strong>, holds no placeholder but the empty mark with <strong>no_placeholder</strong>,
-and as a time is not before the column <strong>not_before</strong>. A job cell must be <strong>&lt;host&gt;:&lt;id&gt;</strong>, its id of the form
-<strong>job_ids.&lt;host&gt;</strong> gives, else of <strong>job_ids.default</strong> (<strong>job-form</strong>).</p>
+<p>A cell rule names a column, or <strong>*</strong> for each column but those of <strong>except</strong>, and applies to the rows whose cells
+match <strong>when</strong> and hold a value in each column of <strong>when_filled</strong>, in the files of <strong>files</strong> (<strong>live</strong>, <strong>history</strong>),
+when each setting of <strong>[files]</strong> that <strong>needs</strong> names (<strong>repos</strong>, <strong>polis</strong>, <strong>confluence</strong>, <strong>rows</strong>, <strong>prereg</strong>) is
+not empty; the cell then matches <strong>match</strong>, holds a value with <strong>filled</strong>, holds no placeholder but the empty mark with
+<strong>no_placeholder</strong>, and as a time is not before the column <strong>not_before</strong>. A job cell must be <strong>&lt;host&gt;:&lt;id&gt;</strong>, its id
+of the form <strong>job_ids.&lt;host&gt;</strong> gives, else of <strong>job_ids.default</strong> (<strong>job-form</strong>).</p>
 <p>A write is held to the files it writes only, so a plan that falls behind a run end written to the runs file stops no
 write. <strong>update run</strong> and <strong>update bug</strong> replace the row of an id that the live file lacks in the history file beside
 it, held to the checks of a live row; a run there must also be ended. <strong>list runs --history</strong> and <strong>list bugs
@@ -769,6 +802,23 @@ prints a record for each it keeps, with the fields it adds.</p>
 or a table of truth fields, two numbers agree when they are no further apart; <strong>show</strong> names fields whose values close
 each line of a field conflict or a <strong>forbid</strong> rule. With <strong>same</strong>, a table of time fields and seconds, the records of
 one key are one process only when their times are no further apart, as a pid or job id comes back once it wraps.</p>
+<p>With <strong>follows</strong>, a table of <strong>same</strong> fields and the field each follows, a record whose time of the first is no further
+than the seconds of <strong>same</strong> from the second field's time of another record of the process is of it too, as the second
+of two rows that one command ran one after the other starts when the first ended. The records of one source in such a
+process fold into one value per field: the earliest time of a <strong>same</strong> field, the latest of a field one follows, and of
+any other field the value they share, or none when they differ.</p>
+<p>With <strong>outlived</strong>, a table of <strong>source</strong>, <strong>fields</strong>, <strong>time</strong>, <strong>record</strong> and <strong>job</strong>, a record of the source that
+matches <strong>record</strong> is left out of the truth fields <strong>fields</strong> lists when a record of another source in its process
+matches <strong>job</strong> and its <strong>time</strong> field is no earlier than the record's, as a done row inside a packed task whose
+scheduler state is failed says nothing of the task's state or end. A record without a time is never left out, and a job
+without one outlives nothing.</p>
+<p><strong>outlived = { source = &quot;rows&quot;, fields = [&quot;state&quot;, &quot;end&quot;], time = &quot;end&quot;, record = { state = &quot;^done$&quot; }, job = { state =
+&quot;^failed$&quot; } }</strong> leaves a done row out of state and end beside a failed job that ended with or after it; a done row that
+ended later than the failed job, or a row that is not done, still counts.</p>
+<p><strong>same = { start = 600 }</strong> with <strong>follows = { start = &quot;end&quot; }</strong> keeps the rows of a pid in one process while each
+starts within ten minutes of the first row's start or of another row's end, and starts another process at a row that
+starts later than that. Its RUNS.md rows are then one row from the first start to the last end, and a failed row with
+a done one is no state.</p>
 <p>With <strong>parent</strong>, a table of key fields and patterns whose group 1 is a value's parent, a key whose parent key another
 record holds, as its only child, is one key with it, as a Slurm array task with its job; a parent with several children
 leaves the keys, and its records count for each child's missing records, forbid rules and states, never for its fields;
@@ -999,6 +1049,7 @@ reconcile list sources &lt;domain&gt; | grep '^&lt;domain&gt;/notes' | reconcile
 <li><a class="reference internal" href="#reconcile-fill">reconcile fill</a></li>
 <li><a class="reference internal" href="#reconcile-remove">reconcile remove</a></li>
 <li><a class="reference internal" href="#reconcile-move">reconcile move</a></li>
+<li><a class="reference internal" href="#reconcile-check-deliverable">reconcile check deliverable</a></li>
 <li><a class="reference internal" href="#reconcile-apply">reconcile apply</a></li>
 <li><a class="reference internal" href="#reconcile-commit">reconcile commit</a></li>
 </ul>

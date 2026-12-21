@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/apply/">apply and commit</a></li>
 </ul>
@@ -261,7 +262,8 @@
         <article role="main" id="furo-main-content">
           <section id="change-a-setting">
 <span id="reconcile-howto-change-a-setting"></span><h1>Change a setting<a class="headerlink" href="#change-a-setting" title="Link to this heading">¶</a></h1>
-<p>The keys, their types and defaults are in <a class="reference internal" href="../../configuration/#reconcile-configuration"><span class="std std-ref">Configuration</span></a>.</p>
+<p>The keys, their types and defaults are in <a class="reference internal" href="../../configuration/#reconcile-configuration"><span class="std std-ref">Configuration</span></a>. The example goes on in the session folder
+of the <a class="reference internal" href="../../quickstart/#reconcile-quickstart"><span class="std std-ref">quickstart</span></a>.</p>
 <ol class="arabic simple">
 <li><p>Find the key and the file that sets it: <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">'^&lt;key&gt;'</span></code>.</p></li>
 <li><p>Set it in <code class="docutils literal notranslate"><span class="pre">checks.toml</span></code> or a <code class="docutils literal notranslate"><span class="pre">checks.d/&lt;name&gt;.toml</span></code>. Do not edit <code class="docutils literal notranslate"><span class="pre">defaults/checks.toml</span></code>: <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code>
@@ -271,8 +273,13 @@ overwrites it.</p></li>
 </ol>
 <p>Domain entries change in their file, or with <code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span></code> and <code class="docutils literal notranslate"><span class="pre">remove</span></code> (<a class="reference internal" href="../../commands/add/#reconcile-cmd-add"><span class="std std-ref">Writes: add, update, fill, move, remove</span></a>).</p>
 <p>Point <code class="docutils literal notranslate"><span class="pre">RECONCILE_CONFIG_DIR</span></code> at a copy of the folder to try a change first:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cp<span class="w"> </span>-r<span class="w"> </span>~/.config/reconcile<span class="w"> </span><span class="nv">$TMPDIR</span>/rc
-<span class="gp">$ </span><span class="nv">RECONCILE_CONFIG_DIR</span><span class="o">=</span><span class="nv">$TMPDIR</span>/rc<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cp<span class="w"> </span>-r<span class="w"> </span>~/.config/reconcile<span class="w"> </span>/tmp/sdmr-tutorial/rc
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^lock_wait'</span>
+<span class="go">lock_wait    10      default</span>
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'lock_wait = 30\n'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/tmp/sdmr-tutorial/rc/checks.toml
+<span class="gp">$ </span><span class="nv">RECONCILE_CONFIG_DIR</span><span class="o">=</span>/tmp/sdmr-tutorial/rc<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^lock_wait'</span>
+<span class="go">lock_wait    30      /tmp/sdmr-tutorial/rc/checks.toml</span>
+<span class="gp">$ </span><span class="nv">RECONCILE_CONFIG_DIR</span><span class="o">=</span>/tmp/sdmr-tutorial/rc<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
 </section>

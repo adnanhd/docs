@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/apply/">apply and commit</a></li>
 </ul>
@@ -263,8 +264,9 @@
 <span id="reconcile-howto-fix-config"></span><h1>Fix a config error<a class="headerlink" href="#fix-a-config-error" title="Link to this heading">¶</a></h1>
 <p>A settings error stops every command with exit 2 and one line naming the file and the key.</p>
 <ol class="arabic">
-<li><p>Run any command to see the error:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config
+<li><p>Run any command to see the error. Here a key of <code class="docutils literal notranslate"><span class="pre">checks.toml</span></code> is misspelt:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'lock_wiat = 120\n'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/reconcile/checks.toml
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config
 <span class="go">reconcile: /home/&lt;user&gt;/.config/reconcile/checks.toml: unknown key `lock_wiat`; the closest is `lock_wait`</span>
 </pre></div>
 </div>
@@ -321,20 +323,23 @@ keys above the first header.</p></td>
 </div>
 </li>
 <li><p>Check the fix:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^lock_wait'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/^lock_wiat/lock_wait/'</span><span class="w"> </span>~/.config/reconcile/checks.toml
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^lock_wait'</span>
 <span class="go">lock_wait 120     /home/&lt;user&gt;/.config/reconcile/checks.toml</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>maps<span class="w"> </span>runs
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>domains
 </pre></div>
 </div>
 </li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">problems</span> <span class="pre">$D</span></code>. A <code class="docutils literal notranslate"><span class="pre">grammar</span></code> line means a source's <code class="docutils literal notranslate"><span class="pre">row</span></code> no longer parses a line of its file;
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">problems</span></code> on the session folder. A <code class="docutils literal notranslate"><span class="pre">grammar</span></code> line means a source's <code class="docutils literal notranslate"><span class="pre">row</span></code> no longer parses a line of its file;
 <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">records</span> <span class="pre">&lt;domain&gt;</span> <span class="pre">FILE</span></code> shows what it reads.</p></li>
 </ol>
 <section id="try-a-change-on-a-copy-first">
 <h2>Try a change on a copy first<a class="headerlink" href="#try-a-change-on-a-copy-first" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cp<span class="w"> </span>-r<span class="w"> </span>~/.config/reconcile<span class="w"> </span><span class="nv">$TMPDIR</span>/rc
-<span class="gp">$ </span><span class="nv">$EDITOR</span><span class="w"> </span><span class="nv">$TMPDIR</span>/rc/checks.toml
-<span class="gp">$ </span><span class="nv">RECONCILE_CONFIG_DIR</span><span class="o">=</span><span class="nv">$TMPDIR</span>/rc<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cp<span class="w"> </span>-r<span class="w"> </span>~/.config/reconcile<span class="w"> </span>/tmp/sdmr-tutorial/rc
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'lock_wait = 30\n'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/rc/checks.toml
+<span class="gp">$ </span><span class="nv">RECONCILE_CONFIG_DIR</span><span class="o">=</span>/tmp/sdmr-tutorial/rc<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^lock_wait'</span>
+<span class="go">lock_wait    30      /tmp/sdmr-tutorial/rc/checks.toml</span>
+<span class="gp">$ </span><span class="nv">RECONCILE_CONFIG_DIR</span><span class="o">=</span>/tmp/sdmr-tutorial/rc<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
 <p>When the copy behaves, make the same edit in <code class="docutils literal notranslate"><span class="pre">~/.config/reconcile</span></code>. Edit <code class="docutils literal notranslate"><span class="pre">checks.toml</span></code> or a <code class="docutils literal notranslate"><span class="pre">checks.d/</span></code> file,

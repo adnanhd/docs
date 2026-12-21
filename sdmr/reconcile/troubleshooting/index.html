@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/apply/">apply and commit</a></li>
 </ul>
@@ -476,40 +477,73 @@ a per source reads the files that the records of another source name.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.same.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds,</span> <span class="pre">zero</span> <span class="pre">or</span> <span class="pre">more</span></code></p></td>
 <td><p>Give the seconds as a number of zero or more.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">fields</span> <span class="pre">and</span> <span class="pre">times</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">since</span></code> is a table of time field to time.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.follows:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">time</span> <span class="pre">fields</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">fields</span> <span class="pre">they</span> <span class="pre">follow</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">follows</span></code> is a table of a field of <code class="docutils literal notranslate"><span class="pre">same</span></code> to the field whose time it follows.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map's</span> <span class="pre">sources;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.follows.&lt;f&gt;:</span> <span class="pre">&lt;f&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">same;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<td><p>A key of <code class="docutils literal notranslate"><span class="pre">follows</span></code> is a key of <code class="docutils literal notranslate"><span class="pre">same</span></code> too. Add it to <code class="docutils literal notranslate"><span class="pre">same</span></code> or fix the name.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.follows.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">the</span> <span class="pre">name</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">field</span></code></p></td>
+<td><p>The value of a <code class="docutils literal notranslate"><span class="pre">follows</span></code> key is the name of a field, in quotes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.follows.&lt;f&gt;:</span> <span class="pre">&lt;to&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map's</span> <span class="pre">sources;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
 <td><p>Name a field of a source of the map.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">'&lt;text&gt;'</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">time</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">or</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.source:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">source</span> <span class="pre">name</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">outlived.source</span></code> names the source whose records a job outlives.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.source:</span> <span class="pre">&lt;s&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">source</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<td><p>Name a source listed in <code class="docutils literal notranslate"><span class="pre">sources</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.fields:</span> <span class="pre">give</span> <span class="pre">the</span> <span class="pre">truth</span> <span class="pre">fields</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">left</span> <span class="pre">out</span> <span class="pre">of</span></code></p></td>
+<td><p>List one truth field or more in <code class="docutils literal notranslate"><span class="pre">outlived.fields</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.fields:</span> <span class="pre">&lt;f&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">truth</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">outlived.fields</span></code> names fields that <code class="docutils literal notranslate"><span class="pre">truth</span></code> names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.time:</span> <span class="pre">&lt;f&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map's</span> <span class="pre">sources;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<td><p>Name a time field of a source of the map.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.time:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">time</span> <span class="pre">field</span></code></p></td>
+<td><p>Give <code class="docutils literal notranslate"><span class="pre">outlived.time</span></code> as the name of a time field, in quotes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.outlived.job:</span> <span class="pre">give</span> <span class="pre">the</span> <span class="pre">fields</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">job's</span> <span class="pre">record</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">outlived.job</span></code> is a table of field to regex that a record of the job matches.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">fields</span> <span class="pre">and</span> <span class="pre">times</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">since</span></code> is a table of time field to time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map's</span> <span class="pre">sources;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<td><p>Name a field of a source of the map.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">'&lt;text&gt;'</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">time</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">or</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code></p></td>
 <td><p>Write the time as a date, or a date and a time.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.parent:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">key</span> <span class="pre">field</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.parent:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">key</span> <span class="pre">field</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code> is a table of key field to regex.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.parent.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">group</span> <span class="pre">1,</span> <span class="pre">the</span> <span class="pre">parent's</span> <span class="pre">value</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.parent.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">group</span> <span class="pre">1,</span> <span class="pre">the</span> <span class="pre">parent's</span> <span class="pre">value</span></code></p></td>
 <td><p>The regex needs one group that holds the key of the parent.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;where&gt;.more:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">text</span> <span class="pre">with</span> <span class="pre">{n}</span> <span class="pre">once</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">other</span> <span class="pre">field</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;where&gt;.more:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">text</span> <span class="pre">with</span> <span class="pre">{n}</span> <span class="pre">once</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">other</span> <span class="pre">field</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;where&gt;</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;</span></code>. Its <code class="docutils literal notranslate"><span class="pre">more</span></code> holds the placeholder <code class="docutils literal notranslate"><span class="pre">{n}</span></code> once, as <code class="docutils literal notranslate"><span class="pre">and</span> <span class="pre">{n}</span> <span class="pre">more</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.derive:</span> <span class="pre">give</span> <span class="pre">parent</span> <span class="pre">too,</span> <span class="pre">which</span> <span class="pre">says</span> <span class="pre">whose</span> <span class="pre">children</span> <span class="pre">a</span> <span class="pre">key's</span> <span class="pre">are</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.derive:</span> <span class="pre">give</span> <span class="pre">parent</span> <span class="pre">too,</span> <span class="pre">which</span> <span class="pre">says</span> <span class="pre">whose</span> <span class="pre">children</span> <span class="pre">a</span> <span class="pre">key's</span> <span class="pre">are</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">derive</span></code> needs <code class="docutils literal notranslate"><span class="pre">parent</span></code>. Add it or drop <code class="docutils literal notranslate"><span class="pre">derive</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.derive.&lt;f&gt;:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">truth</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.derive.&lt;f&gt;:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">truth</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">derive</span></code> names fields that <code class="docutils literal notranslate"><span class="pre">truth</span></code> names.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.derive.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">&quot;last&quot;,</span> <span class="pre">a</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">values,</span> <span class="pre">the</span> <span class="pre">first</span> <span class="pre">a</span> <span class="pre">child</span> <span class="pre">has</span> <span class="pre">winning,</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">that</span> <span class="pre">list</span> <span class="pre">as</span> <span class="pre">first</span> <span class="pre">and</span> <span class="pre">partly,</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">values</span> <span class="pre">to</span> <span class="pre">give</span> <span class="pre">when</span> <span class="pre">only</span> <span class="pre">some</span> <span class="pre">children</span> <span class="pre">have</span> <span class="pre">one</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.derive.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">&quot;last&quot;,</span> <span class="pre">a</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">values,</span> <span class="pre">the</span> <span class="pre">first</span> <span class="pre">a</span> <span class="pre">child</span> <span class="pre">has</span> <span class="pre">winning,</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">that</span> <span class="pre">list</span> <span class="pre">as</span> <span class="pre">first</span> <span class="pre">and</span> <span class="pre">partly,</span> <span class="pre">a</span> <span class="pre">table</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">values</span> <span class="pre">to</span> <span class="pre">give</span> <span class="pre">when</span> <span class="pre">only</span> <span class="pre">some</span> <span class="pre">children</span> <span class="pre">have</span> <span class="pre">one</span></code></p></td>
 <td><p>Give <code class="docutils literal notranslate"><span class="pre">&quot;last&quot;</span></code>, a list of values, or a table with <code class="docutils literal notranslate"><span class="pre">first</span></code> as that list and <code class="docutils literal notranslate"><span class="pre">partly</span></code> as a table of value to value.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">source.&lt;s&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">source.&lt;s&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span></code></p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">[source.&lt;s&gt;]</span></code> as a table.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">table</span></code></p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">[map.&lt;m&gt;]</span></code> as a table.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">domain</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">...</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">domain</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">...</span></code></p></td>
 <td><p>The settings folder holds no <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.toml</span></code>; the name may be misspelt.</p></td>
 </tr>
 </tbody>
@@ -601,16 +635,24 @@ indent, the box and the text), <code class="docutils literal notranslate"><span 
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">table.&lt;kind&gt;.rule[&lt;n&gt;].files:</span> <span class="pre">'&lt;f&gt;'</span> <span class="pre">is</span> <span class="pre">neither</span> <span class="pre">live</span> <span class="pre">nor</span> <span class="pre">history</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">files</span></code> of a cell rule lists <code class="docutils literal notranslate"><span class="pre">live</span></code>, <code class="docutils literal notranslate"><span class="pre">history</span></code> or both.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">plan.linked:</span> <span class="pre">step</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">role</span> <span class="pre">of</span> <span class="pre">plan.section;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">&lt;rule&gt;.needs:</span> <span class="pre">'&lt;key&gt;'</span> <span class="pre">is</span> <span class="pre">none</span> <span class="pre">of</span> <span class="pre">&lt;keys&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">needs</span></code> of a cell rule, <code class="docutils literal notranslate"><span class="pre">table.&lt;kind&gt;.rule[&lt;n&gt;]</span></code>, lists keys of <code class="docutils literal notranslate"><span class="pre">[files]</span></code> that may be empty: <code class="docutils literal notranslate"><span class="pre">repos</span></code>,
+<code class="docutils literal notranslate"><span class="pre">polis</span></code>, <code class="docutils literal notranslate"><span class="pre">confluence</span></code>, <code class="docutils literal notranslate"><span class="pre">rows</span></code> and <code class="docutils literal notranslate"><span class="pre">prereg</span></code>. The rule is off while one of them is empty.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">plan.linked:</span> <span class="pre">step</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">role</span> <span class="pre">of</span> <span class="pre">plan.section;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">plan.linked</span></code> lists roles of <code class="docutils literal notranslate"><span class="pre">plan.section</span></code>: <code class="docutils literal notranslate"><span class="pre">goal</span></code>, <code class="docutils literal notranslate"><span class="pre">project</span></code>, <code class="docutils literal notranslate"><span class="pre">doing</span></code>, <code class="docutils literal notranslate"><span class="pre">todo</span></code>, <code class="docutils literal notranslate"><span class="pre">could</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code>
 and <code class="docutils literal notranslate"><span class="pre">dropped</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">cells</span> <span class="pre">&lt;folder&gt;:</span> <span class="pre">give</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">command</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">cells</span> <span class="pre">&lt;folder&gt;:</span> <span class="pre">give</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">command</span></code></p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">[[cells]]</span></code> entry has both <code class="docutils literal notranslate"><span class="pre">file</span></code> and <code class="docutils literal notranslate"><span class="pre">command</span></code>. Keep one.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">slurm.full_reasons:</span> <span class="pre">`Foo!`</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">reason,</span> <span class="pre">as</span> <span class="pre">Resources</span> <span class="pre">or</span> <span class="pre">AssocGrp*</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">slurm.full_reasons:</span> <span class="pre">`Foo!`</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">reason,</span> <span class="pre">as</span> <span class="pre">Resources</span> <span class="pre">or</span> <span class="pre">AssocGrp*</span></code></p></td>
 <td><p>An entry of <code class="docutils literal notranslate"><span class="pre">slurm.full_reasons</span></code> is a reason code of <code class="docutils literal notranslate"><span class="pre">squeue</span></code>, such as <code class="docutils literal notranslate"><span class="pre">Resources</span></code>, or a prefix with one
 <code class="docutils literal notranslate"><span class="pre">*</span></code> at the end, such as <code class="docutils literal notranslate"><span class="pre">AssocGrp*</span></code>. It holds letters, digits and <code class="docutils literal notranslate"><span class="pre">_</span></code> only.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">deliverables.kept.&lt;folder&gt;.&lt;id&gt;:</span> <span class="pre">give</span> <span class="pre">the</span> <span class="pre">date</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">decision</span> <span class="pre">and</span> <span class="pre">a</span> <span class="pre">note,</span> <span class="pre">as</span> <span class="pre">&quot;2026-12-20</span> <span class="pre">Re</span> <span class="pre">=</span> <span class="pre">6e6,</span> <span class="pre">a</span> <span class="pre">setting</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">CFD</span> <span class="pre">runs&quot;</span></code></p></td>
+<td><p>A kept line's value starts with the date the owner decided it has no source file, then a note. Write it as
+<code class="docutils literal notranslate"><span class="pre">&quot;YYYY-MM-DD</span> <span class="pre">note&quot;</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">deliverables.claims:</span> <span class="pre">no</span> <span class="pre">claim</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">deliverables.claims</span></code> names a claim that <code class="docutils literal notranslate"><span class="pre">[claims.&lt;name&gt;]</span></code> does not define.</p></td>
@@ -1564,6 +1606,106 @@ UTF-8. Exit status is 1.</p></td>
 </table>
 </div>
 </section>
+<section id="paper-cells-check-deliverable">
+<h2>Paper cells: <code class="docutils literal notranslate"><span class="pre">check</span> <span class="pre">deliverable</span></code><a class="headerlink" href="#paper-cells-check-deliverable" title="Link to this heading">¶</a></h2>
+<p>A line whose tenth field fails gets the verdict <code class="docutils literal notranslate"><span class="pre">no-compute</span></code>, and the message is its detail; <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">deliverable</span></code> exits 2.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">deliverable</span> <span class="pre">&lt;cell&gt;;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
+<td><p>No list given holds that id (exit 2). Check the spelling, or give the session folder or list that holds it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">&lt;what&gt;</span> <span class="pre">at</span> <span class="pre">column</span> <span class="pre">&lt;n&gt;</span></code></p></td>
+<td><p>The tenth field does not parse there: an unclosed parenthesis, a missing comma or text after the expression.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">no</span> <span class="pre">function</span> <span class="pre">&lt;name&gt;</span></code></p></td>
+<td><p>The functions are <code class="docutils literal notranslate"><span class="pre">col</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">se</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">sum</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code> and <code class="docutils literal notranslate"><span class="pre">paired_t</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">&lt;f&gt;</span> <span class="pre">takes</span> <span class="pre">&lt;n&gt;</span> <span class="pre">argument(s),</span> <span class="pre">not</span> <span class="pre">&lt;m&gt;</span></code></p></td>
+<td><p>Give the function its number of arguments: <code class="docutils literal notranslate"><span class="pre">col</span></code> two or three, <code class="docutils literal notranslate"><span class="pre">paired_t</span></code> two, the others one.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">/&lt;regex&gt;/:</span> <span class="pre">&lt;error&gt;</span></code></p></td>
+<td><p>The regex of a field does not compile; the text after it says why.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">/&lt;regex&gt;/</span> <span class="pre">needs</span> <span class="pre">one</span> <span class="pre">group,</span> <span class="pre">it</span> <span class="pre">has</span> <span class="pre">&lt;n&gt;</span></code></p></td>
+<td><p>A regex field captures the number in exactly one group, as <code class="docutils literal notranslate"><span class="pre">/Acc&#64;1</span> <span class="pre">([0-9.]+)/</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">&lt;field&gt;:</span> <span class="pre">a</span> <span class="pre">column</span> <span class="pre">number</span> <span class="pre">counts</span> <span class="pre">from</span> <span class="pre">1</span></code></p></td>
+<td><p>Write a column as <code class="docutils literal notranslate"><span class="pre">#1</span></code> for the first.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">row</span> <span class="pre">'&lt;row&gt;'</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">last,</span> <span class="pre">first,</span> <span class="pre">max,</span> <span class="pre">min</span> <span class="pre">or</span> <span class="pre">an</span> <span class="pre">index</span></code></p></td>
+<td><p>Give <code class="docutils literal notranslate"><span class="pre">last</span></code>, <code class="docutils literal notranslate"><span class="pre">first</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code> or a whole number, negative from the end.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">&lt;field&gt;</span> <span class="pre">is</span> <span class="pre">'&lt;text&gt;',</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span></code></p></td>
+<td><p>The cell the field reads holds no number in that file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">a</span> <span class="pre">JSON</span> <span class="pre">value</span> <span class="pre">takes</span> <span class="pre">no</span> <span class="pre">row</span></code></p></td>
+<td><p>Drop the row argument of <code class="docutils literal notranslate"><span class="pre">col</span></code> for a JSON field.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">not</span> <span class="pre">JSON:</span> <span class="pre">&lt;error&gt;</span></code></p></td>
+<td><p>The file read by a JSON path does not parse as JSON.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;path&gt;</span> <span class="pre">is</span> <span class="pre">absent</span></code></p></td>
+<td><p>The JSON file lacks a key of the path; a key with a dot, comma or space is quoted, as <code class="docutils literal notranslate"><span class="pre">x[&quot;a,b&quot;]</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;path&gt;</span> <span class="pre">is</span> <span class="pre">&lt;kind&gt;,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span></code></p></td>
+<td><p>The path ends at an object, a list or text; go one step further.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">no</span> <span class="pre">rows</span></code></p></td>
+<td><p>The CSV file has a header and no rows, or is empty.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;name&gt;</span> <span class="pre">is</span> <span class="pre">absent</span> <span class="pre">from</span> <span class="pre">the</span> <span class="pre">header</span></code></p></td>
+<td><p>The CSV header lacks the column; give its name as the header writes it, or <code class="docutils literal notranslate"><span class="pre">#N</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;name&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">value</span></code></p></td>
+<td><p>The chosen row has no value in that column.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;name&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">row</span> <span class="pre">&lt;n&gt;</span></code></p></td>
+<td><p>The file has fewer rows than the index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;name&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">row</span></code></p></td>
+<td><p>No row is left to pick, as all values of the column are empty.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">/&lt;regex&gt;/</span> <span class="pre">matches</span> <span class="pre">nothing</span></code></p></td>
+<td><p>The text file holds no line the regex matches.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">/&lt;regex&gt;/</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">match</span></code></p></td>
+<td><p>The file has fewer matches than the row index.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sd</span> <span class="pre">of</span> <span class="pre">&lt;n&gt;</span> <span class="pre">value(s)</span> <span class="pre">needs</span> <span class="pre">two</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sd</span></code> and <code class="docutils literal notranslate"><span class="pre">se</span></code> need two files or more in the set.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;f&gt;</span> <span class="pre">of</span> <span class="pre">no</span> <span class="pre">values</span></code></p></td>
+<td><p>The set gave no values; its pattern matches no file.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">paired_t</span> <span class="pre">of</span> <span class="pre">&lt;n&gt;</span> <span class="pre">and</span> <span class="pre">&lt;m&gt;</span> <span class="pre">values</span></code></p></td>
+<td><p>The two sets of <code class="docutils literal notranslate"><span class="pre">paired_t</span></code> hold a file per seed each, in one order.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">function</span> <span class="pre">&lt;name&gt;</span></code></p></td>
+<td><p>A function name is not known at run time; see <code class="docutils literal notranslate"><span class="pre">compute:</span> <span class="pre">no</span> <span class="pre">function</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span> <span class="pre">values</span> <span class="pre">&lt;op&gt;</span> <span class="pre">&lt;m&gt;</span> <span class="pre">values</span></code></p></td>
+<td><p>An operator joins two sets of different lengths; list the same seeds in both.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compute</span> <span class="pre">names</span> <span class="pre">set</span> <span class="pre">&lt;x&gt;</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">line</span> <span class="pre">has</span> <span class="pre">&lt;n&gt;</span></code></p></td>
+<td><p>The expression reads a set that the source does not have; split the source into sets, with a <code class="docutils literal notranslate"><span class="pre">|</span></code> between two of them.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">compute</span> <span class="pre">gives</span> <span class="pre">&lt;n&gt;</span> <span class="pre">values;</span> <span class="pre">reduce</span> <span class="pre">them</span> <span class="pre">with</span> <span class="pre">mean</span> <span class="pre">or</span> <span class="pre">sum</span></code></p></td>
+<td><p>The expression ends in one value per file; wrap it in <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">sum</span></code> or another reducer.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="item-records-list-stale-and-list-missing">
 <h2>Item records, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">missing</span></code><a class="headerlink" href="#item-records-list-stale-and-list-missing" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span> <span class="pre">TEXDIR</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">missing</span> <span class="pre">TEXDIR</span></code> read item records on stdin, the 13 fields of <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code>.</p>
@@ -1812,6 +1954,7 @@ raise its priority. Use a value from 0 to 19 or <code class="docutils literal no
 <li><a class="reference internal" href="#committing-the-edits-of-apply-exit-1">Committing the edits of <code class="docutils literal notranslate"><span class="pre">apply</span></code> (exit 1)</a></li>
 <li><a class="reference internal" href="#editing-domain-files-add-update-and-remove-exit-2-or-1">Editing domain files: add, update and remove (exit 2 or 1)</a></li>
 <li><a class="reference internal" href="#arguments-standard-input-and-standard-output">Arguments, standard input and standard output</a></li>
+<li><a class="reference internal" href="#paper-cells-check-deliverable">Paper cells: <code class="docutils literal notranslate"><span class="pre">check</span> <span class="pre">deliverable</span></code></a></li>
 <li><a class="reference internal" href="#item-records-list-stale-and-list-missing">Item records, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">missing</span></code></a></li>
 <li><a class="reference internal" href="#the-terminal-view">The terminal view</a></li>
 <li><a class="reference internal" href="#record-lines">Record lines</a></li>

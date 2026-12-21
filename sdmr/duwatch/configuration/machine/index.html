@@ -369,6 +369,23 @@ The file in <code class="docutils literal notranslate"><span class="pre">example
 <td><p>Patterns of the entries the loose folders may hold, relative to <code class="docutils literal notranslate"><span class="pre">HOME</span></code>, such as <code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code> or
 <code class="docutils literal notranslate"><span class="pre">&quot;Downloads/*.pdf&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">loose</span></code> refuses without it.</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loose_trees</span></code></p></td>
+<td><p>list of strings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Folders below <code class="docutils literal notranslate"><span class="pre">HOME</span></code> that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">loose</span></code> walks to any depth for entries <code class="docutils literal notranslate"><span class="pre">loose_names</span></code> matches.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loose_names</span></code></p></td>
+<td><p>list of strings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Patterns of entry names that are loose in <code class="docutils literal notranslate"><span class="pre">loose_trees</span></code>, such as <code class="docutils literal notranslate"><span class="pre">&quot;*.bak*&quot;</span></code>. A matching folder is one
+entry and is not entered.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loose_skip</span></code></p></td>
+<td><p>list of strings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Paths below <code class="docutils literal notranslate"><span class="pre">HOME</span></code> that the walk does not enter. It never enters a link, another file system or a mount
+point either.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -386,6 +403,17 @@ The file in <code class="docutils literal notranslate"><span class="pre">example
 </pre></div>
 </div>
 <p>An entry is a <code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">dir</span></code>, <code class="docutils literal notranslate"><span class="pre">link</span></code> or <code class="docutils literal notranslate"><span class="pre">other</span></code>; the message names which.</p>
+<p>A copy of a settings file left beside it is a loose entry too, when a drop-in such as <code class="docutils literal notranslate"><span class="pre">machine.d/copies.toml</span></code> names
+the folder to walk:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">loose_trees</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">".config"</span><span class="p">]</span>
+<span class="n">loose_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*.bak*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"*.prev*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"*.orig"</span><span class="p">,</span><span class="w"> </span><span class="s2">"*~"</span><span class="p">]</span>
+<span class="n">loose_skip</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">".config/old-editor"</span><span class="p">]</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>loose
+<span class="go">loose:host3:/home/&lt;user&gt;/.config/tool/rows.toml.bak-1        loose file outside the taxonomy: /home/&lt;user&gt;/.config/tool/rows.toml.bak-1</span>
+</pre></div>
+</div>
 </section>
 </section>
 

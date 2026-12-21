@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/apply/">apply and commit</a></li>
 </ul>
@@ -261,63 +262,98 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="reconcile-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial records one run in a session folder, checks the folder, and closes the run once the job ends.
-It assumes a session folder with a <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> and a <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> holding the runs table header.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">D</span><span class="o">=</span>~/sessions/-home-user-src-my-project
-<span class="gp">$ </span>ls<span class="w"> </span><span class="nv">$D</span>
-<span class="go">plan.md  runs.md</span>
+<p>This tutorial records one run in a session folder, checks the folder, and closes the run once it ends. It runs as it
+is on a fresh machine, top to bottom, with reconcile installed. Its files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>.</p>
+<p>The session folder is <code class="docutils literal notranslate"><span class="pre">~/sessions/my-project</span></code>. It holds a plan, <code class="docutils literal notranslate"><span class="pre">plan.md</span></code>, and the table of its runs, <code class="docutils literal notranslate"><span class="pre">runs.md</span></code>. A fresh folder lacks both, and
+<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> names them:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
+<span class="go">/home/&lt;user&gt;/sessions/my-project/plan.md:0   plan-missing    no plan.md in the session folder</span>
+<span class="go">/home/&lt;user&gt;/sessions/my-project/runs.md:0   runs-missing    no runs.md with the header | run | job | step | host | start | expect | end | state | result | log | org | path | task |</span>
 </pre></div>
 </div>
-<section id="check-the-folder">
-<h2>1. Check the folder<a class="headerlink" href="#check-the-folder" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
+<section id="write-the-plan-and-the-runs-table">
+<h2>1. Write the plan and the runs table<a class="headerlink" href="#write-the-plan-and-the-runs-table" title="Link to this heading">¶</a></h2>
+<p>A plan has its sections, the steps of the work under Doing, and a Losses section that says <code class="docutils literal notranslate"><span class="pre">none</span></code> while no run is
+lost. <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> starts with the header of the table:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'# my-project'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Goal'</span><span class="w"> </span><span class="s1">'Report the score of n=10.'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Project'</span><span class="w"> </span><span class="s1">'One run.'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Doing'</span><span class="w"> </span><span class="s1">'1. Run n=10.'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## To do'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Could do'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Done'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Dropped'</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="s1">'## Losses'</span><span class="w"> </span><span class="s1">'none'</span><span class="w"> </span>&gt;<span class="w"> </span>~/sessions/my-project/plan.md
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'| run | job | step | host | start | expect | end | state | result | log | org | path | task |'</span><span class="w"> </span><span class="s1">'|---|---|---|---|---|---|---|---|---|---|---|---|---|'</span><span class="w"> </span>&gt;<span class="w"> </span>~/sessions/my-project/runs.md
+<span class="gp">$ </span>ls<span class="w"> </span>~/sessions/my-project
+<span class="go">plan.md</span>
+<span class="go">runs.md</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
 <p>No output means no problem. Each problem is one line: <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;:&lt;line&gt;</span> <span class="pre">TAB</span> <span class="pre">&lt;check&gt;</span> <span class="pre">TAB</span> <span class="pre">&lt;detail&gt;</span></code>.</p>
 </section>
 <section id="record-a-run">
 <h2>2. Record a run<a class="headerlink" href="#record-a-run" title="Link to this heading">¶</a></h2>
-<p>A run record has 13 fields: run, job, step, host, start, expect, end, state, result, log, org, path, task.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span><span class="w"> </span>run-rate0.01<span class="w"> </span>host1:123456<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 10:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>PENDING<span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>host1:/scratch/user/my-project/run-rate0.01/run.log<span class="w"> </span><span class="s1">'a1b2c3d4::baseline done'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>host1:/scratch/user/my-project/run-rate0.01<span class="w"> </span><span class="s1">'baseline run'</span>
-<span class="go">run-rate0.01 host1:123456    1       host1   2026-12-19 10:00        2h      -       PENDING         host1:/scratch/user/...</span>
+<p>A run record has 13 fields: run, job, step, host, start, expect, end, state, result, log, org, path, task. A job is
+<code class="docutils literal notranslate"><span class="pre">HOST:ID</span></code> for a scheduler's job, and <code class="docutils literal notranslate"><span class="pre">HOST:pidN</span></code> for a process no scheduler took, N its process id:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project<span class="w"> </span>n-10<span class="w"> </span>host1:pid4211<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 10:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>RUNNING<span class="w"> </span><span class="s1">''</span><span class="w"> </span>/tmp/sdmr-tutorial/n-10/run.log<span class="w"> </span><span class="s1">''</span><span class="w"> </span>host1:/tmp/sdmr-tutorial/n-10<span class="w"> </span><span class="s1">'the score of n=10'</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      -       RUNNING         /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the row and writes nothing. Run the same command without <code class="docutils literal notranslate"><span class="pre">-n</span></code> to append it to <code class="docutils literal notranslate"><span class="pre">runs.md</span></code>. A record
-that a check would flag is refused instead:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>reconcile: .../runs.md:4: refused: task: run run-rate0.01 has no task: name the work it serves in a few words
+<p><code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the row and writes nothing. The same command without <code class="docutils literal notranslate"><span class="pre">-n</span></code> appends it to <code class="docutils literal notranslate"><span class="pre">runs.md</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project<span class="w"> </span>n-10<span class="w"> </span>host1:pid4211<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 10:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>RUNNING<span class="w"> </span><span class="s1">''</span><span class="w"> </span>/tmp/sdmr-tutorial/n-10/run.log<span class="w"> </span><span class="s1">''</span><span class="w"> </span>host1:/tmp/sdmr-tutorial/n-10<span class="w"> </span><span class="s1">'the score of n=10'</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      -       RUNNING         /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8
+<span class="go">n-10 host1:pid4211   RUNNING</span>
+</pre></div>
+</div>
+<p>A record that a check would flag is refused, and nothing is written. A run with no task names no work it serves:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project<span class="w"> </span>n-20<span class="w"> </span>host1:pid4212<span class="w"> </span><span class="m">1</span><span class="w"> </span>host1<span class="w"> </span><span class="s1">'2026-12-19 10:00'</span><span class="w"> </span>2h<span class="w"> </span>-<span class="w"> </span>RUNNING<span class="w"> </span><span class="s1">''</span><span class="w"> </span>/tmp/sdmr-tutorial/n-20/run.log<span class="w"> </span><span class="s1">''</span><span class="w"> </span>host1:/tmp/sdmr-tutorial/n-20<span class="w"> </span><span class="s1">''</span>
+<span class="go">reconcile: /home/&lt;user&gt;/sessions/my-project/runs.md:4: refused: task: run n-20 has no task: name the work it serves in a few words</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1
+<span class="go">n-10</span>
 </pre></div>
 </div>
 </section>
 <section id="see-the-job-end">
 <h2>3. See the job end<a class="headerlink" href="#see-the-job-end" title="Link to this heading">¶</a></h2>
-<p>With a <code class="docutils literal notranslate"><span class="pre">runs</span></code> domain set up (<a class="reference internal" href="../howto/add-source/#reconcile-howto-add-source"><span class="std std-ref">Add a domain, source or map</span></a>), the scheduler's answer is compared with the row:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span>
+<p>With a <code class="docutils literal notranslate"><span class="pre">runs</span></code> domain set up (<a class="reference internal" href="../howto/add-source/#reconcile-howto-add-source"><span class="std std-ref">Add a domain, source or map</span></a>), the scheduler's answer is compared with the row,
+and <code class="docutils literal notranslate"><span class="pre">apply</span></code> writes it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project
 <span class="go">host1:123456 state   runs_md=PENDING sacct_host1=COMPLETED</span>
 <span class="go">host1:123456 end     runs_md=        sacct_host1=2026-12-19 11:42</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>apply<span class="w"> </span>-n<span class="w"> </span>runs<span class="w"> </span>-
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>apply<span class="w"> </span>-n<span class="w"> </span>runs<span class="w"> </span>-
 <span class="go">.../runs.md:4        update-state    host1:123456    state   PENDING COMPLETED</span>
 <span class="go">.../runs.md:4        update-end      host1:123456    end             2026-12-19 11:42</span>
 </pre></div>
 </div>
-<p>Run <code class="docutils literal notranslate"><span class="pre">apply</span></code> without <code class="docutils literal notranslate"><span class="pre">-n</span></code> to write the scheduler's state and end into the row.</p>
 </section>
-<section id="write-the-result">
-<h2>4. Write the result<a class="headerlink" href="#write-the-result" title="Link to this heading">¶</a></h2>
-<p>An ended run needs a result. Edit the row as a record and pipe it back:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1=="run-rate0.01" {$9="test loss 0.231"; print}'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
+<section id="write-the-end-and-the-result">
+<h2>4. Write the end and the result<a class="headerlink" href="#write-the-end-and-the-result" title="Link to this heading">¶</a></h2>
+<p>An ended run needs its end, its state and a result. Edit the row as a record and pipe it back, <code class="docutils literal notranslate"><span class="pre">-n</span></code> first:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "n-10" { $7 = "2026-12-19 11:42"; $8 = "COMPLETED"; $9 = "score 10"; print }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "n-10" { $7 = "2026-12-19 11:42"; $8 = "COMPLETED"; $9 = "score 10"; print }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>update<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,7-9
+<span class="go">n-10 TIME    COMPLETED       score 10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
 </section>
 <section id="move-the-run-to-the-history-file">
 <h2>5. Move the run to the history file<a class="headerlink" href="#move-the-run-to-the-history-file" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8=="COMPLETED" {print $1}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span><span class="nv">$D</span>
-<span class="go">run-rate0.01 host1:123456    1       host1   2026-12-19 10:00        2h      2026-12-19 11:42        COMPLETED       test loss 0.231 ...</span>
+<p>An ended run moves unchanged to <code class="docutils literal notranslate"><span class="pre">runs-history.md</span></code>. <code class="docutils literal notranslate"><span class="pre">move</span></code> reads the host records of tierctl to know which hosts
+it can ask; a fresh machine has none, so it says that it takes host names as written:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8 == "COMPLETED" { print $1 }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8 == "COMPLETED" { print $1 }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>move<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    2h      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/n-10/run.log         host1:/tmp/sdmr-tutorial/n-10   the score of n=10</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>ls<span class="w"> </span>~/sessions/my-project
+<span class="go">plan.md</span>
+<span class="go">runs-history.md</span>
+<span class="go">runs.md</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
-<p>The row goes to <code class="docutils literal notranslate"><span class="pre">runs-history.md</span></code> unchanged. <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">problems</span> <span class="pre">$D</span></code> prints nothing again.</p>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
@@ -381,10 +417,10 @@ that a check would flag is refused instead:</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#check-the-folder">1. Check the folder</a></li>
+<li><a class="reference internal" href="#write-the-plan-and-the-runs-table">1. Write the plan and the runs table</a></li>
 <li><a class="reference internal" href="#record-a-run">2. Record a run</a></li>
 <li><a class="reference internal" href="#see-the-job-end">3. See the job end</a></li>
-<li><a class="reference internal" href="#write-the-result">4. Write the result</a></li>
+<li><a class="reference internal" href="#write-the-end-and-the-result">4. Write the end and the result</a></li>
 <li><a class="reference internal" href="#move-the-run-to-the-history-file">5. Move the run to the history file</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>

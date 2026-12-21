@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/apply/">apply and commit</a></li>
 </ul>
@@ -261,19 +262,23 @@
         <article role="main" id="furo-main-content">
           <section id="fix-a-problem-line">
 <span id="reconcile-howto-use-rule"></span><h1>Fix a problem line<a class="headerlink" href="#fix-a-problem-line" title="Link to this heading">¶</a></h1>
-<p>A <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> line names a place, a check and a detail. Find the rule behind it, then fix the record.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> line names a place, a check and a detail. Find the rule behind it, then fix the record. The
+example goes on in the session folder of the <a class="reference internal" href="../../quickstart/#reconcile-quickstart"><span class="std std-ref">quickstart</span></a>, where a file was left that a
+session folder does not keep.</p>
 <ol class="arabic">
 <li><p>List the problems:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span><span class="nv">$D</span>
-<span class="go">.../runs.md:4     result-missing  runs.md run-rate0.01: COMPLETED with no result</span>
-<span class="go">.../plan.md:12    step-link       Doing step 2 carries no [[id:...]] link to its L3 in the lab's org file: ...</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>touch<span class="w"> </span>~/sessions/my-project/notes.txt
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
+<span class="go">/home/&lt;user&gt;/sessions/my-project/notes.txt:0      stray-file      notes.txt is no file of the session folder: move it out, or name it in session_entries</span>
 </pre></div>
 </div>
 </li>
 <li><p>Look the check up in <a class="reference internal" href="../../configuration/checks/#reconcile-configuration-checks"><span class="std std-ref">Check names</span></a>, which names the rule and what it flags.</p></li>
 <li><p>Read the rule and the settings it uses:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^table.runs.rule'</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^claims.plan-behind'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^session_entries'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,3
+<span class="go">session_entries   default</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^claims.plan-behind.file'</span>
+<span class="go">claims.plan-behind.file   "{files.plan}"  default</span>
 </pre></div>
 </div>
 </li>
@@ -320,7 +325,12 @@
 </table>
 </div>
 </li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">problems</span> <span class="pre">$D</span></code> again; the line is gone.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> again; the line is gone:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mv<span class="w"> </span>~/sessions/my-project/notes.txt<span class="w"> </span>/tmp/sdmr-tutorial/
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
+</pre></div>
+</div>
+</li>
 </ol>
 <section id="if-a-write-is-refused">
 <h2>If a write is refused<a class="headerlink" href="#if-a-write-is-refused" title="Link to this heading">¶</a></h2>

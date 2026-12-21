@@ -213,6 +213,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-domain/">Domain lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-paper/">Paper lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/add/">Writes: add, update, fill, move, remove</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/apply/">apply and commit</a></li>
 </ul>
@@ -261,55 +262,80 @@
         <article role="main" id="furo-main-content">
           <section id="add-a-domain-source-or-map">
 <span id="reconcile-howto-add-source"></span><h1>Add a domain, source or map<a class="headerlink" href="#add-a-domain-source-or-map" title="Link to this heading">¶</a></h1>
-<p>A domain compares sources that hold the same facts. The keys are in <a class="reference internal" href="../../configuration/domains/#reconcile-configuration-domains"><span class="std std-ref">Domain keys</span></a>.</p>
+<p>A domain compares sources that hold the same facts. The keys are in <a class="reference internal" href="../../configuration/domains/#reconcile-configuration-domains"><span class="std std-ref">Domain keys</span></a>. The
+examples go on in the session folder of the <a class="reference internal" href="../../quickstart/#reconcile-quickstart"><span class="std std-ref">quickstart</span></a>, whose plan gets a target of CPUs
+for the domain to read, which goes to the first line of <code class="docutils literal notranslate"><span class="pre">runs.md</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>target<span class="w"> </span>~/sessions/my-project<span class="w"> </span>host1<span class="w"> </span>cpus<span class="w"> </span><span class="m">64</span>
+<span class="go">host1        cpus    64</span>
+<span class="gp">$ </span>head<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>~/sessions/my-project/runs.md
+<span class="go">cpus: host1 64</span>
+</pre></div>
+</div>
 <section id="start-a-domain">
 <h2>Start a domain<a class="headerlink" href="#start-a-domain" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p>Create <code class="docutils literal notranslate"><span class="pre">~/.config/reconcile/&lt;domain&gt;.toml</span></code> with <code class="docutils literal notranslate"><span class="pre">types</span></code> and the <code class="docutils literal notranslate"><span class="pre">[command]</span></code> table, or preview it:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>domain<span class="w"> </span>runs<span class="w"> </span><span class="s1">'types=["add", "update", "fix"]'</span><span class="w"> </span>command.table<span class="o">=</span>reconcile-table
+<span class="go">runs      types=["add", "update", "fix"]  command.table="reconcile-table"</span>
 </pre></div>
 </div>
 </li>
-<li><p>Check that it loads: <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">domains</span></code>.</p></li>
+<li><p>Run it again without <code class="docutils literal notranslate"><span class="pre">-n</span></code>, and check that it loads:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>domain<span class="w"> </span>runs<span class="w"> </span><span class="s1">'types=["add", "update", "fix"]'</span><span class="w"> </span>command.table<span class="o">=</span>reconcile-table
+<span class="go">runs      types=["add", "update", "fix"]  command.table="reconcile-table"</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>domains
+<span class="go">runs      types=["add", "update", "fix"]  command.table="reconcile-table"</span>
+</pre></div>
+</div>
+</li>
 </ol>
 </section>
 <section id="add-a-source">
 <h2>Add a source<a class="headerlink" href="#add-a-source" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p>Find the options the adapter takes:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile-table<span class="w"> </span>--help
-<span class="go">...</span>
-<span class="go">Keys of the options table:</span>
-<span class="go">  row, candidate, ignore, path, constant, rewrite, write</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile-table<span class="w"> </span>--help<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span>
+<span class="go">  -n, --dry-run   Check the edits and write nothing</span>
+<span class="go">  -h, --help      Show this help</span>
 </pre></div>
 </div>
 </li>
 <li><p>Try the <code class="docutils literal notranslate"><span class="pre">row</span></code> regex on the file directly:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile-table<span class="w"> </span>list<span class="w"> </span>--options<span class="w"> </span><span class="s2">"row = '^cpus: (?P&lt;host&gt;\S+) (?P&lt;count&gt;\d+)</span>$<span class="s2">'"</span><span class="w"> </span><span class="nv">$D</span>/runs.md<span class="w"> </span>&lt;<span class="w"> </span><span class="nv">$D</span>/runs.md
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile-table<span class="w"> </span>list<span class="w"> </span>--options<span class="w"> </span><span class="s2">"row = '^cpus: (?P&lt;host&gt;\S+) (?P&lt;count&gt;\d+)\$'"</span><span class="w"> </span>~/sessions/my-project/runs.md<span class="w"> </span>&lt;<span class="w"> </span>~/sessions/my-project/runs.md
+<span class="go">/home/&lt;user&gt;/sessions/my-project/runs.md:1        host=host1      count=64</span>
 </pre></div>
 </div>
 </li>
 <li><p>Preview the entry:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>targets<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/sessions/*/runs.md'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>table<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["host", "count"]'</span><span class="w"> </span><span class="s1">'options.row=^cpus: (?P&lt;host&gt;\S+) (?P&lt;count&gt;\d+)$'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>targets<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/sessions/*/runs.md'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>table<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["host", "count"]'</span><span class="w"> </span><span class="s1">'options.row=^cpus: (?P&lt;host&gt;\S+) (?P&lt;count&gt;\d+)$'</span>
+<span class="go">reconcile: waiting for /home/&lt;user&gt;/sessions/my-project/runs.md</span>
 <span class="go">runs/targets      files="~/sessions/*/runs.md"    read="table"    fields=["host", "count"]        options.row='^cpus: (?P&lt;host&gt;\\S+) (?P&lt;count&gt;\\d+)$'</span>
 </pre></div>
 </div>
+<p>A source file written less than <code class="docutils literal notranslate"><span class="pre">settle</span></code> seconds ago (2 by default) is read once it stands still, and reconcile
+says that it waits for it; here <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">target</span></code> wrote <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> a moment before.</p>
 </li>
-<li><p>Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code>, then read what it gives: <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">records</span> <span class="pre">runs</span></code>.</p></li>
+<li><p>Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code>, then read what it gives:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>targets<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/sessions/*/runs.md'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>table<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["host", "count"]'</span><span class="w"> </span><span class="s1">'options.row=^cpus: (?P&lt;host&gt;\S+) (?P&lt;count&gt;\d+)$'</span>
+<span class="go">runs/targets      files="~/sessions/*/runs.md"    read="table"    fields=["host", "count"]        options.row='^cpus: (?P&lt;host&gt;\\S+) (?P&lt;count&gt;\\d+)$'</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>runs
+<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
+<span class="go">/home/&lt;user&gt;/sessions/my-project/runs.md:1        targets host=host1      count=64</span>
+</pre></div>
+</div>
+</li>
 </ol>
 <p>A misspelt command or source is refused with the closest name:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>targets<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/sessions/*/runs.md'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>tabel<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["host"]'</span>
-<span class="go">reconcile: runs.toml: source.targets.read: tabel is no command of the domain; the closest is table</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>targets2<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/sessions/*/runs.md'</span><span class="w"> </span><span class="nv">read</span><span class="o">=</span>tabel<span class="w"> </span><span class="nv">fields</span><span class="o">=</span><span class="s1">'["host"]'</span>
+<span class="go">reconcile: runs.toml: source.targets2.read: tabel is no command of the domain; the closest is table</span>
 </pre></div>
 </div>
 </section>
 <section id="add-a-map">
 <h2>Add a map<a class="headerlink" href="#add-a-map" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p>Preview it, with the sources it compares:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>map<span class="w"> </span>runs<span class="w"> </span>runs<span class="w"> </span><span class="nv">key</span><span class="o">=</span><span class="s1">'["host", "id"]'</span><span class="w"> </span><span class="nv">sources</span><span class="o">=</span><span class="s1">'["sacct_host1", "runs_md"]'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="s1">'truth.state=["sacct_host1"]'</span>
+<li><p>Preview it, with the sources it compares; <code class="docutils literal notranslate"><span class="pre">sacct_host1</span></code> stands for a source of the scheduler of a cluster:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>map<span class="w"> </span>runs<span class="w"> </span>runs<span class="w"> </span><span class="nv">key</span><span class="o">=</span><span class="s1">'["host", "id"]'</span><span class="w"> </span><span class="nv">sources</span><span class="o">=</span><span class="s1">'["sacct_host1", "runs_md"]'</span><span class="w"> </span><span class="s1">'truth.state=["sacct_host1"]'</span>
 </pre></div>
 </div>
 </li>
@@ -326,8 +352,10 @@
 </section>
 <section id="change-or-remove-an-entry">
 <h2>Change or remove an entry<a class="headerlink" href="#change-or-remove-an-entry" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>sacct_host1<span class="w"> </span><span class="nv">cache</span><span class="o">=</span><span class="m">60</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>update<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span><span class="w"> </span>runs<span class="w"> </span>targets<span class="w"> </span><span class="nv">files</span><span class="o">=</span><span class="s1">'~/sessions/my-project/runs.md'</span>
+<span class="go">runs/targets files="~/sessions/my-project/runs.md"   read="table"    fields=["host", "count"]        options.row='^cpus: (?P&lt;host&gt;\\S+) (?P&lt;count&gt;\\d+)$'</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>sources<span class="w"> </span>runs<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^runs/targets'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>remove<span class="w"> </span>-n<span class="w"> </span><span class="nb">source</span>
+<span class="go">runs/targets files="~/sessions/*/runs.md"    read="table"    fields=["host", "count"]        options.row='^cpus: (?P&lt;host&gt;\\S+) (?P&lt;count&gt;\\d+)$'</span>
 </pre></div>
 </div>
 <p>An empty value unsets a key. The file keeps its comments and order.</p>
