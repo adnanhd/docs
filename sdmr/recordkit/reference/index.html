@@ -435,7 +435,13 @@ TSV per file system, <code class="docutils literal notranslate"><span class="pre
 <code class="docutils literal notranslate"><span class="pre">inode</span> <span class="pre">size</span> <span class="pre">mtime</span> <span class="pre">ctime</span> <span class="pre">sha256</span></code> and GNU find's <code class="docutils literal notranslate"><span class="pre">%T&#64;</span></code> times.
 A file whose key is unchanged is not read again.</p>
 <p>With a locks folder, one process at a time reads file contents on each disk. Another one waits, and prints
-<code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code> at its first wait for the disk and once in a wait longer than <code class="docutils literal notranslate"><span class="pre">say_after</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code> at its first wait for the disk and once in a wait longer than <code class="docutils literal notranslate"><span class="pre">say_after</span></code>.
+After a wait it looks into the cache again and reads only what is still not there.</p>
+<p>A run takes the lock of a disk for each file it reads there, and the script for all its files.
+Every <code class="docutils literal notranslate"><span class="pre">yield_after</span></code> the script keeps the hashes it has. When another waits for the disk by then, the script gives the
+lock back, lets the other go first, and reads the rest after it.</p>
+<p>The lock of a disk is <code class="docutils literal notranslate"><span class="pre">DISK</span></code> in the locks folder. Who waits for it holds <code class="docutils literal notranslate"><span class="pre">DISK.next</span></code> meanwhile, so that the one that
+gives the disk back and wants it again comes after.</p>
 <p>Appends take the flock of <code class="docutils literal notranslate"><span class="pre">.ST_DEV.tsv.lock</span></code>.
 <code class="docutils literal notranslate"><span class="pre">reads()</span></code> and <code class="docutils literal notranslate"><span class="pre">cache_bytes()</span></code> count the files and the bytes of cache files a run read.</p>
 <p>The fields of <code class="docutils literal notranslate"><span class="pre">Settings</span></code>:</p>
@@ -450,11 +456,13 @@ A file whose key is unchanged is not read again.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">say_after</span></code> [default: 30 s]</dt><dd><p>A wait for a disk that has lasted this long is said once more; zero says none</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">yield_after</span></code> [default: 10 s]</dt><dd><p>How often the script keeps what it has read and gives a disk to one that waits for it, after the file it reads then</p>
+</dd>
 </dl>
 <p>A cache file may start with <code class="docutils literal notranslate"><span class="pre">#sorted&lt;TAB&gt;END</span></code>. Its lines up to byte END are sorted by key, one per key, and
 searched in place; a run holds only the offsets of the lines appended after END.
 Older readers and the script skip that line.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Hashes::script(tool)</span></code>, or <code class="docutils literal notranslate"><span class="pre">script(keep_after,</span> <span class="pre">deep,</span> <span class="pre">locks)</span></code>, is the bash program that hashes through the same
+<p><code class="docutils literal notranslate"><span class="pre">Hashes::script(tool)</span></code>, or <code class="docutils literal notranslate"><span class="pre">script(&amp;settings,</span> <span class="pre">deep,</span> <span class="pre">locks)</span></code>, is the bash program that hashes through the same
 cache on a host reached over ssh:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>bash -c "$PROGRAM" mytool tree                                # HASH  ./NAME, NUL-ended, per file below the folder
 bash -c "$PROGRAM" mytool file data/a.bin                     # HASH  - for one file
@@ -464,6 +472,8 @@ printf '%s\0' a.bin b.bin | bash -c "$PROGRAM" mytool files   # N&lt;TAB&gt;HASH
 <p>A path it cannot hash gets <code class="docutils literal notranslate"><span class="pre">-</span></code> as its HASH and makes it exit 1; another mode exits 2, naming the closest.
 With <code class="docutils literal notranslate"><span class="pre">deep</span></code> it reads every file and keeps what it finds; with <code class="docutils literal notranslate"><span class="pre">locks</span></code>, a tool's name, it reads under the disk
 locks of that tool's runtime folder on the host it runs on.</p>
+<p>A SIGTERM to its process group ends the reading at once. In the mode <code class="docutils literal notranslate"><span class="pre">tree</span></code> it also ends after the next file when
+nobody reads its stdout any more. The hashes it has are kept, and it exits nonzero.</p>
 </section>
 <section id="priority-and-version">
 <h2>Priority and version<a class="headerlink" href="#priority-and-version" title="Link to this heading">¶</a></h2>

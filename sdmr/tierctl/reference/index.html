@@ -508,7 +508,7 @@
 <section id="tierctl-list-old">
 <h3>tierctl list old<a class="headerlink" href="#tierctl-list-old" title="Link to this heading">¶</a></h3>
 <p><strong>tierctl list old</strong> [<strong>--keep</strong>] [<strong>--host</strong>] [<em>TIER</em>]</p>
-<p>Entries older than their tier's expire</p>
+<p>Entries older than their tier's expire, and demoted ones past their expiry</p>
 <dl class="simple">
 <dt><strong>--keep</strong> <em>&lt;FILE&gt;</em></dt><dd><p>A file of paths and addresses to keep; - reads them from stdin</p>
 </dd>
@@ -1084,8 +1084,8 @@ its own disk.</p>
 <p>copies = { portable = 1, fixed = 1, cloud = 1 } says how many drives of each group a tier wants; it replaces min_copies,
 and its count is their sum. copies = 2 asks for that many drives of any group. A volume names its groups in hosts.toml;
 see PLACEMENT.</p>
-<p>expire is the age after which <strong>list old</strong> names an entry. kinds lists the folder names a project root of the tier may
-hold. Without kinds there is no kind check.</p>
+<p>expire is the age after which <strong>list old</strong> names an entry that no demote labelled. kinds lists the folder names a project
+root of the tier may hold. Without kinds there is no kind check.</p>
 <p>A tier may set its own place_pattern, project_pattern, tag_pattern and misplaced_depth. Unset, the registry's apply; an
 empty pattern checks nothing. A top folder that place_pattern matches through a group named item is one item.</p>
 <p>Nothing below such a folder is checked. root_files = true says files at a project root are normal in the tier. archives
@@ -1149,7 +1149,11 @@ keeps its labels. promote, demote and pull read records whose first field is an 
 fields unread, and <strong>list items</strong> and <strong>list damaged</strong> records by their address; promote keeps the deliverable such a
 record names.</p>
 <p>remove and drop keep the min_copies of the level of an address, and count only copies at that level. remove keeps a path
-while a label below it names a higher tier. <strong>list old</strong> names the labels past their expiry.</p>
+while a label below it names a higher tier. Where nothing is at the address any more, as after an rm, both take off what
+a demote labelled there.</p>
+<p><strong>list old</strong> names a path that a demote labelled once its expiry has passed, and never by its age, so one demoted without
+an expiry stays. A folder waits for the paths below it that have a label of their own. A path without a label is old by
+its age.</p>
 </section>
 <section id="bundles">
 <h2>Bundles<a class="headerlink" href="#bundles" title="Link to this heading">¶</a></h2>
@@ -1342,8 +1346,10 @@ time, count, address.</p>
 edits it by hand.</p>
 <p>It records each item with its sources, their sha256 and the hosts holding a checked copy, each with the UTC date-time of
 its last check, 2026-12-12T02:57:31Z; a date that an older record holds is read as the start of that day. Records leave
-out a .git folder and every path inside one. It also records sources in other tiers, and a copy of a folder that comes
-or goes changes the record of each source below it.</p>
+out a .git folder and every path inside one. It also records sources in other tiers.</p>
+<p>A copy of a folder that goes is forgotten for each source below it. A copy that push, pull or drop sends or finds is
+noted for a source below the folder only when the folder holds what that source records. check notes the copy it read
+for the sources at that address and no others.</p>
 <p>Several items may name one address, as one log read for many numbers. Its sources with one sha256 share their copies: a
 copy that any of them names is a copy of each. Sources with different sha256 keep their own.</p>
 <p><strong>list damaged</strong> reads this host first and then each other host that holds a recorded copy, so that a copy a host lost
@@ -1415,11 +1421,14 @@ merges the lines appended to it into its sorted lines once they pass hash_merge_
 the page cache lost is read in order instead of a disk seek per step. The cache is shared with the other tools and with
 the hashing tierctl runs on other hosts. With hash_lock, one tierctl at a time reads file contents on each disk.</p>
 <p>The others wait. A run prints <code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code> at its first wait for a disk, and once more in a wait that has lasted
-progress_every seconds. io_class and nice set tierctl's IO class and nice value for bulk work:
-promote, demote, pull, push, drop, pack, unpack, sync, remove, backup, restore, convert, diff, watch, and the lists
-copies, damaged, demoted, levels, misplaced, old, unowed and projects, which read whole tiers. io_class is idle, be,
-be:0 to be:7, none or off; nice is -20 to 19 or off; off keeps the value tierctl was started with, and so does a dry
-run.</p>
+progress_every seconds. After the wait it looks into the cache again and reads only what is still not there.</p>
+<p>A long run does not hold up a short one. The hashing on another host keeps what it has read every hash_yield_after
+(10s), at the end of a file, and when a run waits for the disk by then, that one goes first and the rest is read after
+it. On tierctl's own host the disk changes hands after each file.</p>
+<p>io_class and nice set tierctl's IO class and nice value for bulk work: promote, demote, pull, push, drop, pack, unpack,
+sync, remove, backup, restore, convert, diff, watch, and the lists copies, damaged, demoted, levels, misplaced, old,
+unowed and projects, which read whole tiers. io_class is idle, be, be:0 to be:7, none or off; nice is -20 to 19 or off;
+off keeps the value tierctl was started with, and so does a dry run.</p>
 <p>An rsync between two locations of another host, and each tar of a copy relayed between two hosts, runs there at these
 values too. Under a CPU time limit (<strong>ulimit -t</strong>), as on a login node, the hashing without hash_cache and the sums and
 checks of a wandb copy start a sha256sum per file, so that no process reads more than one file.</p>
@@ -1501,6 +1510,8 @@ leave a group under its count and name it: <em>ADDRESS</em>: dropping <em>HOST</
 counts the copies that are not so renamed, and renames it back when it refuses, so that two nodes that drop the last two
 copies at once are both refused. A copy that cannot be renamed, such as one on a hub, is counted and removed unrenamed,
 and a dry run renames nothing. A copy in no group counts toward no group.</p>
+<p>A folder is renamed to .tierctl-work.<em>PID</em>.<em>N</em>.<em>NAME</em> before its first file goes, so that a removal a signal or an
+error ends leaves none of it under its own name, and the same command again removes the rest.</p>
 <p>A record names the volume of a copy. A line of an older record that names a host is read as the volume that holds that
 host's root of the tier; the next check, push or drop of that copy writes the volume, and <strong>convert</strong> writes it for the
 lines of a project or a bundle. <strong>list volumes</strong> prints each volume that holds a location: its name, its groups, the
@@ -1663,7 +1674,8 @@ serve_rsync name; the digest and hash programs; df, stat, find and the reads of 
 mkdir, cat, mv, cp, tar, chmod and rm of a copy and of its work folder; the pack and unpack of an image form into and
 out of a work folder; and the listing of provenance files.</p>
 <p>The removal of a path is run for a recorded copy of this node, a work folder, a tierctl file and a name below a work
-folder, and so is the rename of a recorded copy to its .tierctl-dropping mark beside it and back.</p>
+folder, and so is the rename of a recorded copy to its .tierctl-dropping mark beside it and back, or to the name of a
+work folder there.</p>
 <p>A recorded copy is one at the address of a source that a .results.json below this node's records tier root names, so a
 node whose records are not there removes no copy over this key, and a copy no record names, or a half-written copy left
 by a failed send, is removed on its own host. A path with .., an absolute path outside the roots, and a link that leads
@@ -1998,7 +2010,7 @@ The bundle of a part has its files below bundles/<em>KIND</em>/<em>PLACE</em>/<e
 </dd>
 <dt>~/.local/state/tierctl/log.jsonl, ~/.local/state/tierctl/last.tsv</dt><dd><p>One line per transfer or removal; the last sync and backup of each tier.</p>
 </dd>
-<dt>$XDG_RUNTIME_DIR/tierctl/locks/<em>DISK</em></dt><dd><p>One lock per disk for hash_lock.</p>
+<dt>$XDG_RUNTIME_DIR/tierctl/locks/<em>DISK</em>, $XDG_RUNTIME_DIR/tierctl/locks/<em>DISK</em>.next</dt><dd><p>The locks of a disk for hash_lock: the run that reads holds the first, the next in turn the second.</p>
 </dd>
 <dt>$XDG_RUNTIME_DIR/tierctl/locks/projects/<em>REGISTRY</em>/<em>PLACE</em>/.<em>PROJECT</em>.lock</dt><dd><p>One lock per project; see RUNS AT ONCE.</p>
 </dd>
@@ -2015,6 +2027,8 @@ the copy is whole; a failed copy removes the folder and says why. On SIGTERM or 
 started and removes its work folders before it exits. A kill that gives it no time leaves its work folder, and a drop's
 renamed copy; list damaged prints each as a record with the reason leftover or leaving once it has been unchanged for
 work_stale_after, 1h.</p>
+<p>A digest or a walk on another host ends with the run that started it, however the run ends, and the hashes read by then
+are kept. A pack or a copy goes on there when the run is killed, and its work folder stays.</p>
 <p>remove deletes a work folder. A renamed copy may be the last one, so nothing deletes it: its record names the item and,
 as by, the renamed leaf, which the user renames back or removes. A verb that writes record files starts no process after
 it, ends the input under way, and writes the record files it changed before it exits; a second SIGTERM or SIGINT ends it
