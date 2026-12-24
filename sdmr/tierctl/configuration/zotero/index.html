@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -278,7 +278,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -364,9 +364,49 @@ file not to add. Empty: an item is a <code class="docutils literal notranslate">
 <td><p><code class="docutils literal notranslate"><span class="pre">45</span></code>, <code class="docutils literal notranslate"><span class="pre">15</span></code></p></td>
 <td><p>The due window of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">undue</span></code>: days before and after the due date.</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">open_collection</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p></td>
+<td><p>The collection whose papers, and those of the collections below it, are open. Empty: none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">open_at</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Places that hold the file of an open paper as it is, named <code class="docutils literal notranslate"><span class="pre">CITEKEY.EXT</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">closed_at</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Places that hold the file of a closed paper in a zip, <code class="docutils literal notranslate"><span class="pre">CITEKEY.zip</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">citekey_line</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;Citation</span> <span class="pre">Key&quot;</span></code></p></td>
+<td><p>The line of an item's extra field that gives the citation key when the <code class="docutils literal notranslate"><span class="pre">citationKey</span></code> field is empty.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">file_types</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[&quot;application/pdf&quot;]</span></code></p></td>
+<td><p>Content types of the stored attachment that is the paper's file, best first. Other types come after, by key.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skip_files</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Names, as rclone globs, of stored attachments that are never the paper's file, such as <code class="docutils literal notranslate"><span class="pre">*</span> <span class="pre">-</span> <span class="pre">note.pdf</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">files_file</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;files.tsv&quot;</span></code></p></td>
+<td><p>The record of each file written and the md5 it was made from, below the registry's data folder.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<section id="paper-files">
+<h2>Paper files<a class="headerlink" href="#paper-files" title="Link to this heading">¶</a></h2>
+<p>A place of <code class="docutils literal notranslate"><span class="pre">open_at</span></code> or <code class="docutils literal notranslate"><span class="pre">closed_at</span></code> is <code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code>, an rclone <code class="docutils literal notranslate"><span class="pre">REMOTE:PATH</span></code> or a volume. With both lists empty,
+<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span></code>, <code class="docutils literal notranslate"><span class="pre">push</span></code> and <code class="docutils literal notranslate"><span class="pre">drop</span></code> act on the copies of the tiers. An item without a citation key, or with the key of
+another item, has no file placed.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[zotero]</span>
 <span class="n">api</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://api.zotero.org"</span>
 <span class="n">key_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"cat"</span><span class="p">,</span><span class="w"> </span><span class="s2">"~/.config/zotero-api/key"</span><span class="p">]</span>
@@ -374,6 +414,7 @@ file not to add. Empty: an item is a <code class="docutils literal notranslate">
 <span class="n">protected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
 </pre></div>
 </div>
+</section>
 </section>
 
         </article>
@@ -415,8 +456,27 @@ file not to add. Empty: an item is a <code class="docutils literal notranslate">
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">[zotero] keys</a><ul>
+<li><a class="reference internal" href="#paper-files">Paper files</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

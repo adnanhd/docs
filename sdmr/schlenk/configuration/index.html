@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/run/">run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add-row/">Row writes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-rows/">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/tag/">Tags and reports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scripts/">Scripts</a></li>
 </ul>
@@ -420,47 +423,97 @@ uv can hardlink the packages; <code class="docutils literal notranslate"><span c
 <td><p><code class="docutils literal notranslate"><span class="pre">stdout</span> <span class="pre">stderr</span> <span class="pre">usage</span> <span class="pre">command</span> <span class="pre">environment</span> <span class="pre">Schlenk.lock</span></code></p></td>
 <td><p>The names <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> leaves out, which are the files a run writes itself.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.cap</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.cap</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.cap.HOST</span></code></p></td>
 <td><p>integer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">100</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many of our tasks running.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many of our tasks running, or runners at once on a host without a scheduler.
+<code class="docutils literal notranslate"><span class="pre">queue.cap.HOST</span></code> is the value on host <code class="docutils literal notranslate"><span class="pre">HOST</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.batch</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.gpus</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> on a host without a scheduler: GPU numbers such as <code class="docutils literal notranslate"><span class="pre">&quot;0</span> <span class="pre">1&quot;</span></code>. Each row gets
+<code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> set to the one with the fewest running rows.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.batch</span></code></p></td>
 <td><p>integer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many tasks sent at once.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pack</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pack</span></code></p></td>
 <td><p>integer</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: rows per task; <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">N</span></code> overrides it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: count our pending tasks toward <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> too, for a host whose rule counts them.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code></p></td>
 <td><p>sbatch options</p></td>
 <td><p>unset</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the options of its array jobs, such as <code class="docutils literal notranslate"><span class="pre">&quot;-p</span> <span class="pre">gpu</span> <span class="pre">--gres=gpu:1</span> <span class="pre">--time=24:00:00&quot;</span></code>; never
 <code class="docutils literal notranslate"><span class="pre">--array</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code></p></td>
 <td><p>word</p></td>
 <td><p>unset</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the first field of the submit and the GrpJobs rows of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> to count
 with, when there are several; with <code class="docutils literal notranslate"><span class="pre">queue.pending</span></code> true, of the GrpSubmitJobs rows.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code></p></td>
 <td><p>word</p></td>
 <td><p>unset or empty, <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/track</span></code>: the name ssh reaches host <code class="docutils literal notranslate"><span class="pre">HOST</span></code> by.</p></td>
+<td><p>The name ssh reaches host <code class="docutils literal notranslate"><span class="pre">HOST</span></code> by, for <code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">require</span></code></p></td>
+<td><p>names</p></td>
+<td><p>unset</p></td>
+<td><p>The slots, and <code class="docutils literal notranslate"><span class="pre">env</span></code>, that a new row must pin, such as <code class="docutils literal notranslate"><span class="pre">&quot;code</span> <span class="pre">env&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code> refuse a
+call that lacks one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pins.commit</span></code></p></td>
+<td><p>names</p></td>
+<td><p>unset</p></td>
+<td><p>The slots whose pin in a new row must be a commit of a git store at a URL, such as <code class="docutils literal notranslate"><span class="pre">&quot;code&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pins.data</span></code></p></td>
+<td><p>integer</p></td>
+<td><p>unset</p></td>
+<td><p>The least number of data slots a new row names. Data slots are the slots other than <code class="docutils literal notranslate"><span class="pre">env</span></code> and those of
+<code class="docutils literal notranslate"><span class="pre">used.slots</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">used.slots</span></code></p></td>
+<td><p>names</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">code</span></code></p></td>
+<td><p>The code slots, whose read files a run records (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>). A name that is no slot is warned
+about by <code class="docutils literal notranslate"><span class="pre">run</span></code> and refused by <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">changes.tag</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reproduced</span></code></p></td>
+<td><p>The tag by which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> gives the verdict <code class="docutils literal notranslate"><span class="pre">reproduced</span></code> (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verify.since</span></code></p></td>
+<td><p>time</p></td>
+<td><p>unset</p></td>
+<td><p>From this time on, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code>, each run of a row leaves a proof of the code it read. Unset: none does.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verify.every</span></code></p></td>
+<td><p>seconds</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
+<td><p>The longest gap between two looks at the processes of a proven run. A whole number of 1 or more.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch.every</span></code></p></td>
+<td><p>seconds</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
+<td><p>How often <code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">rows</span></code> looks at the ledger (<a class="reference internal" href="../commands/watch-rows/#schlenk-cmd-watch-rows"><span class="std std-ref">Watch rows</span></a>). A whole number of 1 or more.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code> and <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> also take a <code class="docutils literal notranslate"><span class="pre">.HOST</span></code> form, such as
+<p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> and <code class="docutils literal notranslate"><span class="pre">queue.gpus</span></code> also take a <code class="docutils literal notranslate"><span class="pre">.HOST</span></code> form, such as
 <code class="docutils literal notranslate"><span class="pre">queue.cap.host1</span> <span class="pre">=</span> <span class="pre">50</span></code>. When set, even to empty, it is taken on that host instead of the plain key.</p>
 <p>A project's settings:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="p">.</span><span class="n">host1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/scratch/user/runs/my-project"</span>

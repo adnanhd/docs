@@ -418,13 +418,12 @@ reads the records, a later file replacing the list of an earlier one:</p>
 </pre></div>
 </div>
 <p>A tier name is made of letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, appears once and names no other field.
-Unset, the tiers are <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>, <code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">results</span> <span class="pre">reports</span> <span class="pre">scratch</span> <span class="pre">cache</span></code>; <code class="docutils literal notranslate"><span class="pre">DEFAULTS</span></code> is that list as settings
-text, for the tool's built-in defaults, so that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">Tiers::from_config(&amp;config)</span></code> reads the key, and a bad value is an error naming the file that set it; <code class="docutils literal notranslate"><span class="pre">Tiers</span></code> is
-also the type of a <code class="docutils literal notranslate"><span class="pre">tiers</span></code> field in the tool's own settings.
+recordkit names no tier: the tool that prints the records ships the list in its built-in defaults, so that
+<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Tiers::from_config(&amp;config)</span></code> reads the key; an unset key is an error, and so is a bad value, naming the file that
+set it. <code class="docutils literal notranslate"><span class="pre">Tiers</span></code> is also the type of a <code class="docutils literal notranslate"><span class="pre">tiers</span></code> field in the tool's own settings.
 <code class="docutils literal notranslate"><span class="pre">tiers.fields()</span></code> gives the field names of a record, <code class="docutils literal notranslate"><span class="pre">tiers.roots(f)</span></code> the roots of a host, and
-<code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;tiers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records; <code class="docutils literal notranslate"><span class="pre">read</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line</span></code>
-read records of <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;tiers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records.</p>
 <p><code class="docutils literal notranslate"><span class="pre">host.root(&quot;results&quot;)</span></code> is the root of a tier, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a tier of the record.
 A tool that reads the records takes the tier names from the tool that prints them. <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads
 them as <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints them, a record per tier in record order, the name first.</p>
@@ -435,9 +434,9 @@ them as <code class="docutils literal notranslate"><span class="pre">tierctl</sp
 TSV per file system, <code class="docutils literal notranslate"><span class="pre">hashes/ST_DEV.tsv</span></code> in recordkit's cache folder (<code class="docutils literal notranslate"><span class="pre">cache_dir()</span></code>), with the lines
 <code class="docutils literal notranslate"><span class="pre">inode</span> <span class="pre">size</span> <span class="pre">mtime</span> <span class="pre">ctime</span> <span class="pre">sha256</span></code> and GNU find's <code class="docutils literal notranslate"><span class="pre">%T&#64;</span></code> times.
 A file whose key is unchanged is not read again.</p>
-<p>With a locks folder, one process at a time reads file contents on each disk, and the others print
-<code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code>.
-Appends take the flock of <code class="docutils literal notranslate"><span class="pre">.ST_DEV.tsv.lock</span></code>.
+<p>With a locks folder, one process at a time reads file contents on each disk. Another one waits, and prints
+<code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code> at its first wait for the disk and once in a wait longer than <code class="docutils literal notranslate"><span class="pre">say_after</span></code>.</p>
+<p>Appends take the flock of <code class="docutils literal notranslate"><span class="pre">.ST_DEV.tsv.lock</span></code>.
 <code class="docutils literal notranslate"><span class="pre">reads()</span></code> and <code class="docutils literal notranslate"><span class="pre">cache_bytes()</span></code> count the files and the bytes of cache files a run read.</p>
 <p>The fields of <code class="docutils literal notranslate"><span class="pre">Settings</span></code>:</p>
 <dl class="simple">
@@ -448,6 +447,8 @@ Appends take the flock of <code class="docutils literal notranslate"><span class
 <dt><code class="docutils literal notranslate"><span class="pre">merge_lines</span></code> [default: 32768]</dt><dd><p>The appended lines a merge sorts in memory at a time</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">warm_after</span></code> [default: 100 ms]</dt><dd><p>After searching one cache file this long, a run reads its sorted lines through once</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">say_after</span></code> [default: 30 s]</dt><dd><p>A wait for a disk that has lasted this long is said once more; zero says none</p>
 </dd>
 </dl>
 <p>A cache file may start with <code class="docutils literal notranslate"><span class="pre">#sorted&lt;TAB&gt;END</span></code>. Its lines up to byte END are sorted by key, one per key, and

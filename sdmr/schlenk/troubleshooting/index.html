@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/run/">run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add-row/">Row writes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-rows/">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/tag/">Tags and reports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scripts/">Scripts</a></li>
 </ul>
@@ -268,7 +271,7 @@
           <section id="troubleshooting">
 <span id="schlenk-troubleshooting"></span><h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h1>
 <p>Messages go to stderr and start with <code class="docutils literal notranslate"><span class="pre">schlenk:</span></code>. The exit status says how bad it is: <code class="docutils literal notranslate"><span class="pre">1</span></code> when part of the work
-was refused and the rest was done, <code class="docutils literal notranslate"><span class="pre">2</span></code> for a usage or settings error (<a class="reference internal" href="../commands/#schlenk-cmd-index"><span class="std std-ref">Commands</span></a>). A misspelt word is
+was refused and the rest was done, <code class="docutils literal notranslate"><span class="pre">2</span></code> for a usage or settings error and <code class="docutils literal notranslate"><span class="pre">141</span></code> when the reader of a list closes the pipe (<a class="reference internal" href="../commands/#schlenk-cmd-index"><span class="std std-ref">Commands</span></a>). A misspelt word is
 named with the closest valid one.</p>
 <p>The tables show a message without the <code class="docutils literal notranslate"><span class="pre">schlenk:</span></code> prefix and write each changing part as <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. A message that
 ends in <code class="docutils literal notranslate"><span class="pre">;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">X</span></code> names the closest valid word after the part shown.</p>
@@ -288,6 +291,13 @@ messages of <code class="docutils literal notranslate"><span class="pre">compare
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;what&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">starts</span> <span class="pre">with</span> <span class="pre">&lt;char&gt;,</span> <span class="pre">as</span> <span class="pre">&lt;thing&gt;</span> <span class="pre">does</span></code></p></td>
+<td><p>A name stands first in a record, so it starts neither with <code class="docutils literal notranslate"><span class="pre">#</span></code>, as a header line does, nor with <code class="docutils literal notranslate"><span class="pre">-</span></code>, as an
+option does. Give another name.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;what&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">holds</span> <span class="pre">&lt;char&gt;,</span> <span class="pre">which</span> <span class="pre">divides</span> <span class="pre">the</span> <span class="pre">words</span> <span class="pre">and</span> <span class="pre">lists</span> <span class="pre">that</span> <span class="pre">name</span> <span class="pre">it</span></code></p></td>
+<td><p>The character separates the parts of a slot word or of a list. Give a name without it.</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">command</span> <span class="pre">&lt;word&gt;</span></code></p></td>
 <td><p>Fix the command, for example <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">command</span> <span class="pre">lsit;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">list</span></code>; <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">-h</span></code> lists them. The usage line
 of the command follows.</p></td>
@@ -298,7 +308,7 @@ of the command follows.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">list</span> <span class="pre">kind</span> <span class="pre">&lt;word&gt;</span></code></p></td>
 <td><p>Fix the list kind, for example <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">list</span> <span class="pre">kind</span> <span class="pre">rwos;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">rows</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">needs</span> <span class="pre">images,</span> <span class="pre">stores,</span> <span class="pre">tools,</span> <span class="pre">mounts,</span> <span class="pre">pins,</span> <span class="pre">rows,</span> <span class="pre">tags,</span> <span class="pre">runs,</span> <span class="pre">refs,</span> <span class="pre">live,</span> <span class="pre">outputs,</span> <span class="pre">inputs,</span> <span class="pre">params,</span> <span class="pre">events,</span> <span class="pre">config,</span> <span class="pre">paths</span> <span class="pre">or</span> <span class="pre">revisions</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">needs</span> <span class="pre">images,</span> <span class="pre">stores,</span> <span class="pre">tools,</span> <span class="pre">mounts,</span> <span class="pre">pins,</span> <span class="pre">rows,</span> <span class="pre">tags,</span> <span class="pre">runs,</span> <span class="pre">refs,</span> <span class="pre">live,</span> <span class="pre">outputs,</span> <span class="pre">inputs,</span> <span class="pre">params,</span> <span class="pre">trees,</span> <span class="pre">proofs,</span> <span class="pre">events,</span> <span class="pre">changes,</span> <span class="pre">config,</span> <span class="pre">paths</span> <span class="pre">or</span> <span class="pre">revisions</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">list</span></code> got no kind; give one of the words it names.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">state</span> <span class="pre">&lt;word&gt;</span></code></p></td>
@@ -313,10 +323,10 @@ of the command follows.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--unused-for</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">images</span></code>, <code class="docutils literal notranslate"><span class="pre">--digests</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">events</span></code>, <code class="docutils literal notranslate"><span class="pre">--tag</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">--roots</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">live</span></code></p></td>
 <td><p>The option belongs to the list it names.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--state,</span> <span class="pre">--pin</span> <span class="pre">and</span> <span class="pre">--outside</span> <span class="pre">are</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">rows,</span> <span class="pre">outputs,</span> <span class="pre">inputs,</span> <span class="pre">events</span> <span class="pre">and</span> <span class="pre">params</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--state,</span> <span class="pre">--pin</span> <span class="pre">and</span> <span class="pre">--outside</span> <span class="pre">are</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">rows,</span> <span class="pre">outputs,</span> <span class="pre">inputs,</span> <span class="pre">events,</span> <span class="pre">params</span> <span class="pre">and</span> <span class="pre">proofs</span></code></p></td>
 <td><p>Use them with one of those lists.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">rows,</span> <span class="pre">outputs,</span> <span class="pre">inputs,</span> <span class="pre">events</span> <span class="pre">and</span> <span class="pre">params</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list</span> <span class="pre">rows,</span> <span class="pre">outputs,</span> <span class="pre">inputs,</span> <span class="pre">events,</span> <span class="pre">params</span> <span class="pre">and</span> <span class="pre">proofs</span></code></p></td>
 <td><p>Use <code class="docutils literal notranslate"><span class="pre">--param</span></code> with one of those lists.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">list,</span> <span class="pre">add</span> <span class="pre">row</span> <span class="pre">and</span> <span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code></p></td>
@@ -358,6 +368,12 @@ of the command follows.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">param</span> <span class="pre">KEY</span> <span class="pre">is</span> <span class="pre">given</span> <span class="pre">twice</span></code>, <code class="docutils literal notranslate"><span class="pre">param</span> <span class="pre">key</span> <span class="pre">...</span></code>, <code class="docutils literal notranslate"><span class="pre">param</span> <span class="pre">KEY</span> <span class="pre">value</span> <span class="pre">...</span> <span class="pre">holds</span> <span class="pre">a</span> <span class="pre">comma</span></code></p></td>
 <td><p>A param key starts with a letter or <code class="docutils literal notranslate"><span class="pre">_</span></code>; a value holds no comma.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--at</span> <span class="pre">takes</span> <span class="pre">SLOT=REV:</span> <span class="pre">&lt;value&gt;</span></code></p></td>
+<td><p>Give <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span> <span class="pre">--at</span></code> a slot and a revision, such as <code class="docutils literal notranslate"><span class="pre">code=3f2a9c0d</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">needs</span> <span class="pre">rows</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">other</span> <span class="pre">word</span></code></p></td>
+<td><p>Write <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">watch</span> <span class="pre">rows</span></code>; no other word follows <code class="docutils literal notranslate"><span class="pre">rows</span></code>.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -391,6 +407,15 @@ of the command follows.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">start</span> <span class="pre">or</span> <span class="pre">end</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">rows</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">time</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">zone</span> <span class="pre">&lt;zone&gt;</span></code></p></td>
 <td><p>A row holds a start or end that the <code class="docutils literal notranslate"><span class="pre">zone</span></code> setting cannot read. Without a <code class="docutils literal notranslate"><span class="pre">zone</span></code> the text says <code class="docutils literal notranslate"><span class="pre">of</span> <span class="pre">this</span> <span class="pre">host</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">verify.since</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">time</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM,</span> <span class="pre">not</span> <span class="pre">&lt;value&gt;</span></code></p></td>
+<td><p>Write the time as <code class="docutils literal notranslate"><span class="pre">&quot;2026-12-18</span> <span class="pre">14:00&quot;</span></code>, or leave the key empty for no proofs.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">&lt;key&gt;</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">whole</span> <span class="pre">number,</span> <span class="pre">not</span> <span class="pre">&lt;value&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pins.data</span></code> takes digits only, and <code class="docutils literal notranslate"><span class="pre">verify.every</span></code> a number of 1 or more.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch.every</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds,</span> <span class="pre">not</span> <span class="pre">&lt;value&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">rows</span></code> needs a whole number of 1 or more in <code class="docutils literal notranslate"><span class="pre">watch.every</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -460,7 +485,7 @@ of the command follows.</p></td>
 <h2>Names that match nothing (exit 1)<a class="headerlink" href="#names-that-match-nothing-exit-1" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">row</span> <span class="pre">rate-0.1x;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">rate-0.1</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">slot</span> <span class="pre">cdoe;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">code</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">tag</span> <span class="pre">...</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">param</span> <span class="pre">...</span></code>,
 <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">image</span> <span class="pre">...</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">srx;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">src</span></code>. The other words still act. A store that is not registered
-here adds <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">NAME</span> <span class="pre">LOCATION</span> <span class="pre">--type</span> <span class="pre">TYPE</span> <span class="pre">adds</span> <span class="pre">it</span></code>.</p>
+here adds <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">NAME</span> <span class="pre">ADDRESS</span> <span class="pre">adds</span> <span class="pre">it</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">refs</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">live</span></code> name the kind they looked for in the same form. A word that is neither a row nor a
 report reads <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">row</span> <span class="pre">or</span> <span class="pre">report</span> <span class="pre">&lt;word&gt;</span></code>, and a word that is no row, report or revision reads
 <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">row,</span> <span class="pre">report</span> <span class="pre">or</span> <span class="pre">revision</span> <span class="pre">&lt;word&gt;</span></code>.</p>
@@ -500,7 +525,7 @@ report reads <code class="docutils literal notranslate"><span class="pre">no</sp
 <td><p>A <code class="docutils literal notranslate"><span class="pre">tree</span></code> store at <code class="docutils literal notranslate"><span class="pre">rclone://REMOTE:PATH</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oras</span> <span class="pre">not</span> <span class="pre">found:</span> <span class="pre">pacman</span> <span class="pre">-S</span> <span class="pre">oras</span> <span class="pre">|</span> <span class="pre">https://oras.land/docs/installation</span></code></p></td>
-<td><p>Any <code class="docutils literal notranslate"><span class="pre">oci</span></code> store.</p></td>
+<td><p>A push to an <code class="docutils literal notranslate"><span class="pre">oci</span></code> store.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fusermount</span> <span class="pre">not</span> <span class="pre">found:</span> <span class="pre">pacman</span> <span class="pre">-S</span> <span class="pre">fuse2</span> <span class="pre">|</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">fuse</span></code></p></td>
 <td><p>Unmounting an image, and pushing to a <code class="docutils literal notranslate"><span class="pre">borg</span></code> store.</p></td>
@@ -533,14 +558,14 @@ report reads <code class="docutils literal notranslate"><span class="pre">no</sp
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">&lt;name&gt;</span> <span class="pre">LOCATION</span> <span class="pre">--type</span> <span class="pre">TYPE</span> <span class="pre">adds</span> <span class="pre">it</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ADDRESS</span> <span class="pre">adds</span> <span class="pre">it</span></code></p></td>
 <td><p>The name is no registered store; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stores</span></code> shows them. The closest store name follows the name.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">added</span> <span class="pre">cache</span> <span class="pre">store</span> <span class="pre">cache</span> <span class="pre">at</span> <span class="pre">&lt;path&gt;</span> <span class="pre">(schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">NAME</span> <span class="pre">PATH</span> <span class="pre">for</span> <span class="pre">another)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">added</span> <span class="pre">cache</span> <span class="pre">store</span> <span class="pre">cache</span> <span class="pre">at</span> <span class="pre">&lt;path&gt;</span> <span class="pre">(schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">NAME</span> <span class="pre">PATH</span> <span class="pre">--type</span> <span class="pre">cache</span> <span class="pre">for</span> <span class="pre">another)</span></code></p></td>
 <td><p>A note. The first fetch found no cache store and made one at the default cache path.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store&gt;</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">&lt;type&gt;</span> <span class="pre">store,</span> <span class="pre">not</span> <span class="pre">an</span> <span class="pre">origin</span> <span class="pre">(hf,</span> <span class="pre">git,</span> <span class="pre">hg,</span> <span class="pre">svn,</span> <span class="pre">tree,</span> <span class="pre">borg,</span> <span class="pre">oci,</span> <span class="pre">url)</span></code></p></td>
-<td><p>A <code class="docutils literal notranslate"><span class="pre">cache</span></code> store holds images and has no origin; name a store of one of the listed types.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store&gt;</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">cache</span> <span class="pre">store,</span> <span class="pre">not</span> <span class="pre">an</span> <span class="pre">origin</span></code></p></td>
+<td><p>A <code class="docutils literal notranslate"><span class="pre">cache</span></code> store holds images and has no origin; name a store of another type.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">directory</span> <span class="pre">&lt;path&gt;</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">tree</span></code> folder, or the source of a <code class="docutils literal notranslate"><span class="pre">borg</span></code> path, is no folder on its host. A remote path shows as
@@ -555,34 +580,43 @@ report reads <code class="docutils literal notranslate"><span class="pre">no</sp
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">download</span> <span class="pre">failed:</span> <span class="pre">&lt;url&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">curl</span></code> could not fetch the file of a <code class="docutils literal notranslate"><span class="pre">url</span></code> store.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">changeset</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">git</span> <span class="pre">repository</span> <span class="pre">at</span> <span class="pre">&lt;dir&gt;</span></code></p></td>
+<td><p>The folder that the <code class="docutils literal notranslate"><span class="pre">git</span></code> store gives is no git repository. Check the location of the store.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">the</span> <span class="pre">repository</span> <span class="pre">&lt;dir&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">commit</span></code></p></td>
+<td><p>Make a commit in that repository.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">the</span> <span class="pre">repository</span> <span class="pre">&lt;dir&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">commit</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
+<td><p>The repository does not hold that commit. Bring the commit into it.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">changeset</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">hg</span></code> store has no such changeset. Without a revision <code class="docutils literal notranslate"><span class="pre">default</span></code> is asked.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">revision</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">revision</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">svn</span></code> store has no such revision. Without one <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> is asked.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">image</span> <span class="pre">&lt;rev&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">images</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">image</span> <span class="pre">&lt;rev&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">images</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">tree</span></code> store on rclone holds no <code class="docutils literal notranslate"><span class="pre">NAME&#64;SHA256.sqfs</span></code> image of that revision, or none at all.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">a</span> <span class="pre">url</span> <span class="pre">revision</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">sha256:</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">a</span> <span class="pre">url</span> <span class="pre">revision</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">sha256:</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">url</span></code> revision is the sha256 of the file, 64 hex digits.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">tag</span> <span class="pre">or</span> <span class="pre">digest</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">tag</span> <span class="pre">or</span> <span class="pre">digest</span> <span class="pre">&lt;rev&gt;</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">oci</span></code> registry has neither a tag nor a digest of that name. <code class="docutils literal notranslate"><span class="pre">latest</span></code> is the default.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">list</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">list</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">list</span> <span class="pre">archives</span></code> failed in the <code class="docutils literal notranslate"><span class="pre">borg</span></code> source.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">archive</span> <span class="pre">&lt;rev&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">archives</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">archive</span> <span class="pre">&lt;rev&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;:</span> <span class="pre">no</span> <span class="pre">archives</span></code></p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">borg</span></code> revision is an archive number of the source. It has no such number, or none.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">archivectl</span> <span class="pre">source</span> <span class="pre">at</span> <span class="pre">&lt;path&gt;:</span> <span class="pre">archivectl</span> <span class="pre">init</span> <span class="pre">&lt;path&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">archivectl</span> <span class="pre">source</span> <span class="pre">at</span> <span class="pre">&lt;path&gt;:</span> <span class="pre">archivectl</span> <span class="pre">init</span> <span class="pre">&lt;path&gt;</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">borg</span></code> store path has no <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> file. Make the source with the call the message names.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">paths</span> <span class="pre">STORE</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">revisions</span> <span class="pre">STORE:PATH</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">paths</span> <span class="pre">STORE</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">revisions</span> <span class="pre">STORE:PATH</span></code></p></td>
 <td><p>The argument is missing; give the store, or the store and path.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">revisions</span> <span class="pre">needs</span> <span class="pre">a</span> <span class="pre">borg</span> <span class="pre">or</span> <span class="pre">url</span> <span class="pre">path:</span> <span class="pre">&lt;path&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">revisions</span> <span class="pre">needs</span> <span class="pre">a</span> <span class="pre">borg</span> <span class="pre">or</span> <span class="pre">url</span> <span class="pre">path:</span> <span class="pre">&lt;path&gt;</span></code></p></td>
 <td><p>Only <code class="docutils literal notranslate"><span class="pre">borg</span></code> and <code class="docutils literal notranslate"><span class="pre">url</span></code> stores have revisions to list.</p></td>
 </tr>
 </tbody>
@@ -607,8 +641,8 @@ report reads <code class="docutils literal notranslate"><span class="pre">no</sp
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hg</span> <span class="pre">archive</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">svn</span> <span class="pre">export</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span></code></p></td>
 <td><p>The tree of that revision could not be exported from the <code class="docutils literal notranslate"><span class="pre">hg</span></code> or <code class="docutils literal notranslate"><span class="pre">svn</span></code> store.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oras</span> <span class="pre">pull</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">copy</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span></code></p></td>
-<td><p>The pull from the <code class="docutils literal notranslate"><span class="pre">oci</span></code> registry, or the copy from the rclone remote, failed.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">copy</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span></code></p></td>
+<td><p>The copy from the rclone remote failed.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">the</span> <span class="pre">file's</span> <span class="pre">sha256</span> <span class="pre">differs</span></code></p></td>
 <td><p>The file of a <code class="docutils literal notranslate"><span class="pre">url</span></code> store is not the one the revision names. The downloaded copy is removed.</p></td>
@@ -703,6 +737,27 @@ report reads <code class="docutils literal notranslate"><span class="pre">no</sp
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slots</span> <span class="pre">come</span> <span class="pre">from</span> <span class="pre">SLOT</span> <span class="pre">words</span> <span class="pre">or</span> <span class="pre">stdin</span> <span class="pre">(REF</span> <span class="pre">TAB</span> <span class="pre">DIR</span> <span class="pre">[TAB</span> <span class="pre">MODE])</span></code></p></td>
 <td><p>No slot was given and stdin is a terminal.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">&lt;slot&gt;</span> <span class="pre">is</span> <span class="pre">given</span> <span class="pre">twice</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> takes one <code class="docutils literal notranslate"><span class="pre">--pin</span></code> per slot.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">&lt;slot&gt;=&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">the</span> <span class="pre">code</span> <span class="pre">digest</span> <span class="pre">of</span> <span class="pre">&lt;store:path&gt;</span> <span class="pre">is</span> <span class="pre">&lt;digest&gt;</span> <span class="pre">now</span></code></p></td>
+<td><p>The folder of the <code class="docutils literal notranslate"><span class="pre">tree</span></code> path no longer has the <code class="docutils literal notranslate"><span class="pre">code1:</span></code> digest asked for. Pin the digest it has now, or restore the files.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;slot&gt;</span> <span class="pre">is</span> <span class="pre">mounted</span> <span class="pre">at</span> <span class="pre">&lt;path&gt;,</span> <span class="pre">not</span> <span class="pre">at</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;;</span> <span class="pre">wait</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">run</span> <span class="pre">that</span> <span class="pre">uses</span> <span class="pre">it,</span> <span class="pre">or</span> <span class="pre">unmount</span> <span class="pre">it</span></code></p></td>
+<td><p>A read-only slot holds another revision. <code class="docutils literal notranslate"><span class="pre">run</span></code> waits 20 seconds for it first.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">.sif:</span> <span class="pre">run</span> <span class="pre">gives</span> <span class="pre">it</span> <span class="pre">to</span> <span class="pre">apptainer</span> <span class="pre">as</span> <span class="pre">the</span> <span class="pre">env,</span> <span class="pre">and</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">mounted</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mount</span></code> was asked to mount an env that is a <code class="docutils literal notranslate"><span class="pre">.sif</span></code> file. Use it through <code class="docutils literal notranslate"><span class="pre">run</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;slot&gt;</span> <span class="pre">stays</span> <span class="pre">mounted:</span> <span class="pre">the</span> <span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">&lt;pids&gt;</span> <span class="pre">still</span> <span class="pre">uses</span> <span class="pre">it</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">unmount</span></code> of a slot that a running <code class="docutils literal notranslate"><span class="pre">run</span></code> holds. Wait for those processes to end.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">row</span> <span class="pre">runs</span> <span class="pre">in</span> <span class="pre">one</span> <span class="pre">env,</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">call</span> <span class="pre">names</span> <span class="pre">env/&lt;name&gt;</span> <span class="pre">and</span> <span class="pre">env/&lt;name&gt;</span></code></p></td>
+<td><p>Name one <code class="docutils literal notranslate"><span class="pre">env/</span></code> slot in the call.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">row</span> <span class="pre">runs</span> <span class="pre">in</span> <span class="pre">one</span> <span class="pre">env,</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">call</span> <span class="pre">names</span> <span class="pre">env/&lt;name&gt;</span> <span class="pre">and</span> <span class="pre">another</span> <span class="pre">with</span> <span class="pre">--pin</span> <span class="pre">env=</span></code></p></td>
+<td><p>Give the env once, as the <code class="docutils literal notranslate"><span class="pre">env/</span></code> slot or as <code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">env=SHA256</span></code>.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -745,6 +800,12 @@ report reads <code class="docutils literal notranslate"><span class="pre">no</sp
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">tree</span> <span class="pre">check</span> <span class="pre">of</span> <span class="pre">&lt;image&gt;:</span> <span class="pre">perl</span> <span class="pre">is</span> <span class="pre">needed</span></code></p></td>
 <td><p>A note; the check is skipped without <code class="docutils literal notranslate"><span class="pre">perl</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">code</span> <span class="pre">digest</span> <span class="pre">of</span> <span class="pre">&lt;path&gt;:</span> <span class="pre">git</span> <span class="pre">and</span> <span class="pre">perl</span> <span class="pre">are</span> <span class="pre">needed</span></code></p></td>
+<td><p>Install <code class="docutils literal notranslate"><span class="pre">git</span></code> and <code class="docutils literal notranslate"><span class="pre">perl</span></code>. The run or update goes on without a code digest.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">code</span> <span class="pre">digest</span> <span class="pre">of</span> <span class="pre">&lt;path&gt;:</span> <span class="pre">git</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">list</span> <span class="pre">its</span> <span class="pre">files</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">file</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">read</span></code></p></td>
+<td><p>Check that the checkout is readable and that <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">ls-files</span></code> works in it.</p></td>
 </tr>
 </tbody>
 </table>
@@ -855,6 +916,15 @@ without it. Exit 1.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">record_env:</span> <span class="pre">&lt;name&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">set</span></code></p></td>
 <td><p>A note; the variable is unset and <code class="docutils literal notranslate"><span class="pre">-</span></code> is recorded for it.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">&lt;name&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">sha256</span> <span class="pre">in</span> <span class="pre">&lt;lock&gt;;</span> <span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">env</span> <span class="pre">pins</span> <span class="pre">it</span></code></p></td>
+<td><p>The env line of the lock has no pin yet; run <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">env</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">its</span> <span class="pre">env</span> <span class="pre">pin</span> <span class="pre">&lt;sha256&gt;</span> <span class="pre">is</span> <span class="pre">&lt;why&gt;</span> <span class="pre">that</span> <span class="pre">images.tsv</span> <span class="pre">or</span> <span class="pre">pins.tsv</span> <span class="pre">knows;</span> <span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">STORE:PATH&#64;REV:env</span> <span class="pre">fetches</span> <span class="pre">it,</span> <span class="pre">schlenk</span> <span class="pre">move</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">plans</span> <span class="pre">the</span> <span class="pre">row</span> <span class="pre">at</span> <span class="pre">the</span> <span class="pre">lock's</span> <span class="pre">env</span></code></p></td>
+<td><p>The row pins another env than the lock, and no known image has that sha256. Fetch it, or move the row to the lock's env.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">the</span> <span class="pre">image</span> <span class="pre">&lt;image&gt;</span> <span class="pre">has</span> <span class="pre">another</span> <span class="pre">sha256</span> <span class="pre">than</span> <span class="pre">the</span> <span class="pre">pin</span> <span class="pre">&lt;sha256&gt;;</span> <span class="pre">check_tree</span> <span class="pre">=</span> <span class="pre">false</span> <span class="pre">skips</span> <span class="pre">the</span> <span class="pre">check</span></code></p></td>
+<td><p>The cached <code class="docutils literal notranslate"><span class="pre">.sif</span></code> env changed. Evict it and fetch it again.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -894,20 +964,26 @@ without it. Exit 1.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">needs</span> <span class="pre">store</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">needs</span> <span class="pre">store</span></code></p></td>
 <td><p>The only kind that <code class="docutils literal notranslate"><span class="pre">create</span></code> and <code class="docutils literal notranslate"><span class="pre">delete</span></code> handle is <code class="docutils literal notranslate"><span class="pre">store</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">store</span> <span class="pre">needs</span> <span class="pre">NAME</span> <span class="pre">and</span> <span class="pre">LOCATION</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">store</span> <span class="pre">needs</span> <span class="pre">NAME</span></code></p></td>
-<td><p>Give the missing words.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">store</span> <span class="pre">needs</span> <span class="pre">NAME</span> <span class="pre">and</span> <span class="pre">ADDRESS</span></code></p></td>
+<td><p>Give the two words, or pipe the records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stores</span></code> in.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">store</span> <span class="pre">option:</span> <span class="pre">&lt;word&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">store</span></code> takes <code class="docutils literal notranslate"><span class="pre">--type</span></code> and <code class="docutils literal notranslate"><span class="pre">--access</span></code> only.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">store</span> <span class="pre">needs</span> <span class="pre">NAME</span></code></p></td>
+<td><p>Give the store, or pipe records in.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">type</span> <span class="pre">&lt;word&gt;</span></code></p></td>
-<td><p>The type is none of the store types (<a class="reference internal" href="../configuration/#schlenk-configuration"><span class="std std-ref">Configuration</span></a>).</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">store</span> <span class="pre">option:</span> <span class="pre">&lt;word&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">store</span></code> takes <code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">cache</span></code> and <code class="docutils literal notranslate"><span class="pre">--access</span></code> only.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">url</span> <span class="pre">store</span> <span class="pre">is</span> <span class="pre">at</span> <span class="pre">http(s)://BASE</span></code>, <code class="docutils literal notranslate"><span class="pre">an</span> <span class="pre">oci</span> <span class="pre">store</span> <span class="pre">is</span> <span class="pre">at</span> <span class="pre">https://REGISTRY/NAMESPACE</span></code></p></td>
-<td><p>Give the location in that form.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">takes</span> <span class="pre">cache</span> <span class="pre">alone;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">&lt;name&gt;</span> <span class="pre">&lt;address&gt;</span></code></p></td>
+<td><p>Leave <code class="docutils literal notranslate"><span class="pre">--type</span></code> out and write the command printed, since the address gives the type.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rclone://REMOTE:PATH</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">tree</span> <span class="pre">stores</span></code></p></td>
-<td><p>An rclone location goes with <code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">tree</span></code>.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">address</span> <span class="pre">&lt;word&gt;;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;address&gt;</span></code></p></td>
+<td><p>The word is written another way than a store's address. Write the address printed.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">address</span> <span class="pre">&lt;scheme&gt;://&lt;rest&gt;</span></code></p></td>
+<td><p>The scheme before <code class="docutils literal notranslate"><span class="pre">://</span></code> is none a store has; the closest one stands in the message.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">&lt;type&gt;</span> <span class="pre">store</span> <span class="pre">is</span> <span class="pre">at</span> <span class="pre">&lt;address&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">cache</span></code> goes with a folder or an <code class="docutils literal notranslate"><span class="pre">ssh://</span></code> address only.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">access</span> <span class="pre">&lt;word&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">--access</span></code> takes <code class="docutils literal notranslate"><span class="pre">ro</span></code> or <code class="docutils literal notranslate"><span class="pre">rw</span></code>.</p></td>
@@ -1149,8 +1225,8 @@ without it. Exit 1.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">no</span> <span class="pre">slot</span> <span class="pre">&lt;slot&gt;</span> <span class="pre">in</span> <span class="pre">&lt;lock&gt;;</span> <span class="pre">its</span> <span class="pre">record</span> <span class="pre">on</span> <span class="pre">stdin</span> <span class="pre">without</span> <span class="pre">&lt;slot&gt;</span> <span class="pre">moves</span> <span class="pre">it</span></code></p></td>
 <td><p>The lock lacks the slot, so the row moves only from a record without that slot.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">needs</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">needs</span> <span class="pre">rows</span></code></p></td>
-<td><p>The word after the verb is <code class="docutils literal notranslate"><span class="pre">rows</span></code>.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">needs</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">needs</span> <span class="pre">rows,</span> <span class="pre">pins</span> <span class="pre">or</span> <span class="pre">used</span></code></p></td>
+<td><p>The word after <code class="docutils literal notranslate"><span class="pre">move</span></code> is <code class="docutils literal notranslate"><span class="pre">rows</span></code>; after <code class="docutils literal notranslate"><span class="pre">update</span></code> it is <code class="docutils literal notranslate"><span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">pins</span></code> or <code class="docutils literal notranslate"><span class="pre">used</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">rows</span> <span class="pre">needs</span> <span class="pre">NAME|ID</span> <span class="pre">words,</span> <span class="pre">or</span> <span class="pre">rows</span> <span class="pre">on</span> <span class="pre">stdin</span></code></p></td>
 <td><p>Name the rows, or pipe their records in.</p></td>
@@ -1224,7 +1300,7 @@ without it. Exit 1.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">the</span> <span class="pre">&lt;field&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">time</span> <span class="pre">as</span> <span class="pre">the</span> <span class="pre">rows</span> <span class="pre">have</span> <span class="pre">it,</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:</span> <span class="pre">&lt;value&gt;</span></code></p></td>
 <td><p>The start or end of a record on stdin is no such time.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">record</span> <span class="pre">a</span> <span class="pre">run</span> <span class="pre">writes</span> <span class="pre">(running,</span> <span class="pre">done</span> <span class="pre">or</span> <span class="pre">failed,</span> <span class="pre">with</span> <span class="pre">its</span> <span class="pre">host,</span> <span class="pre">start</span> <span class="pre">and</span> <span class="pre">output);</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">state=STATE</span> <span class="pre">moves</span> <span class="pre">a</span> <span class="pre">row</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">record</span> <span class="pre">a</span> <span class="pre">run</span> <span class="pre">writes</span> <span class="pre">(running,</span> <span class="pre">done</span> <span class="pre">or</span> <span class="pre">failed,</span> <span class="pre">with</span> <span class="pre">its</span> <span class="pre">host,</span> <span class="pre">start</span> <span class="pre">and</span> <span class="pre">output;</span> <span class="pre">the</span> <span class="pre">output</span> <span class="pre">-</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">a</span> <span class="pre">failed</span> <span class="pre">or</span> <span class="pre">dropped</span> <span class="pre">row);</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">state=STATE</span> <span class="pre">moves</span> <span class="pre">a</span> <span class="pre">row</span></code></p></td>
 <td><p>A record on stdin must be one a run writes; <code class="docutils literal notranslate"><span class="pre">state=</span></code> moves a row.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">a</span> <span class="pre">row</span> <span class="pre">its</span> <span class="pre">own</span> <span class="pre">job</span> <span class="pre">runs</span> <span class="pre">ends</span> <span class="pre">with</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">state=&lt;state&gt;</span> <span class="pre">end=TIME[...]</span></code></p></td>
@@ -1236,32 +1312,306 @@ without it. Exit 1.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">end=</span> <span class="pre">goes</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">row</span> <span class="pre">a</span> <span class="pre">job</span> <span class="pre">of</span> <span class="pre">its</span> <span class="pre">own</span> <span class="pre">runs;</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">state=&lt;state&gt;</span> <span class="pre">moves</span> <span class="pre">it</span> <span class="pre">without</span> <span class="pre">end=</span></code></p></td>
 <td><p>Drop <code class="docutils literal notranslate"><span class="pre">end=</span></code> for a running row that no job of its own runs.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">&lt;from&gt;</span> <span class="pre">row</span> <span class="pre">&lt;to&gt;</span> <span class="pre">with</span> <span class="pre">end=;</span> <span class="pre">end=</span> <span class="pre">goes</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">queued</span> <span class="pre">or</span> <span class="pre">running</span> <span class="pre">row</span> <span class="pre">a</span> <span class="pre">job</span> <span class="pre">of</span> <span class="pre">its</span> <span class="pre">own</span> <span class="pre">runs</span></code></p></td>
-<td><p>Drop <code class="docutils literal notranslate"><span class="pre">end=</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">&lt;state&gt;</span> <span class="pre">needs</span> <span class="pre">job=JOB</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">&lt;state&gt;</span> <span class="pre">needs</span> <span class="pre">job=JOB</span></code></p></td>
 <td><p>Queueing a row names its job.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">queued</span> <span class="pre">row</span> <span class="pre">queued[...]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">queued</span> <span class="pre">row</span> <span class="pre">queued[...]</span></code></p></td>
 <td><p>A queued row moves to queued again only for a restart, with the new <code class="docutils literal notranslate"><span class="pre">job=</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">its</span> <span class="pre">output</span> <span class="pre">is</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;;</span> <span class="pre">a</span> <span class="pre">job</span> <span class="pre">on</span> <span class="pre">another</span> <span class="pre">host</span> <span class="pre">goes</span> <span class="pre">with</span> <span class="pre">output=HOST:</span> <span class="pre">or</span> <span class="pre">output=HOST:/PATH</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">its</span> <span class="pre">output</span> <span class="pre">is</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;;</span> <span class="pre">a</span> <span class="pre">job</span> <span class="pre">on</span> <span class="pre">another</span> <span class="pre">host</span> <span class="pre">goes</span> <span class="pre">with</span> <span class="pre">output=HOST:</span> <span class="pre">or</span> <span class="pre">output=HOST:/PATH</span></code></p></td>
 <td><p>A restart on another host names the output folder there.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">running</span> <span class="pre">row</span> <span class="pre">queued[...]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">running</span> <span class="pre">row</span> <span class="pre">queued[...]</span></code></p></td>
 <td><p>Record the end first when the job is the row's own: <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">rows</span> <span class="pre">ID</span> <span class="pre">state=failed</span> <span class="pre">end=TIME</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">it</span> <span class="pre">was</span> <span class="pre">&lt;state&gt;</span> <span class="pre">before</span> <span class="pre">it</span> <span class="pre">was</span> <span class="pre">dropped</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">it</span> <span class="pre">was</span> <span class="pre">&lt;state&gt;</span> <span class="pre">before</span> <span class="pre">it</span> <span class="pre">was</span> <span class="pre">dropped</span></code></p></td>
 <td><p>A drop is undone only to the state the row was dropped from.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">&lt;from&gt;</span> <span class="pre">row</span> <span class="pre">&lt;to&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">&lt;from&gt;</span> <span class="pre">row</span> <span class="pre">&lt;to&gt;</span></code></p></td>
 <td><p>The move is not one of the allowed ones.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">a</span> <span class="pre">host</span> <span class="pre">that</span> <span class="pre">cannot</span> <span class="pre">name</span> <span class="pre">a</span> <span class="pre">file:</span> <span class="pre">&lt;host&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">a</span> <span class="pre">host</span> <span class="pre">that</span> <span class="pre">cannot</span> <span class="pre">name</span> <span class="pre">a</span> <span class="pre">file:</span> <span class="pre">&lt;host&gt;</span></code></p></td>
 <td><p>The host field of the record holds characters a file name may not.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">a</span> <span class="pre">later</span> <span class="pre">record</span> <span class="pre">of</span> <span class="pre">it</span> <span class="pre">in</span> <span class="pre">&lt;file&gt;</span> <span class="pre">decides</span> <span class="pre">its</span> <span class="pre">state;</span> <span class="pre">update</span> <span class="pre">it</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">a</span> <span class="pre">later</span> <span class="pre">record</span> <span class="pre">of</span> <span class="pre">it</span> <span class="pre">in</span> <span class="pre">&lt;file&gt;</span> <span class="pre">decides</span> <span class="pre">its</span> <span class="pre">state;</span> <span class="pre">update</span> <span class="pre">it</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;</span></code></p></td>
 <td><p>Another host's file holds a later record of the row.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">its</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">&lt;time&gt;</span> <span class="pre">already;</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">never</span> <span class="pre">changes</span> <span class="pre">a</span> <span class="pre">recorded</span> <span class="pre">end</span></code></p></td>
+<td><p>A failed row keeps the end it has. Do not give <code class="docutils literal notranslate"><span class="pre">end=</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">make</span> <span class="pre">a</span> <span class="pre">&lt;from&gt;</span> <span class="pre">row</span> <span class="pre">&lt;to&gt;</span> <span class="pre">with</span> <span class="pre">end=;</span> <span class="pre">end=</span> <span class="pre">goes</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">queued</span> <span class="pre">or</span> <span class="pre">running</span> <span class="pre">row</span> <span class="pre">a</span> <span class="pre">job</span> <span class="pre">of</span> <span class="pre">its</span> <span class="pre">own</span> <span class="pre">runs,</span> <span class="pre">a</span> <span class="pre">running</span> <span class="pre">row</span> <span class="pre">that</span> <span class="pre">failed,</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">failed</span> <span class="pre">row</span> <span class="pre">without</span> <span class="pre">an</span> <span class="pre">end</span></code></p></td>
+<td><p>Drop <code class="docutils literal notranslate"><span class="pre">end=</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="registry-oci-stores">
+<h2>Registry (<code class="docutils literal notranslate"><span class="pre">oci</span></code>) stores<a class="headerlink" href="#registry-oci-stores" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;:</span> <span class="pre">the</span> <span class="pre">registry</span> <span class="pre">asks</span> <span class="pre">for</span> <span class="pre">a</span> <span class="pre">login</span> <span class="pre">and</span> <span class="pre">names</span> <span class="pre">no</span> <span class="pre">token</span> <span class="pre">realm</span></code></p></td>
+<td><p>The registry answered 401 without saying where to get a token. Check the location of the store.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;:</span> <span class="pre">no</span> <span class="pre">token</span> <span class="pre">from</span> <span class="pre">&lt;url&gt;;</span> <span class="pre">a</span> <span class="pre">private</span> <span class="pre">repository</span> <span class="pre">needs</span> <span class="pre">a</span> <span class="pre">login</span> <span class="pre">in</span> <span class="pre">~/.netrc</span></code></p></td>
+<td><p>Add a <code class="docutils literal notranslate"><span class="pre">machine</span></code> line with your login and token to <code class="docutils literal notranslate"><span class="pre">~/.netrc</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;:</span> <span class="pre">the</span> <span class="pre">registry</span> <span class="pre">answered</span> <span class="pre">&lt;code&gt;</span></code></p></td>
+<td><p>The registry returned another status than 200. Check the path, the revision and your rights.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">the</span> <span class="pre">manifest</span> <span class="pre">has</span> <span class="pre">sha256</span> <span class="pre">&lt;sha256&gt;</span></code></p></td>
+<td><p>The manifest is not the one the digest names. Fetch again, or check the registry.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">a</span> <span class="pre">standard</span> <span class="pre">container</span> <span class="pre">image,</span> <span class="pre">without</span> <span class="pre">an</span> <span class="pre">image.sqfs</span> <span class="pre">layer:</span> <span class="pre">the</span> <span class="pre">env</span> <span class="pre">line</span> <span class="pre">takes</span> <span class="pre">it,</span> <span class="pre">a</span> <span class="pre">slot</span> <span class="pre">does</span> <span class="pre">not</span></code></p></td>
+<td><p>A slot needs an image schlenk packed. Name a standard image in the env line of the lock.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">an</span> <span class="pre">index</span> <span class="pre">of</span> <span class="pre">indexes</span></code></p></td>
+<td><p>The tag names an index that lists indexes. Pin the digest of one image.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">the</span> <span class="pre">blob</span> <span class="pre">&lt;digest&gt;</span> <span class="pre">has</span> <span class="pre">another</span> <span class="pre">sha256</span></code></p></td>
+<td><p>The download is damaged or the registry returned other bytes. Fetch again.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">its</span> <span class="pre">layer</span> <span class="pre">holds</span> <span class="pre">no</span> <span class="pre">image.sqfs</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">image.sif</span></code></p></td>
+<td><p>The Docker image has neither file, so it holds no schlenk image.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">from</span> <span class="pre">the</span> <span class="pre">registry</span> <span class="pre">failed:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span></code></p></td>
+<td><p>The pull failed; the message before this one gives the reason.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store&gt;:</span> <span class="pre">read</span> <span class="pre">without</span> <span class="pre">the</span> <span class="pre">login</span> <span class="pre">of</span> <span class="pre">~/.netrc,</span> <span class="pre">which</span> <span class="pre">the</span> <span class="pre">registry</span> <span class="pre">refused</span></code></p></td>
+<td><p>A note. The login in <code class="docutils literal notranslate"><span class="pre">~/.netrc</span></code> for this registry is wrong or old; correct it or remove its line.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;:&lt;ref&gt;:</span> <span class="pre">the</span> <span class="pre">answer</span> <span class="pre">of</span> <span class="pre">&lt;registry&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">image</span> <span class="pre">manifest</span></code></p></td>
+<td><p>The address answers, and not as a registry. Check the location of the store.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store&gt;:</span> <span class="pre">the</span> <span class="pre">registry</span> <span class="pre">lists</span> <span class="pre">no</span> <span class="pre">catalog</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">paths</span></code> needs the <code class="docutils literal notranslate"><span class="pre">_catalog</span></code> request of the registry, which it refused.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="standard-container-images-as-an-env">
+<h2>Standard container images as an env<a class="headerlink" href="#standard-container-images-as-an-env" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;image&gt;</span> <span class="pre">is</span> <span class="pre">pinned;</span> <span class="pre">no</span> <span class="pre">apptainer,</span> <span class="pre">podman</span> <span class="pre">or</span> <span class="pre">docker</span> <span class="pre">is</span> <span class="pre">here</span> <span class="pre">to</span> <span class="pre">pull</span> <span class="pre">it</span></code></p></td>
+<td><p>A note. The digest is pinned; a host with one of the three pulls the image.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">standard</span> <span class="pre">container</span> <span class="pre">image:</span> <span class="pre">run</span> <span class="pre">gives</span> <span class="pre">it</span> <span class="pre">to</span> <span class="pre">apptainer,</span> <span class="pre">podman</span> <span class="pre">or</span> <span class="pre">docker</span> <span class="pre">as</span> <span class="pre">the</span> <span class="pre">env,</span> <span class="pre">and</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">mounted</span></code></p></td>
+<td><p>Use it through <code class="docutils literal notranslate"><span class="pre">run</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">env</span> <span class="pre">line</span> <span class="pre">of</span> <span class="pre">&lt;lock&gt;</span> <span class="pre">is</span> <span class="pre">&lt;image&gt;,</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">oci</span> <span class="pre">store</span> <span class="pre">here</span> <span class="pre">holds</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">schlenk</span> <span class="pre">create</span> <span class="pre">store</span> <span class="pre">NAME</span> <span class="pre">oci://&lt;registry&gt;</span> <span class="pre">adds</span> <span class="pre">one</span></code></p></td>
+<td><p>Make the store the message names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">env</span> <span class="pre">line</span> <span class="pre">of</span> <span class="pre">&lt;lock&gt;</span> <span class="pre">names</span> <span class="pre">&lt;image&gt;:&lt;tag&gt;,</span> <span class="pre">a</span> <span class="pre">tag,</span> <span class="pre">which</span> <span class="pre">pins</span> <span class="pre">no</span> <span class="pre">image:</span> <span class="pre">&lt;what</span> <span class="pre">to</span> <span class="pre">write&gt;</span></code></p></td>
+<td><p>Write the <code class="docutils literal notranslate"><span class="pre">env</span></code> line with the digest the message gives.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">image</span> <span class="pre">schlenk</span> <span class="pre">packed,</span> <span class="pre">whose</span> <span class="pre">pin</span> <span class="pre">is</span> <span class="pre">the</span> <span class="pre">sha256</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">image</span> <span class="pre">itself:</span> <span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:env</span> <span class="pre">writes</span> <span class="pre">its</span> <span class="pre">env</span> <span class="pre">line</span></code></p></td>
+<td><p>Run the <code class="docutils literal notranslate"><span class="pre">fetch</span></code> the message names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">schlenk:</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">its</span> <span class="pre">registry</span> <span class="pre">was</span> <span class="pre">not</span> <span class="pre">read,</span> <span class="pre">so</span> <span class="pre">that</span> <span class="pre">the</span> <span class="pre">row</span> <span class="pre">pins</span> <span class="pre">a</span> <span class="pre">digest</span> <span class="pre">nothing</span> <span class="pre">has</span> <span class="pre">checked</span></code></p></td>
+<td><p>A warning. Check that the registry answers before the run is needed.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;image&gt;:</span> <span class="pre">&lt;tool&gt;</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">pull</span> <span class="pre">it;</span> <span class="pre">a</span> <span class="pre">private</span> <span class="pre">image</span> <span class="pre">needs</span> <span class="pre">its</span> <span class="pre">login</span> <span class="pre">(&lt;tool&gt;</span> <span class="pre">login</span> <span class="pre">&lt;registry&gt;)</span></code></p></td>
+<td><p>Log in as the message says.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">store</span> <span class="pre">gave</span> <span class="pre">the</span> <span class="pre">image</span> <span class="pre">of</span> <span class="pre">digest</span> <span class="pre">&lt;sha256&gt;:</span> <span class="pre">&lt;reason&gt;</span></code></p></td>
+<td><p>Make an <code class="docutils literal notranslate"><span class="pre">oci</span></code> store that holds the image, or check the ones named.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">the</span> <span class="pre">definition</span> <span class="pre">apptainer</span> <span class="pre">keeps</span> <span class="pre">in</span> <span class="pre">it</span> <span class="pre">names</span> <span class="pre">&lt;image&gt;,</span> <span class="pre">not</span> <span class="pre">the</span> <span class="pre">digest</span> <span class="pre">&lt;sha256&gt;;</span> <span class="pre">remove</span> <span class="pre">it</span></code></p></td>
+<td><p>Remove the <code class="docutils literal notranslate"><span class="pre">.sif</span></code> file; the next run pulls it again.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;image&gt;:</span> <span class="pre">pulled</span> <span class="pre">without</span> <span class="pre">the</span> <span class="pre">login</span> <span class="pre">of</span> <span class="pre">&lt;tool&gt;</span> <span class="pre">for</span> <span class="pre">&lt;registry&gt;,</span> <span class="pre">which</span> <span class="pre">the</span> <span class="pre">registry</span> <span class="pre">refused</span></code></p></td>
+<td><p>A note. The kept login is wrong or old; log in again or log out.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">schlenk:</span> <span class="pre">&lt;tool&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">GPU</span> <span class="pre">support</span> <span class="pre">here</span> <span class="pre">(nvidia-container-toolkit):</span> <span class="pre">CMD</span> <span class="pre">runs</span> <span class="pre">without</span> <span class="pre">the</span> <span class="pre">GPU</span></code></p></td>
+<td><p>Install the toolkit on this host, or run the row on another.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="images-and-locks">
+<h2>Images and locks<a class="headerlink" href="#images-and-locks" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">&lt;host&gt;:&lt;image&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">squashfs;</span> <span class="pre">nothing</span> <span class="pre">is</span> <span class="pre">pinned</span></code></p></td>
+<td><p>The image made on the other host is damaged or missing. Remove it there and fetch again.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">&lt;image&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">squashfs</span> <span class="pre">that</span> <span class="pre">squashfuse</span> <span class="pre">mounts,</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">.sif;</span> <span class="pre">nothing</span> <span class="pre">is</span> <span class="pre">pinned;</span> <span class="pre">delete</span> <span class="pre">that</span> <span class="pre">file</span> <span class="pre">and</span> <span class="pre">fetch</span> <span class="pre">again</span></code></p></td>
+<td><p>Delete the file named and fetch again.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">its</span> <span class="pre">origin</span> <span class="pre">gives</span> <span class="pre">no</span> <span class="pre">squashfs</span> <span class="pre">that</span> <span class="pre">squashfuse</span> <span class="pre">mounts,</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">.sif</span></code></p></td>
+<td><p>Check the file at the origin.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;lock&gt;:&lt;line&gt;:</span> <span class="pre">slot</span> <span class="pre">&lt;slot&gt;</span> <span class="pre">is</span> <span class="pre">on</span> <span class="pre">line</span> <span class="pre">&lt;line&gt;</span> <span class="pre">too;</span> <span class="pre">a</span> <span class="pre">lock</span> <span class="pre">has</span> <span class="pre">one</span> <span class="pre">line</span> <span class="pre">per</span> <span class="pre">slot</span></code></p></td>
+<td><p>Remove one of the two lines.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">command</span> <span class="pre">reads</span> <span class="pre">slot</span> <span class="pre">&lt;slot&gt;,</span> <span class="pre">which</span> <span class="pre">the</span> <span class="pre">row</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">pin:</span> <span class="pre">name</span> <span class="pre">it</span> <span class="pre">among</span> <span class="pre">the</span> <span class="pre">slots</span> <span class="pre">before</span> <span class="pre">--</span> <span class="pre">CMD</span></code></p></td>
+<td><p>Add the slot to the call.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">has</span> <span class="pre">none</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">slots</span> <span class="pre">&lt;slots&gt;,</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">require</span> <span class="pre">setting</span> <span class="pre">names</span> <span class="pre">&lt;word&gt;:</span> <span class="pre">name</span> <span class="pre">those</span> <span class="pre">the</span> <span class="pre">command</span> <span class="pre">reads</span> <span class="pre">before</span> <span class="pre">--</span> <span class="pre">CMD</span></code></p></td>
+<td><p>Add the slots to the call.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="rows-a-new-row-must-pin">
+<h2>Rows a new row must pin<a class="headerlink" href="#rows-a-new-row-must-pin" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">require</span> <span class="pre">names</span> <span class="pre">no</span> <span class="pre">slot</span> <span class="pre">&lt;word&gt;</span> <span class="pre">of</span> <span class="pre">&lt;lock&gt;</span></code></p></td>
+<td><p>Fix the word in the <code class="docutils literal notranslate"><span class="pre">require</span></code> setting; it takes slot names of the lock and <code class="docutils literal notranslate"><span class="pre">env</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">slot</span> <span class="pre">&lt;slot&gt;,</span> <span class="pre">which</span> <span class="pre">the</span> <span class="pre">require</span> <span class="pre">setting</span> <span class="pre">names:</span> <span class="pre">name</span> <span class="pre">it</span> <span class="pre">among</span> <span class="pre">the</span> <span class="pre">slots</span> <span class="pre">before</span> <span class="pre">--</span> <span class="pre">CMD</span></code></p></td>
+<td><p>Add the slot to the call.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">command</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">take</span> <span class="pre">param</span> <span class="pre">&lt;name&gt;,</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">require</span> <span class="pre">setting</span> <span class="pre">names</span> <span class="pre">params:</span> <span class="pre">write</span> <span class="pre">{&lt;name&gt;}</span> <span class="pre">in</span> <span class="pre">CMD</span> <span class="pre">where</span> <span class="pre">its</span> <span class="pre">value</span> <span class="pre">goes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">require</span></code> asks for a param the command takes. Put <code class="docutils literal notranslate"><span class="pre">{&lt;name&gt;}</span></code> in the command, or change <code class="docutils literal notranslate"><span class="pre">require</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">call</span> <span class="pre">names</span> <span class="pre">no</span> <span class="pre">slot,</span> <span class="pre">and</span> <span class="pre">pins.data</span> <span class="pre">is</span> <span class="pre">set:</span> <span class="pre">name</span> <span class="pre">the</span> <span class="pre">code</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">data</span> <span class="pre">it</span> <span class="pre">reads</span> <span class="pre">before</span> <span class="pre">--</span> <span class="pre">CMD&lt;slots&gt;</span></code></p></td>
+<td><p>With <code class="docutils literal notranslate"><span class="pre">pins.data</span></code> set, a new row names its slots. The message ends with the data slots of the lock.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">pins</span> <span class="pre">&lt;n&gt;</span> <span class="pre">data</span> <span class="pre">slots,</span> <span class="pre">and</span> <span class="pre">pins.data</span> <span class="pre">asks</span> <span class="pre">for</span> <span class="pre">&lt;m&gt;:</span> <span class="pre">name</span> <span class="pre">the</span> <span class="pre">slots</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">data</span> <span class="pre">it</span> <span class="pre">reads</span> <span class="pre">before</span> <span class="pre">--</span> <span class="pre">CMD</span></code></p></td>
+<td><p>Data slots are the slots other than <code class="docutils literal notranslate"><span class="pre">env</span></code> and those of <code class="docutils literal notranslate"><span class="pre">used.slots</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pins.commit</span> <span class="pre">names</span> <span class="pre">no</span> <span class="pre">slot</span> <span class="pre">&lt;word&gt;</span> <span class="pre">of</span> <span class="pre">&lt;lock&gt;</span></code></p></td>
+<td><p>Fix the word in the <code class="docutils literal notranslate"><span class="pre">pins.commit</span></code> setting.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">slot</span> <span class="pre">&lt;slot&gt;,</span> <span class="pre">which</span> <span class="pre">pins.commit</span> <span class="pre">names:</span> <span class="pre">name</span> <span class="pre">it</span> <span class="pre">among</span> <span class="pre">the</span> <span class="pre">slots</span> <span class="pre">before</span> <span class="pre">--</span> <span class="pre">CMD</span></code></p></td>
+<td><p>Add the slot to the call.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">pins</span> <span class="pre">&lt;slot&gt;</span> <span class="pre">at</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;,</span> <span class="pre">a</span> <span class="pre">revision</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">&lt;type&gt;</span> <span class="pre">store</span> <span class="pre">at</span> <span class="pre">&lt;location&gt;;</span> <span class="pre">pins.commit</span> <span class="pre">asks</span> <span class="pre">for</span> <span class="pre">a</span> <span class="pre">commit</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">git</span> <span class="pre">store</span> <span class="pre">at</span> <span class="pre">a</span> <span class="pre">URL:</span> <span class="pre">push</span> <span class="pre">the</span> <span class="pre">code</span> <span class="pre">and</span> <span class="pre">pin</span> <span class="pre">&lt;slot&gt;=STORE:REPOSITORY&#64;COMMIT</span></code></p></td>
+<td><p>Push the code, then pin the commit with <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span> <span class="pre">--pin</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">pins</span> <span class="pre">&lt;slot&gt;</span> <span class="pre">at</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;,</span> <span class="pre">and</span> <span class="pre">&lt;location&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">commit</span> <span class="pre">of</span> <span class="pre">&lt;path&gt;:</span> <span class="pre">push</span> <span class="pre">it</span> <span class="pre">first</span></code></p></td>
+<td><p>The commit is only in a local clone. Push it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">env=&lt;value&gt;:</span> <span class="pre">no</span> <span class="pre">env</span> <span class="pre">pin</span> <span class="pre">the</span> <span class="pre">lock,</span> <span class="pre">the</span> <span class="pre">ledger</span> <span class="pre">or</span> <span class="pre">pins.tsv</span> <span class="pre">knows</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">env=SHA256</span></code> names no known env image. The closest known pin follows.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">row</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">env</span> <span class="pre">pin,</span> <span class="pre">which</span> <span class="pre">the</span> <span class="pre">require</span> <span class="pre">setting</span> <span class="pre">names:</span> <span class="pre">&lt;how&gt;,</span> <span class="pre">or</span> <span class="pre">--pin</span> <span class="pre">env=SHA256</span></code></p></td>
+<td><p>Name one of the <code class="docutils literal notranslate"><span class="pre">env/</span></code> slots the message lists, add an env line to the lock, or give <code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">env=SHA256</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="update-used-files-and-changes">
+<h2><code class="docutils literal notranslate"><span class="pre">update</span></code>, used files and changes<a class="headerlink" href="#update-used-files-and-changes" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">rows</span> <span class="pre">folder</span> <span class="pre">&lt;dir&gt;,</span> <span class="pre">beside</span> <span class="pre">which</span> <span class="pre">pins.tsv</span> <span class="pre">lies;</span> <span class="pre">schlenk</span> <span class="pre">init</span> <span class="pre">makes</span> <span class="pre">it</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">pins</span></code> needs a rows folder.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">no</span> <span class="pre">store</span> <span class="pre">here,</span> <span class="pre">so</span> <span class="pre">no</span> <span class="pre">code</span> <span class="pre">digest</span></code></p></td>
+<td><p>The store of the pin is not registered on this host. <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> goes on with the other pins.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">no</span> <span class="pre">tree,</span> <span class="pre">so</span> <span class="pre">no</span> <span class="pre">list</span> <span class="pre">and</span> <span class="pre">no</span> <span class="pre">code</span> <span class="pre">digest</span></code></p></td>
+<td><p>The files of that revision could not be unpacked or mounted. Fetch the pin, then run <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> again.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">no</span> <span class="pre">tree</span> <span class="pre">to</span> <span class="pre">compare</span> <span class="pre">with</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> cannot read the revision given to <code class="docutils literal notranslate"><span class="pre">--at</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">no</span> <span class="pre">tree,</span> <span class="pre">so</span> <span class="pre">its</span> <span class="pre">Python</span> <span class="pre">files</span> <span class="pre">count</span> <span class="pre">by</span> <span class="pre">their</span> <span class="pre">bytes</span></code></p></td>
+<td><p>A note of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code>: an old revision cannot be read, so its Python files are compared byte by byte.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">no</span> <span class="pre">pinned</span> <span class="pre">slot</span> <span class="pre">of</span> <span class="pre">used.slots</span> <span class="pre">(&lt;slots&gt;);</span> <span class="pre">no</span> <span class="pre">list</span></code></p></td>
+<td><p>The row pins none of the code slots, so <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> has no files to list.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kept</span> <span class="pre">&lt;dir&gt;:</span> <span class="pre">a</span> <span class="pre">folder</span> <span class="pre">below</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">still</span> <span class="pre">mounted</span></code>, <code class="docutils literal notranslate"><span class="pre">kept</span> <span class="pre">&lt;dir&gt;:</span> <span class="pre">it</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">removed</span></code></p></td>
+<td><p>A note: a temporary folder stays. Unmount what is left in it and remove it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="records-of-a-run-and-proofs">
+<h2>Records of a run and proofs<a class="headerlink" href="#records-of-a-run-and-proofs" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">the</span> <span class="pre">code</span> <span class="pre">digest</span> <span class="pre">of</span> <span class="pre">its</span> <span class="pre">pins</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">recorded</span></code></p></td>
+<td><p>A note during a run, which goes on. The message before it gives the reason.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">its</span> <span class="pre">used</span> <span class="pre">files</span> <span class="pre">are</span> <span class="pre">not</span> <span class="pre">recorded</span></code></p></td>
+<td><p>A note during a run, which goes on. <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> can make a static list later.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">no</span> <span class="pre">proof</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">code</span> <span class="pre">it</span> <span class="pre">read</span> <span class="pre">is</span> <span class="pre">recorded</span></code></p></td>
+<td><p>The proof could not be written; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs</span></code> shows <code class="docutils literal notranslate"><span class="pre">none</span></code> for the run.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">row</span> <span class="pre">&lt;id&gt;:</span> <span class="pre">unverified:</span> <span class="pre">&lt;reason&gt;</span></code></p></td>
+<td><p>The run ended and its proof failed (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>). The state of the row does not change.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">&lt;file&gt;</span> <span class="pre">differs;</span> <span class="pre">the</span> <span class="pre">row</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">run</span></code></p></td>
+<td><p>A file of a read-only code slot differs from its commit. Restore the slot.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;store:path&gt;&#64;&lt;rev&gt;:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">commit</span> <span class="pre">to</span> <span class="pre">hold</span> <span class="pre">&lt;folder&gt;</span> <span class="pre">against</span></code></p></td>
+<td><p>The git store of the pin does not give that commit, so the run is not made. Check the location of the store, then
+fetch the pin.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs:</span> <span class="pre">&lt;host&gt;</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">answer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ssh</span></code> to that host failed. Check the <code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code> setting; the exit status is 1.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1299,6 +1649,88 @@ without it. Exit 1.</p></td>
 </tbody>
 </table>
 </div>
+<section id="queue-planned">
+<h3><code class="docutils literal notranslate"><span class="pre">queue-planned</span></code><a class="headerlink" href="#queue-planned" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue-planned:</span> <span class="pre">&lt;dir&gt;:</span> <span class="pre">no</span> <span class="pre">rows</span> <span class="pre">read</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> or <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span></code> failed in that checkout. Run them there to see why; exit 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue-planned:</span> <span class="pre">&lt;dir&gt;:</span> <span class="pre">the</span> <span class="pre">queue</span> <span class="pre">failed</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> failed for that checkout; its message comes before this one. Exit 1.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="pack-env">
+<h3><code class="docutils literal notranslate"><span class="pre">pack-env</span></code><a class="headerlink" href="#pack-env" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">scripts/pack-env</span></code> prefixes its messages with its name.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack-env:</span> <span class="pre">&lt;message&gt;</span></code></p></td>
+<td><p>Every message of the script has this form. Exit 2 is a usage error, such as <code class="docutils literal notranslate"><span class="pre">usage:</span> <span class="pre">pack-env</span> <span class="pre">[-n]</span> <span class="pre">DIR</span> <span class="pre">OUT</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;out&gt;</span> <span class="pre">is</span> <span class="pre">there</span> <span class="pre">already</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">option</span> <span class="pre">&lt;word&gt;;</span> <span class="pre">pack-env</span> <span class="pre">[-n]</span> <span class="pre">DIR</span> <span class="pre">OUT</span></code></p></td>
+<td><p>The only options are <code class="docutils literal notranslate"><span class="pre">-n</span></code> and <code class="docutils literal notranslate"><span class="pre">-h</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;dir&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">venv</span> <span class="pre">(pyvenv.cfg)</span> <span class="pre">or</span> <span class="pre">conda</span> <span class="pre">folder</span> <span class="pre">(conda-meta)</span></code></p></td>
+<td><p>Give the folder of an env.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;out&gt;/&lt;file&gt;</span> <span class="pre">holds</span> <span class="pre">&lt;dir&gt;</span></code></p></td>
+<td><p>A note: that file of the copy still holds the old path. Edit it if the program reads it.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;out&gt;/&lt;file&gt;</span> <span class="pre">links</span> <span class="pre">to</span> <span class="pre">&lt;target&gt;</span></code></p></td>
+<td><p>A note: that link of the copy still points into the old folder.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="queue-on-a-host-without-a-scheduler">
+<h3><code class="docutils literal notranslate"><span class="pre">queue</span></code> on a host without a scheduler<a class="headerlink" href="#queue-on-a-host-without-a-scheduler" title="Link to this heading">¶</a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.cap</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">rows,</span> <span class="pre">not</span> <span class="pre">&lt;value&gt;</span></code></p></td>
+<td><p>Set <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> to a whole number.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue:</span> <span class="pre">would</span> <span class="pre">add</span> <span class="pre">&lt;n&gt;</span> <span class="pre">rows</span> <span class="pre">to</span> <span class="pre">&lt;dir&gt;</span> <span class="pre">and</span> <span class="pre">start</span> <span class="pre">&lt;m&gt;</span> <span class="pre">runners</span></code></p></td>
+<td><p>The summary of <code class="docutils literal notranslate"><span class="pre">queue</span> <span class="pre">-n</span></code>. Nothing is written.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="queue">
 <h3><code class="docutils literal notranslate"><span class="pre">queue</span></code><a class="headerlink" href="#queue" title="Link to this heading">¶</a></h3>
 <p>All of these exit 2.</p>
@@ -1383,9 +1815,9 @@ without it. Exit 1.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">track:</span> <span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;</span> <span class="pre">failed,</span> <span class="pre">exit</span> <span class="pre">&lt;status&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">track:</span> <span class="pre">ps</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;</span> <span class="pre">failed,</span> <span class="pre">exit</span> <span class="pre">&lt;status&gt;</span></code></p></td>
 <td><p>The host could not be asked; its rows are not judged.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">track:</span> <span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">job</span> <span class="pre">&lt;job&gt;</span> <span class="pre">ended[...];</span> <span class="pre">record</span> <span class="pre">its</span> <span class="pre">end</span> <span class="pre">with</span> <span class="pre">schlenk</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">state=&lt;done&gt;|&lt;failed&gt;</span> <span class="pre">end='YYYY-MM-DD</span> <span class="pre">HH:MM'[...]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">track:</span> <span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">job</span> <span class="pre">&lt;job&gt;</span> <span class="pre">ended[...];</span> <span class="pre">record</span> <span class="pre">its</span> <span class="pre">end</span> <span class="pre">with</span> <span class="pre">schlenk</span> <span class="pre">update</span> <span class="pre">rows</span> <span class="pre">&lt;id&gt;</span> <span class="pre">state=&lt;done&gt;|&lt;failed&gt;</span> <span class="pre">end=TIME[...]</span></code></p></td>
 <td><p>The job ended while the row says it runs. Record its end with the call the message names, where <code class="docutils literal notranslate"><span class="pre">&lt;done&gt;</span></code> and
-<code class="docutils literal notranslate"><span class="pre">&lt;failed&gt;</span></code> are the <code class="docutils literal notranslate"><span class="pre">states.done</span></code> and <code class="docutils literal notranslate"><span class="pre">states.failed</span></code> words.</p></td>
+<code class="docutils literal notranslate"><span class="pre">&lt;failed&gt;</span></code> are the <code class="docutils literal notranslate"><span class="pre">states.done</span></code> and <code class="docutils literal notranslate"><span class="pre">states.failed</span></code> words. The call may also ask for <code class="docutils literal notranslate"><span class="pre">start=TIME</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">track:</span> <span class="pre">row</span> <span class="pre">&lt;id&gt;</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">tasks</span> <span class="pre">on</span> <span class="pre">&lt;host&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">&lt;job&gt;</span></code></p></td>
 <td><p>The host does not know the job.</p></td>
@@ -1427,7 +1859,7 @@ without it. Exit 1.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate:</span> <span class="pre">--states</span> <span class="pre">takes</span> <span class="pre">six</span> <span class="pre">names:</span> <span class="pre">planned,</span> <span class="pre">queued,</span> <span class="pre">running,</span> <span class="pre">done,</span> <span class="pre">failed</span> <span class="pre">and</span> <span class="pre">dropped</span></code></p></td>
 <td><p>Give the six state words, comma separated.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate:</span> <span class="pre">&lt;where&gt;:</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">time</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:</span> <span class="pre">&lt;value&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate:</span> <span class="pre">&lt;where&gt;:</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">time</span> <span class="pre">in</span> <span class="pre">RFC</span> <span class="pre">3339</span> <span class="pre">or</span> <span class="pre">as</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:</span> <span class="pre">&lt;value&gt;</span></code></p></td>
 <td><p>A start or end is no such time.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage:</span> <span class="pre">estimate</span> <span class="pre">[-q</span> <span class="pre">QUEUE]</span> <span class="pre">[--states</span> <span class="pre">PLANNED,QUEUED,RUNNING,DONE,FAILED,DROPPED]</span></code></p></td>
@@ -1586,7 +2018,16 @@ without it. Exit 1.</p></td>
 <li><a class="reference internal" href="#events">Events</a></li>
 <li><a class="reference internal" href="#row-writes-and-runs">Row writes and runs</a></li>
 <li><a class="reference internal" href="#update-rows"><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">rows</span></code></a></li>
+<li><a class="reference internal" href="#registry-oci-stores">Registry (<code class="docutils literal notranslate"><span class="pre">oci</span></code>) stores</a></li>
+<li><a class="reference internal" href="#standard-container-images-as-an-env">Standard container images as an env</a></li>
+<li><a class="reference internal" href="#images-and-locks">Images and locks</a></li>
+<li><a class="reference internal" href="#rows-a-new-row-must-pin">Rows a new row must pin</a></li>
+<li><a class="reference internal" href="#update-used-files-and-changes"><code class="docutils literal notranslate"><span class="pre">update</span></code>, used files and changes</a></li>
+<li><a class="reference internal" href="#records-of-a-run-and-proofs">Records of a run and proofs</a></li>
 <li><a class="reference internal" href="#scripts">Scripts</a><ul>
+<li><a class="reference internal" href="#queue-planned"><code class="docutils literal notranslate"><span class="pre">queue-planned</span></code></a></li>
+<li><a class="reference internal" href="#pack-env"><code class="docutils literal notranslate"><span class="pre">pack-env</span></code></a></li>
+<li><a class="reference internal" href="#queue-on-a-host-without-a-scheduler"><code class="docutils literal notranslate"><span class="pre">queue</span></code> on a host without a scheduler</a></li>
 <li><a class="reference internal" href="#queue"><code class="docutils literal notranslate"><span class="pre">queue</span></code></a></li>
 <li><a class="reference internal" href="#track"><code class="docutils literal notranslate"><span class="pre">track</span></code></a></li>
 <li><a class="reference internal" href="#compare-estimate-rows-and-build-resources"><code class="docutils literal notranslate"><span class="pre">compare</span></code>, <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">rows</span></code> and <code class="docutils literal notranslate"><span class="pre">build-resources</span></code></a></li>

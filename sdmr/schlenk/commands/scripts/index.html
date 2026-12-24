@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../run/">run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../add-row/">Row writes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-rows/">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Scripts</a></li>
 </ul>
@@ -289,7 +292,13 @@ call them by their path, in the project's folder. <code class="docutils literal 
 <td><p>see when the rows on stdin start and end</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue</span> <span class="pre">[-n]</span> <span class="pre">[-p</span> <span class="pre">N]</span> <span class="pre">[--</span> <span class="pre">SBATCH-OPTION...]</span></code></p></td>
-<td><p>send planned rows to Slurm as one array job and mark them queued</p></td>
+<td><p>send planned rows to Slurm as one array job, or queue them on a host without Slurm</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue-planned</span> <span class="pre">[-n]</span> <span class="pre">DIR...</span></code></p></td>
+<td><p>queue the planned rows of checkouts, for a timer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack-env</span> <span class="pre">[-n]</span> <span class="pre">DIR</span> <span class="pre">OUT</span></code></p></td>
+<td><p>copy a venv or conda folder so that it runs from any path</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">track</span></code></p></td>
 <td><p>read what the jobs of rows queued with <code class="docutils literal notranslate"><span class="pre">output=</span></code> did</p></td>
@@ -355,7 +364,9 @@ row in the input; a running row ends that long after its start.</p></li>
 </pre></div>
 </div>
 <p>Sends the planned rows on stdin, records or ids, through slurmctl as one array job, <code class="docutils literal notranslate"><span class="pre">N</span></code> rows per task, and marks
-them queued with their task's job. Run it where slurmctl is, in the project's checkout.</p>
+them queued with their task's job. Run it in the project's checkout.</p>
+<p>A host that lacks <code class="docutils literal notranslate"><span class="pre">slurmctl</span></code> or <code class="docutils literal notranslate"><span class="pre">sbatch</span></code>
+queues the rows itself, as <a class="reference internal" href="#schlenk-scripts-local"><span class="std std-ref">below</span></a> says. The points here are for a host that has both.</p>
 <ul class="simple">
 <li><p>Each task runs <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">ID...</span></code> in the checkout with <code class="docutils literal notranslate"><span class="pre">SCHLENK_JOB=HOST:ARRAY_TASK</span></code>.</p></li>
 <li><p>It sends no more tasks than the free submit slots, <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> minus our tasks, <code class="docutils literal notranslate"><span class="pre">queue.batch</span></code> and the array
@@ -371,6 +382,80 @@ or when slurmctl fails.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="s1">'grid/*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>scripts/queue<span class="w"> </span>-p<span class="w"> </span><span class="m">4</span><span class="w"> </span>--<span class="w"> </span>--time<span class="o">=</span><span class="m">12</span>:00:00
 </pre></div>
 </div>
+<section id="on-a-host-without-slurm">
+<span id="schlenk-scripts-local"></span><h3>On a host without Slurm<a class="headerlink" href="#on-a-host-without-slurm" title="Link to this heading">¶</a></h3>
+<p>The rows wait in the folder <code class="docutils literal notranslate"><span class="pre">queue</span></code> of the state folder, behind those that wait already, and runners run them.</p>
+<ul class="simple">
+<li><p>At most <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> runners work at once, and each takes the next row when one ends.</p></li>
+<li><p>A runner marks its row queued with <code class="docutils literal notranslate"><span class="pre">job=HOST:pidN</span></code> and runs <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">ID</span></code> in the checkout, with the
+environment of the call that added the row.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">queue.gpus</span></code> set, such as <code class="docutils literal notranslate"><span class="pre">&quot;0</span> <span class="pre">1&quot;</span></code>, each row gets <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>.</p></li>
+<li><p>Runners go on after logout. They log to the file <code class="docutils literal notranslate"><span class="pre">log</span></code> of the queue folder.</p></li>
+<li><p>It prints the records of the rows it added, as they were. A row that waits already is left out.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-p</span></code> and sbatch options are refused. <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the records and says how many runners would start.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="p">|</span><span class="w"> </span>scripts/queue<span class="w"> </span>-n<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">queue: would add 3 rows to ~/.local/share/schlenk/queue and start 2 runners</span>
+<span class="go">020307a60a81 rate-0.01       planned</span>
+<span class="go">427cde7993b2 rate-0.02       planned</span>
+<span class="go">6a8fbe0c0de1 rate-0.03       planned</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="p">|</span><span class="w"> </span>scripts/queue<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">020307a60a81 rate-0.01       planned</span>
+<span class="go">427cde7993b2 rate-0.02       planned</span>
+<span class="go">6a8fbe0c0de1 rate-0.03       planned</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3,7
+<span class="go">020307a60a81 rate-0.01       done    host1:pid567056</span>
+<span class="go">427cde7993b2 rate-0.02       done    host1:pid567085</span>
+<span class="go">6a8fbe0c0de1 rate-0.03       done    host1:pid571255</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="queue-planned">
+<h2>queue-planned<a class="headerlink" href="#queue-planned" title="Link to this heading">¶</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>scripts/queue-planned [-n] DIR...
+</pre></div>
+</div>
+<p>Sends the planned rows of each checkout <code class="docutils literal notranslate"><span class="pre">DIR</span></code> to <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>. It is made for a timer on a host without a
+scheduler.</p>
+<p>A checkout has one mount per slot, so rows that run at the same time must agree on the pin of each shared slot. A
+planned row goes, in the ledger's order, when its pins agree with the rows that wait or run and with those sent before
+it.</p>
+<p>The other rows stay planned for a later call. The <code class="docutils literal notranslate"><span class="pre">env</span></code> slot is not compared.</p>
+<p>It prints the records of the rows sent; with <code class="docutils literal notranslate"><span class="pre">-n</span></code> it sends none.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/queue-planned<span class="w"> </span>-n<span class="w"> </span>~/project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">queue: would add 2 rows to ~/.local/share/schlenk/queue and start 2 runners</span>
+<span class="go">c9bc6c9687f1 rate-0.04       planned</span>
+<span class="go">81f379af7d54 rate-0.05       planned</span>
+</pre></div>
+</div>
+<p>Exit 1 when a <code class="docutils literal notranslate"><span class="pre">DIR</span></code> has no ledger or its rows could not be sent; the other folders still go. Exit 2 without a
+<code class="docutils literal notranslate"><span class="pre">DIR</span></code>.</p>
+</section>
+<section id="pack-env">
+<h2>pack-env<a class="headerlink" href="#pack-env" title="Link to this heading">¶</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>scripts/pack-env [-n] DIR OUT
+</pre></div>
+</div>
+<p>Copies the venv or conda folder <code class="docutils literal notranslate"><span class="pre">DIR</span></code> to <code class="docutils literal notranslate"><span class="pre">OUT</span></code> so that the copy runs from any path. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">push</span></code> can then send
+<code class="docutils literal notranslate"><span class="pre">OUT</span></code> to a store, and an <code class="docutils literal notranslate"><span class="pre">env</span></code> slot line of a lock can name it.</p>
+<ul class="simple">
+<li><p>In each script of <code class="docutils literal notranslate"><span class="pre">OUT/bin</span></code>, a first line that names an interpreter below <code class="docutils literal notranslate"><span class="pre">DIR</span></code> is changed to
+<code class="docutils literal notranslate"><span class="pre">/usr/bin/env</span></code> and the interpreter's name.</p></li>
+<li><p>Each text file that still holds the path of <code class="docutils literal notranslate"><span class="pre">DIR</span></code>, and each link that points below it, is named on stderr.</p></li>
+<li><p>It prints <code class="docutils literal notranslate"><span class="pre">OUT</span></code>. <code class="docutils literal notranslate"><span class="pre">-n</span></code> writes nothing and says what it would do.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>scripts/pack-env<span class="w"> </span>~/venv<span class="w"> </span>~/packed
+<span class="go">pack-env: ~/packed/bin/activate.csh holds ~/venv</span>
+<span class="go">pack-env: ~/packed/bin/activate.fish holds ~/venv</span>
+<span class="go">pack-env: ~/packed/bin/activate holds ~/venv</span>
+<span class="go">pack-env: ~/packed/pyvenv.cfg holds ~/venv</span>
+<span class="go">~/packed</span>
+<span class="gp">$ </span>head<span class="w"> </span>-1<span class="w"> </span>~/packed/bin/hello
+<span class="gp">#</span>!/usr/bin/env<span class="w"> </span>python
+</pre></div>
+</div>
+<p>Exit 2 on a usage error, when <code class="docutils literal notranslate"><span class="pre">DIR</span></code> is no venv or conda folder, or when <code class="docutils literal notranslate"><span class="pre">OUT</span></code> is there; 1 when the copy fails.</p>
 </section>
 <section id="track">
 <h2>track<a class="headerlink" href="#track" title="Link to this heading">¶</a></h2>
@@ -472,7 +557,12 @@ not here, or no file matches.</p>
 <li><a class="reference internal" href="#">Scripts</a><ul>
 <li><a class="reference internal" href="#rows">rows</a></li>
 <li><a class="reference internal" href="#estimate">estimate</a></li>
-<li><a class="reference internal" href="#queue">queue</a></li>
+<li><a class="reference internal" href="#queue">queue</a><ul>
+<li><a class="reference internal" href="#on-a-host-without-slurm">On a host without Slurm</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#queue-planned">queue-planned</a></li>
+<li><a class="reference internal" href="#pack-env">pack-env</a></li>
 <li><a class="reference internal" href="#track">track</a></li>
 <li><a class="reference internal" href="#compare">compare</a></li>
 </ul>

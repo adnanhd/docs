@@ -326,9 +326,9 @@ the time and <code class="docutils literal notranslate"><span class="pre">[PID]<
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">enter_repo</span> <span class="pre">VAR...</span></code></dt><dd><p>Change into the nearest directory at or above this one that holds <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, and read it; each VAR must be set</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">find_repo_root</span> <span class="pre">DIR</span> <span class="pre">NAME</span></code>, <code class="docutils literal notranslate"><span class="pre">require_config</span> <span class="pre">FILE</span> <span class="pre">VAR...</span></code>, <code class="docutils literal notranslate"><span class="pre">check_keys</span> <span class="pre">FILE</span> <span class="pre">KEY...</span></code></dt><dd><p>The steps of <code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: find the file, source it, refuse unknown keys</p>
+<dt><code class="docutils literal notranslate"><span class="pre">find_repo_root</span> <span class="pre">DIR</span> <span class="pre">NAME</span></code>, <code class="docutils literal notranslate"><span class="pre">require_config</span> <span class="pre">FILE</span> <span class="pre">VAR...</span></code>, <code class="docutils literal notranslate"><span class="pre">check_keys</span> <span class="pre">FILE</span> <span class="pre">KEY...</span></code></dt><dd><p>The steps of <code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: find the file, read it, refuse unknown keys</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">write_config</span> <span class="pre">FILE</span> <span class="pre">NAME=VALUE...</span></code></dt><dd><p>Write a configuration for <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code>, every value quoted for the shell (<code class="docutils literal notranslate"><span class="pre">printf</span> <span class="pre">%q</span></code>), into a new file moved in
+<dt><code class="docutils literal notranslate"><span class="pre">write_config</span> <span class="pre">FILE</span> <span class="pre">NAME=VALUE...</span></code></dt><dd><p>Write a configuration for <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code>, every value a TOML string, into a new file moved in
 its place, so that a run reading it meanwhile reads it whole</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">hold</span> <span class="pre">LOCK</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span> <span class="pre">DIR</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">FD</span></code></dt><dd><p>Lock the file LOCK, made readable by its owner only when missing, or the directory DIR, for this run alone or shared
@@ -453,12 +453,14 @@ becomes its first 135 bytes, <code class="docutils literal notranslate"><span cl
 </section>
 <section id="configuration">
 <h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">enter_repo</span></code> reads <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> with the shell's <code class="docutils literal notranslate"><span class="pre">source</span></code>. <code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">KIND</span></code> reads the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the
+<p><code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> and the file <code class="docutils literal notranslate"><span class="pre">config</span></code> are TOML 1.0.0 without tables, read with Python's <code class="docutils literal notranslate"><span class="pre">tomllib</span></code> (Python 3.11 or
+later); nothing in them is run or expanded. The keys <code class="docutils literal notranslate"><span class="pre">ARRAY_KEYS</span></code> lists hold arrays of strings, the others one value.</p>
+<p><code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">KIND</span></code> reads the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the
 config directory, where only <code class="docutils literal notranslate"><span class="pre">&lt;KIND&gt;_BACKUP_ROOT</span></code> and <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> may be set, as <code class="docutils literal notranslate"><span class="pre">RSYNC_BACKUP_ROOT</span></code> for
 <code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">rsync</span></code>. <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE=false</span></code> keeps the byte counts of records as bytes on a terminal too:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ~/.config/snapshotctl/config
-RSYNC_BACKUP_ROOT=/srv/backup/rsync
-HUMAN_READABLE=false
+RSYNC_BACKUP_ROOT = "/srv/backup/rsync"
+HUMAN_READABLE = false
 </pre></div>
 </div>
 <p>The library reads these variables of the tool:</p>
@@ -467,7 +469,9 @@ HUMAN_READABLE=false
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">ABOUT</span></code>, <code class="docutils literal notranslate"><span class="pre">COMMANDS</span></code>, <code class="docutils literal notranslate"><span class="pre">OPTIONS</span></code>, <code class="docutils literal notranslate"><span class="pre">ARGUMENTS</span></code></dt><dd><p>The tables of <code class="docutils literal notranslate"><span class="pre">help_print</span></code>; <code class="docutils literal notranslate"><span class="pre">ARGUMENTS</span></code> may be unset</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">CONFIG_KEYS</span></code></dt><dd><p>The keys <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> may set; a line that sets any other variable ends the run, naming the nearest key</p>
+<dt><code class="docutils literal notranslate"><span class="pre">ARRAY_KEYS</span></code></dt><dd><p>The keys of <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> that hold arrays; may be unset</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">CONFIG_KEYS</span></code></dt><dd><p>The keys <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> may set; any other key ends the run, naming the nearest key</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LIST_WORDS</span></code></dt><dd><p>The words <code class="docutils literal notranslate"><span class="pre">list</span></code> takes besides the filters, offered as the nearest spelling of an unknown argument</p>
 </dd>

@@ -193,6 +193,7 @@
   <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/status-pdf/">Make a status PDF of a project</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -236,14 +237,15 @@
           <section id="configuration">
 <span id="sdmr-configuration"></span><h1>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h1>
 <p>The settings file is <code class="docutils literal notranslate"><span class="pre">~/.config/sdmr/config.toml</span></code>, read line by line and never run. Each line is empty, a comment or
-<code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">number</span></code>. A line of another form, a misspelt key and a value that is no number are errors that name the line.</p>
+<code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">value</span></code>, the value a number or a quoted string. A line of another form, a misspelt key and a value of the
+wrong kind are errors that name the line.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
 <col style="width: 12.0%" />
-<col style="width: 13.0%" />
-<col style="width: 50.0%" />
+<col style="width: 18.0%" />
+<col style="width: 45.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
@@ -254,28 +256,74 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tail_lines</span></code></p></td>
-<td><p>integer</p></td>
+<td><p>number</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
 <td><p>Lines of each stdout and stderr tail of <code class="docutils literal notranslate"><span class="pre">show</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">schlenk_timeout</span></code></p></td>
-<td><p>integer</p></td>
+<td><p>number</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">60</span></code></p></td>
-<td><p>Seconds a schlenk call may take.</p></td>
+<td><p>Seconds a schlenk call of <code class="docutils literal notranslate"><span class="pre">log</span></code> and <code class="docutils literal notranslate"><span class="pre">show</span></code> may take.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reconcile_timeout</span></code></p></td>
-<td><p>integer</p></td>
+<td><p>number</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">300</span></code></p></td>
-<td><p>Seconds a reconcile call may take.</p></td>
+<td><p>Seconds a reconcile call of <code class="docutils literal notranslate"><span class="pre">show</span></code>, <code class="docutils literal notranslate"><span class="pre">check</span></code> and the session lookup may take.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tierctl_timeout</span></code></p></td>
-<td><p>integer</p></td>
+<td><p>number</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">120</span></code></p></td>
-<td><p>Seconds a tierctl call may take; a status line that calls reconcile and tierctl may take both.</p></td>
+<td><p>Read and listed by <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>; no command uses it.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status_timeout</span></code></p></td>
+<td><p>number</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
+<td><p>Seconds each call of <code class="docutils literal notranslate"><span class="pre">status</span></code> may take.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">code_slot</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;code&quot;</span></code></p></td>
+<td><p>The pin slot by whose revision <code class="docutils literal notranslate"><span class="pre">status</span></code> counts rows. A value set in the file that no row has as a slot is an
+error.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">param_values</span></code></p></td>
+<td><p>number</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">status</span></code> counts rows per <code class="docutils literal notranslate"><span class="pre">KEY=VALUE</span></code> for a param of at most this many values, else per <code class="docutils literal notranslate"><span class="pre">KEY</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpus_options</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;--cpus-per-task</span> <span class="pre">-c&quot;</span></code></p></td>
+<td><p>The queue options that give the CPUs of one task, read from <code class="docutils literal notranslate"><span class="pre">queue.options.HOST</span></code> of schlenk.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tasks_options</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;--ntasks</span> <span class="pre">-n&quot;</span></code></p></td>
+<td><p>The queue options that give the number of tasks, read from <code class="docutils literal notranslate"><span class="pre">queue.options.HOST</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">always</span></code>, <code class="docutils literal notranslate"><span class="pre">auto</span></code> or <code class="docutils literal notranslate"><span class="pre">never</span></code>. <code class="docutils literal notranslate"><span class="pre">auto</span></code> colours on a terminal when <code class="docutils literal notranslate"><span class="pre">NO_COLOR</span></code> is unset and <code class="docutils literal notranslate"><span class="pre">TERM</span></code> is not
+<code class="docutils literal notranslate"><span class="pre">dumb</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">colors</span></code></p></td>
+<td><p>string</p></td>
+<td><p>see below</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME=SGR</span></code> pairs joined by <code class="docutils literal notranslate"><span class="pre">:</span></code>. A field, or a count whose key is or ends in <code class="docutils literal notranslate"><span class="pre">NAME</span></code>, takes that style.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pager</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;less&quot;</span></code></p></td>
+<td><p>The command a terminal output is piped into. <code class="docutils literal notranslate"><span class="pre">cat</span></code> or an empty <code class="docutils literal notranslate"><span class="pre">PAGER</span></code> means none.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The default of <code class="docutils literal notranslate"><span class="pre">colors</span></code> is
+<code class="docutils literal notranslate"><span class="pre">failed=31:failures=31:problems=31:owed=33:queued=33:running=32:dropped=2:command=2:run=2</span></code>. The option
+<code class="docutils literal notranslate"><span class="pre">--color[=WHEN]</span></code> overrides <code class="docutils literal notranslate"><span class="pre">color</span></code>, and <code class="docutils literal notranslate"><span class="pre">--no-pager</span></code> turns the pager off. Without <code class="docutils literal notranslate"><span class="pre">pager</span></code> in the file, the
+variable <code class="docutils literal notranslate"><span class="pre">PAGER</span></code> is used.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sdmr</span> <span class="pre">list</span> <span class="pre">config</span></code> prints each key, its value and its origin, <code class="docutils literal notranslate"><span class="pre">default</span></code> or the file:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'tail_lines = 50\n'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/sdmr/config.toml
 <span class="gp">$ </span>sdmr<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2

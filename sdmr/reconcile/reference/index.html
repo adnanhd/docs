@@ -212,6 +212,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-domain/">Domain lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/list-session/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-paper/">Paper lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add/">Writes: add, update, fill, move, remove</a></li>
@@ -290,7 +291,7 @@
 <section id="reconcile-list-runs">
 <h3>reconcile list runs<a class="headerlink" href="#reconcile-list-runs" title="Link to this heading">¶</a></h3>
 <p><strong>reconcile list runs</strong> [<strong>--history</strong>] [<em>DIR</em>]</p>
-<p>Rows of the runs table</p>
+<p>Rows of the runs table, the project last</p>
 <dl class="simple">
 <dt><strong>--history</strong></dt><dd><p>The rows moved to the history file instead</p>
 </dd>
@@ -400,6 +401,24 @@
 <p>Open steps and hosts of each plan</p>
 <dl class="simple">
 <dt>[<em>DIR</em>]</dt><dd><p>Session folders; every one with a plan when none is given</p>
+</dd>
+</dl>
+</section>
+<section id="reconcile-list-promoted">
+<h3>reconcile list promoted<a class="headerlink" href="#reconcile-list-promoted" title="Link to this heading">¶</a></h3>
+<p><strong>reconcile list promoted</strong> [<em>DIR</em>]</p>
+<p>Tagged rows with commit, copies and state counts</p>
+<dl class="simple">
+<dt>[<em>DIR</em>]</dt><dd><p>Session folders; every one with a runs file when none is given</p>
+</dd>
+</dl>
+</section>
+<section id="reconcile-list-notices">
+<h3>reconcile list notices<a class="headerlink" href="#reconcile-list-notices" title="Link to this heading">¶</a></h3>
+<p><strong>reconcile list notices</strong> &lt;<em>DIR</em>&gt;</p>
+<p>Lines for the Stop of a session</p>
+<dl class="simple">
+<dt>&lt;<em>DIR</em>&gt;</dt><dd><p>The session folder</p>
 </dd>
 </dl>
 </section>
@@ -644,7 +663,7 @@ folder: on the line of a record of the key in a file of the folder, else on the 
 <strong>problems.folder_field</strong> names the folder: its name, or a path below its checkout written as a folder name is, whose
 deepest folder of the projects folder it is. <strong>list conflicts &lt;domain&gt; DIR</strong> names the conflicts of the keys of the
 session folder DIR by the same two ways, leaving out the maps <strong>problems.maps</strong> names, whose conflicts <strong>list problems</strong>
-names.</p>
+names. Each of the two reads only the sources its own maps name.</p>
 <p>A table goal, <strong>[goals.&lt;name&gt;]</strong>, names a session folder, the <code class="docutils literal notranslate"><span class="pre">:ID:</span></code> of the polis L3 whose checklist holds one
 first-level item per table row and one second-level item per cell, the seeds a cell needs, and per cell item <strong>&lt;row&gt; &gt;
 &lt;cell&gt;</strong> the prefix of its rows in the results table; <strong>list problems</strong> reports a tick with fewer rows holding a result
@@ -688,16 +707,40 @@ state.</p>
 <p>A line of a session's <strong>.deliverables.tsv</strong> has the fields <strong>id kind role value tex source commit job row compute</strong>.
 <strong>row</strong> is <strong>-</strong> when the number names no row of a results table, and a line of eight or nine fields reads as one
 without <strong>compute</strong>. <strong>source</strong> holds file sets split by <strong>&quot; | &quot;</strong>, named <strong>a</strong>, <strong>b</strong> and <strong>c</strong> in order, each
-<strong>[HOST:]PATH</strong> with brace lists, which keep their written order, and <strong>*</strong> globs, whose matches are sorted.</p>
-<p><strong>compute</strong> is one expression. <strong>col(SET, FIELD[, ROW])</strong> gives one value per file of the set; FIELD is a CSV header, a
-column <strong>#N</strong>, a JSON path such as <strong>final.top1.constant.val</strong> or <strong>results.mme[&quot;score,none&quot;]</strong>, or a <strong>/REGEX/</strong> with
-one group, and ROW is <strong>last</strong>, <strong>first</strong>, <strong>max</strong>, <strong>min</strong> or an index. <strong>mean</strong>, <strong>sd</strong>, <strong>se</strong>, <strong>n</strong>, <strong>sum</strong>,
-<strong>min</strong>, <strong>max</strong> and <strong>paired_t(v, w)</strong> reduce them, <strong>+ - * /</strong> act on numbers and, paired by seed order, on vectors,
-and <strong>E +- E</strong> gives a value with its spread.</p>
+<strong>[HOST:]PATH</strong> with brace lists, which keep their written order and count a path written twice twice, and <strong>*</strong>
+globs, whose matches are sorted.</p>
+<p><strong>compute</strong> is one expression. <strong>col(SET, FIELD[, ROW])</strong> gives one value per file of the set; FIELD is a CSV header,
+a column <strong>#N</strong>, a JSON path such as <strong>final.top1.constant.val</strong> or <strong>results.mme[&quot;score,none&quot;]</strong>, or a <strong>/REGEX/</strong>
+with one group. ROW is <strong>last</strong>, <strong>first</strong>, <strong>max</strong>, <strong>min</strong> or an index; without ROW a column reads the last row, and
+a regex its last match.</p>
+<p><strong>mean</strong>, <strong>sd</strong>, <strong>se</strong>, <strong>n</strong>, <strong>sum</strong>, <strong>min</strong>, <strong>max</strong> and <strong>paired_t(v, w)</strong> reduce them, <strong>+ - * /</strong> act on
+numbers and, paired by written order, on vectors. <strong>E +- E</strong> gives a value with its spread.</p>
+<p>A JSON path that holds a list of numbers gives one list per file, and <strong>l1(X, Y)</strong> gives for each file of X the sum of
+<strong>|x_i - y_i|</strong> over its list and the list of Y in the same place, or Y's one list: <strong>mean(l1(col(a, schedule),
+col(b, schedule)))</strong> is the mean distance of set a's schedules to the one of set b. Lists of unequal length are
+refused naming both files.</p>
+<p><strong>list deliverables</strong> prints the fields of <strong>deliverables.fields</strong>, one record per source file: a source of several
+sets, or with a brace list, gives a record for each file in written order, a file written twice once, a <strong>*</strong> glob as
+written. So <strong>tierctl promote</strong> and <strong>tierctl list owed</strong> read one <strong>HOST:PATH</strong> each.</p>
+<p><strong>list stale TEXDIR</strong> and <strong>list missing TEXDIR</strong> read item records on stdin until it closes, the 13 fields of
+<strong>tierctl list items</strong> or the fields of <strong>list deliverables</strong>: <strong>reconcile list deliverables DIR | reconcile list
+stale TEXDIR</strong>. On a terminal they read none; give <strong>&lt; /dev/null</strong> for none elsewhere, as an open stdin is waited on.
+<strong>stale</strong> also takes a number word on the tex line as the number: zero to nineteen, the tens, <strong>twenty-five</strong>,
+<strong>hundred</strong>, <strong>thousand</strong>, <strong>once</strong> and <strong>twice</strong> (&quot;ten more steps&quot;, &quot;four times&quot;); <strong>missing</strong> reads digits only.</p>
 <p><strong>check deliverable</strong> prints <strong>id printed recomputed verdict detail</strong> for each cell. The verdict is <strong>same</strong> when the
 recompute, rounded as printed, is the printed value and the set holds as many files as the caption of the cell's table
-states seeds, unless the cell carries the superscript the caption names. <strong>differ</strong> names what differs, the files of the
-same pattern the line leaves out and the value over all of them, and <strong>no-compute</strong> names what the files hold.</p>
+states seeds, unless the cell carries the superscript the caption names. An exact half rounds to either neighbour.</p>
+<p>A count written after a label, as <strong>V-MoE: six seeds</strong>, holds only for the rows of the block that names the label,
+from the nearest rule above the cell; the other rows take the caption's count without a label, if any. A label in
+parentheses after its count, as <strong>six seeds (ablation)</strong>, holds the same way, and a count after a mark, as
+<strong>$^\dagger$five seeds</strong>, holds for the rows that carry the mark.</p>
+<p>Of several counts none of which names the row, the
+one that is the number of files of the source's pattern holds, else the largest. <strong>differ</strong>
+names what differs, the files of the same pattern the line leaves out and the value over all of them, and
+<strong>no-compute</strong> names what the files hold.</p>
+<p>A power of ten reads as the number it prints, in the printed value and on
+the tex line alike: <strong>1e-5</strong>, <strong>10^{-5}</strong> and <strong>3\times10^{-3}</strong> read 0.00001 and 0.003, rounded to the decimals they
+show.</p>
 <p><strong>deliverables.kept</strong>, one table per session folder, names the ids of lines the owner decided have no source file,
 each with the date of the decision and a note, as <strong>&quot;claim/main/L38/n2&quot; = &quot;2026-12-20 Re = 6e6, a setting of the CFD
 runs&quot;</strong>. <strong>list config</strong> prints one line per id, and a note without the date first is refused. A domain reads them from
@@ -731,6 +774,11 @@ of the form <strong>job_ids.&lt;host&gt;</strong> gives, else of <strong>job_ids
 write. <strong>update run</strong> and <strong>update bug</strong> replace the row of an id that the live file lacks in the history file beside
 it, held to the checks of a live row; a run there must also be ended. <strong>list runs --history</strong> and <strong>list bugs
 --history</strong> print the rows of the history file as those updates read them.</p>
+<p>A record of <strong>list runs</strong> ends with the project, the name of its session folder, so the runs of several folders stay
+apart; <strong>add</strong>, <strong>update</strong> and <strong>fill run</strong> take a record with it back when it is the folder's name and refuse one of
+another folder (<strong>project</strong>). The result of a run is one line of at most 120 characters, the main number and the verdict
+(<strong>result-length</strong>, a rule of the shipped runs table on the live file only); the longer text goes to a file of the
+session folder, never into the run's own output, which a schlenk row pins.</p>
 <p>Every table is read by its column names under any header; a column it lacks is empty, and so are the last cells of a
 short row. A row of the configured column count under a header that is their start is read in those columns; a row with
 more cells than its header is left out, with a line on stderr. A table without its header line whose rows all have the
@@ -787,21 +835,30 @@ line that should be a record and is none. <strong>options</strong>, a TOML table
 --options TOML PATH</strong>, which reads <strong>ID TAB field TAB old TAB new</strong> lines, sets a field only where it holds <strong>old</strong>,
 prints <strong>ID TAB field TAB ok</strong> or <strong>ID TAB field TAB error TAB message</strong> for each, writes all the edits or none, writes
 nothing with <strong>-n</strong> and exits 1 when an edit failed. A source without <strong>write</strong> is read only.</p>
-<p>Sources with the same command, timeout, cache and watch share one run. The adapters of this package are
+<p>Sources with the same command, timeout, cache and watch share one run. Its output is kept for <strong>cache</strong> seconds, so a
+change that no <strong>watch</strong> finds, such as one on another host, is read once they are over. The adapters of this package are
 <strong>reconcile-table</strong>, a table or a list of lines, and <strong>reconcile-org</strong>, the headings or rows of an org file; each prints
 its usage and the keys of its options with <strong>--help</strong>, and a misspelt key is an error naming the closest.</p>
 <p>Any other command that keeps this contract can stand in its place; the awk, jq and shell programs of
 <strong>examples/programs</strong> are such commands. With <strong>watch</strong>, file globs, a command's cached output stands only while the
 files they find keep their times and sizes, so a cache can be long and still follow the files the command reads.</p>
+<p>One reader at a time runs a command whose cached output is too old. Meanwhile the others take that output while it is
+younger than twice its time, and else wait for the new one or for the error of that run.</p>
+<p>Every program that reconcile starts to read something ends with reconcile, also when a signal ends reconcile. It gets
+SIGTERM, as one that outlives its timeout does, and SIGKILL two seconds later if it has not ended by then.</p>
 <p>A source with <strong>join</strong> and <strong>on</strong> holds the records of the first source it joins whose <strong>on</strong> fields equal those of a
 record of another, or the parents a map's <strong>parent</strong> gives them; without a <strong>write</strong> of its own, <strong>apply</strong> writes its
 records with that first source's. A source with <strong>per</strong> reads, with its <strong>read</strong> command, the records of the source it
 names, those its <strong>where</strong> keeps, given on the standard input of the command as <strong>ID TAB name=value</strong> lines; the command
 prints a record for each it keeps, with the fields it adds.</p>
-<p>Each <strong>[map.&lt;name&gt;]</strong> names the key fields and the sources that must agree on the others. With <strong>tolerance</strong>, one number
-or a table of truth fields, two numbers agree when they are no further apart; <strong>show</strong> names fields whose values close
-each line of a field conflict or a <strong>forbid</strong> rule. With <strong>same</strong>, a table of time fields and seconds, the records of
-one key are one process only when their times are no further apart, as a pid or job id comes back once it wraps.</p>
+<p>Each <strong>[map.&lt;name&gt;]</strong> names the key fields and the sources that must agree on the others.</p>
+<p>With <strong>tolerance</strong>, one number or a table of truth fields, two numbers or times (in seconds) agree when they are no
+further apart; a field's pair <strong>[least, most]</strong> holds what a truth source's value may exceed another's by. So <strong>start
+= [0, inf]</strong> lets a truth start come any time after the other source's. Two sources neither or both of them truth
+agree within the smaller of the two distances; <strong>show</strong> names fields whose values close each line of a field conflict
+or a <strong>forbid</strong> rule.</p>
+<p>With <strong>same</strong>, a table of time fields and seconds, the records of one key are one process only when their times are no
+further apart, as a pid or job id comes back once it wraps.</p>
 <p>With <strong>follows</strong>, a table of <strong>same</strong> fields and the field each follows, a record whose time of the first is no further
 than the seconds of <strong>same</strong> from the second field's time of another record of the process is of it too, as the second
 of two rows that one command ran one after the other starts when the first ended. The records of one source in such a
@@ -830,13 +887,18 @@ values as <strong>partly</strong> gives, when only some children have the value 
 <p><strong>derive = { state = { first = [&quot;RUNNING&quot;, &quot;PENDING&quot;, &quot;FAILED&quot;, &quot;COMPLETED&quot;], partly = { PENDING = &quot;RUNNING&quot; } }, end =
 &quot;last&quot; }</strong> gives an array job that its scheduler lists only as tasks the state and end of its tasks, RUNNING while an
 ended task stands beside pending ones; unset, the default, a parent takes nothing from its children.</p>
-<p>With <strong>since</strong>, a table of time fields and times <strong>YYYY-MM-DD</strong> or <strong>YYYY-MM-DD HH:MM</strong>, a record that holds such a
-field joins the map only when its value is a time on or after that one, so one start date holds the runs of every source
-to a rule; Unix time in seconds, a day and <strong>YYYY-MM-DDTHH:MM</strong> are times too. Once a truth source's record of the key
-has a time, rows further apart are checked on their own, a record joins the row its times agree with and one without a
-time the latest, and a record that agrees with no row is left out of conflicts and apply, with a note on stderr.</p>
-<p>A missing record and a <strong>forbid</strong> rule are judged on all records of the key but those left out. A time is Unix time in
-seconds or <strong>YYYY-MM-DD HH:MM</strong> in local time.</p>
+<p>With <strong>since</strong>, a table of time fields and times or days <strong>YYYY-MM-DD</strong>, a record that holds such a field joins the map
+only when its value is a time on or after that one, so one start date holds the runs of every source to a rule. Once a
+truth source's record of the key has a time, rows further apart are checked on their own, a record joins the row its
+times agree with and one without a time the latest.</p>
+<p>A truth source's record that is later than the row of its key, the key no pid, is the row's own, as a
+job starts after the row that its submission wrote. Any other record that agrees with no row is left out of conflicts
+and apply, with a note on stderr.</p>
+<p>A missing record and a <strong>forbid</strong> rule are judged on all records of the key but those left out.</p>
+<p>A time is written as RFC 3339 has it, <strong>2026-12-23T15:17:05+03:00</strong>, with its seconds and offset. Unix time in seconds
+and <strong>YYYY-MM-DD HH:MM</strong>, seconds allowed, are read too, a time without an offset as local time. A time that ends at
+the minute agrees with every second of it, and is held against another time as a minute, so an older cell stays as it
+is.</p>
 <p>A <strong>forbid.&lt;rule&gt;</strong> of a map, with <strong>present</strong> and <strong>absent</strong> sources, reports each key every present source holds and
 no absent one does: the key, the rule, then each source with <strong>present</strong> or <strong>missing</strong>. <strong>apply</strong> writes a row moved to
 a history file when a source of the domain reads the history files and its map lists that source. A file changed less
@@ -856,7 +918,7 @@ change of the file, or a command failed.</p>
 files, and a record per dropped entry, <strong>PATH</strong>, <strong>drop</strong>, the reason (<strong>no-repository</strong>, <strong>ignored</strong>, <strong>lost</strong>,
 <strong>held</strong> or <strong>superseded</strong>), the key, the field, the old and the new value.</p>
 <p><strong>list conflicts</strong> reads every source again <strong>settle</strong> seconds after it finds a conflict and prints only the keys that
-conflict in both reads. <strong>apply</strong> runs the commands of the domain again and reads its files again under the locks of
+conflict in both reads; the read command of a source runs again only when its text has changed. <strong>apply</strong> runs the commands of the domain again and reads its files again under the locks of
 every source, of any domain, that reads them, and writes when the edits planned from that read are the same with either
 run of the commands. When the edits differ, it writes nothing and names the edits of each read; a change elsewhere in
 the domain does not stop it.</p>
@@ -905,7 +967,7 @@ forbid.unkept = { present = ["paper", "lower"] }
 each target. The program <strong>hosts_command</strong> prints host records.</p>
 <p>Each record gives a host name its ssh alias, and its canonical name in the output. A record has a root field per tier,
 and the program <strong>tiers_command</strong>, <strong>tierctl list tiers</strong>, prints the tiers in that order; an empty <strong>tiers_command</strong>
-reads recordkit's five.</p>
+fails as the program does.</p>
 <p>The records are kept in the cache folder for <strong>hosts_cache</strong> seconds below a line of their field names, which names the
 tiers. When either program fails, names are used as written and the exit status is 1.</p>
 <p><strong>slurm.ssh</strong> holds the ssh options and <strong>slurm.ssh_timeout</strong> the seconds one call may take. Answers are kept for
@@ -913,6 +975,42 @@ tiers. When either program fails, names are used as written and the exit status 
 <p><strong>list capacity</strong> asks each host <strong>slurm.usage_command</strong>, then <strong>slurm.pending_command</strong> in the same ssh. A share in
 which a job of the user pends for a reason of <strong>slurm.full_reasons</strong> has none free; an entry ending in <strong>*</strong> matches
 any ending, and a job pending on Dependency, a hold or BeginTime does not count.</p>
+</section>
+<section id="promoted-rows-and-notices">
+<h2>Promoted rows and notices<a class="headerlink" href="#promoted-rows-and-notices" title="Link to this heading">¶</a></h2>
+<p><strong>list promoted</strong> and <strong>list notices</strong> read the schlenk checkouts of a session folder, found as <strong>sdmr status</strong> finds
+them: the folder the session folder is named after when it holds a <em>Schlenk.lock</em>, else each folder one level below it
+with a lock and a <em>.schlenk/rows</em> ledger. In each they run <strong>schlenk -C CHECKOUT list tags</strong> and <strong>list rows</strong>.</p>
+<p>The program of <strong>tiers_command</strong>, <strong>tierctl</strong>, runs <strong>list items</strong> and <strong>list demoted</strong>, and <strong>duwatch</strong> runs <strong>list
+growth</strong>. Each program runs once per call, side by side with the others; one that fails is named on stderr, its part
+is left out and the exit status is 1. A session folder without a checkout prints no row.</p>
+<p>A program of <strong>list notices</strong> that a command source of the settings runs with the same words is asked as that source
+is, with its <strong>timeout</strong>, <strong>cache</strong> and <strong>watch</strong>, so that a slow answer is kept between the stops. <strong>list promoted</strong>
+runs its programs each time.</p>
+<p>An item or demoted path of tierctl belongs to a row when a part of its address is the row's id. A folder keeps the id it
+was made under when its row gets a new one and the old row is dropped, so what names a dropped row belongs also to the
+live rows whose output is that row's output, the deepest above it, or else below it.</p>
+<p><strong>list promoted</strong> also gives an item
+whose address names no row to the rows with the deepest output folder at or above the item's source, and a demoted
+address belongs to each row whose output folder holds its parts side by side. An item found by its source alone gives no
+<strong>untagged</strong> notice, since several rows may share that folder.</p>
+<p><strong>list promoted</strong> prints one record per tag of <strong>schlenk list tags</strong>: tag, row, the row's code commit (its pin of the
+slot <strong>code</strong>, <strong>-</strong> without one), the copies field of the items of the row as <strong>tierctl list items</strong> prints it (distinct
+values joined by a space, <strong>-</strong> for a row without an item), and how many rows the tag names in the states planned,
+queued or running against how many are done.</p>
+<p><strong>list notices DIR</strong> prints the lines for the Stop of the session of DIR, each an id and a message:</p>
+<dl class="simple">
+<dt><strong>growth:run:NAME</strong>, <strong>growth:row:ID</strong></dt><dd><p>A live run of the runs file, or a running row of the checkouts, whose output folder holds a folder that <strong>duwatch
+list growth</strong> names, on the same host; the shallowest such folder, with duwatch's message.</p>
+</dd>
+<dt><strong>cpus:HOST</strong></dt><dd><p>A host whose running CPUs fall below a target of the runs file, as <strong>list idle</strong> says it.</p>
+</dd>
+<dt><strong>untagged:ID</strong></dt><dd><p>A row that <strong>tierctl list items</strong> lists, none of whose paths tierctl demoted, and that no tag names. In the place of
+a dropped row stand the live rows its items belong to, when no tag names one of them.</p>
+</dd>
+<dt><strong>demoted:TAG</strong></dt><dd><p>A tag that names a row a path of which <strong>tierctl list demoted</strong> lists, with the time of the demote and the address.</p>
+</dd>
+</dl>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
@@ -954,7 +1052,7 @@ reconcile list problems $D
 reconcile add target $D server1 cpus 64
 reconcile list runs $D | awk -F'\t' -v OFS='\t' '$1=="r42" {$8="COMPLETED"; print}' | reconcile update -n run $D
 reconcile list runs $D | awk -F'\t' '$8=="COMPLETED" {print $1}' | reconcile move -n run $D
-reconcile list runs --history $D | awk -F'\t' -v OFS='\t' '$1=="r7" {$5="2026-11-19 21:54"; print}' | reconcile update -n run $D
+reconcile list runs --history $D | awk -F'\t' -v OFS='\t' '$1=="r7" {$5="2026-11-19T21:54:08+03:00"; print}' | reconcile update -n run $D
 reconcile list bugs $D | awk -F'\t' -v OFS='\t' '$1=="b7" {$6="fixed"; $7="id:fix-7"; print}' | reconcile update -n bug $D
 reconcile list conflicts runs $D | reconcile apply -n runs -
 reconcile list claims $D/plan.md | awk -F'\t' '$6=="differs"' | reconcile apply -n -
@@ -962,10 +1060,28 @@ reconcile list claims $D/plan.md | awk -F'\t' '$6=="differs"' | reconcile apply 
   gawk -v folder="${D##*/}" -f examples/backfill.awk &lt;(tierctl list hosts) &lt;(reconcile list records backfill) - |
   reconcile fill -n run $D
 reconcile list deliverables --ended $D
+reconcile list promoted $D | awk -F'\t' '$4 == "-"'
+reconcile list notices $D
 reconcile add -n source &lt;domain&gt; notes files='~/notes/*.txt' row='^(?P&lt;id&gt;\d+) (?P&lt;state&gt;\w+)$'
 reconcile list sources &lt;domain&gt; | grep '^&lt;domain&gt;/notes' | reconcile remove -n source
 </pre></div>
 </div>
+</section>
+<section id="standards">
+<h2>Standards<a class="headerlink" href="#standards" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>The times of runs rows</dt><dd><p>RFC 3339, <a class="reference external" href="https://www.rfc-editor.org/rfc/rfc3339">https://www.rfc-editor.org/rfc/rfc3339</a>, since 2026-12-23; a start or end that a session gives as <strong>YYYY-MM-DD
+HH:MM</strong>, and every older cell, is read as local time and kept</p>
+</dd>
+<dt>The times of an org file</dt><dd><p>The timestamps of Org, <a class="reference external" href="https://orgmode.org/worg/org-syntax.html#Timestamps">https://orgmode.org/worg/org-syntax.html#Timestamps</a></p>
+</dd>
+<dt>The tables of the record files</dt><dd><p>GitHub Flavored Markdown 0.29, <a class="reference external" href="https://github.github.com/gfm/#tables-extension">https://github.github.com/gfm/#tables-extension</a>-</p>
+</dd>
+<dt>The settings</dt><dd><p>TOML 1.0, <a class="reference external" href="https://toml.io/en/v1.0.0">https://toml.io/en/v1.0.0</a></p>
+</dd>
+<dt>The journal</dt><dd><p>JSON Lines, <a class="reference external" href="https://jsonlines.org">https://jsonlines.org</a></p>
+</dd>
+</dl>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
@@ -1035,6 +1151,8 @@ reconcile list sources &lt;domain&gt; | grep '^&lt;domain&gt;/notes' | reconcile
 <li><a class="reference internal" href="#reconcile-list-idle">reconcile list idle</a></li>
 <li><a class="reference internal" href="#reconcile-list-capacity">reconcile list capacity</a></li>
 <li><a class="reference internal" href="#reconcile-list-steps">reconcile list steps</a></li>
+<li><a class="reference internal" href="#reconcile-list-promoted">reconcile list promoted</a></li>
+<li><a class="reference internal" href="#reconcile-list-notices">reconcile list notices</a></li>
 <li><a class="reference internal" href="#reconcile-list-records">reconcile list records</a></li>
 <li><a class="reference internal" href="#reconcile-list-conflicts">reconcile list conflicts</a></li>
 <li><a class="reference internal" href="#reconcile-list-deliverables">reconcile list deliverables</a></li>
@@ -1057,9 +1175,11 @@ reconcile list sources &lt;domain&gt; | grep '^&lt;domain&gt;/notes' | reconcile
 <li><a class="reference internal" href="#records">Records</a></li>
 <li><a class="reference internal" href="#settings">Settings</a></li>
 <li><a class="reference internal" href="#hosts">Hosts</a></li>
+<li><a class="reference internal" href="#promoted-rows-and-notices">Promoted rows and notices</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
 <li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#standards">Standards</a></li>
 <li><a class="reference internal" href="#see-also">See also</a></li>
 </ul>
 </li>

@@ -193,6 +193,7 @@
   <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/status-pdf/">Make a status PDF of a project</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -240,6 +241,7 @@
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
+<div class="line"><strong>sdmr</strong> [<strong>--color</strong>[=<em>WHEN</em>]] [<strong>--no-pager</strong>] <em>COMMAND</em> ...</div>
 <div class="line"><strong>sdmr</strong> <strong>status</strong> [<em>DIR</em>]</div>
 <div class="line"><strong>sdmr</strong> <strong>log</strong></div>
 <div class="line"><strong>sdmr</strong> <strong>show</strong> <em>ID</em> [<em>DIR</em>]</div>
@@ -253,12 +255,43 @@
 <p>sdmr reads the project of the current folder. Each command only calls schlenk, reconcile or tierctl and prints what
 they print, counted, sorted or put side by side; sdmr has no logic of its own and writes nothing.</p>
 <p><em>DIR</em> is a session folder. Without it, the session folder is the one in the folder of reconcile's <strong>files.projects</strong>
-setting that is named after the current path, with a dash for each character but a letter or digit.</p>
+setting that is named after the current path, with a dash for each character but a letter or digit, else after the
+nearest folder above it that has one.</p>
+<p>schlenk runs, with <strong>-C</strong>, in the checkouts of the session folder. That is the folder it is named after when it holds
+a Schlenk.lock, else each folder one level below it with a lock and a <strong>.schlenk/rows</strong> ledger. When there is none, it
+runs in the folder the session folder is named after, and finds a lock above it as it always does.</p>
 <p><strong>status</strong> prints one line per count, made of its key, the count and the command that counts it. Run in the same
-folder, that command prints as many lines. The counts are the rows of each state, the problems and failures of the
-session, its deliverables, and those of them that only tiers below the records tier hold.</p>
-<p>The calls of <strong>status</strong> run side by side. One that fails or passes its timeout prints <strong>-</strong> as its count and is named on
-stderr.</p>
+folder, that command prints as many lines. The counts are:</p>
+<ul class="simple">
+<li><p>the rows of each state (<strong>rows-planned</strong>, <strong>rows-queued</strong>, <strong>rows-running</strong> and <strong>rows-failed</strong> always, then each
+other state the ledger holds), of each revision of the slot <strong>code_slot</strong> names (<strong>rows-pin-code=REV</strong>, and
+<strong>rows-pin-code=-</strong> for rows without that pin) and of each param (<strong>rows-param-KEY=VALUE</strong>, or <strong>rows-param-KEY</strong>
+for a key of more than <strong>param_values</strong> values), all from one <strong>schlenk list rows</strong>;</p></li>
+<li><p>the runs in each tier (<strong>runs-TIER</strong>), as <strong>tierctl list addresses</strong> places the folders of <strong>schlenk list outputs</strong>:
+each tier of the ladder that <strong>tierctl list config</strong> prints (<em>REGISTRY</em><strong>.ladder.order</strong>), in its order and 0 for
+a tier without runs, then each other tier an address names; without the ladder, the tiers the addresses name. A tier
+with a root (<em>REGISTRY</em><strong>.tier.</strong><em>TIER</em><strong>.root</strong>) is a level of that folder: a run counts at the level
+<strong>tierctl list levels</strong> labels it with, and without a label at the lowest level of its folder;</p></li>
+<li><p>the problems and failures of the session, its deliverables, and those of them that only tiers below the records tier
+hold.</p></li>
+</ul>
+<p>A line <strong>cpus-HOST</strong> holds, for each target of the session's runs file (<strong>reconcile list targets</strong>) in the resource
+reconcile counts, the CPUs the session's running jobs hold there and the target, as <strong>HELD/TARGET</strong>. The jobs are
+those of the rows <strong>schlenk list rows</strong> prints on that host in the state schlenk's <strong>states.running</strong> names, a job
+that several rows share counted once, and a row without a job counted as one.</p>
+<p>A job holds the CPUs schlenk's <strong>queue.options.HOST</strong> asks for: the number after a word of <strong>cpus_options</strong> times the
+number after a word of <strong>tasks_options</strong>, each 1 when the options lack it. On a host without queue options each job
+holds at least one CPU, and HELD reads <strong>&gt;=N</strong>.</p>
+<p>A host is named as <strong>tierctl list hosts</strong> names it, its aliases and ssh name included. Its command prints the running
+rows of the host.</p>
+<p>No host is asked over ssh. HELD is <strong>-</strong> when the rows cannot be read.</p>
+<p>When <strong>tierctl list hosts</strong> fails, a host is named as the target writes it. HELD then reads <strong>&gt;=N</strong> for the rows on
+that name, and <strong>-</strong> when it has none.</p>
+<p>A host whose running jobs no target counts holds them against no target, as <strong>HELD/-</strong>; a session without targets or
+running jobs prints one line <strong>cpus</strong>, <strong>0/-</strong>.</p>
+<p>The calls of <strong>status</strong> run side by side, each for at most <strong>status_timeout</strong> seconds. One that fails or passes it
+prints <strong>-</strong> as its count, with the command to run, and is named on stderr. The rows, runs and CPUs are printed as soon
+as their calls end, the problems, failures and deliverables after them.</p>
 <p><strong>log</strong> prints the runs of the project's rows, as <strong>schlenk list runs</strong> prints them, the newest first.</p>
 <p><strong>show</strong> prints a row as records whose first field names their part: row, run, output, stdout, stderr and deliverable.
 The stdout and stderr parts are the last <strong>tail_lines</strong> lines of those files in the row's output folder, when it is on
@@ -267,20 +300,67 @@ this host. The deliverables are those of the row's job.</p>
 goes before the cells unless the first argument after the options is a folder or a list.</p>
 <p><strong>list config</strong> prints each setting, its value and its origin, default or the settings file.</p>
 </section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<p>The options go before the command.</p>
+<dl class="simple">
+<dt><strong>--color</strong>[=<em>WHEN</em>]</dt><dd><p>colour the output: <strong>always</strong>, <strong>auto</strong>, when it is a terminal, or <strong>never</strong>. Without <em>WHEN</em> it is <strong>always</strong>, without
+the option it is the setting <strong>color</strong></p>
+</dd>
+<dt><strong>--no-pager</strong></dt><dd><p>do not pipe the output into a pager</p>
+</dd>
+</dl>
+</section>
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
+<p>Every command names each schlenk, reconcile and tierctl call it makes on stderr. The line holds <code class="docutils literal notranslate"><span class="pre">sdmr:</span> <span class="pre">run</span></code> and the
+call, before it runs, and stdout holds the records alone.</p>
 <p>On a terminal the records print as aligned columns. In a pipe they print as tab-separated records, the id or key first,
-as the called tool printed them.</p>
+as the called tool printed them, without colour or pager unless <strong>--color=always</strong> asks for colour.</p>
+<p>On a terminal the output goes through the pager; <strong>less</strong> gets the options <strong>FRX</strong> when LESS is not set, so that output
+of less than a screen prints at once.</p>
 </section>
 <section id="settings">
 <h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
-<p>The settings file is ~/.config/sdmr/config.toml, read line by line and never run. Each line is empty, a comment or
-<strong>key = number</strong>. A line of another form is an error naming the line, and a misspelt key is an error naming the closest
-key.</p>
-<dl class="simple">
+<p>The settings file is ~/.config/sdmr/config.toml, read line by line and never run. Each line is empty, a comment,
+<strong>key = number</strong> or, for <strong>code_slot</strong>, <strong>cpus_options</strong>, <strong>tasks_options</strong>, <strong>color</strong>, <strong>colors</strong> and <strong>pager</strong>,
+<strong>key = &quot;string&quot;</strong>. A line of another
+form is an error naming the line, and a misspelt key is an error naming the closest key.</p>
+<dl>
 <dt><strong>tail_lines</strong></dt><dd><p>lines of each stdout and stderr tail of <strong>show</strong>; default 20</p>
 </dd>
-<dt><strong>schlenk_timeout</strong>, <strong>reconcile_timeout</strong>, <strong>tierctl_timeout</strong></dt><dd><p>seconds a call of each tool may take; defaults 60, 300 and 120. A status line that calls two tools may take both.</p>
+<dt><strong>schlenk_timeout</strong>, <strong>reconcile_timeout</strong>, <strong>tierctl_timeout</strong></dt><dd><p>seconds a call of each tool may take in <strong>log</strong>, <strong>show</strong> and <strong>check</strong>; defaults 60, 300 and 120</p>
+</dd>
+<dt><strong>status_timeout</strong></dt><dd><p>seconds each call of <strong>status</strong> may take; default 5</p>
+</dd>
+<dt><strong>code_slot</strong></dt><dd><p>the slot whose revisions <strong>status</strong> counts the rows by; default &quot;code&quot;. A value the file gives that no pin of the
+ledger has is an error, exit 2, naming the closest slot</p>
+</dd>
+<dt><strong>param_values</strong></dt><dd><p>the most values a param key may have for <strong>status</strong> to count the rows of each value; past it, the rows that have
+the key; default 10</p>
+</dd>
+<dt><strong>cpus_options</strong></dt><dd><p>the words of a queue option followed by the CPUs of one task, as WORD N or WORD=N; default &quot;--cpus-per-task -c&quot;</p>
+</dd>
+<dt><strong>tasks_options</strong></dt><dd><p>the words of a queue option followed by the tasks of one job; default &quot;--ntasks -n&quot;</p>
+</dd>
+<dt><strong>color</strong></dt><dd><p><strong>always</strong>, <strong>auto</strong> or <strong>never</strong>; default &quot;auto&quot;</p>
+</dd>
+<dt><strong>colors</strong></dt><dd><p>the styles, as in GREP_COLORS: NAME=SGR pairs joined by a colon, where SGR is the numbers of a terminal's colour
+sequence joined by semicolons (31 red, 32 green, 33 yellow, 1 bold, 2 dim). A field that is NAME takes its style.</p>
+<p>In <strong>status</strong> the count of a key that is NAME or ends in -NAME takes it, unless it is 0. Two names are sdmr's own:
+<strong>command</strong>, the command of a <strong>status</strong> line, and <strong>run</strong>, the calls named on stderr.</p>
+<p>The default is &quot;failed=31:failures=31:problems=31:owed=33:queued=33:running=32:dropped=2:command=2:run=2&quot;</p>
+</dd>
+<dt><strong>pager</strong></dt><dd><p>the pager's command; default &quot;less&quot;. <strong>cat</strong> is none. A value of the file goes before PAGER, PAGER before the default</p>
+</dd>
+</dl>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><strong>NO_COLOR</strong></dt><dd><p>when set and not empty, <strong>auto</strong> colours nothing; so does TERM=dumb</p>
+</dd>
+<dt><strong>PAGER</strong>, <strong>LESS</strong></dt><dd><p>the pager, none when empty or <strong>cat</strong>, and the options of less</p>
 </dd>
 </dl>
 </section>
@@ -363,8 +443,10 @@ key.</p>
 <li><a class="reference internal" href="#">Reference</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#options">Options</a></li>
 <li><a class="reference internal" href="#output">Output</a></li>
 <li><a class="reference internal" href="#settings">Settings</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 <li><a class="reference internal" href="#examples">Examples</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>

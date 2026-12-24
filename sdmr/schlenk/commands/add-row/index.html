@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../run/">run</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Row writes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-rows/">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
@@ -272,8 +275,8 @@ and <code class="docutils literal notranslate"><span class="pre">move</span> <sp
 prints them. The states and the record are described in <a class="reference internal" href="../../concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a>.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk add row [--name NAME] [--param KEY=VALUE...] [SLOT...] [-n] -- CMD...
-schlenk list rows ... | schlenk add row [--name NAME] [--param KEY=VALUE...] [-n]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk add row [--name NAME] [--param KEY=VALUE...] [--pin SLOT=REV...] [SLOT...] [-n] -- CMD...
+schlenk list rows ... | schlenk add row [--name NAME] [--param KEY=VALUE...] [--pin SLOT=REV...] [-n]
 schlenk update rows [NAME|ID...] state=STATE [job=JOB [output=HOST:|HOST:/PATH]] [-n]
 schlenk update rows [NAME|ID...] state=STATE end=TIME [start=TIME] [-n]
 schlenk update rows [-n] &lt;records
@@ -285,9 +288,13 @@ schlenk move rows [NAME|ID...] [-n]
 <h2>add row<a class="headerlink" href="#add-row" title="Link to this heading">¶</a></h2>
 <p>Records a call as a <code class="docutils literal notranslate"><span class="pre">planned</span></code> row without running it. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">NAME</span></code> runs it later
 (<a class="reference internal" href="../run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>).</p>
+<p>Where the <code class="docutils literal notranslate"><span class="pre">owner_ask.py</span></code> hook of research-hooks is set, an <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> or <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">rows</span></code> by an agent asks the owner
+first. With <code class="docutils literal notranslate"><span class="pre">-n</span></code> nothing is asked.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">SLOT...</span></code> are slot names of the lock; without them, every slot of the lock. The pins are the lock's revisions,
 and <code class="docutils literal notranslate"><span class="pre">env=SHA256</span></code> when the lock's env line names a file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">SLOT=REV</span></code> pins <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> at <code class="docutils literal notranslate"><span class="pre">REV</span></code>, such as a commit, a branch or a tag of a git store.
+<code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">SLOT=STORE:PATH&#64;REV</span></code> takes a revision of another path. Each slot takes one <code class="docutils literal notranslate"><span class="pre">--pin</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">KEY=VALUE</span></code> sets a param. <code class="docutils literal notranslate"><span class="pre">KEY</span></code> starts with a letter or <code class="docutils literal notranslate"><span class="pre">_</span></code> and goes on with letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code>,
 <code class="docutils literal notranslate"><span class="pre">.</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>. A value may not hold a comma, and a key may not repeat.</p></li>
 <li><p>The id hashes the pins, command and params. A call the ledger has already adds nothing. Under another name it exits

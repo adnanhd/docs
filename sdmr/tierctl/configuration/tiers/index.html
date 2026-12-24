@@ -286,7 +286,8 @@
           <section id="tier-bundle-and-provenance-tables">
 <span id="tierctl-configuration-tiers"></span><h1>Tier, bundle and provenance tables<a class="headerlink" href="#tier-bundle-and-provenance-tables" title="Link to this heading">¶</a></h1>
 <p>The tables of a tree file: the ladder, each tier and its locations, the bundle kinds, the layers, the provenance
-roles, the remotes and the hooks. None has a built-in default; a tree sets what it uses.</p>
+roles, the remotes and the hooks. Only the ladder and the tiers <code class="docutils literal notranslate"><span class="pre">promoted</span></code> and <code class="docutils literal notranslate"><span class="pre">archive</span></code> have built-in defaults,
+in <code class="docutils literal notranslate"><span class="pre">defaults/tiers.toml</span></code> of the config folder. A tree that names any other tier takes none of them.</p>
 <section id="ladder">
 <h2>[ladder]<a class="headerlink" href="#ladder" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -327,6 +328,8 @@ roles, the remotes and the hooks. None has a built-in default; a tree sets what 
 </section>
 <section id="tier-name">
 <h2>[tier.NAME]<a class="headerlink" href="#tier-name" title="Link to this heading">¶</a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">[tier.NAME]</span></code> table defines the tier NAME, also when the ladder does not list it. Its <code class="docutils literal notranslate"><span class="pre">form</span></code> is the form of the
+copies at a location that names none, <code class="docutils literal notranslate"><span class="pre">tree</span></code> when unset.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -405,14 +408,26 @@ copies and bundle copies of the same item.</p></td>
 <td><p>How long after its last backup the tier is due; the tree's <code class="docutils literal notranslate"><span class="pre">backup_after</span></code> when unset.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layer.NAME.at</span></code></p></td>
-<td><p>string</p></td>
+<td><p>string or list</p></td>
 <td><p>required</p></td>
-<td><p>The root of layer NAME in this tier: an absolute path or <code class="docutils literal notranslate"><span class="pre">HOST:/path</span></code> of this host.</p></td>
+<td><p>The places of layer NAME in this tier. Each is a value a location's <code class="docutils literal notranslate"><span class="pre">at</span></code> takes, an absolute path of this host
+or a web address.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layer.NAME.form</span></code></p></td>
-<td><p>string</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;tree&quot;</span></code></p></td>
-<td><p>How the layer is kept there; <code class="docutils literal notranslate"><span class="pre">tree</span></code>, the only form that moves today, when unset.</p></td>
+<td><p>string or table</p></td>
+<td><p>by place</p></td>
+<td><p>One form, or a table of place name to form with <code class="docutils literal notranslate"><span class="pre">default</span></code> for the others. Unset: the form the place's address
+gives (<code class="docutils literal notranslate"><span class="pre">url</span></code> for a web address, <code class="docutils literal notranslate"><span class="pre">oci</span></code>, <code class="docutils literal notranslate"><span class="pre">git</span></code>, <code class="docutils literal notranslate"><span class="pre">wandb</span></code>), else <code class="docutils literal notranslate"><span class="pre">tree</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layer.NAME.copies</span></code></p></td>
+<td><p>number or table</p></td>
+<td><p>the tier's</p></td>
+<td><p>The copies the layer needs in the tier, as <code class="docutils literal notranslate"><span class="pre">copies</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layer.NAME.copies.GROUP</span></code></p></td>
+<td><p>integer</p></td>
+<td><p>unset</p></td>
+<td><p>The copies the layer needs in one group of volumes and hosts.</p></td>
 </tr>
 </tbody>
 </table>
@@ -440,20 +455,17 @@ copies and bundle copies of the same item.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">at</span></code></p></td>
 <td><p>string</p></td>
 <td><p>required</p></td>
-<td><p>A host name (its root of the tier), <code class="docutils literal notranslate"><span class="pre">HOST:/path</span></code>, an rclone <code class="docutils literal notranslate"><span class="pre">REMOTE:path</span></code>, a Hugging Face
-<code class="docutils literal notranslate"><span class="pre">HOST:NAMESPACE/NAME</span></code>, an <code class="docutils literal notranslate"><span class="pre">oci://</span></code> URL or a git remote.</p></td>
+<td><p>A host name (its root of the tier), <code class="docutils literal notranslate"><span class="pre">HOST:/path</span></code>, an rclone <code class="docutils literal notranslate"><span class="pre">REMOTE:path</span></code>, a volume, or the address of a
+service: <code class="docutils literal notranslate"><span class="pre">git+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">git+https://</span></code>, <code class="docutils literal notranslate"><span class="pre">oci://</span></code>, <code class="docutils literal notranslate"><span class="pre">hf://datasets/NAMESPACE/NAME</span></code>,
+<code class="docutils literal notranslate"><span class="pre">wandb://ENTITY/PROJECT</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form</span></code></p></td>
 <td><p>string</p></td>
 <td><p>unset</p></td>
-<td><p>How it holds items. Unset: <code class="docutils literal notranslate"><span class="pre">oci</span></code> for an <code class="docutils literal notranslate"><span class="pre">oci://</span></code> URL, <code class="docutils literal notranslate"><span class="pre">git</span></code> for a git remote, else <code class="docutils literal notranslate"><span class="pre">tree</span></code>.</p></td>
+<td><p>How it holds items. Unset: the form its address gives (<code class="docutils literal notranslate"><span class="pre">oci</span></code>, <code class="docutils literal notranslate"><span class="pre">git</span></code>, <code class="docutils literal notranslate"><span class="pre">wandb</span></code>), else the tier's <code class="docutils literal notranslate"><span class="pre">form</span></code>,
+else <code class="docutils literal notranslate"><span class="pre">tree</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">class</span></code></p></td>
-<td><p>string</p></td>
-<td><p>unset</p></td>
-<td><p>The class of the copies here; that of the host when unset.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">recipient</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">recipient</span></code></p></td>
 <td><p>string</p></td>
 <td><p>unset</p></td>
 <td><p>The gpg key a gpg form encrypts to; <code class="docutils literal notranslate"><span class="pre">gpg_recipient</span></code> when unset.</p></td>
@@ -549,9 +561,21 @@ spelling.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">path</span></code></p></td>
 <td><p>string</p></td>
-<td><p>required</p></td>
+<td><p>required without <code class="docutils literal notranslate"><span class="pre">role</span></code></p></td>
 <td><p>The place of an id's layer below a tier root: <code class="docutils literal notranslate"><span class="pre">{id}</span></code>, <code class="docutils literal notranslate"><span class="pre">{N}</span></code> or a name of <code class="docutils literal notranslate"><span class="pre">grain_levels</span></code>. A misspelt
 placeholder is refused with the closest.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pins</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>The slots of a schlenk row whose pins the layer holds; <code class="docutils literal notranslate"><span class="pre">*</span></code> is every slot no other layer names. A layer with
+pins has no folder per id.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">role</span></code></p></td>
+<td><p>string</p></td>
+<td><p>unset</p></td>
+<td><p>A provenance role whose files in the output folder of a schlenk row are the layer's object of that row. Such a
+layer has no <code class="docutils literal notranslate"><span class="pre">pins</span></code> and no <code class="docutils literal notranslate"><span class="pre">path</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -674,27 +698,66 @@ array of the entries.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
+<col style="width: 19.0%" />
+<col style="width: 9.0%" />
+<col style="width: 9.0%" />
+<col style="width: 63.0%" />
 </colgroup>
 <thead>
-<tr class="row-odd"><th class="head"><p>Hook</p></th>
-<th class="head"><p>Runs</p></th>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pre-VERB</span></code></p></td>
-<td><p>before the verb acts; a failing command stops the run.</p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>Runs before the verb acts; a failing command stops the run.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">post-VERB</span></code></p></td>
-<td><p>after the verb acted on at least one input and wrote its records.</p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>Runs after the verb acted on at least one input and wrote its records.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">post-promote</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">post-VERB</span></code> hook of <code class="docutils literal notranslate"><span class="pre">promote</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">post-demote</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">post-VERB</span></code> hook of <code class="docutils literal notranslate"><span class="pre">demote</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pre-demote</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">pre-VERB</span></code> hook of <code class="docutils literal notranslate"><span class="pre">demote</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pre-remove</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">pre-VERB</span></code> hook of <code class="docutils literal notranslate"><span class="pre">remove</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pre-promote</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">pre-VERB</span></code> hook of <code class="docutils literal notranslate"><span class="pre">promote</span></code>. It reads on stdin what the verb was given, one per line.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pre-pack</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">pre-VERB</span></code> hook of <code class="docutils literal notranslate"><span class="pre">pack</span></code>. It reads on stdin the bundles that <code class="docutils literal notranslate"><span class="pre">pack</span></code> makes, one per line.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">VERB</span></code> is one of <code class="docutils literal notranslate"><span class="pre">promote</span></code>, <code class="docutils literal notranslate"><span class="pre">demote</span></code>, <code class="docutils literal notranslate"><span class="pre">pull</span></code>, <code class="docutils literal notranslate"><span class="pre">push</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code>, <code class="docutils literal notranslate"><span class="pre">sync</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>, <code class="docutils literal notranslate"><span class="pre">backup</span></code> and
-<code class="docutils literal notranslate"><span class="pre">restore</span></code>; any other name is a usage error naming the closest. A hook runs under <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">-c</span></code> with no stdin, its
-stdout sent to stderr. With <code class="docutils literal notranslate"><span class="pre">-n</span></code> it is only named: <code class="docutils literal notranslate"><span class="pre">tierctl:</span> <span class="pre">would</span> <span class="pre">run</span> <span class="pre">post-push:</span> <span class="pre">COMMAND</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">VERB</span></code> is one of <code class="docutils literal notranslate"><span class="pre">promote</span></code>, <code class="docutils literal notranslate"><span class="pre">demote</span></code>, <code class="docutils literal notranslate"><span class="pre">pull</span></code>, <code class="docutils literal notranslate"><span class="pre">push</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code>, <code class="docutils literal notranslate"><span class="pre">sync</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>, <code class="docutils literal notranslate"><span class="pre">backup</span></code>,
+<code class="docutils literal notranslate"><span class="pre">restore</span></code>, <code class="docutils literal notranslate"><span class="pre">check</span></code>, <code class="docutils literal notranslate"><span class="pre">pack</span></code>, <code class="docutils literal notranslate"><span class="pre">unpack</span></code> and <code class="docutils literal notranslate"><span class="pre">repack</span></code>; any other name is a usage error naming the closest. A hook runs under <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">-c</span></code>, with its stdout
+sent to stderr. With <code class="docutils literal notranslate"><span class="pre">-n</span></code> it is only named (<code class="docutils literal notranslate"><span class="pre">tierctl:</span> <span class="pre">would</span> <span class="pre">run</span> <span class="pre">post-push:</span> <span class="pre">COMMAND</span></code>), but the <code class="docutils literal notranslate"><span class="pre">pre-</span></code> hooks of
+<code class="docutils literal notranslate"><span class="pre">promote</span></code>, <code class="docutils literal notranslate"><span class="pre">demote</span></code> and <code class="docutils literal notranslate"><span class="pre">remove</span></code> run.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[hooks]</span>
 <span class="n">post-push</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"notify-send 'push done'"</span><span class="p">]</span>
 </pre></div>

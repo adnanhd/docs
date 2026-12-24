@@ -286,7 +286,8 @@
           <section id="setup-lists">
 <span id="tierctl-cmd-list-setup"></span><h1>Setup lists<a class="headerlink" href="#setup-lists" title="Link to this heading">¶</a></h1>
 <p>These lists show the configuration: the hosts, the tiers of a host record, every setting, the remotes and hooks of
-the tree, where an address lies and how much room each host gives. None of them writes.</p>
+the tree, where an address lies, how much room each host gives and where each volume is mounted. None of them writes a
+record of the tree.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tierctl list hosts
@@ -296,6 +297,7 @@ tierctl list remotes
 tierctl list hooks
 tierctl list paths [--at HOST] ADDRESS...
 tierctl list room [--at HOST] [--sizes FILE] [TIER]
+tierctl list volumes
 </pre></div>
 </div>
 </section>
@@ -340,8 +342,12 @@ tierctl list room [--at HOST] [--sizes FILE] [TIER]
 <td><p>address, host, path, present (<code class="docutils literal notranslate"><span class="pre">yes</span></code> or <code class="docutils literal notranslate"><span class="pre">no</span></code>)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">room</span></code></p></td>
-<td><p>see the room each host gives each tier, used and free</p></td>
+<td><p>see the room of each tier on each host and of each volume, used and free</p></td>
 <td><p>host, tier or cap path, class, used, room, free, files used, files room, files free</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">volumes</span></code></p></td>
+<td><p>see each volume, where it is mounted and whether it is offline</p></td>
+<td><p>volume, groups, host, mount, drive, state, seen</p></td>
 </tr>
 </tbody>
 </table>
@@ -415,7 +421,7 @@ name, such as <code class="docutils literal notranslate"><span class="pre">resea
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--at</span> <span class="pre">HOST</span></code></p></td>
-<td><p>Read this host; by default each host whose <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> entry sets a room or cap.</p></td>
+<td><p>Read this host or volume; by default each host whose entry sets a room or cap, and each volume that answers.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--sizes</span> <span class="pre">FILE</span></code></p></td>
 <td><p>Read the size records of FILE, <code class="docutils literal notranslate"><span class="pre">-</span></code> for stdin; by default what <code class="docutils literal notranslate"><span class="pre">sizes_command</span></code> prints.</p></td>
@@ -435,9 +441,32 @@ name, such as <code class="docutils literal notranslate"><span class="pre">resea
 <li><p>The first row is the room of <code class="docutils literal notranslate"><span class="pre">[host.host1.room.scratch]</span></code>, the second the cap <code class="docutils literal notranslate"><span class="pre">[host.host1.caps.&quot;~/store&quot;]</span></code>.</p></li>
 <li><p>Free is the room less the used bytes less <code class="docutils literal notranslate"><span class="pre">room_free</span></code> percent of the room; it is negative when the host is
 over.</p></li>
+<li><p>After the hosts, each volume gives a row of volume, mount point, groups and the same six counts, read by <code class="docutils literal notranslate"><span class="pre">df</span></code> or
+<code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">about</span></code>. A service gives none, an offline volume is named on stderr, and <code class="docutils literal notranslate"><span class="pre">TIER</span></code> leaves the volumes out.</p></li>
 <li><p>A size record is <code class="docutils literal notranslate"><span class="pre">PATH</span> <span class="pre">TAB</span> <span class="pre">bytes</span> <span class="pre">TAB</span> <span class="pre">files</span> <span class="pre">TAB</span> <span class="pre">newest</span></code>. With no record for a root, its use is unknown.</p></li>
 </ul>
 <p>See <a class="reference internal" href="../../concepts/placement/#tierctl-concepts-placement"><span class="std std-ref">Placement</span></a>.</p>
+</section>
+<section id="list-volumes">
+<h2>list volumes<a class="headerlink" href="#list-volumes" title="Link to this heading">¶</a></h2>
+<p>Prints every <code class="docutils literal notranslate"><span class="pre">[volume.NAME]</span></code> of <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code>, then a row named after the host for the locations that no volume
+covers. It asks the hosts of each volume for their mounts and keeps the answers in <code class="docutils literal notranslate"><span class="pre">volumes_file</span></code>
+(<a class="reference internal" href="../../configuration/hosts/#tierctl-configuration-hosts"><span class="std std-ref">hosts.toml keys</span></a>).</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>volumes
+<span class="go">old  portable        -       -       -       offline -</span>
+<span class="go">srv  fixed   host2   /srv    SC      mounted 2026-12-23T07:51:02Z</span>
+<span class="go">usb  portable        host1   /mnt/usb        SB      mounted 2026-12-23T07:51:01Z</span>
+<span class="go">cloud1       -       cloud1  -       cloud1  mounted -</span>
+<span class="go">host1        -       host1   /       serial-host1    mounted 2026-12-23T07:51:01Z</span>
+<span class="go">host2        -       host2   /       serial-host2    mounted 2026-12-23T07:51:02Z</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">state</span></code> is <code class="docutils literal notranslate"><span class="pre">mounted</span></code>, <code class="docutils literal notranslate"><span class="pre">offline</span></code> or <code class="docutils literal notranslate"><span class="pre">service</span></code>; <code class="docutils literal notranslate"><span class="pre">-</span></code> is unset or unknown.</p></li>
+<li><p>An offline volume shows where it was last seen.</p></li>
+<li><p>A volume whose <code class="docutils literal notranslate"><span class="pre">id</span></code> is a URL or a remote is a service, which no host mounts.</p></li>
+<li><p>A host that gives no answer is named on stderr.</p></li>
+</ul>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
@@ -506,6 +535,7 @@ size record without four fields exits 2 (<a class="reference internal" href="../
 <li><a class="reference internal" href="#list-remotes-list-hooks">list remotes, list hooks</a></li>
 <li><a class="reference internal" href="#list-paths">list paths</a></li>
 <li><a class="reference internal" href="#list-room">list room</a></li>
+<li><a class="reference internal" href="#list-volumes">list volumes</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>
 </li>

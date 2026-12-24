@@ -274,7 +274,7 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">read_with</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read_with</span></code></p></td>
 <td><p>read host records</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">read_tiers</span></code></p></td>
@@ -289,41 +289,16 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tiers</span></code></p></td>
 <td><p>the tiers of a record, from the settings or from <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FIELDS</span></code>, <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>, <code class="docutils literal notranslate"><span class="pre">KEY</span></code>, <code class="docutils literal notranslate"><span class="pre">DEFAULTS</span></code></p></td>
-<td><p>the record of the default tiers</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KEY</span></code></p></td>
+<td><p>the settings key that names the tiers</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <section id="constants">
 <h2>Constants<a class="headerlink" href="#constants" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Constant</p></th>
-<th class="head"><p>Value</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TIERS:</span> <span class="pre">[&amp;str;</span> <span class="pre">5]</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">results</span> <span class="pre">reports</span> <span class="pre">scratch</span> <span class="pre">cache</span></code>: the tiers when the settings name none</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FIELDS:</span> <span class="pre">[&amp;str;</span> <span class="pre">10]</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">aliases</span> <span class="pre">ssh</span> <span class="pre">kind</span> <span class="pre">datasets</span> <span class="pre">results</span> <span class="pre">reports</span> <span class="pre">scratch</span> <span class="pre">cache</span> <span class="pre">purge</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KEY:</span> <span class="pre">&amp;str</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tiers</span></code>, the settings key that names the tiers</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEFAULTS:</span> <span class="pre">&amp;str</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TIERS</span></code> as settings text, for a tool's built-in defaults, so that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints the key</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">KEY:</span> <span class="pre">&amp;str</span></code> is <code class="docutils literal notranslate"><span class="pre">tiers</span></code>, the settings key that names the tiers. recordkit names no tier of its own. A tool takes
+them from its settings or from the tool that prints the records.</p>
 </section>
 <section id="host">
 <h2>Host<a class="headerlink" href="#host" title="Link to this heading">¶</a></h2>
@@ -358,10 +333,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">to_line(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">String</span></code></p></td>
 <td><p>the record line, without its newline</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Host::from_line(line:</span> <span class="pre">&amp;str)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Host&gt;</span></code></p></td>
-<td><p>a record of <code class="docutils literal notranslate"><span class="pre">TIERS</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Host::from_line_with(line:</span> <span class="pre">&amp;str,</span> <span class="pre">tiers:</span> <span class="pre">&amp;Tiers)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Host&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Host::from_line_with(line:</span> <span class="pre">&amp;str,</span> <span class="pre">tiers:</span> <span class="pre">&amp;Tiers)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Host&gt;</span></code></p></td>
 <td><p>a record with a root field per tier of <code class="docutils literal notranslate"><span class="pre">tiers</span></code></p></td>
 </tr>
 </tbody>
@@ -371,19 +343,20 @@
 </section>
 <section id="readers">
 <h2>Readers<a class="headerlink" href="#readers" title="Link to this heading">¶</a></h2>
-<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">reader</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">BufRead</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Host</span><span class="o">&gt;&gt;</span>
-<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_with</span><span class="p">(</span><span class="n">reader</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">BufRead</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">tiers</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Tiers</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Host</span><span class="o">&gt;&gt;</span>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_with</span><span class="p">(</span><span class="n">reader</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">BufRead</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">tiers</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Tiers</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Host</span><span class="o">&gt;&gt;</span>
 <span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_tiers</span><span class="p">(</span><span class="n">reader</span><span class="p">:</span><span class="w"> </span><span class="nc">impl</span><span class="w"> </span><span class="n">BufRead</span><span class="p">,</span><span class="w"> </span><span class="n">source</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">Tiers</span><span class="o">&gt;</span>
 <span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">canonical</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">hosts</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="p">[</span><span class="n">Host</span><span class="p">],</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">read</span></code> reads records of <code class="docutils literal notranslate"><span class="pre">TIERS</span></code>; <code class="docutils literal notranslate"><span class="pre">read_with</span></code> records of <code class="docutils literal notranslate"><span class="pre">tiers</span></code>. There is no header line. A name that two
-records claim, as host or alias, is an error.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">read_with</span></code> reads records of <code class="docutils literal notranslate"><span class="pre">tiers</span></code>. There is no header line. A name that two records claim, as host or alias,
+is an error.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">read_tiers</span></code> reads a record per tier, the name its first field; no record is no tier.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">canonical</span></code> gives the host name of a name or alias.</p></li>
 </ul>
-<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">hosts</span><span class="p">::</span><span class="n">read</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="s">"hosts.tsv"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"datasets"</span><span class="p">,</span><span class="w"> </span><span class="s">"results"</span><span class="p">,</span><span class="w"> </span><span class="s">"reports"</span><span class="p">,</span><span class="w"> </span><span class="s">"scratch"</span><span class="p">,</span><span class="w"> </span><span class="s">"cache"</span><span class="p">].</span><span class="n">map</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">tiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">hosts</span><span class="p">::</span><span class="n">Tiers</span><span class="p">::</span><span class="n">try_from</span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="n">to_vec</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">hosts</span><span class="p">::</span><span class="n">read_with</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="s">"hosts.tsv"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tiers</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 <span class="k">for</span><span class="w"> </span><span class="n">host</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hosts</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}</span><span class="se">\t</span><span class="s">{}"</span><span class="p">,</span><span class="w"> </span><span class="n">host</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">host</span><span class="p">.</span><span class="n">root</span><span class="p">(</span><span class="s">"results"</span><span class="p">).</span><span class="n">unwrap_or</span><span class="p">(</span><span class="s">"-"</span><span class="p">));</span>
 <span class="p">}</span>
@@ -407,7 +380,7 @@ Some("host2")
 </section>
 <section id="tiers">
 <h2>Tiers<a class="headerlink" href="#tiers" title="Link to this heading">¶</a></h2>
-<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Tiers</span><span class="p">(</span><span class="o">..</span><span class="p">.);</span><span class="w">    </span><span class="c1">// Default: TIERS; Deserialize from an array of names</span>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Tiers</span><span class="p">(</span><span class="o">..</span><span class="p">.);</span><span class="w">    </span><span class="c1">// Deserialize from an array of names</span>
 </pre></div>
 </div>
 <div class="table-wrapper colwidths-given docutils container">
@@ -423,7 +396,7 @@ Some("host2")
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tiers::from_config(config:</span> <span class="pre">&amp;Config)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Tiers&gt;</span></code></p></td>
-<td><p>the tiers <code class="docutils literal notranslate"><span class="pre">KEY</span></code> names in the settings, <code class="docutils literal notranslate"><span class="pre">TIERS</span></code> when it is unset; a bad value names the file that set it</p></td>
+<td><p>the tiers <code class="docutils literal notranslate"><span class="pre">KEY</span></code> names in the settings; an unset key or a bad value is an error, the latter naming the file</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Tiers::try_from(names:</span> <span class="pre">Vec&lt;String&gt;)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Tiers&gt;</span></code></p></td>
 <td><p>checks the names</p></td>

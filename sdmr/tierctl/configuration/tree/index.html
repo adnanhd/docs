@@ -494,6 +494,18 @@ source's <code class="docutils literal notranslate"><span class="pre">.archivect
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p>How deep below a location root an item sits, in the tiers below the records tier.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">link_depth</span></code></p></td>
+<td><p>integer</p></td>
+<td><p>unset</p></td>
+<td><p>How many folders of its path a symlink below an item must share with what it leads to, for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">misplaced</span></code>
+to pass it. Unset, <code class="docutils literal notranslate"><span class="pre">item_depth</span></code>, so a link stays in its item.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">link_targets.HOST</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>Absolute paths on <code class="docutils literal notranslate"><span class="pre">HOST</span></code> that a symlink of any item may lead to, or below. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">misplaced</span></code> passes such a
+link; one that leads nowhere passes only below a path that is not there either.</p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pointer_suffix</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;.promoted&quot;</span></code></p></td>
@@ -701,8 +713,8 @@ finished; <code class="docutils literal notranslate"><span class="pre">0</span><
 </section>
 <section id="file-names">
 <h2>File names<a class="headerlink" href="#file-names" title="Link to this heading">¶</a></h2>
-<p>Each is a plain file name, and all are apart. Every node of a tree keeps the same names; a file written under one name
-is not read under another.</p>
+<p>Each is a plain file name, except <code class="docutils literal notranslate"><span class="pre">layers_file</span></code> and <code class="docutils literal notranslate"><span class="pre">objects_file</span></code>, which may be paths. All are apart. Every node
+of a tree keeps the same names; a file written under one name is not read under another.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -748,6 +760,17 @@ is not read under another.</p>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{tier}.manifest</span></code></p></td>
 <td><p>the manifest of a tier of a bundle, in the data folder; must hold <code class="docutils literal notranslate"><span class="pre">{tier}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers_file</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">layers.tsv</span></code></p></td>
+<td><p>the tier and revision each id's layer is bound to; relative to the tree's folder in the data folder, <code class="docutils literal notranslate"><span class="pre">~/</span></code> is
+the home folder</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">objects_file</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">objects.tsv</span></code></p></td>
+<td><p>each checked copy of a revision; read as <code class="docutils literal notranslate"><span class="pre">layers_file</span></code></p></td>
 </tr>
 </tbody>
 </table>

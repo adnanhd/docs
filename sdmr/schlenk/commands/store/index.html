@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../run/">run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../add-row/">Row writes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-rows/">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
@@ -271,7 +274,7 @@
 (<a class="reference internal" href="../../concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a>).</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk create store NAME PATH|ssh://HOST/PATH|rclone://REMOTE:PATH|URL [--type TYPE] [--access rw|ro] [-n]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk create store [NAME ADDRESS] [--type cache] [--access rw|ro] [-n]
 schlenk delete store STORE... [-n]
 schlenk list stores
 schlenk list paths STORE
@@ -281,7 +284,8 @@ schlenk list revisions STORE:PATH
 </section>
 <section id="create-store">
 <h2>create store<a class="headerlink" href="#create-store" title="Link to this heading">¶</a></h2>
-<p>Adds a store, or sets the type, location and access of the store of that name.</p>
+<p>Adds a store, or sets the type, location and access of the store of that name. The address gives the type. Without
+words it reads the records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stores</span></code> on stdin.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -294,8 +298,8 @@ schlenk list revisions STORE:PATH
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">TYPE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">git</span></code>, <code class="docutils literal notranslate"><span class="pre">hg</span></code>, <code class="docutils literal notranslate"><span class="pre">svn</span></code>, <code class="docutils literal notranslate"><span class="pre">hf</span></code>, <code class="docutils literal notranslate"><span class="pre">borg</span></code>, <code class="docutils literal notranslate"><span class="pre">tree</span></code>, <code class="docutils literal notranslate"><span class="pre">oci</span></code>, <code class="docutils literal notranslate"><span class="pre">url</span></code> or <code class="docutils literal notranslate"><span class="pre">cache</span></code>; <code class="docutils literal notranslate"><span class="pre">cache</span></code> when omitted.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--type</span> <span class="pre">cache</span></code></p></td>
+<td><p>A folder or <code class="docutils literal notranslate"><span class="pre">ssh://</span></code> address holds a cache of images; without it, it is a <code class="docutils literal notranslate"><span class="pre">tree</span></code> store.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--access</span> <span class="pre">rw|ro</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rw</span></code> by default. A <code class="docutils literal notranslate"><span class="pre">url</span></code> store is always <code class="docutils literal notranslate"><span class="pre">ro</span></code>.</p></td>
@@ -303,21 +307,55 @@ schlenk list revisions STORE:PATH
 </tbody>
 </table>
 </div>
-<p>Rules of the location:</p>
-<ul class="simple">
-<li><p>a local folder is made absolute, <code class="docutils literal notranslate"><span class="pre">~</span></code> expanded; a <code class="docutils literal notranslate"><span class="pre">borg</span></code> folder is made when missing;</p></li>
-<li><p>an <code class="docutils literal notranslate"><span class="pre">oci</span></code> store is at <code class="docutils literal notranslate"><span class="pre">https://REGISTRY/NAMESPACE</span></code>, a <code class="docutils literal notranslate"><span class="pre">url</span></code> store at <code class="docutils literal notranslate"><span class="pre">http(s)://BASE</span></code>;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">rclone://REMOTE:PATH</span></code> is for <code class="docutils literal notranslate"><span class="pre">tree</span></code> stores only;</p></li>
-<li><p>an <code class="docutils literal notranslate"><span class="pre">hf</span></code> location is a user or organisation name.</p></li>
-</ul>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Type</p></th>
+<th class="head"><p>Address</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tree</span></code></p></td>
+<td><p>a folder, <code class="docutils literal notranslate"><span class="pre">file:///DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">ssh://HOST/DIR</span></code> or <code class="docutils literal notranslate"><span class="pre">rclone://REMOTE:PATH</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">git</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">git+file://</span></code>, <code class="docutils literal notranslate"><span class="pre">git+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">git+https://</span></code>, <code class="docutils literal notranslate"><span class="pre">git+http://</span></code> or <code class="docutils literal notranslate"><span class="pre">git+git://</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hg+file://</span></code>, <code class="docutils literal notranslate"><span class="pre">hg+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">hg+https://</span></code>, <code class="docutils literal notranslate"><span class="pre">hg+http://</span></code> or <code class="docutils literal notranslate"><span class="pre">hg+static-http://</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">svn</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">svn+file://</span></code>, <code class="docutils literal notranslate"><span class="pre">svn+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">svn+https://</span></code>, <code class="docutils literal notranslate"><span class="pre">svn+http://</span></code> or <code class="docutils literal notranslate"><span class="pre">svn+svn://</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">borg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">borg+file:///DIR</span></code> or <code class="docutils literal notranslate"><span class="pre">borg+ssh://HOST/DIR</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oci</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">oci://REGISTRY/NAMESPACE</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hf://datasets/NAMESPACE</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">url</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">https://</span></code> or <code class="docutils literal notranslate"><span class="pre">http://</span></code> and the base address</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A local folder is made absolute, <code class="docutils literal notranslate"><span class="pre">~</span></code> expanded; a <code class="docutils literal notranslate"><span class="pre">borg</span></code> folder is made when missing. An address written another
+way is refused with the closest right one.</p>
 <p>It prints the store's record: name, type, location, access.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>~/src<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">src  git     ~/src   rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>ssh://host1/srv/data<span class="w"> </span>--type<span class="w"> </span>tree
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>git+file://<span class="nv">$HOME</span>/src
+<span class="go">src  git     git+file:///home/&lt;user&gt;/src     rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>ssh://host1/srv/data
 <span class="go">data tree    ssh://host1/srv/data    rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>hf<span class="w"> </span>&lt;hf-user&gt;<span class="w"> </span>--type<span class="w"> </span>hf
-<span class="go">hf   hf      &lt;hf-user&gt;       rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>web<span class="w"> </span>https://example.org/pub<span class="w"> </span>--type<span class="w"> </span>url
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>hf<span class="w"> </span>hf://datasets/&lt;hf-user&gt;
+<span class="go">hf   hf      hf://datasets/&lt;hf-user&gt; rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>web<span class="w"> </span>https://example.org/pub
 <span class="go">web  url     https://example.org/pub ro</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>restored<span class="w"> </span>/mnt/archive/cache<span class="w"> </span>--type<span class="w"> </span>cache<span class="w"> </span>--access<span class="w"> </span>ro
 <span class="go">restored     cache   /mnt/archive/cache      ro</span>
@@ -362,7 +400,7 @@ names from the arguments, else the first field of the records on stdin, and prin
 </tr>
 <tr class="row-even"><td><p>3</p></td>
 <td><p>location</p></td>
-<td><p>folder, <code class="docutils literal notranslate"><span class="pre">ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">https://</span></code>, <code class="docutils literal notranslate"><span class="pre">rclone://</span></code> location, or Hugging Face namespace</p></td>
+<td><p>the address of the store</p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
 <td><p>access</p></td>
@@ -374,8 +412,8 @@ names from the arguments, else the first field of the records on stdin, and prin
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
 <span class="go">cache        cache   ~/.cache/schlenk        rw</span>
 <span class="go">data tree    ssh://host1/srv/data    rw</span>
-<span class="go">hf   hf      &lt;hf-user&gt;       rw</span>
-<span class="go">src  git     ~/src   rw</span>
+<span class="go">hf   hf      hf://datasets/&lt;hf-user&gt; rw</span>
+<span class="go">src  git     git+file:///home/&lt;user&gt;/src     rw</span>
 </pre></div>
 </div>
 </section>
@@ -411,7 +449,7 @@ gives</p></td>
 <td><p>the folders one level below the location, hidden ones left out; on rclone, the names of the images</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oci</span></code></p></td>
-<td><p>the repositories <code class="docutils literal notranslate"><span class="pre">oras</span> <span class="pre">repo</span> <span class="pre">ls</span></code> gives</p></td>
+<td><p>the repositories below the namespace in the registry's <code class="docutils literal notranslate"><span class="pre">_catalog</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cache</span></code></p></td>
 <td><p>the images it holds</p></td>
@@ -438,8 +476,8 @@ gives</p></td>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">1</span></code> when a store named matches none; the error names the closest, such as
-<code class="docutils literal notranslate"><span class="pre">schlenk:</span> <span class="pre">no</span> <span class="pre">store</span> <span class="pre">srx;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">src</span></code>. <code class="docutils literal notranslate"><span class="pre">2</span></code> on a misspelt type or access, or a location the type does not
-take.</p>
+<code class="docutils literal notranslate"><span class="pre">schlenk:</span> <span class="pre">no</span> <span class="pre">store</span> <span class="pre">srx;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">src</span></code>. <code class="docutils literal notranslate"><span class="pre">2</span></code> on an address written another way, <code class="docutils literal notranslate"><span class="pre">--type</span></code> with another word
+than <code class="docutils literal notranslate"><span class="pre">cache</span></code>, or a misspelt access.</p>
 </section>
 </section>
 

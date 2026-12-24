@@ -274,16 +274,24 @@ prints them (<strong>-d</strong>); pins, as <strong>schlenk list pins</strong> p
 <p>An option may come several times; its <em>FILE</em> is never <strong>-</strong>, as stdin holds the rows. cratectl reads no other tool's
 config or state and writes nothing but stdout.</p>
 <p>Only rows in the state done or failed have a crate, as a missing actionStatus reads as success; a row in a state of
-the <strong>status.refused</strong> setting is refused, with a line on stderr, and the others go into the crate. So is a row whose
-time is not YYYY-MM-DD HH:MM or is one the clocks of the <strong>zone</strong> skip, whose slot has no name, whose pin is not
-SLOT=REVISION of one of its slots, whose params are not KEY=VALUE pairs with each key once, whose id comes twice, or
-whose command names no program.</p>
+the <strong>status.refused</strong> setting is refused, with a line on stderr, and the others go into the crate.</p>
+<p>A row is also refused in these cases:</p>
+<ul class="simple">
+<li><p>its time is not in RFC 3339, as in 2026-12-23T15:17:05+03:00;</p></li>
+<li><p>its slot has no name;</p></li>
+<li><p>its pin is not SLOT=REVISION of one of its slots, or env=SHA256, the sha256 schlenk gives the file of the lock's env
+line;</p></li>
+<li><p>its params are not KEY=VALUE pairs with each key once;</p></li>
+<li><p>its id comes twice;</p></li>
+<li><p>its command names no program.</p></li>
+</ul>
+<p>A row with no command, which a job script of its own ran, goes in without a tool.</p>
 <p>A record that does not fit its layout is refused the same way, and so is one with a field that is not escaped as under
 OUTPUT; a \xNN of a byte that is no UTF-8 text is such a field, as a crate holds text.</p>
 <p>Each row becomes a CreateAction named #ID, with its name and command as name and description. Start and end become
-startTime and endTime, in the <strong>zone</strong> setting's zone, and a status follows. Its host is a Place and its job a
-PropertyValue.</p>
-<p>Its slots are PropertyValues, each valued with its pin, and its params are PropertyValues named for the key, valued and
+startTime and endTime, and a status follows. Its host is a Place and its job a PropertyValue.</p>
+<p>Its slots are PropertyValues, each valued with its pin, its env pin a PropertyValue #ID/pin/env valued with the
+sha256, and its params are PropertyValues named for the key, valued and
 numbered in order, as object. Its VAR=value words in front of the program and its usage facts, such as the GPU, the
 CUDA version and the interpreter, are PropertyValues, as environment.</p>
 <p>Its container image, when <strong>container.slot</strong> is set and the row pins that slot, is containerImage: a ContainerImage
@@ -371,6 +379,18 @@ that is a file has no registry and no tag.</p>
 </dd>
 </dl>
 </section>
+<section id="standards">
+<h2>Standards<a class="headerlink" href="#standards" title="Link to this heading">¶</a></h2>
+<dl>
+<dt><strong>crate</strong></dt><dd><p>RO-Crate 1.3, https://w3id.org/ro/crate/1.3, with the profile Process Run Crate 0.6,
+https://w3id.org/ro/wfrun/process/0.6; the tests hold it against rocrate-validator.</p>
+</dd>
+<dt><strong>times</strong></dt><dd><p>RFC 3339, https://www.rfc-editor.org/rfc/rfc3339, in the rows and in the crate, which takes ISO 8601. Since
+2026-12-23; the YYYY-MM-DD HH:MM of before is refused, as schlenk prints it no more.</p>
+<p>A time of a crate without an offset, as cratectl wrote it before, is read in local time. The tests hold them against rdflib's xsd:dateTime.</p>
+</dd>
+</dl>
+</section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
 <p><a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>(1), <a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1), <a class="reference external" href="../../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1)</p>
@@ -429,6 +449,7 @@ that is a file has no registry and no tag.</p>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 <li><a class="reference internal" href="#validation">Validation</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#standards">Standards</a></li>
 <li><a class="reference internal" href="#see-also">See also</a></li>
 </ul>
 </li>

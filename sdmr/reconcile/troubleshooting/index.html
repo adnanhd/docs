@@ -212,6 +212,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-domain/">Domain lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/list-session/">Session lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-paper/">Paper lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/check/">Checks of paper cells</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add/">Writes: add, update, fill, move, remove</a></li>
@@ -516,8 +517,8 @@ a per source reads the files that the records of another source name.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">field</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">map's</span> <span class="pre">sources;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">&lt;x&gt;</span></code></p></td>
 <td><p>Name a field of a source of the map.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">'&lt;text&gt;'</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">time</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">or</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code></p></td>
-<td><p>Write the time as a date, or a date and a time.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.since.&lt;f&gt;:</span> <span class="pre">'&lt;text&gt;'</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">day</span> <span class="pre">YYYY-MM-DD</span> <span class="pre">or</span> <span class="pre">time</span> <span class="pre">YYYY-MM-DDTHH:MM:SS+HH:MM</span></code></p></td>
+<td><p>Write a day, or a time with seconds and its offset.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.parent:</span> <span class="pre">end</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">key</span> <span class="pre">field</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code> is a table of key field to regex.</p></td>
@@ -545,6 +546,13 @@ a per source reads the files that the records of another source name.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">domain</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">...</span></code></p></td>
 <td><p>The settings folder holds no <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.toml</span></code>; the name may be misspelt.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.tolerance.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">least</span> <span class="pre">of</span> <span class="pre">zero</span> <span class="pre">or</span> <span class="pre">less</span> <span class="pre">and</span> <span class="pre">a</span> <span class="pre">most</span> <span class="pre">of</span> <span class="pre">zero</span> <span class="pre">or</span> <span class="pre">more</span></code></p></td>
+<td><p>A pair <code class="docutils literal notranslate"><span class="pre">[least,</span> <span class="pre">most]</span></code> bounds the difference that still counts as equal. Its first number is at most 0 and
+its second at least 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">map.&lt;m&gt;.tolerance.&lt;f&gt;:</span> <span class="pre">give</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">pair</span> <span class="pre">of</span> <span class="pre">numbers</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code> of a field takes one number <code class="docutils literal notranslate"><span class="pre">n</span></code>, meaning <code class="docutils literal notranslate"><span class="pre">[-n,</span> <span class="pre">n]</span></code>, or a list of two numbers.</p></td>
 </tr>
 </tbody>
 </table>
@@ -910,6 +918,14 @@ list. Fix the row if it should be listed.</p></td>
 <td><p>A warning from <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span></code> of the results table: a line with another cell count is left out of the list.
 Fix the line if it should be listed.</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;folder&gt;:</span> <span class="pre">refused:</span> <span class="pre">project:</span> <span class="pre">&lt;why&gt;</span></code></p></td>
+<td><p>A record of <code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">update</span></code> or <code class="docutils literal notranslate"><span class="pre">fill</span></code> of runs carries the name of another project in the field past the
+columns. Nothing of the folder is written.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">&lt;id&gt;</span> <span class="pre">is</span> <span class="pre">of</span> <span class="pre">project</span> <span class="pre">&lt;name&gt;,</span> <span class="pre">not</span> <span class="pre">&lt;folder&gt;</span></code></p></td>
+<td><p>The reason shown after <code class="docutils literal notranslate"><span class="pre">refused:</span> <span class="pre">project:</span></code>. Pipe the record into the folder it came from, or drop its last
+field.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1103,27 +1119,30 @@ with the options of <code class="docutils literal notranslate"><span class="pre"
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">source.&lt;s&gt;:</span> <span class="pre">insert</span> <span class="pre">needs</span> <span class="pre">exactly</span> <span class="pre">one</span> <span class="pre">file,</span> <span class="pre">found</span> <span class="pre">&lt;n&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">insert</span></code> of the source writes a missing record into the file of the source, and its <code class="docutils literal notranslate"><span class="pre">files</span></code> pattern gives none
-or several. Narrow <code class="docutils literal notranslate"><span class="pre">files</span></code> to one file.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">source.&lt;s&gt;:</span> <span class="pre">insert</span> <span class="pre">needs</span> <span class="pre">one</span> <span class="pre">file,</span> <span class="pre">or</span> <span class="pre">one</span> <span class="pre">of</span> <span class="pre">its</span> <span class="pre">&lt;n&gt;</span> <span class="pre">that</span> <span class="pre">a</span> <span class="pre">record</span> <span class="pre">of</span> <span class="pre">&lt;sources&gt;</span> <span class="pre">names,</span> <span class="pre">found</span> <span class="pre">&lt;m&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">insert</span></code> of the source writes a missing record into one file. With several files, the one is that which a record
+asking for the line was read from. Narrow <code class="docutils literal notranslate"><span class="pre">files</span></code> when none or several are.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">problems.maps:</span> <span class="pre">'&lt;entry&gt;'</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">&lt;domain&gt;.&lt;map&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;.toml:</span> <span class="pre">source.&lt;s&gt;:</span> <span class="pre">insert</span> <span class="pre">needs</span> <span class="pre">exactly</span> <span class="pre">one</span> <span class="pre">file,</span> <span class="pre">found</span> <span class="pre">&lt;n&gt;</span></code></p></td>
+<td><p>The same from <code class="docutils literal notranslate"><span class="pre">reconcile.py</span></code>, whose <code class="docutils literal notranslate"><span class="pre">files</span></code> pattern gives none or several. Narrow <code class="docutils literal notranslate"><span class="pre">files</span></code> to one file.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">problems.maps:</span> <span class="pre">'&lt;entry&gt;'</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">&lt;domain&gt;.&lt;map&gt;</span></code></p></td>
 <td><p>Each entry of <code class="docutils literal notranslate"><span class="pre">problems.maps</span></code> is a domain, a dot and a map of that domain, such as <code class="docutils literal notranslate"><span class="pre">runs.jobs</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">problems.maps:</span> <span class="pre">&lt;domain&gt;.toml</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">map</span> <span class="pre">&lt;map&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">problems.maps:</span> <span class="pre">&lt;domain&gt;.toml</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">map</span> <span class="pre">&lt;map&gt;</span></code></p></td>
 <td><p>The domain file has no <code class="docutils literal notranslate"><span class="pre">[map.&lt;map&gt;]</span></code> table. Fix the entry or add the map.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">problems.maps:</span> <span class="pre">&lt;error&gt;</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">problems.maps:</span> <span class="pre">&lt;error&gt;</span></code></p></td>
 <td><p>A domain that <code class="docutils literal notranslate"><span class="pre">problems.maps</span></code> names did not load or read. The error is that of the domain.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">deliverables.covered:</span> <span class="pre">&lt;error&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">checks.toml:</span> <span class="pre">deliverables.covered:</span> <span class="pre">&lt;error&gt;</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">deliverables.covered</span></code> is no regular expression. The error says why.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;path&gt;:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">domain</span> <span class="pre">file</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;path&gt;:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">domain</span> <span class="pre">file</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">deliverables</span></code> reads the domain named by <code class="docutils literal notranslate"><span class="pre">deliverables.domain</span></code>, and its file is missing. Create it or
 change the name.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;:</span> <span class="pre">the</span> <span class="pre">domain</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">sources</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;domain&gt;:</span> <span class="pre">the</span> <span class="pre">domain</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">sources</span></code></p></td>
 <td><p>The deliverables domain has no <code class="docutils literal notranslate"><span class="pre">[source.&lt;s&gt;]</span></code> table.</p></td>
 </tr>
 </tbody>
@@ -1702,6 +1721,24 @@ UTF-8. Exit status is 1.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">compute</span> <span class="pre">gives</span> <span class="pre">&lt;n&gt;</span> <span class="pre">values;</span> <span class="pre">reduce</span> <span class="pre">them</span> <span class="pre">with</span> <span class="pre">mean</span> <span class="pre">or</span> <span class="pre">sum</span></code></p></td>
 <td><p>The expression ends in one value per file; wrap it in <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">sum</span></code> or another reducer.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">field</span> <span class="pre">&lt;name&gt;</span> <span class="pre">is</span> <span class="pre">&lt;value&gt;,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">list</span> <span class="pre">of</span> <span class="pre">numbers</span></code></p></td>
+<td><p>The JSON path ends at a list with an element that is no number. Point the path at a list of numbers only.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span> <span class="pre">of</span> <span class="pre">JSON</span> <span class="pre">lists;</span> <span class="pre">take</span> <span class="pre">l1</span> <span class="pre">of</span> <span class="pre">them</span> <span class="pre">first</span></code></p></td>
+<td><p>A function or operator got one list per file. Wrap the two sets in <code class="docutils literal notranslate"><span class="pre">l1</span></code> before it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">l1</span> <span class="pre">of</span> <span class="pre">&lt;n&gt;</span> <span class="pre">and</span> <span class="pre">&lt;m&gt;</span> <span class="pre">lists</span></code></p></td>
+<td><p>The second set of <code class="docutils literal notranslate"><span class="pre">l1</span></code> holds one file, or as many files as the first.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">l1:</span> <span class="pre">&lt;file&gt;</span> <span class="pre">has</span> <span class="pre">&lt;n&gt;</span> <span class="pre">values</span> <span class="pre">and</span> <span class="pre">&lt;other&gt;</span> <span class="pre">&lt;m&gt;</span></code></p></td>
+<td><p>The two lists that <code class="docutils literal notranslate"><span class="pre">l1</span></code> pairs differ in length. Point both at lists of one length.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;</span> <span class="pre">gives</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">and</span> <span class="pre">&lt;other&gt;</span> <span class="pre">a</span> <span class="pre">list</span></code></p></td>
+<td><p>The files of one set give different shapes. Use a path that ends at the same kind of value in each.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">compute</span> <span class="pre">gives</span> <span class="pre">&lt;n&gt;</span> <span class="pre">lists;</span> <span class="pre">take</span> <span class="pre">l1</span> <span class="pre">of</span> <span class="pre">them,</span> <span class="pre">then</span> <span class="pre">mean</span></code></p></td>
+<td><p>The expression ends in lists, one per file. Reduce them with <code class="docutils literal notranslate"><span class="pre">l1</span></code> and then <code class="docutils literal notranslate"><span class="pre">mean</span></code> or <code class="docutils literal notranslate"><span class="pre">sum</span></code>.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1731,6 +1768,10 @@ in <a class="reference internal" href="#reconcile-troubleshooting-records"><span
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;item&gt;:</span> <span class="pre">no</span> <span class="pre">number</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">item</span> <span class="pre">value</span> <span class="pre">&quot;&lt;value&gt;&quot;</span></code></p></td>
 <td><p>The item named by its id and its <code class="docutils literal notranslate"><span class="pre">tex</span></code> field has a value with no number in it, so there is nothing to compare
 with the tex line. The item is skipped and the command goes on.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stdin:&lt;n&gt;:</span> <span class="pre">an</span> <span class="pre">item</span> <span class="pre">record</span> <span class="pre">has</span> <span class="pre">&lt;a&gt;</span> <span class="pre">fields</span> <span class="pre">(tierctl</span> <span class="pre">list</span> <span class="pre">items)</span> <span class="pre">or</span> <span class="pre">&lt;b&gt;</span> <span class="pre">(list</span> <span class="pre">deliverables),</span> <span class="pre">not</span> <span class="pre">&lt;m&gt;</span></code></p></td>
+<td><p>Line <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code> is a record of neither list. Pipe <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code> or <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code> into
+the command, and no other output.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1876,6 +1917,28 @@ raise its priority. Use a value from 0 to 19 or <code class="docutils literal no
 <li><p>An empty <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> means every check passed.</p></li>
 </ul>
 </section>
+<section id="session-notices-list-promoted-and-list-notices">
+<h2>Session notices: <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">promoted</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">notices</span></code><a class="headerlink" href="#session-notices-list-promoted-and-list-notices" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">`&lt;command&gt;`</span> <span class="pre">exited</span> <span class="pre">&lt;code&gt;:</span> <span class="pre">&lt;line&gt;</span></code></p></td>
+<td><p>A called <code class="docutils literal notranslate"><span class="pre">schlenk</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span></code> or <code class="docutils literal notranslate"><span class="pre">duwatch</span></code> command failed; <code class="docutils literal notranslate"><span class="pre">&lt;line&gt;</span></code> is the last line it wrote to stderr.
+Run the command to read all of it. The records of the other calls are still printed and the exit status is 1.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 
         </article>
@@ -1960,6 +2023,7 @@ raise its priority. Use a value from 0 to 19 or <code class="docutils literal no
 <li><a class="reference internal" href="#record-lines">Record lines</a></li>
 <li><a class="reference internal" href="#settings-and-folders">Settings and folders</a></li>
 <li><a class="reference internal" href="#empty-output">Empty output</a></li>
+<li><a class="reference internal" href="#session-notices-list-promoted-and-list-notices">Session notices: <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">promoted</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">notices</span></code></a></li>
 </ul>
 </li>
 </ul>

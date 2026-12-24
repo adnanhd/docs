@@ -196,6 +196,15 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart: audit a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-view-of-a-project/">Quickstart: one view of a project</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../add-rows-of-a-commit/">Add the rows of a new commit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../count-ended-runs/">Count the runs that have ended</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table-from-logs/">Make a table from the logs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../check-paper-numbers/">Check the numbers of a paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../release-a-paper/">Release a paper</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
@@ -284,14 +293,13 @@ is on <a class="reference external" href="../../sdmr/reconcile/howto/use-rule/#r
 <span class="go">n-20 host1:pid4212   COMPLETED       score 20</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span>~/sessions/my-project
-<span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
 <span class="go">/home/&lt;user&gt;/sessions/my-project     1       host1</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
-<p>A runs record has 13 fields: run, job, step, host, start, expect, end, state, result, log, org, path and task. The
-<code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result. <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> in the session folder holds the steps, results and losses those
-lists point to.</p>
+<p>A runs record has 14 fields: run, job, step, host, start, expect, end, state, result, log, org, path, task and
+project. The <code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result. <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> in the session folder holds the steps, results and
+losses those lists point to.</p>
 </section>
 <section id="location-of-the-data">
 <h2>3. Location of the data<a class="headerlink" href="#location-of-the-data" title="Link to this heading">¶</a></h2>
@@ -308,12 +316,13 @@ here, as no run is live:</p>
 <span class="go">ID   n-10    done</span>
 <span class="go">ID   n-20    done</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
 </pre></div>
 </div>
 <p>To read a row's files here, pull its folder (<a class="reference external" href="../../sdmr/tierctl/howto/pull-outputs/#tierctl-howto-pull-outputs" title="(in tierctl)"><span>Bring run outputs here to read</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>pull
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      scratch/my-lab/my-project/ID    -       -       on this host</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">recordview</span></code> shows the rows of the project of the folder it starts in, and the tiers and copies of tierctl, as
@@ -351,7 +360,8 @@ it, so the value cannot be recomputed from its line.</p>
 <p>Find the row whose command wrote the file, if any, from the commands <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code> prints; a summary that no
 row wrote breaks the rule that every number is tied to a done row, and the session has to make it the output of a row
 of its own.</p>
-<p>Numbers that left their tex line, and numbers of the tex that no line holds (<a class="reference external" href="../../sdmr/tierctl/commands/list-items/#tierctl-cmd-list-items" title="(in tierctl)"><span>Item lists</span></a>):</p>
+<p>Numbers that left their tex line, and numbers of the tex that no line holds (<a class="reference internal" href="../check-paper-numbers/#sdmr-check-paper-numbers"><span class="std std-ref">Check the numbers of a paper</span></a> runs both
+on a small paper):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>stale<span class="w"> </span>~/tex/my-paper
 <span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>missing<span class="w"> </span>~/tex/my-paper
 </pre></div>
@@ -378,12 +388,12 @@ repeat; <code class="docutils literal notranslate"><span class="pre">-n</span></
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID   n-10-again      planned</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>n-10-again
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span>n-10-again
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cat<span class="w"> </span><span class="o">{}</span>/result.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
 <span class="go">      2 commit SHA1 score 10</span>
 </pre></div>

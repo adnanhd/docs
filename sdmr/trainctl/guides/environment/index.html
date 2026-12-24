@@ -295,41 +295,46 @@
 <code class="docutils literal notranslate"><span class="pre">trainctl/settings.toml</span></code>. The file is searched for after
 <code class="docutils literal notranslate"><span class="pre">$TRAINCTL_SETTINGS</span></code> and <code class="docutils literal notranslate"><span class="pre">./trainctl.toml</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_BASE_ROOT</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">~/.trainctl</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">XDG_DATA_HOME</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code></p></td>
+<td><p>Base directory of the default <code class="docutils literal notranslate"><span class="pre">hub.root</span></code>, <code class="docutils literal notranslate"><span class="pre">trainctl</span></code> below it. A
+relative value counts as unset.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_BASE_ROOT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/.local/share/trainctl</span></code></p></td>
 <td><p>Environment form of <code class="docutils literal notranslate"><span class="pre">hub.root</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_DATA_ROOT</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_DATA_ROOT</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;hub.root&gt;/data</span></code></p></td>
 <td><p>Environment form of <code class="docutils literal notranslate"><span class="pre">hub.data_root</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_SSH_REMOTE_TRAINCTL</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_SSH_REMOTE_TRAINCTL</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span></code></p></td>
 <td><p>Environment form of <code class="docutils literal notranslate"><span class="pre">ssh.remote_command</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code></p></td>
 <td><p>unset</p></td>
 <td><p>Read by CUDA to choose the visible GPUs. A run records its value as
 <code class="docutils literal notranslate"><span class="pre">cuda_visible_devices</span></code> in its provenance. The setting of the same
 name fills it in only when it is unset.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WORLD_SIZE</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WORLD_SIZE</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p>A launcher such as <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> or <code class="docutils literal notranslate"><span class="pre">srun</span></code> exports it. A value above
 1 makes the run distributed, and the value is recorded as
 <code class="docutils literal notranslate"><span class="pre">world_size</span></code> in the provenance.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LOCAL_RANK</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LOCAL_RANK</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 <td><p>Rank of the process on its host. A distributed run on CUDA uses
 device <code class="docutils literal notranslate"><span class="pre">cuda:$LOCAL_RANK</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SLURM_JOB_ID</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SLURM_JOB_ID</span></code></p></td>
 <td><p>empty</p></td>
 <td><p>Written as <code class="docutils literal notranslate"><span class="pre">job</span></code> in the lock file of a layer. The message of a lock
 timeout names it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_ORCHESTRA_EXECUTOR</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_ORCHESTRA_EXECUTOR</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sequential</span></code></p></td>
 <td><p>Executor of the <code class="docutils literal notranslate"><span class="pre">ORCHESTRA</span></code> graph: <code class="docutils literal notranslate"><span class="pre">auto</span></code>, <code class="docutils literal notranslate"><span class="pre">sequential</span></code>,
 <code class="docutils literal notranslate"><span class="pre">thread</span></code> or <code class="docutils literal notranslate"><span class="pre">lazy</span></code>. <code class="docutils literal notranslate"><span class="pre">sequential</span></code> and <code class="docutils literal notranslate"><span class="pre">thread</span></code> run the push
@@ -337,12 +342,12 @@ executor. <code class="docutils literal notranslate"><span class="pre">auto</spa
 falls back to push when <code class="docutils literal notranslate"><span class="pre">ORCHESTRA</span></code> is declared. <code class="docutils literal notranslate"><span class="pre">lazy</span></code> always
 uses the demand-driven executor and refuses an <code class="docutils literal notranslate"><span class="pre">ORCHESTRA</span></code> book.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_OBSERVE</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_OBSERVE</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Attaches an overhead observer that times each node dispatch, in book
 mode. The result lands in the telemetry as <code class="docutils literal notranslate"><span class="pre">bus_overhead</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_MONITOR</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAINCTL_MONITOR</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Attaches a content monitor that records what flows on each port, in
 book mode. The result lands in the telemetry as <code class="docutils literal notranslate"><span class="pre">bus_content</span></code>.</p></td>

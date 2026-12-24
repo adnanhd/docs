@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/run/">run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/add-row/">Row writes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-rows/">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/tag/">Tags and reports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scripts/">Scripts</a></li>
 </ul>
@@ -276,18 +279,18 @@ row that runs later. It assumes a git repository <code class="docutils literal n
 and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">stores</span></code> prints the ones this host has. Each path of a <code class="docutils literal notranslate"><span class="pre">git</span></code> store is a repository below its
 folder; each path of a <code class="docutils literal notranslate"><span class="pre">tree</span></code> store is a folder below it.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>~/src<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">src  git     /home/&lt;user&gt;/src        rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>/srv/data<span class="w"> </span>--type<span class="w"> </span>tree
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>git+file://<span class="nv">$HOME</span>/src
+<span class="go">src  git     git+file:///home/&lt;user&gt;/src     rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>/srv/data
 <span class="go">data tree    /srv/data       rw</span>
 </pre></div>
 </div>
 <p>The repos of a GitHub account are a <code class="docutils literal notranslate"><span class="pre">git</span></code> store too: the public ones over https, the private ones over ssh with the
 key that reaches them (<code class="docutils literal notranslate"><span class="pre">OWNER</span></code> is the account; <a class="reference internal" href="../commands/store/#schlenk-cmd-store"><span class="std std-ref">Stores</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>https://github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">gh   git     https://github.com/OWNER        rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>ssh://git@github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">ghs  git     ssh://git@github.com/OWNER      rw</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>git+https://github.com/OWNER
+<span class="go">gh   git     git+https://github.com/OWNER    rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>git+ssh://git@github.com/OWNER
+<span class="go">ghs  git     git+ssh://git@github.com/OWNER  rw</span>
 </pre></div>
 </div>
 </section>
@@ -306,7 +309,7 @@ key that reaches them (<code class="docutils literal notranslate"><span class="p
 <p>A lock line needs only the slot name and its <code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">fetch</span></code> fills in the rest.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'code\tsrc:my-app\ndata\tdata:images\n'</span><span class="w"> </span>&gt;&gt;Schlenk.lock
 <span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>code<span class="w"> </span>data
-<span class="go">added cache store cache at ~/.cache/schlenk (schlenk create store NAME PATH for another)</span>
+<span class="go">added cache store cache at ~/.cache/schlenk (schlenk create store NAME PATH --type cache for another)</span>
 <span class="go">code ~/.cache/schlenk/scratch/code/src/my-app@3f2a9c0d5e7b1a4c8d6e2f0b9a7c5e3d1f8b6a4c.sqfs</span>
 <span class="go">data ~/.cache/schlenk/data/images@9b1e07c4a2d8f6e3b5c1a9d7e4f2b0c8a6d3e1f5.sqfs</span>
 </pre></div>

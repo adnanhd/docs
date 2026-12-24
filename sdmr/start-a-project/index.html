@@ -196,6 +196,15 @@
 <li class="toctree-l1"><a class="reference internal" href="../audit-a-project/">Quickstart: audit a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-view-of-a-project/">Quickstart: one view of a project</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../add-rows-of-a-commit/">Add the rows of a new commit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../count-ended-runs/">Count the runs that have ended</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../table-from-logs/">Make a table from the logs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../check-paper-numbers/">Check the numbers of a paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../release-a-paper/">Release a paper</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
@@ -300,10 +309,10 @@ the score <code class="docutils literal notranslate"><span class="pre">n</span><
 <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">stores</span></code> prints the stores of this host, and prints nothing on a fresh one. Make the store that holds
 your code, by where the code is; here it is the folder <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>demo<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">demo git     /tmp/sdmr-tutorial      rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>demo<span class="w"> </span>git+file:///tmp/sdmr-tutorial
+<span class="go">demo git     git+file:///tmp/sdmr-tutorial   rw</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
-<span class="go">demo git     /tmp/sdmr-tutorial      rw</span>
+<span class="go">demo git     git+file:///tmp/sdmr-tutorial   rw</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">demo</span></code> is a folder of git repos on this host. <a class="reference internal" href="#sdmr-start-own-repos"><span class="std std-ref">11. Your own repos</span></a> makes the stores of your own repos and of a
@@ -317,13 +326,13 @@ folder of the project where the pin is mounted read-only when a row runs. The fi
 the images are kept:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins
 <span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>demo:my-code:code
-<span class="go">added cache store cache at /home/&lt;user&gt;/.cache/schlenk (schlenk create store NAME PATH for another)</span>
+<span class="go">added cache store cache at /home/&lt;user&gt;/.cache/schlenk (schlenk create store NAME PATH --type cache for another)</span>
 <span class="go">code /home/&lt;user&gt;/.cache/schlenk/scratch/code/demo/my-code@SHA1.sqfs</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">code demo:my-code    SHA1</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
 <span class="go">cache        cache   /home/&lt;user&gt;/.cache/schlenk     rw</span>
-<span class="go">demo git     /tmp/sdmr-tutorial      rw</span>
+<span class="go">demo git     git+file:///tmp/sdmr-tutorial   rw</span>
 </pre></div>
 </div>
 <p>A file that changes the result belongs in a pinned slot, so the row holds its revision.</p>
@@ -337,9 +346,9 @@ machine's name, unless the user's config sets another.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>host
 <span class="go">host host1   default</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^runs'</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "host" { printf "runs.%s = \"/tmp/sdmr-tutorial/runs\"\n", $2 }'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.schlenk/config.toml
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$1 == "host" { printf "runs.%s = \"/tmp/sdmr-tutorial/scratch/my-lab/my-project\"\n", $2 }'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>.schlenk/config.toml
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^runs'</span>
-<span class="go">runs.host1   /tmp/sdmr-tutorial/runs /tmp/sdmr-tutorial/my-project/.schlenk/config.toml</span>
+<span class="go">runs.host1   /tmp/sdmr-tutorial/scratch/my-lab/my-project    /tmp/sdmr-tutorial/my-project/.schlenk/config.toml</span>
 </pre></div>
 </div>
 <p>Add a line for each host the project runs on. Commit <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code> and
@@ -365,14 +374,14 @@ row runs, and the command writes its files into <code class="docutils literal no
 folder twice, when it mounts the slot and when it unmounts it. The row is done, and its folder holds the file the
 command wrote:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>n-10
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID   n-10    done</span>
 <span class="go">ID   n-20    planned</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print $1 "/result.txt" }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>cat
 <span class="go">commit SHA1 score 10</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>runs
@@ -392,7 +401,7 @@ runs where you are:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID   n-20    planned</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>n-20
-<span class="go">/tmp/sdmr-tutorial/runs/ID   ID</span>
+<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
@@ -426,17 +435,17 @@ steps and the hosts of their jobs:</p>
 </pre></div>
 </div>
 <p>A run gets its row with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">add</span> <span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">-n</span></code> first, and its state and result with <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">update</span> <span class="pre">run</span></code>
-(<a class="reference external" href="../../sdmr/reconcile/howto/record-run/#reconcile-howto-record-run" title="(in reconcile)"><span>Record and close a run</span></a>). A record has 13 fields: run, job, step, host, start, expect, end, state, result,
-log, org, path and task.</p>
+(<a class="reference external" href="../../sdmr/reconcile/howto/record-run/#reconcile-howto-record-run" title="(in reconcile)"><span>Record and close a run</span></a>). A record has 14 fields: run, job, step, host, start, expect, end, state, result,
+log, org, path, task and project; <code class="docutils literal notranslate"><span class="pre">add</span></code> fills the last one from the session folder.</p>
 <p><code class="docutils literal notranslate"><span class="pre">add</span></code> reads records from stdin, so the ledger row of <code class="docutils literal notranslate"><span class="pre">n-10</span></code> becomes the record of its run. A job is <code class="docutils literal notranslate"><span class="pre">HOST:pidN</span></code>
 for a run no scheduler took, <code class="docutils literal notranslate"><span class="pre">N</span></code> the process id; the example gives 4211:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print $2, $6 ":pid4211", 1, $6, $8, "1m", $9, "COMPLETED", "score 10", $10 "/result.txt", "", $6 ":" $10, "the score of n=10" }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>add<span class="w"> </span>-n<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
-<span class="go">n-10 host1:pid4211   1       host1   TIME    1m      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/runs/ID/result.txt           host1:/tmp/sdmr-tutorial/runs/ID        the score of n=10</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    1m      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt              host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID   the score of n=10       my-project</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print $2, $6 ":pid4211", 1, $6, $8, "1m", $9, "COMPLETED", "score 10", $10 "/result.txt", "", $6 ":" $10, "the score of n=10" }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>add<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
-<span class="go">n-10 host1:pid4211   1       host1   TIME    1m      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/runs/ID/result.txt           host1:/tmp/sdmr-tutorial/runs/ID        the score of n=10</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    1m      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt              host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID   the score of n=10       my-project</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project
-<span class="go">n-10 host1:pid4211   1       host1   TIME    1m      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/runs/ID/result.txt           host1:/tmp/sdmr-tutorial/runs/ID        the score of n=10</span>
+<span class="go">n-10 host1:pid4211   1       host1   TIME    1m      TIME    COMPLETED       score 10        /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt              host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID   the score of n=10       my-project</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span>~/sessions/my-project
 <span class="go">reconcile: hosts_command `tierctl list hosts`: exited 2: tierctl: /home/&lt;user&gt;/.config/tierctl/hosts.toml: no such file; host names are used as written</span>
 <span class="go">/home/&lt;user&gt;/sessions/my-project     1       host1</span>
@@ -446,7 +455,7 @@ for a run no scheduler took, <code class="docutils literal notranslate"><span cl
 <p>A fresh host has no host records yet, so <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">steps</span></code> says that it takes host names as written. A record that
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> would flag is refused. The second row goes the same way:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print $2, $6 ":pid4212", 1, $6, $8, "1m", $9, "COMPLETED", "score 20", $10 "/result.txt", "", $6 ":" $10, "the score of n=20" }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>add<span class="w"> </span>run<span class="w"> </span>~/sessions/my-project
-<span class="go">n-20 host1:pid4212   1       host1   TIME    1m      TIME    COMPLETED       score 20        /tmp/sdmr-tutorial/runs/ID/result.txt           host1:/tmp/sdmr-tutorial/runs/ID        the score of n=20</span>
+<span class="go">n-20 host1:pid4212   1       host1   TIME    1m      TIME    COMPLETED       score 20        /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt              host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID   the score of n=20       my-project</span>
 <span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9
 <span class="go">n-10 host1:pid4211   COMPLETED       score 10</span>
 <span class="go">n-20 host1:pid4212   COMPLETED       score 20</span>
@@ -481,26 +490,51 @@ which a fresh host does not have (<a class="reference external" href="../../sdmr
 </section>
 <section id="results">
 <h2>10. Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<p>When a number is final, promote its output folder to the results tier; promote moves no byte, and the push of the
-plan copies the folder where the results tier wants it (<a class="reference external" href="../../sdmr/tierctl/howto/promote-results/#tierctl-howto-promote-results" title="(in tierctl)"><span>Record a run's results</span></a>,
-<a class="reference external" href="../../sdmr/tierctl/commands/promote/#tierctl-cmd-promote" title="(in tierctl)"><span>promote, demote, unrecord, convert</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span>results<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>push<span class="w"> </span>-n
+<p>tierctl keeps the output folders of the runs in tiers (<a class="reference external" href="../../sdmr/tierctl/concepts/#tierctl-concepts" title="(in tierctl)"><span>Tiers, addresses and hosts</span></a>). It needs three files: the name of this
+host, the folders of each host, and the registry with the tiers. The folder of a tier holds
+<code class="docutils literal notranslate"><span class="pre">&lt;place&gt;/&lt;project&gt;/&lt;run&gt;</span></code>, which is why the run root above ends in <code class="docutils literal notranslate"><span class="pre">my-lab/my-project</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/tierctl<span class="w"> </span>~/.local/share/tierctl<span class="w"> </span>/tmp/sdmr-tutorial/results
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'host = "host1"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.local/share/tierctl/machine.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[host.host1]'</span><span class="w"> </span><span class="s1">'kind = "posix"'</span><span class="w"> </span><span class="s1">'class = "drive"'</span><span class="w"> </span><span class="s1">'roots = { results = "/tmp/sdmr-tutorial/results", scratch = "/tmp/sdmr-tutorial/scratch" }'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/tierctl/hosts.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'item_depth = 3'</span><span class="w"> </span><span class="s1">'[ladder]'</span><span class="w"> </span><span class="s1">'order = ["cold-archive", "hot-archive", "promoted", "scrap"]'</span><span class="w"> </span><span class="s1">'landing = "scratch"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/tierctl/research.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[tier.results]'</span><span class="w"> </span><span class="s1">'locations = [{ at = "host1" }]'</span><span class="w"> </span><span class="s1">'[tier.scratch]'</span><span class="w"> </span><span class="s1">'locations = [{ at = "host1" }]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/tierctl/research.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'[tier.%s]\nroot = "results"\ncopies = 1\n'</span><span class="w"> </span>cold-archive<span class="w"> </span>hot-archive<span class="w"> </span>promoted<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/tierctl/research.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[tier.scrap]'</span><span class="w"> </span><span class="s1">'root = "scratch"'</span><span class="w"> </span><span class="s1">'expire_after_demote = "30d"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/tierctl/research.toml
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,4
+<span class="go">host1        posix</span>
 </pre></div>
 </div>
+<p>The ladder names four tiers, the highest first. A run starts in <code class="docutils literal notranslate"><span class="pre">scrap</span></code>, a folder below <code class="docutils literal notranslate"><span class="pre">scratch</span></code>. The three tiers
+above it share the folder <code class="docutils literal notranslate"><span class="pre">results</span></code>, and a label says which of them an output is in.</p>
+<p>When a number is final, promote the output folder of its row. <code class="docutils literal notranslate"><span class="pre">promote</span></code> records the folder in the next tier and moves
+no byte; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span></code> prints the copies the tier lacks, and <code class="docutils literal notranslate"><span class="pre">push</span></code> makes them (<a class="reference external" href="../../sdmr/tierctl/howto/promote-results/#tierctl-howto-promote-results" title="(in tierctl)"><span>Record a run's results</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n
+<span class="go">results/my-lab/my-project/ID -       -       record, at host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID</span>
+<span class="go">tierctl: /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID: no run folder above host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID, only the source goes</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote
+<span class="go">results/my-lab/my-project/ID -       -       record, at host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID</span>
+<span class="go">tierctl: /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID: no run folder above host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID, only the source goes</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>push
+<span class="go">results/my-lab/my-project/ID -       -       rsync to host1:/tmp/sdmr-tutorial/results/my-lab/my-project/ID</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,9
+<span class="go">ID   results/my-lab/my-project/ID</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">run</span> <span class="pre">folder</span> <span class="pre">above</span></code> on stderr says that the registry names no file that marks a run folder, so <code class="docutils literal notranslate"><span class="pre">promote</span></code> records
+the folder as it is. <a class="reference internal" href="../promote-demote-archive/#sdmr-promote-demote-archive"><span class="std std-ref">Promote, demote and archive outputs</span></a> goes on through the higher tiers.</p>
 </section>
 <section id="your-own-repos">
 <span id="sdmr-start-own-repos"></span><h2>11. Your own repos<a class="headerlink" href="#your-own-repos" title="Link to this heading">¶</a></h2>
 <p>The example used a folder made for it. A real project pins its code from the folder of your repos, and from the repos of
 a GitHub account, the public ones over https and the private ones over ssh with the key that reaches them (<code class="docutils literal notranslate"><span class="pre">OWNER</span></code> is
 the account):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>~/src<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">src  git     /home/&lt;user&gt;/src        rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>https://github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">gh   git     https://github.com/OWNER        rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>ssh://git@github.com/OWNER<span class="w"> </span>--type<span class="w"> </span>git
-<span class="go">ghs  git     ssh://git@github.com/OWNER      rw</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>git+file://<span class="nv">$HOME</span>/src
+<span class="go">src  git     git+file:///home/&lt;user&gt;/src     rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>git+https://github.com/OWNER
+<span class="go">gh   git     git+https://github.com/OWNER    rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>create<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>git+ssh://git@github.com/OWNER
+<span class="go">ghs  git     git+ssh://git@github.com/OWNER  rw</span>
 </pre></div>
 </div>
 <p>Pin from them with <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">src:my-code:code</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span> <span class="pre">gh:my-code:code</span></code>, or <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">fetch</span>

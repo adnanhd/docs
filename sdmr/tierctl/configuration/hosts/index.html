@@ -285,8 +285,8 @@
         <article role="main" id="furo-main-content">
           <section id="hosts-toml-keys">
 <span id="tierctl-configuration-hosts"></span><h1>hosts.toml keys<a class="headerlink" href="#hosts-toml-keys" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> has keys at the top level, for every host, and one <code class="docutils literal notranslate"><span class="pre">[host.NAME]</span></code> table per host. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span>
-<span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">'^hosts\.'</span></code> prints the values in force.</p>
+<p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> has keys at the top level, for every host, one <code class="docutils literal notranslate"><span class="pre">[host.NAME]</span></code> table per host and one
+<code class="docutils literal notranslate"><span class="pre">[volume.NAME]</span></code> table per volume. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">config</span> <span class="pre">|</span> <span class="pre">grep</span> <span class="pre">'^hosts\.'</span></code> prints the values in force.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[host.host1]</span>
 <span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"posix"</span>
 <span class="n">class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"drive"</span>
@@ -377,12 +377,18 @@ path or an unset variable shares none.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
 <td><p>The part of each room and cap that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">room</span></code> keeps free.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">serve_log</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">volumes_file</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;volumes.tsv&quot;</span></code></p></td>
+<td><p>The record of each mount of each host as it was last read. A relative path is below the state folder; <code class="docutils literal notranslate"><span class="pre">~/</span></code> is
+the home folder.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">serve_log</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;syslog&quot;</span></code></p></td>
 <td><p>Where <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">serve</span></code> logs each request: <code class="docutils literal notranslate"><span class="pre">syslog</span></code> or <code class="docutils literal notranslate"><span class="pre">stderr</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">serve_rsync</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">serve_rsync</span></code></p></td>
 <td><p>list</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">--bwlimit</span></code>, <code class="docutils literal notranslate"><span class="pre">--checksum-choice</span></code>, <code class="docutils literal notranslate"><span class="pre">--chmod</span></code>, <code class="docutils literal notranslate"><span class="pre">--compress</span></code>, <code class="docutils literal notranslate"><span class="pre">--compress-choice</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--compress-level</span></code>, <code class="docutils literal notranslate"><span class="pre">--inplace</span></code>, <code class="docutils literal notranslate"><span class="pre">--max-size</span></code>, <code class="docutils literal notranslate"><span class="pre">--min-size</span></code>, <code class="docutils literal notranslate"><span class="pre">--numeric-ids</span></code>, <code class="docutils literal notranslate"><span class="pre">--partial</span></code>,
@@ -414,7 +420,7 @@ path or an unset variable shares none.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kind</span></code></p></td>
 <td><p>string</p></td>
 <td><p>required</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">posix</span></code> (this machine), <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">rclone</span></code>, <code class="docutils literal notranslate"><span class="pre">zotero</span></code>, <code class="docutils literal notranslate"><span class="pre">wandb</span></code> or <code class="docutils literal notranslate"><span class="pre">hf</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">posix</span></code> (this machine), <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">rclone</span></code> or <code class="docutils literal notranslate"><span class="pre">zotero</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">aliases</span></code></p></td>
 <td><p>list</p></td>
@@ -434,7 +440,18 @@ path or an unset variable shares none.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">class</span></code></p></td>
 <td><p>string</p></td>
 <td><p>unset</p></td>
-<td><p>The class of every copy on the host: <code class="docutils literal notranslate"><span class="pre">drive</span></code>, <code class="docutils literal notranslate"><span class="pre">server</span></code>, <code class="docutils literal notranslate"><span class="pre">cloud</span></code>, <code class="docutils literal notranslate"><span class="pre">remote</span></code> or <code class="docutils literal notranslate"><span class="pre">portable</span></code>.</p></td>
+<td><p>The group of the copies on paths of this host that no volume covers, such as <code class="docutils literal notranslate"><span class="pre">drive</span></code> or <code class="docutils literal notranslate"><span class="pre">server</span></code>. Unset,
+none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layers.allow</span></code></p></td>
+<td><p>list</p></td>
+<td><p>unset</p></td>
+<td><p>The layers and tiers of which copies may lie on this host. Unset, all.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers.deny</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>The layers and tiers of which no copy may lie on this host. A name in both lists is a usage error.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">purge</span></code></p></td>
 <td><p>duration</p></td>
@@ -492,19 +509,76 @@ node. <code class="docutils literal notranslate"><span class="pre">true</span></
 <td><p>On an rclone host: rclone's <code class="docutils literal notranslate"><span class="pre">--tpslimit</span></code> and <code class="docutils literal notranslate"><span class="pre">--drive-stop-on-upload-limit</span></code>. Unset, neither is passed;
 another kind of host that has one is refused. Google Drive wants both.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">project</span></code></p></td>
-<td><p>string</p></td>
-<td><p>unset</p></td>
-<td><p>On a wandb host: its <code class="docutils literal notranslate"><span class="pre">ENTITY/PROJECT</span></code>, which a tier names as <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;NAME&quot;</span> <span class="pre">}</span></code>.</p></td>
+</tbody>
+</table>
+</div>
+</section>
+<section id="volume-name">
+<h2>[volume.NAME]<a class="headerlink" href="#volume-name" title="Link to this heading">¶</a></h2>
+<p>A volume is a partition, or an account of a service, that holds copies. NAME is not a host name, is not <code class="docutils literal notranslate"><span class="pre">-</span></code> and has
+no <code class="docutils literal notranslate"><span class="pre">,</span></code>, <code class="docutils literal notranslate"><span class="pre">:</span></code>, <code class="docutils literal notranslate"><span class="pre">/</span></code> or tab. A location names it as <code class="docutils literal notranslate"><span class="pre">NAME</span></code> or <code class="docutils literal notranslate"><span class="pre">NAME:path</span></code>.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 19.0%" />
+<col style="width: 12.0%" />
+<col style="width: 14.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">private</span></code></p></td>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
+<td><p>string</p></td>
+<td><p>required</p></td>
+<td><p>What tells the volume from every other one: its filesystem UUID, the source of a network mount, an rclone remote,
+or the address of a service, such as <code class="docutils literal notranslate"><span class="pre">git+https://example.org/lab</span></code>, <code class="docutils literal notranslate"><span class="pre">hf://datasets/lab</span></code> or
+<code class="docutils literal notranslate"><span class="pre">wandb://lab/runs</span></code>. No two volumes share one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">private</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>unset</p></td>
-<td><p>On an hf host: whether a repo <code class="docutils literal notranslate"><span class="pre">pack</span></code> creates is private; <code class="docutils literal notranslate"><span class="pre">true</span></code> when unset. It applies at creation only.</p></td>
+<td><p>On a volume at <code class="docutils literal notranslate"><span class="pre">hf://</span></code>: whether a repo that a pack or a push creates there is private; <code class="docutils literal notranslate"><span class="pre">true</span></code> when unset. It
+applies at creation only.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">groups</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>The groups in which <code class="docutils literal notranslate"><span class="pre">copies</span></code> counts the copies on this volume.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hosts</span></code></p></td>
+<td><p>list</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>The hosts that can see the volume, in the order to try. This host is tried first. Empty: this machine.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">roots.TIER</span></code></p></td>
+<td><p>string</p></td>
+<td><p>unset</p></td>
+<td><p>The path of the tier's root below the mount point, or below the top of a service. Empty: the mount point. TIER
+is in lowercase letters, digits and <code class="docutils literal notranslate"><span class="pre">-</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">purge</span></code></p></td>
+<td><p>duration</p></td>
+<td><p>unset</p></td>
+<td><p>The age after which the site deletes the files. A copy there counts for no copy rule. Unset, the site keeps
+them.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[volume.disk1]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0a1b2c3d-0000-4000-8000-000000000001"</span>
+<span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"drive"</span><span class="p">]</span>
+<span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"host1"</span><span class="p">]</span>
+<span class="n">roots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"results"</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">volumes</span></code> shows where each volume is mounted (<a class="reference internal" href="../../commands/list-setup/#tierctl-cmd-list-setup"><span class="std std-ref">Setup lists</span></a>).</p>
 </section>
 <section id="room-and-caps">
 <h2>Room and caps<a class="headerlink" href="#room-and-caps" title="Link to this heading">¶</a></h2>
@@ -587,6 +661,7 @@ under an ssh host it is a stand-in that <code class="docutils literal notranslat
 <li><a class="reference internal" href="#">hosts.toml keys</a><ul>
 <li><a class="reference internal" href="#top-level">Top level</a></li>
 <li><a class="reference internal" href="#host-name">[host.NAME]</a></li>
+<li><a class="reference internal" href="#volume-name">[volume.NAME]</a></li>
 <li><a class="reference internal" href="#room-and-caps">Room and caps</a></li>
 <li><a class="reference internal" href="#change-a-host">Change a host</a></li>
 </ul>

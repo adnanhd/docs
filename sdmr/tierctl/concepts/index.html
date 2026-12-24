@@ -290,7 +290,7 @@ says which tiers exist, where each tier lives and how many copies it wants. This
 locations and hosts; the pages after it cover the records, levels, bundles and placement.</p>
 <section id="trees">
 <h2>Trees<a class="headerlink" href="#trees" title="Link to this heading">¶</a></h2>
-<p>A tree is <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code> in the config folder, with drop-ins in <code class="docutils literal notranslate"><span class="pre">NAME.d/*.toml</span></code>. <code class="docutils literal notranslate"><span class="pre">--tree</span> <span class="pre">NAME</span></code> picks one;
+<p>A tree is <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code> in the config folder, with drop-ins in <code class="docutils literal notranslate"><span class="pre">NAME.d/*.toml</span></code>. <code class="docutils literal notranslate"><span class="pre">--registry</span> <span class="pre">NAME</span></code> picks one;
 <code class="docutils literal notranslate"><span class="pre">research</span></code> is the default. The tree names:</p>
 <ul class="simple">
 <li><p>the tiers and their locations (<code class="docutils literal notranslate"><span class="pre">[tier.NAME]</span></code>);</p></li>
@@ -392,15 +392,23 @@ another.</p>
 <tr class="row-even"><td><p>an rclone remote</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;cloud1:archive&quot;</span> <span class="pre">}</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>a Hugging Face dataset repo</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;hub:my-org/my-data&quot;</span> <span class="pre">}</span></code>, for bundle images only</p></td>
+<tr class="row-odd"><td><p>a dataset repo on the Hugging Face Hub</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;hf://datasets/my-org/my-data&quot;</span> <span class="pre">}</span></code>, for images of bundles and objects of layers</p></td>
 </tr>
-<tr class="row-even"><td><p>an OCI registry or a git remote</p></td>
+<tr class="row-even"><td><p>an OCI registry</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;oci://registry.example.org/my-org&quot;</span> <span class="pre">}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>a git remote</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;git+https://github.com/my-org&quot;</span> <span class="pre">}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>a Weights &amp; Biases project</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;wandb://my-org/my-project&quot;</span> <span class="pre">}</span></code></p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>A service is named by its address, as the tool that takes it writes it, or by a volume whose <code class="docutils literal notranslate"><span class="pre">id</span></code> is that address.
+A web address, <code class="docutils literal notranslate"><span class="pre">https://</span></code> or <code class="docutils literal notranslate"><span class="pre">http://</span></code>, is a place of a layer only. It is read and never written.</p>
 <p>A location's <code class="docutils literal notranslate"><span class="pre">form</span></code> says how it holds items:</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -465,15 +473,11 @@ at a <code class="docutils literal notranslate"><span class="pre">tree</span></c
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zotero</span></code></p></td>
 <td><p>a Zotero library (<a class="reference internal" href="../commands/library/#tierctl-cmd-library"><span class="std std-ref">Library trees</span></a>)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wandb</span></code></p></td>
-<td><p>a Weights &amp; Biases project; the <code class="docutils literal notranslate"><span class="pre">wandb</span></code> command logs in with its own credentials</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hf</span></code></p></td>
-<td><p>the Hugging Face Hub, through the <code class="docutils literal notranslate"><span class="pre">hf</span></code> program and its login</p></td>
-</tr>
 </tbody>
 </table>
 </div>
+<p>A service is no host. The <code class="docutils literal notranslate"><span class="pre">wandb</span></code> and <code class="docutils literal notranslate"><span class="pre">hf</span></code> programs reach Weights &amp; Biases and the Hugging Face Hub with their own
+logins.</p>
 <p>A copy between two remote hosts goes through this machine unless one reaches the other (<a class="reference internal" href="placement/#tierctl-concepts-placement"><span class="std std-ref">Placement</span></a>).</p>
 </section>
 <section id="records-on-stdout">

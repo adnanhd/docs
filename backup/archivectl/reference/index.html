@@ -280,8 +280,8 @@ from outside the source is stored by its absolute path.</p>
 it, or by <strong>index</strong>.
 The logical archive is the newest entry of each path for each host; <strong>list</strong> prints it, <strong>restore</strong> extracts from it,
 and <strong>release</strong> deletes the local files it holds, each only when its SHA-256 equals an index entry.
-A path two hosts stored with different content is restored twice, the newest at its name and the other at
-<em>&lt;name&gt;.&lt;host&gt;</em>.</p>
+In a tierctl source, a folder named <em>tierctl-&lt;tier&gt;</em>, <strong>list entries</strong> and <strong>restore</strong> take the ids of
+<em>$XDG_DATA_HOME/tierctl/backup/&lt;tier&gt;.manifest</em>, each object as the archive it names holds it.</p>
 <p>Records go to standard output, one per line, tab-separated, the id first; messages to standard error.
 Every writing command takes <strong>-n</strong> to only report what it would do; run it in the source or below, or name that with
 <strong>-C</strong>.
@@ -320,7 +320,7 @@ archivectl list archives --older 90 | archivectl delete -n
 </section>
 <section id="archivectl-include-n-path">
 <span id="include"></span><h3>archivectl include [-n] &lt;path&gt;...<a class="headerlink" href="#archivectl-include-n-path" title="Link to this heading">¶</a></h3>
-<p>Add each <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> to the <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> lines of the manifest, <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, and drop it from its <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> lines.
+<p>Add each <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> to the <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> array of the manifest, <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, and drop it from its <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> array.
 Only the manifest is read or written. A path inside the source narrows what store archives to the included paths; one
 outside it is written absolute and stored beside the source.</p>
 <dl class="simple">
@@ -330,7 +330,7 @@ outside it is written absolute and stored beside the source.</p>
 </section>
 <section id="archivectl-exclude-n-path">
 <span id="exclude"></span><h3>archivectl exclude [-n] &lt;path&gt;...<a class="headerlink" href="#archivectl-exclude-n-path" title="Link to this heading">¶</a></h3>
-<p>Add each <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> to the <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> lines of the manifest, <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, and drop it from its <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> lines.
+<p>Add each <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> to the <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> array of the manifest, <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, and drop it from its <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> array.
 Only the manifest is read or written. A path outside the source is written absolute.</p>
 <dl class="simple">
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be written and write nothing.</p>
@@ -342,7 +342,7 @@ Only the manifest is read or written. A path outside the source is written absol
 <p>Store what the manifest includes, less what it excludes, as a new archive of this host, and print its record. borg
 runs in the source, so every host stores the same relative paths; a path included from outside the source is stored by
 its absolute path, less the leading <code class="docutils literal notranslate"><span class="pre">/</span></code>, whole but for the <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code> paths, as <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> is the
-source's. With <code class="docutils literal notranslate"><span class="pre">STORE_WITHIN=&lt;days&gt;</span></code> in the config, only files changed within that many days are stored (find
+source's. With <code class="docutils literal notranslate"><span class="pre">STORE_WITHIN</span></code> set in the config, only files changed within that many days are stored (find
 <code class="docutils literal notranslate"><span class="pre">-mtime</span></code>), and <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> is not read.</p>
 <dl class="simple">
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>List on standard error what would be stored.</p>
@@ -360,17 +360,17 @@ source's. With <code class="docutils literal notranslate"><span class="pre">STOR
 <div class="line-block">
 <div class="line"><strong>archivectl list archives</strong> [<strong>--human-readable</strong>] [<strong>--older</strong> <em>N</em>] [<strong>--newer</strong> <em>N</em>] [<strong>--first</strong> <em>N</em>] [<strong>--last</strong> <em>N</em>] [<strong>--except-last</strong> <em>N</em>]</div>
 <div class="line"><strong>archivectl list archives</strong> <strong>--cached</strong></div>
-<div class="line"><strong>archivectl list entries</strong> [<strong>--human-readable</strong>]</div>
+<div class="line"><strong>archivectl list entries</strong> [<strong>--human-readable</strong>] [<em>&lt;id&gt;</em>...]</div>
 <div class="line"><strong>archivectl list config</strong></div>
 </div>
 <p>One record per file of the logical archive, the newest each host stored: path, host, archive, mtime, size, sha256, and
 yes when the file here has that content, else no. Content one host has twice is shown once. With no filter, this
-host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines select, else every file.</p>
+host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> rules select, else every file.</p>
 <p>archives prints one record per archive, oldest first: number, date, size, files, the size deleting it frees, and its
-comment. entries prints the index: path, archive, host, mtime, size, sha256. config prints one record per directory
-archivectl keeps: config, data (the default backup root), state (logs, archive numbers, the index) and cache (what
-list archives <code class="docutils literal notranslate"><span class="pre">--cached</span></code> prints), its path, and env, sdmr (cache only), xdg or default for its source, then
-<code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code>, its value and source.</p>
+comment. entries prints the index: path, archive, host, mtime, size, sha256; with ids, in a tierctl source, their
+objects' files. config prints one record per directory archivectl keeps: config, data (the default backup root), state
+(logs, archive numbers, the index) and cache (what list archives <code class="docutils literal notranslate"><span class="pre">--cached</span></code> prints), its path, and env, sdmr (cache
+only), xdg or default for its source, then <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code>, its value and source.</p>
 <dl class="simple">
 <dt><strong>--host</strong> <em>&lt;h&gt;</em></dt><dd><p>Only the files host <code class="docutils literal notranslate"><span class="pre">&lt;h&gt;</span></code> stored.</p>
 </dd>
@@ -399,9 +399,10 @@ list archives <code class="docutils literal notranslate"><span class="pre">--cac
 <section id="archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path">
 <span id="restore"></span><h3>archivectl restore [-n] [--to &lt;dir&gt;] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]<a class="headerlink" href="#archivectl-restore-n-to-dir-host-h-within-days-d-older-days-d-max-size-path" title="Link to this heading">¶</a></h3>
 <p>Extract the newest version of each file the filters select, whichever host stored it, into the source, or the paths
-given or piped in, as list prints them. With no filter, this host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines select. A path two hosts stored
-with different content is written twice, the newest at its name and the other at <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>; a file here whose
-content the index does not hold is kept and not overwritten.</p>
+given or piped in, as list prints them. With no filter, this host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> rules select.</p>
+<p>A path two hosts stored with different content is written twice, the newest at its name and the other at
+<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>; a file here whose content the index does not hold is kept and not overwritten. In a tierctl source,
+a <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> that is a tierctl id restores its objects.</p>
 <dl class="simple">
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be extracted and write nothing.</p>
 </dd>
@@ -420,9 +421,9 @@ content the index does not hold is kept and not overwritten.</p>
 <section id="archivectl-release-n-host-h-within-days-d-older-days-d-max-size-path">
 <span id="release"></span><h3>archivectl release [-n] [--host &lt;h&gt;] [--within &lt;days&gt;d] [--older &lt;days&gt;d] [--max &lt;size&gt;] [&lt;path&gt;...]<a class="headerlink" href="#archivectl-release-n-host-h-within-days-d-older-days-d-max-size-path" title="Link to this heading">¶</a></h3>
 <p>Delete the files here at or below the paths given or piped in, as list prints them, or with none, the files the
-<code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines of this host leave out; with filter options, those they leave out. A file is deleted only when its
+<code class="docutils literal notranslate"><span class="pre">FILTER</span></code> rules of this host leave out; with filter options, those they leave out. A file is deleted only when its
 SHA-256 equals one the index holds for its path; any other is kept. With neither paths nor filters nor <code class="docutils literal notranslate"><span class="pre">FILTER</span></code>
-lines it does nothing.</p>
+rules it does nothing.</p>
 <dl class="simple">
 <dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Report what would be deleted and delete nothing.</p>
 </dd>
@@ -541,12 +542,12 @@ The keys of that file are listed by <strong>list config</strong> and on the Conf
 </dd>
 <dt><strong>BORG_RSH</strong></dt><dd><p>What borg runs instead of ssh; <strong>init</strong> keeps it in <em>.archivectl</em>.</p>
 </dd>
-<dt><strong>XDG_STATE_HOME</strong></dt><dd><p>Where logs, archive numbers and the index go; default <em>~/.local/state</em>.</p>
+<dt><strong>XDG_STATE_HOME</strong></dt><dd><p>Logs, archive numbers and the index; default <em>~/.local/state</em>.</p>
 </dd>
 <dt><strong>SDMR_CACHE_HOME</strong></dt><dd><p>The base of every SDM&amp;R (scientific data management and reproducibility) tool's cache folder, an absolute path: the cache directory is <em>$SDMR_CACHE_HOME/archivectl</em>
 unless <strong>ARCHIVECTL_CACHE_DIR</strong> names it, and a relative value is ignored; <strong>list config</strong> gives it the origin sdmr.</p>
 </dd>
-<dt><strong>ARCHIVECTL_HOST</strong></dt><dd><p>The name this host stores under and filters by; default the short host name.</p>
+<dt><strong>ARCHIVECTL_HOST</strong></dt><dd><p>This host's name in archives and filters; default <strong>hostname -s</strong>.</p>
 </dd>
 </dl>
 </section>
@@ -592,10 +593,12 @@ the two variables that is set gives the folder.</p>
 <h3>Description<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <p><strong>archivectl init</strong> writes <em>.archivectl</em> into the directory it is to back up.
 Every other command of <strong>archivectl</strong>(1) finds the nearest one in the current directory or its parents, changes into
-the directory that holds it, and reads it with the shell's <strong>source</strong> builtin: the file is a bash script, run with the
-user's rights.
-A line that sets a variable other than the ones below ends the command with status 3 and names the nearest of them.</p>
-<p>These variables are read:</p>
+the directory that holds it, and reads it as a TOML 1.0.0 file without tables, with Python's <strong>tomllib</strong> (Python 3.11 or
+later).
+Nothing in the file is run or expanded.</p>
+<p>A file that is not TOML, or that sets a key other than the ones below, ends the command with status 3; for an unknown
+key the nearest one is named.</p>
+<p>These keys are read, each a string:</p>
 <dl class="simple">
 <dt><strong>BORG_REPO</strong></dt><dd><p>The Borg repository, a local path or an <strong>ssh://</strong> or scp-style URL.
 Required by every command but <strong>init</strong>, which sets it to <em>$BORG_BACKUP_ROOT/&lt;name&gt;</em> or the location <strong>--repo</strong>
@@ -607,8 +610,8 @@ passphrase in <strong>pass</strong>(1); every command exports it for its borg ca
 <dt><strong>BORG_RSH</strong></dt><dd><p>The command borg reaches another host with, exported for borg when set; <strong>init</strong> writes the one set in its
 environment for a repository on another host.</p>
 </dd>
-<dt><strong>SOURCE_DIR</strong></dt><dd><p>What <strong>store</strong> archives, <strong>restore</strong> extracts into and <strong>release</strong> deletes from, relative to the directory of the
-file.
+<dt><strong>SOURCE_DIR</strong></dt><dd><p>What <strong>store</strong> archives, <strong>restore</strong> extracts into and <strong>release</strong> deletes from, absolute or relative to the
+directory of the file.
 Required by those; <strong>init</strong> sets it to <strong>./</strong>.</p>
 </dd>
 <dt><strong>KEEP_WITHIN</strong></dt><dd><p>The borg interval, as <strong>10y</strong>, <strong>6m</strong> or <strong>30d</strong>, past which <strong>prune</strong> deletes an archive when given no
@@ -620,30 +623,30 @@ It refuses a changed file whose name holds a carriage return, which borg would r
 </dd>
 </dl>
 <p>When no directory at or above the current one holds the file, the command ends with status 1; a file that leaves a
-required variable empty ends it with status 3.
-<strong>init</strong> writes every value quoted for the shell (<strong>printf %q</strong>), so that a <strong>$</strong>, a backquote or a space in a path
-stays part of it.</p>
+required key unset or empty ends it with status 3.
+<strong>KEEP_WITHIN</strong> and <strong>STORE_WITHIN</strong> may be numbers.</p>
 </section>
 <section id="manifest">
 <h3>Manifest<a class="headerlink" href="#manifest" title="Link to this heading">¶</a></h3>
-<p>Three arrays of the file make the manifest.</p>
+<p>Three arrays of strings make the manifest.</p>
 <dl class="simple">
-<dt><strong>INCLUDE</strong></dt><dd><p>The paths, relative to the source, <strong>store</strong> archives, one line <strong>INCLUDE+=(&lt;path&gt;)</strong> each, as <strong>archivectl
-include</strong> writes it; with none, the whole source.
+<dt><strong>INCLUDE</strong></dt><dd><p>The paths, relative to the source, <strong>store</strong> archives, as <strong>archivectl include</strong> adds them; with none, the whole
+source.
 A path outside the source is written absolute and archived beside the source, by its absolute path less the leading
 <strong>/</strong>, whole but for the <strong>EXCLUDE</strong> paths: the ignore file is the source's.</p>
 </dd>
-<dt><strong>EXCLUDE</strong></dt><dd><p>The paths <strong>store</strong> leaves out, <strong>EXCLUDE+=(&lt;path&gt;)</strong> each, as <strong>archivectl exclude</strong> writes it; one outside the
-source is written absolute.</p>
+<dt><strong>EXCLUDE</strong></dt><dd><p>The paths <strong>store</strong> leaves out, as <strong>archivectl exclude</strong> adds them; one outside the source is written absolute.</p>
 </dd>
-<dt><strong>FILTER</strong></dt><dd><p>The view each host keeps, one line <strong>FILTER+=('&lt;host&gt; path=&lt;path&gt; within=&lt;days&gt;d max=&lt;size&gt;')</strong> per rule, every
-part after the host optional and <strong>path=</strong> given any number of times; any other word ends the command with status 3
-and names the nearest.
+<dt><strong>FILTER</strong></dt><dd><p>The view each host keeps, one string <strong>&lt;host&gt; path=&lt;path&gt; within=&lt;days&gt;d max=&lt;size&gt;</strong> per rule, every part after the
+host optional and <strong>path=</strong> given any number of times; any other word ends the command with status 3 and names the
+nearest.
 A file is in a host's view when one of its rules selects it; <strong>list</strong> and <strong>restore</strong> select by them when given no
 filter, and <strong>release</strong> deletes what they leave out.</p>
 </dd>
 </dl>
-<p>The lines are plain bash, so that the file stays one any shell can source.</p>
+<p><strong>include</strong> and <strong>exclude</strong> write an array they change one string a line and keep the lines of it that are comments; a
+comment behind a string is not kept.
+A path that is not UTF-8 cannot be written into a TOML file, and they refuse it.</p>
 </section>
 <section id="ignore-file">
 <h3>Ignore file<a class="headerlink" href="#ignore-file" title="Link to this heading">¶</a></h3>
@@ -657,14 +660,15 @@ Without the file the patterns are <strong>.cache</strong>, <strong>tmp</strong> 
 <section id="id3">
 <h3>Examples<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Backup repository configuration for /srv/data/papers
-SOURCE_DIR=./
-BORG_REPO=/srv/borg/srv__data__papers
-BORG_PASSCOMMAND=pass\ show\ \'archivectl/srv__data__papers\'
-INCLUDE+=(notes)
-INCLUDE+=(papers)
-EXCLUDE+=(papers/tmp)
-FILTER+=('host1 path=papers within=30d max=1G')
-FILTER+=('host2')
+SOURCE_DIR = "./"
+BORG_REPO = "/srv/borg/srv__data__papers"
+BORG_PASSCOMMAND = "pass show 'archivectl/srv__data__papers'"
+INCLUDE = [
+    "notes",
+    "papers",
+]
+EXCLUDE = ["papers/tmp"]
+FILTER = ["host1 path=papers within=30d max=1G", "host2"]
 </pre></div>
 </div>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># .archivectlignore

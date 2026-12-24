@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Tags and reports" href="../tag/"><link rel="prev" title="Row writes" href="../add-row/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Used files, changes and proofs" href="../used/"><link rel="prev" title="Row writes" href="../add-row/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Row lists - schlenk</title>
@@ -225,6 +225,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../run/">run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../add-row/">Row writes</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Row lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
@@ -267,7 +270,7 @@
         <article role="main" id="furo-main-content">
           <section id="row-lists">
 <span id="schlenk-cmd-list-rows"></span><h1>Row lists<a class="headerlink" href="#row-lists" title="Link to this heading">¶</a></h1>
-<p>These lists read the ledger and print one record per chosen row, run, output or pin. None of them writes. Their
+<p>These lists read the ledger and print one record per chosen row, run, output or pin. None of them writes the ledger. Their
 records feed the row writes, <code class="docutils literal notranslate"><span class="pre">run</span></code>, and other tools such as <a class="reference external" href="../../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a>.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
@@ -277,6 +280,7 @@ schlenk list outputs [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--out
 schlenk list inputs  [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--outside] [NAME|ID...]
 schlenk list params  [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--outside] [NAME|ID...]
 schlenk list events  [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--outside] [--digests FILE] [NAME|ID...]
+schlenk list trees   [NAME|ID...]
 </pre></div>
 </div>
 </section>
@@ -353,6 +357,10 @@ schlenk list events  [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--out
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code></p></td>
 <td><p>send the runs to a lineage tracking server</p></td>
 <td><p>one JSON object a line</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">trees</span></code></p></td>
+<td><p>compare the code and the tree that rows hold</p></td>
+<td><p>id slot revision tree code</p></td>
 </tr>
 </tbody>
 </table>
@@ -464,6 +472,48 @@ its start and, for an ended run, a <code class="docutils literal notranslate"><s
 <p>A run of a row also appends these events to <code class="docutils literal notranslate"><span class="pre">.schlenk/events/HOST.jsonl</span></code> as it starts and ends, when the namespace
 is known. Without <code class="docutils literal notranslate"><span class="pre">events.namespace</span></code> or <code class="docutils literal notranslate"><span class="pre">lock_top</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> is refused.</p>
 </section>
+<section id="list-trees">
+<h2>list trees<a class="headerlink" href="#list-trees" title="Link to this heading">¶</a></h2>
+<p>One record for each pin of the chosen rows but the env pin.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>id</p></td>
+<td><p>the row id</p></td>
+</tr>
+<tr class="row-odd"><td><p>slot</p></td>
+<td><p>the slot name</p></td>
+</tr>
+<tr class="row-even"><td><p>revision</p></td>
+<td><p>the pinned revision</p></td>
+</tr>
+<tr class="row-odd"><td><p>tree</p></td>
+<td><p>the tree digest <code class="docutils literal notranslate"><span class="pre">pins.tsv</span></code> holds, else the lock's, <code class="docutils literal notranslate"><span class="pre">-</span></code> when there is none</p></td>
+</tr>
+<tr class="row-even"><td><p>code</p></td>
+<td><p>the code digest <code class="docutils literal notranslate"><span class="pre">pins.tsv</span></code> holds, <code class="docutils literal notranslate"><span class="pre">-</span></code> when there is none</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Equal tree digests mean the same tree, and equal code digests mean the same code. The code digest counts the names and
+bytes of the files git tracks.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>trees<span class="w"> </span><span class="s1">'rate-*'</span>
+<span class="go">4bc1c5d304e8 code    67454fed...     tree1:sha256:f38cf19a...        code1:sha256:508c2d0e...</span>
+<span class="go">ac0c67ef...  code    67454fed...     tree1:sha256:f38cf19a...        code1:sha256:508c2d0e...</span>
+</pre></div>
+</div>
+<p>Before <code class="docutils literal notranslate"><span class="pre">run</span></code> or <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> recorded a code digest, the last field is <code class="docutils literal notranslate"><span class="pre">-</span></code>.</p>
+</section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">0</span></code> also when nothing matches a filter. <code class="docutils literal notranslate"><span class="pre">1</span></code> when a word, param or tag matches nothing, a done row's folder here is
@@ -476,12 +526,12 @@ gone (<code class="docutils literal notranslate"><span class="pre">list</span> <
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../tag/">
+          <a class="next-page" href="../used/">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Tags and reports</div>
+                <div class="title">Used files, changes and proofs</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -531,6 +581,7 @@ gone (<code class="docutils literal notranslate"><span class="pre">list</span> <
 <li><a class="reference internal" href="#list-inputs">list inputs</a></li>
 <li><a class="reference internal" href="#list-params">list params</a></li>
 <li><a class="reference internal" href="#list-events">list events</a></li>
+<li><a class="reference internal" href="#list-trees">list trees</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>
 </li>
