@@ -318,7 +318,7 @@ is an error.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">read_tiers</span></code> reads a record per layer, the name its first field; no record is no layer.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">canonical</span></code> gives the host name of a name or alias.</p></li>
 </ul>
-<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"dataset"</span><span class="p">,</span><span class="w"> </span><span class="s">"outputs"</span><span class="p">,</span><span class="w"> </span><span class="s">"reports"</span><span class="p">].</span><span class="n">map</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">);</span>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s">"data"</span><span class="p">,</span><span class="w"> </span><span class="s">"outputs"</span><span class="p">,</span><span class="w"> </span><span class="s">"reports"</span><span class="p">].</span><span class="n">map</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">);</span>
 <span class="kd">let</span><span class="w"> </span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">hosts</span><span class="p">::</span><span class="n">Tiers</span><span class="p">::</span><span class="n">try_from</span><span class="p">(</span><span class="n">names</span><span class="p">.</span><span class="n">to_vec</span><span class="p">())</span><span class="o">?</span><span class="p">;</span>
 <span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">hosts</span><span class="p">::</span><span class="n">read_with</span><span class="p">(</span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="s">"hosts.tsv"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">layers</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 <span class="k">for</span><span class="w"> </span><span class="n">host</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">&amp;</span><span class="n">hosts</span><span class="w"> </span><span class="p">{</span>
@@ -328,8 +328,8 @@ is an error.</p></li>
 </pre></div>
 </div>
 <p>With this <code class="docutils literal notranslate"><span class="pre">hosts.tsv</span></code>:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>host1        -       -       posix   /mnt/dataset    /mnt/outputs    /mnt/reports    -
-host2        srv1,host2.example.org  user@host2.example.org  ssh     /srv/dataset    /srv/outputs    -       -
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>host1        -       -       posix   /mnt/data       /mnt/outputs    /mnt/reports    -
+host2        srv1,host2.example.org  user@host2.example.org  ssh     /srv/data       /srv/outputs    -       -
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>host1        /mnt/outputs
@@ -338,7 +338,7 @@ Some("host2")
 </pre></div>
 </div>
 <p>A record of the wrong width:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mytool: bad.tsv:1: host record of 5 fields, expected 8 (host aliases ssh kind dataset outputs reports purge): "host1\t-\t-\tposix\t/data"
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mytool: bad.tsv:1: host record of 5 fields, expected 8 (host aliases ssh kind data outputs reports purge): "host1\t-\t-\tposix\t/data"
 </pre></div>
 </div>
 </section>
@@ -365,7 +365,7 @@ Some("host2")
 Otherwise the error reads <code class="docutils literal notranslate"><span class="pre">layers:</span> <span class="pre">&quot;NAME&quot;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">name</span> <span class="pre">of</span> <span class="pre">letters,</span> <span class="pre">digits,</span> <span class="pre">_</span> <span class="pre">and</span> <span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">names</span> <span class="pre">another</span> <span class="pre">field</span> <span class="pre">of</span>
 <span class="pre">the</span> <span class="pre">host</span> <span class="pre">record</span></code> or <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">is</span> <span class="pre">named</span> <span class="pre">twice</span></code>.</p>
 <p>In a tool's settings:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"dataset"</span><span class="p">,</span><span class="w"> </span><span class="s2">"outputs"</span><span class="p">,</span><span class="w"> </span><span class="s2">"reports"</span><span class="p">]</span>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"data"</span><span class="p">,</span><span class="w"> </span><span class="s2">"outputs"</span><span class="p">,</span><span class="w"> </span><span class="s2">"reports"</span><span class="p">]</span>
 </pre></div>
 </div>
 </section>
