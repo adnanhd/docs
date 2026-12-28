@@ -284,12 +284,12 @@ config:
 
 ---
 flowchart TD
-  A[&quot;auto_register_directory(wd)&quot;] --&gt; D[&quot;import each wd/\*.py,&lt;br&gt;skip \_\_\*.py&quot;]
-  D --&gt; E[scan classes]
-  D --&gt; L[scan functions]
-  E --&gt; F[&quot;register by base class:&lt;br&gt;TrainingLoop: Loop&lt;br&gt;_Loss: Loss&lt;br&gt;Dataset: Dataset&lt;br&gt;nn.Module: Model&lt;br&gt;Optimizer: Optimizer&quot;]
-  L --&gt; M{&quot;assert_\* or&lt;br&gt;verify_\*?&quot;}
-  M --&gt;|yes| N[register as verifier]
+  A[&quot;auto_register_directory(wd)&quot;] --&gt;|1| D[&quot;import each wd/\*.py,&lt;br&gt;skip \_\_\*.py&quot;]
+  D --&gt;|2| E[scan classes]
+  D --&gt;|2| L[scan functions]
+  E --&gt;|3| F[&quot;register by base class:&lt;br&gt;TrainingLoop: Loop&lt;br&gt;_Loss: Loss&lt;br&gt;Dataset: Dataset&lt;br&gt;nn.Module: Model&lt;br&gt;Optimizer: Optimizer&quot;]
+  L --&gt;|3| M{&quot;assert_\* or&lt;br&gt;verify_\*?&quot;}
+  M --&gt;|&quot;4: yes&quot;| N[register as verifier]
   style A fill:#4a9eff,color:#fff
     </pre><p>The dispatch table checks base classes in priority order (<code class="docutils literal notranslate"><span class="pre">_Loss</span></code> is checked
 before <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> since losses are modules):</p>
@@ -303,7 +303,7 @@ config:
 
 ---
 flowchart TD
-  A[Metric] --&gt; C[TrainingLoop] --&gt; D[_Loss] --&gt; E[Optimizer] --&gt; F[LRScheduler] --&gt; G[Dataset] --&gt; H[nn.Module]
+  A[Metric] --&gt;|1| C[TrainingLoop] --&gt;|2| D[_Loss] --&gt;|3| E[Optimizer] --&gt;|4| F[LRScheduler] --&gt;|5| G[Dataset] --&gt;|6| H[nn.Module]
   style D fill:#f59e0b,color:#000
   style H fill:#60a5fa,color:#fff
     </pre><p>The <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive is still supported for imports from outside the current

@@ -295,6 +295,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant D as dispatcher
   participant M as module list.sh
@@ -310,7 +311,25 @@ sequenceDiagram
   L--&gt;&gt;M: the ones older&lt;br/&gt;than 5 days
   M-&gt;&gt;L: in_units
   L--&gt;&gt;U: records on stdout
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#backuplib-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#backuplib-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">list</span> <span class="pre">--older</span> <span class="pre">5</span></code> asks for the copies older than 5 days.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mytool</span></code> sets <code class="docutils literal notranslate"><span class="pre">PROG</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> and <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code> and sources <code class="docutils literal notranslate"><span class="pre">lib/common.sh</span></code>.</p></li>
+<li><p>It then sources the file of the command, <code class="docutils literal notranslate"><span class="pre">libexec/list.sh</span></code>, and runs it.</p></li>
+<li><p>The module hands its options to <code class="docutils literal notranslate"><span class="pre">parse_select_options</span></code>.</p></li>
+<li><p>This sets <code class="docutils literal notranslate"><span class="pre">SELECT_OLDER=5</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enter_repo</span> <span class="pre">BACKUP_DIR</span></code> goes up to the nearest folder that holds <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>.</p></li>
+<li><p>It reads that file, which must set <code class="docutils literal notranslate"><span class="pre">BACKUP_DIR</span></code>.</p></li>
+<li><p>The records of the copies go through <code class="docutils literal notranslate"><span class="pre">select_records</span></code>.</p></li>
+<li><p>Only those older than 5 days are left.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">in_units</span></code> turns byte counts into units such as <code class="docutils literal notranslate"><span class="pre">1.5M</span></code> when <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> is given.</p></li>
+<li><p>The records are printed on stdout, one a line.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/backuplib.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#backuplib-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#backuplib-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#backuplib-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

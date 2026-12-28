@@ -312,6 +312,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant R as reconcile
   participant S as files and&lt;br/&gt;programs
@@ -328,7 +329,26 @@ sequenceDiagram
   R--&gt;&gt;U: old and new value
   U-&gt;&gt;R: commit
   R-&gt;&gt;G: one commit for&lt;br/&gt;each kind of edit
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#reconcile-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#reconcile-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">conflicts</span></code> asks where the sources of a domain disagree.</p></li>
+<li><p>Each source of the domain is read.</p></li>
+<li><p>The sources return their records.</p></li>
+<li><p>The records with one key are compared, field by field.</p></li>
+<li><p>Each difference is printed with its key, its field and the value in each source.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">apply</span> <span class="pre">DOMAIN</span> <span class="pre">-</span></code> takes such lines on stdin.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">apply</span></code> reads all sources twice, a few seconds apart, and writes nothing when they differ.</p></li>
+<li><p>The value of the trusted source is written into the other file, under a lock.</p></li>
+<li><p>The edit gets a line in <code class="docutils literal notranslate"><span class="pre">journal.jsonl</span></code>.</p></li>
+<li><p>The old and the new value are printed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">commit</span></code> asks for the edits to be committed in git.</p></li>
+<li><p>Edits of different kinds go into separate commits.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/reconcile.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#reconcile-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#reconcile-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#reconcile-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

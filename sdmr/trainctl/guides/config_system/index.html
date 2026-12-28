@@ -283,18 +283,18 @@ config:
 flowchart LR
   subgraph a [parse and merge]
     direction TB
-    A[experiment.torchfile] --&gt; B[&quot;parse_torchfile()&quot;]
-    B --&gt; B2[&quot;fold components&lt;br&gt;into data: form&quot;]
-    B2 --&gt; C[&quot;resolve and deep merge&lt;br&gt;the FROM parent, if any&quot;]
+    A[experiment.torchfile] --&gt;|1| B[&quot;parse_torchfile()&quot;]
+    B --&gt;|2| B2[&quot;fold components&lt;br&gt;into data: form&quot;]
+    B2 --&gt;|3| C[&quot;resolve and deep merge&lt;br&gt;the FROM parent, if any&quot;]
   end
   subgraph b [apply and build]
     direction TB
-    F[&quot;apply dot-path overrides&lt;br&gt;and DELETE directives&quot;] --&gt; G[&quot;pick per-type blocks,&lt;br&gt;replace ${SECTION.path}&quot;]
-    G --&gt; H[&quot;TorchfileConfig&lt;br&gt;validation&quot;]
-    H --&gt; I[&quot;wiring_errors()&lt;br&gt;slot key checks&quot;]
-    I --&gt; J[&quot;build_experiment()&quot;]
+    F[&quot;apply dot-path overrides&lt;br&gt;and DELETE directives&quot;] --&gt;|5| G[&quot;pick per-type blocks,&lt;br&gt;replace ${SECTION.path}&quot;]
+    G --&gt;|6| H[&quot;TorchfileConfig&lt;br&gt;validation&quot;]
+    H --&gt;|7| I[&quot;wiring_errors()&lt;br&gt;slot key checks&quot;]
+    I --&gt;|8| J[&quot;build_experiment()&quot;]
   end
-  a --&gt; b
+  a --&gt;|4| b
   style A fill:#4a9eff,color:#fff
   style J fill:#22c55e,color:#fff
     </pre></section>
@@ -539,16 +539,16 @@ config:
 
 ---
 flowchart TD
-  A[&quot;build_experiment(config)&quot;] --&gt; B[&quot;load REGISTER directives,&lt;br&gt;configure registries&quot;]
-  B --&gt; D[&quot;resolve env: env vars,&lt;br&gt;.env, torchfile&quot;]
-  D --&gt; E[&quot;set seed and determinism&quot;]
-  E --&gt; F[&quot;build model, then&lt;br&gt;optimizer and scheduler&quot;]
-  E --&gt; G[&quot;build dataset, transforms,&lt;br&gt;dataloader&quot;]
-  E --&gt; J[&quot;build losses,&lt;br&gt;metrics, hooks&quot;]
-  F --&gt; L[move to device]
-  G --&gt; L
-  J --&gt; L
-  L --&gt; M[BuiltExperiment]
+  A[&quot;build_experiment(config)&quot;] --&gt;|1| B[&quot;load REGISTER directives,&lt;br&gt;configure registries&quot;]
+  B --&gt;|2| D[&quot;resolve env: env vars,&lt;br&gt;.env, torchfile&quot;]
+  D --&gt;|3| E[&quot;set seed and determinism&quot;]
+  E --&gt;|4| F[&quot;build model, then&lt;br&gt;optimizer and scheduler&quot;]
+  E --&gt;|4| G[&quot;build dataset, transforms,&lt;br&gt;dataloader&quot;]
+  E --&gt;|4| J[&quot;build losses,&lt;br&gt;metrics, hooks&quot;]
+  F --&gt;|5| L[move to device]
+  G --&gt;|5| L
+  J --&gt;|5| L
+  L --&gt;|6| M[BuiltExperiment]
   style A fill:#4a9eff,color:#fff
   style M fill:#22c55e,color:#fff
     </pre><p>The builder (<code class="docutils literal notranslate"><span class="pre">trainctl.engine.builder</span></code>) constructs live PyTorch objects:</p>

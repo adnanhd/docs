@@ -316,6 +316,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant P as your code
   participant Q as MessageQueue
   participant T as transport
@@ -331,7 +332,20 @@ sequenceDiagram
   H-&gt;&gt;Q: reply(message, answer)
   Q-&gt;&gt;T: send(answer), to&lt;br/&gt;the reply topic
   T--&gt;&gt;P: the answer
-    </pre><p>It pairs with <a class="reference external" href="../../pylibs/registry-pattern/#registry-pattern-index" title="(in registry-pattern)"><span>registry-pattern</span></a>, which builds the JSON-safe envelopes that eventforge sends.</p>
+    </pre><ol class="arabic simple">
+<li><p>A handler subscribes to a topic with <code class="docutils literal notranslate"><span class="pre">on(topic)</span></code>.</p></li>
+<li><p>The queue subscribes to the same topic in its transport.</p></li>
+<li><p>A publisher calls <code class="docutils literal notranslate"><span class="pre">publish(topic,</span> <span class="pre">payload)</span></code>.</p></li>
+<li><p>The queue wraps them in a <code class="docutils literal notranslate"><span class="pre">Message</span></code> and sends it.</p></li>
+<li><p>The transport calls the handler with the message.</p></li>
+<li><p>A caller that wants an answer uses <code class="docutils literal notranslate"><span class="pre">request(topic,</span> <span class="pre">payload)</span></code>.</p></li>
+<li><p>The message is sent with a reply topic, and the caller waits.</p></li>
+<li><p>The transport calls the handler with it.</p></li>
+<li><p>The handler answers with <code class="docutils literal notranslate"><span class="pre">reply(message,</span> <span class="pre">answer)</span></code>.</p></li>
+<li><p>The queue sends the answer to the reply topic.</p></li>
+<li><p>The waiting call returns that answer.</p></li>
+</ol>
+<p>It pairs with <a class="reference external" href="../../pylibs/registry-pattern/#registry-pattern-index" title="(in registry-pattern)"><span>registry-pattern</span></a>, which builds the JSON-safe envelopes that eventforge sends.</p>
 <p>Install it as <a class="reference internal" href="howto/install/#eventforge-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#eventforge-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#eventforge-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">

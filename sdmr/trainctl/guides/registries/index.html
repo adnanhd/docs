@@ -314,13 +314,13 @@ config:
 
 ---
 flowchart TD
-  A[&quot;_build_recursive(cfg)&quot;] --&gt; B[&quot;extract type, data;&lt;br&gt;for each value in data&quot;]
-  B --&gt; D{&quot;a type key?&quot;}
-  D --&gt;|yes| E[&quot;build the nested&lt;br&gt;component&quot;]
-  D --&gt;|no| F[&quot;dict or list of buildables:&lt;br&gt;build each. Else keep&quot;]
-  E --&gt; I[&quot;registry.get_artifact(type)&quot;]
-  F --&gt; I
-  I --&gt; J[&quot;cls(**built_data)&quot;]
+  A[&quot;_build_recursive(cfg)&quot;] --&gt;|1| B[&quot;extract type, data;&lt;br&gt;for each value in data&quot;]
+  B --&gt;|2| D{&quot;a type key?&quot;}
+  D --&gt;|&quot;3a: yes&quot;| E[&quot;build the nested&lt;br&gt;component&quot;]
+  D --&gt;|&quot;3b: no&quot;| F[&quot;dict or list of buildables:&lt;br&gt;build each. Else keep&quot;]
+  E --&gt;|4| I[&quot;registry.get_artifact(type)&quot;]
+  F --&gt;|4| I
+  I --&gt;|5| J[&quot;cls(**built_data)&quot;]
   style A fill:#4a9eff,color:#fff
   style J fill:#22c55e,color:#fff
     </pre></section>
@@ -485,13 +485,13 @@ datasets. They are registered in <code class="docutils literal notranslate"><spa
 <h2>DatasetRegistry<a class="headerlink" href="#datasetregistry" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
         flowchart TD
-    A[&quot;_build_dataset(config)&quot;] --&gt; B[&quot;Lookup class&lt;br/&gt;from DatasetRegistry&quot;]
-    B --&gt; C[&quot;Build transform&lt;br/&gt;if specified&quot;]
-    C --&gt; D{&quot;TrainctlDataset subclass&quot;}
-    D --&gt;|Yes| G[&quot;cls.build(**cfg)&quot;]
-    D --&gt;|No| H[&quot;cls(**cfg)&quot;]
-    G --&gt; I[&quot;Dataset instance&quot;]
-    H --&gt; I
+    A[&quot;_build_dataset(config)&quot;] --&gt;|1| B[&quot;Lookup class&lt;br/&gt;from DatasetRegistry&quot;]
+    B --&gt;|2| C[&quot;Build transform&lt;br/&gt;if specified&quot;]
+    C --&gt;|3| D{&quot;TrainctlDataset subclass&quot;}
+    D --&gt;|&quot;4a: Yes&quot;| G[&quot;cls.build(**cfg)&quot;]
+    D --&gt;|&quot;4b: No&quot;| H[&quot;cls(**cfg)&quot;]
+    G --&gt;|5| I[&quot;Dataset instance&quot;]
+    H --&gt;|5| I
 
     style A fill:#4a9eff,color:#fff
     style I fill:#22c55e,color:#fff

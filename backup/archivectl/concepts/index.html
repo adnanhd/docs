@@ -290,13 +290,13 @@ config:
 
 ---
 flowchart TD
-  H1[&quot;host1: ~/my-project&quot;] -- create --&gt; R[(Borg repository)]
-  H2[&quot;host2: ~/my-project&quot;] -- create --&gt; R
-  R -- borg list --&gt; I[&quot;index: one entry per&lt;br&gt;file of each archive&quot;]
-  I --&gt; V[&quot;logical archive: newest&lt;br&gt;of each path and host&quot;]
-  V --&gt; L[list files]
-  V --&gt; RS[restore]
-  V --&gt; RL[free]
+  H1[&quot;host1: ~/my-project&quot;] -- &quot;1: create&quot; --&gt; R[(Borg repository)]
+  H2[&quot;host2: ~/my-project&quot;] -- &quot;1: create&quot; --&gt; R
+  R -- &quot;2: borg list&quot; --&gt; I[&quot;index: one entry per&lt;br&gt;file of each archive&quot;]
+  I --&gt;|3| V[&quot;logical archive: newest&lt;br&gt;of each path and host&quot;]
+  V --&gt;|4a| L[list files]
+  V --&gt;|4b| RS[restore]
+  V --&gt;|4c| RL[free]
     </pre><section id="source">
 <h2>Source<a class="headerlink" href="#source" title="Link to this heading">¶</a></h2>
 <p>A source is a folder that holds <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, written by <code class="docutils literal notranslate"><span class="pre">init</span></code>. Every other command finds the nearest
@@ -367,6 +367,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as you
   participant A as archivectl
   participant S as source folder

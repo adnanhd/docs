@@ -305,17 +305,17 @@ fails, it logs <code class="docutils literal notranslate"><span class="pre">offl
 </dl>
 <pre  class="mermaid">
         flowchart LR
-  W[wait: FIFO line&lt;br&gt;or next due time] --&gt; P{paused?}
-  P -- yes --&gt; W
-  P -- no --&gt; D{a round due?}
-  D -- start or request --&gt; R[round]
-  D -- DEBOUNCE passed --&gt; R
-  D -- INTERVAL passed --&gt; R
-  D -- REMOTE_POLL passed --&gt; C{remote listing&lt;br&gt;changed?}
-  C -- yes --&gt; R
-  C -- no --&gt; W
-  D -- no --&gt; W
-  R --&gt; W
+  W[wait: FIFO line&lt;br&gt;or next due time] --&gt;|1| P{paused?}
+  P -- &quot;2a: yes&quot; --&gt; W
+  P -- &quot;2b: no&quot; --&gt; D{a round due?}
+  D -- &quot;3a: start or request&quot; --&gt; R[round]
+  D -- &quot;3a: DEBOUNCE passed&quot; --&gt; R
+  D -- &quot;3a: INTERVAL passed&quot; --&gt; R
+  D -- &quot;3b: REMOTE_POLL passed&quot; --&gt; C{remote listing&lt;br&gt;changed?}
+  C -- &quot;4a: yes&quot; --&gt; R
+  C -- &quot;4b: no&quot; --&gt; W
+  D -- &quot;3c: no&quot; --&gt; W
+  R --&gt;|5| W
     </pre><p>While paused, no round runs. <code class="docutils literal notranslate"><span class="pre">pull</span></code> and <code class="docutils literal notranslate"><span class="pre">push</span></code> still copy, since they run when their line is read.</p>
 </section>
 <section id="local-changes">
@@ -361,6 +361,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant I as inotifywait
   participant D as drive-sync
   participant C as rclone

@@ -319,6 +319,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant D as duwatch
   participant H as each host
@@ -334,7 +335,25 @@ sequenceDiagram
   D--&gt;&gt;U: one alert per condition
   U-&gt;&gt;D: the alerts, into notify
   D-&gt;&gt;N: each alert once
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#duwatch-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#duwatch-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> writes the hosts into <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">scan</span></code>.</p></li>
+<li><p>The hosts are read over ssh, all at the same time.</p></li>
+<li><p>Each answers with how full its disks are, its quota and its io load.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scan</span></code> also walks the folders over ssh, one step with a time budget on each run.</p></li>
+<li><p>The step returns the size of each folder that it reached.</p></li>
+<li><p>The result of each host is kept in a store on this host.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">quota</span> <span class="pre">growth</span> <span class="pre">live</span></code> asks for the alerts of those three kinds.</p></li>
+<li><p>duwatch compares the kept numbers with the limits of its settings.</p></li>
+<li><p>It prints one line for each condition that is over a limit.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">alerts</span> <span class="pre">|</span> <span class="pre">duwatch</span> <span class="pre">notify</span></code> sends those lines on.</p></li>
+<li><p>Each alert is sent once. It is sent again only after it was absent for <code class="docutils literal notranslate"><span class="pre">same_crossing</span></code>.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/duwatch.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#duwatch-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#duwatch-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#duwatch-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

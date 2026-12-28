@@ -298,15 +298,15 @@ config:
 
 ---
 flowchart TD
-  DL[DataLoader] --&gt;|writes| S1[slot image]
-  DL --&gt;|writes| S2[slot label]
-  S1 --&gt;|read| M[&quot;Model&lt;br&gt;call: input: image&lt;br&gt;outs: logits&quot;]
-  M --&gt;|writes| S3[slot logits]
-  S3 --&gt;|read| L[&quot;Loss&lt;br&gt;call: input: logits,&lt;br&gt;target: label&lt;br&gt;outs: loss&quot;]
-  S2 --&gt;|read| L
-  L --&gt;|writes| S4[slot loss]
-  S3 --&gt;|read| Me[&quot;Metric&lt;br&gt;call: input: logits,&lt;br&gt;target: label&quot;]
-  S2 --&gt;|read| Me
+  DL[DataLoader] --&gt;|&quot;1: writes&quot;| S1[slot image]
+  DL --&gt;|&quot;1: writes&quot;| S2[slot label]
+  S1 --&gt;|&quot;2: read&quot;| M[&quot;Model&lt;br&gt;call: input: image&lt;br&gt;outs: logits&quot;]
+  M --&gt;|&quot;3: writes&quot;| S3[slot logits]
+  S3 --&gt;|&quot;4: read&quot;| L[&quot;Loss&lt;br&gt;call: input: logits,&lt;br&gt;target: label&lt;br&gt;outs: loss&quot;]
+  S2 --&gt;|&quot;4: read&quot;| L
+  L --&gt;|&quot;5: writes&quot;| S4[slot loss]
+  S3 --&gt;|&quot;4: read&quot;| Me[&quot;Metric&lt;br&gt;call: input: logits,&lt;br&gt;target: label&quot;]
+  S2 --&gt;|&quot;4: read&quot;| Me
     </pre></section>
 <section id="the-call-and-outs-fields">
 <h2>The <code class="docutils literal notranslate"><span class="pre">call</span></code> and <code class="docutils literal notranslate"><span class="pre">outs</span></code> Fields<a class="headerlink" href="#the-call-and-outs-fields" title="Link to this heading">¶</a></h2>
@@ -445,20 +445,20 @@ config:
 flowchart LR
   subgraph a [run and epoch]
     direction TB
-    A[&quot;run_experiment()&quot;] --&gt; V[&quot;verifications,&lt;br&gt;run_start hooks&quot;]
-    V --&gt; E[&quot;epoch_start&lt;br&gt;hooks&quot;]
-    E --&gt; P[&quot;all batches,&lt;br&gt;scheduler.step()&quot;]
-    P --&gt; Q[&quot;metrics,&lt;br&gt;epoch_end hooks&quot;]
-    Q --&gt;|next epoch| E
-    Q --&gt;|&quot;STOP, or last&quot;| T[&quot;run_end hooks,&lt;br&gt;post verifications&quot;]
+    A[&quot;run_experiment()&quot;] --&gt;|1| V[&quot;verifications,&lt;br&gt;run_start hooks&quot;]
+    V --&gt;|2| E[&quot;epoch_start&lt;br&gt;hooks&quot;]
+    E --&gt;|3| P[&quot;all batches,&lt;br&gt;scheduler.step()&quot;]
+    P --&gt;|4| Q[&quot;metrics,&lt;br&gt;epoch_end hooks&quot;]
+    Q --&gt;|&quot;5a: next epoch&quot;| E
+    Q --&gt;|&quot;5b: STOP, or last&quot;| T[&quot;run_end hooks,&lt;br&gt;post verifications&quot;]
   end
   subgraph b [each batch]
     direction TB
-    H[fill slots] --&gt; I[&quot;batch_start&lt;br&gt;hooks&quot;]
-    I --&gt;|no SKIP| K[&quot;model, loss,&lt;br&gt;backward, step&quot;]
-    I --&gt;|SKIP| N[&quot;batch_end&lt;br&gt;hooks&quot;]
-    K --&gt; N
-    N --&gt; O[update metrics]
+    H[fill slots] --&gt;|3.1| I[&quot;batch_start&lt;br&gt;hooks&quot;]
+    I --&gt;|&quot;3.2: no SKIP&quot;| K[&quot;model, loss,&lt;br&gt;backward, step&quot;]
+    I --&gt;|&quot;3.2: SKIP&quot;| N[&quot;batch_end&lt;br&gt;hooks&quot;]
+    K --&gt;|3.3| N
+    N --&gt;|3.4| O[update metrics]
   end
   a ~~~ b
   style A fill:#4a9eff,color:#fff
@@ -474,11 +474,11 @@ flowchart LR
     end
 
     subgraph &quot;Per Epoch&quot;
-        B[&quot;metric.compute()&lt;br/&gt;aggregate result&quot;] --&gt; C[&quot;Store in epoch_metrics&quot;]
-        C --&gt; D[&quot;metric.reset()&lt;br/&gt;clear for next epoch&quot;]
+        B[&quot;metric.compute()&lt;br/&gt;aggregate result&quot;] --&gt;|2| C[&quot;Store in epoch_metrics&quot;]
+        C --&gt;|3| D[&quot;metric.reset()&lt;br/&gt;clear for next epoch&quot;]
     end
 
-    A -.-&gt;|&quot;end of epoch&quot;| B
+    A -.-&gt;|&quot;1: end of epoch&quot;| B
 
     style A fill:#60a5fa,color:#fff
     style D fill:#22c55e,color:#fff

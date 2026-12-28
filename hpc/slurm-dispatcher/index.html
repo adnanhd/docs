@@ -269,24 +269,37 @@ never calls <code class="docutils literal notranslate"><span class="pre">sbatch<
 <p>One run of the command, with <code class="docutils literal notranslate"><span class="pre">--submit</span></code>, goes in this order:</p>
 <pre  class="mermaid">
         sequenceDiagram
+  autonumber
   participant U as user
   participant D as slurm-dispatcher
   participant A as sacctmgr
   participant S as slurmctl
   participant F as state file
   U-&gt;&gt;D: manifest, --k, --submit
-  D-&gt;&gt;D: read the manifest, skip cells whose out exists
+  D-&gt;&gt;D: read the manifest, skip cells whose out exists&lt;br/&gt;
   D-&gt;&gt;A: the submit limit
   A--&gt;&gt;D: MaxSubmitJobs
   D-&gt;&gt;S: list jobs, list tasks
   S--&gt;&gt;D: the queued tasks
-  D-&gt;&gt;D: deal the cells into K chains
+  D-&gt;&gt;D: deal the cells into K chains&lt;br/&gt;
   loop each cell of each chain
     D-&gt;&gt;S: submit, with the dependency on the cell before
     S--&gt;&gt;D: job id
     D-&gt;&gt;F: one JSON line
   end
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#slurm-dispatcher-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#slurm-dispatcher-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dispatcher.py</span></code> takes a manifest of cells, <code class="docutils literal notranslate"><span class="pre">--k</span></code> chains and <code class="docutils literal notranslate"><span class="pre">--submit</span></code>, without which nothing is queued.</p></li>
+<li><p>The manifest is read, and every cell whose <code class="docutils literal notranslate"><span class="pre">out</span></code> file exists is skipped.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sacctmgr</span></code> is asked for the submit limit of the user.</p></li>
+<li><p>It answers with <code class="docutils literal notranslate"><span class="pre">MaxSubmitJobs</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">jobs</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">tasks</span></code> ask what is queued already.</p></li>
+<li><p>The queued and running tasks are counted against the limit.</p></li>
+<li><p>The remaining cells are dealt into K chains, one after another.</p></li>
+<li><p>Each cell is sent with <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span></code>, after the job of the cell before it (<code class="docutils literal notranslate"><span class="pre">afterany</span></code>).</p></li>
+<li><p>The job id comes back, and the next cell of the chain waits on it.</p></li>
+<li><p>One JSON line for the job is added to the <code class="docutils literal notranslate"><span class="pre">--state</span></code> file.</p></li>
+</ol>
+<p>Install it as <a class="reference internal" href="howto/install/#slurm-dispatcher-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#slurm-dispatcher-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#slurm-dispatcher-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

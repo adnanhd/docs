@@ -290,6 +290,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant P as your code
   participant G as DemandGraph
   participant M as MemoStore
@@ -307,7 +308,18 @@ sequenceDiagram
     end
   end
   G--&gt;&gt;P: result of the target
-    </pre><p>demandflow has no command and reads no file and no environment variable. The graph imports no zenoh; only the
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">compute(fn)</span></code> and <code class="docutils literal notranslate"><span class="pre">node(...)</span></code> add functions to the graph, with their inputs and outputs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">inputs)</span></code> asks for one result.</p></li>
+<li><p>The graph puts the nodes that the target needs into an order.</p></li>
+<li><p>For each node, a key made of its name and the hashes of its inputs is looked up in the memo.</p></li>
+<li><p>The memo returns the result, or nothing.</p></li>
+<li><p>Without a result, the function of the node is called.</p></li>
+<li><p>It returns its result.</p></li>
+<li><p>The result is put into the memo under that key.</p></li>
+<li><p>The program gets the result of the target.</p></li>
+</ol>
+<p>demandflow has no command and reads no file and no environment variable. The graph imports no zenoh; only the
 messaging part needs it. <a class="reference external" href="../../pylibs/eventforge/#eventforge-index" title="(in eventforge)"><span class="xref std std-ref">eventforge</span></a> is the push-mode
 counterpart on this site.</p>
 <p>Install it as <a class="reference internal" href="howto/install/#demandflow-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#demandflow-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and

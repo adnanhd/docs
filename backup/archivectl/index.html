@@ -324,6 +324,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant A as archivectl
   participant S as source folder
@@ -340,7 +341,26 @@ sequenceDiagram
   A-&gt;&gt;R: borg extract
   A-&gt;&gt;S: move the newest&lt;br/&gt;version into place
   A--&gt;&gt;U: restored PATH
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#archivectl-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#archivectl-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">create</span></code> asks for a new archive of the folder.</p></li>
+<li><p>The paths of <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> are taken, without those of <code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">borg</span> <span class="pre">create</span></code> writes them into a new archive of the repository.</p></li>
+<li><p>The record of the archive is printed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">free</span></code> asks to delete files that are already stored.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">borg</span> <span class="pre">list</span></code> gives the SHA-256 of every file in the archives.</p></li>
+<li><p>A file here is deleted only when its SHA-256 is one of them.</p></li>
+<li><p>Each deleted file is printed as <code class="docutils literal notranslate"><span class="pre">freed</span> <span class="pre">PATH</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">restore</span></code> asks for files back.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">borg</span> <span class="pre">extract</span></code> reads them out into a temporary folder.</p></li>
+<li><p>The newest stored version of each file is moved into its place.</p></li>
+<li><p>Each file is printed as <code class="docutils literal notranslate"><span class="pre">restored</span> <span class="pre">PATH</span></code>, with its archive and host.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/archivectl.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#archivectl-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#archivectl-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#archivectl-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

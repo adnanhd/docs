@@ -291,6 +291,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant A as tool that lists
   participant K as recordkit
   participant B as tool that acts
@@ -309,7 +310,20 @@ sequenceDiagram
     K-&gt;&gt;C: keep its sha256
   end
   K--&gt;&gt;B: size and sha256
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#recordkit-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#recordkit-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p>A tool loads its settings with <code class="docutils literal notranslate"><span class="pre">Config::load</span></code>: the defaults first, then <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code>.</p></li>
+<li><p>It hands its field names and records to <code class="docutils literal notranslate"><span class="pre">align::print</span></code>.</p></li>
+<li><p>One line is written for each record, with tabs between the fields and special characters escaped. On a terminal the columns are aligned.</p></li>
+<li><p>The next tool reads these lines with <code class="docutils literal notranslate"><span class="pre">read_records</span></code>.</p></li>
+<li><p>Each field comes back as it was before the escaping.</p></li>
+<li><p>The tool asks <code class="docutils literal notranslate"><span class="pre">Hashes::sha256</span></code> for the hash of a file.</p></li>
+<li><p>The cache is searched by the inode, size, mtime and ctime of the file.</p></li>
+<li><p>When an entry is found, its sha256 is taken.</p></li>
+<li><p>When none is found, the whole file is read.</p></li>
+<li><p>The new sha256 is kept, if the file did not change while it was read.</p></li>
+<li><p>The tool gets the size and the sha256.</p></li>
+</ol>
+<p>Install it as <a class="reference internal" href="howto/install/#recordkit-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#recordkit-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#recordkit-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

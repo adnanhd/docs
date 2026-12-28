@@ -284,13 +284,13 @@ config:
 
 ---
 flowchart TD
-  A[build verifications] --&gt; B[&quot;check dataset num_samples,&lt;br&gt;probe one batch&quot;]
-  B --&gt; D[&quot;data tensors: shape,&lt;br&gt;dtype, device&quot;]
-  D --&gt; D2[&quot;asserts on model&lt;br&gt;call slots&quot;]
-  D2 --&gt; E[&quot;model forward (no_grad),&lt;br&gt;check outputs&quot;]
-  E --&gt; G{All passed?}
-  G --&gt;|No| H[abort training]
-  G --&gt;|Yes| I[proceed to training]
+  A[build verifications] --&gt;|1| B[&quot;check dataset num_samples,&lt;br&gt;probe one batch&quot;]
+  B --&gt;|2| D[&quot;data tensors: shape,&lt;br&gt;dtype, device&quot;]
+  D --&gt;|3| D2[&quot;asserts on model&lt;br&gt;call slots&quot;]
+  D2 --&gt;|4| E[&quot;model forward (no_grad),&lt;br&gt;check outputs&quot;]
+  E --&gt;|5| G{All passed?}
+  G --&gt;|&quot;6a: No&quot;| H[abort training]
+  G --&gt;|&quot;6b: Yes&quot;| I[proceed to training]
   style A fill:#4a9eff,color:#fff
   style H fill:#ef4444,color:#fff
   style I fill:#22c55e,color:#fff
@@ -472,14 +472,14 @@ config:
 
 ---
 flowchart TD
-  A[post verifications] --&gt; C[&quot;for each metric: take&lt;br&gt;the final computed value&quot;]
-  C --&gt; D{Standard verifier?}
-  D --&gt;|yes| E[&quot;assert_min, assert_max&lt;br&gt;or assert_range&quot;]
-  D --&gt;|no| H{Custom verifier?}
-  H --&gt;|yes| I[&quot;verifier(actual, expected)&quot;]
-  H --&gt;|no| J[skip]
-  E --&gt; K[record the result]
-  I --&gt; K
+  A[post verifications] --&gt;|1| C[&quot;for each metric: take&lt;br&gt;the final computed value&quot;]
+  C --&gt;|2| D{Standard verifier?}
+  D --&gt;|&quot;3a: yes&quot;| E[&quot;assert_min, assert_max&lt;br&gt;or assert_range&quot;]
+  D --&gt;|&quot;3b: no&quot;| H{Custom verifier?}
+  H --&gt;|&quot;4a: yes&quot;| I[&quot;verifier(actual, expected)&quot;]
+  H --&gt;|&quot;4b: no&quot;| J[skip]
+  E --&gt;|4| K[record the result]
+  I --&gt;|5| K
   style A fill:#4a9eff,color:#fff
   style K fill:#22c55e,color:#fff
     </pre><p>Post-training checks run after the final epoch completes. They validate metric

@@ -567,13 +567,13 @@ config:
 
 ---
 flowchart TD
-  A[call, or topic message] --&gt; C[&quot;wait for a slot&lt;br&gt;if max_instances is set&quot;]
-  C --&gt; D[fire start]
-  D --&gt; E[&quot;run the function&lt;br&gt;through the Executor&quot;]
-  E -- returns --&gt; F[&quot;fire success,&lt;br&gt;publish topic.success&quot;]
-  E -- raises --&gt; G[&quot;fire failure, publish&lt;br&gt;topic.failure, raise&quot;]
-  F --&gt; H[&quot;fire complete,&lt;br&gt;release the slot&quot;]
-  G --&gt; H
+  A[call, or topic message] --&gt;|1| C[&quot;wait for a slot&lt;br&gt;if max_instances is set&quot;]
+  C --&gt;|2| D[fire start]
+  D --&gt;|3| E[&quot;run the function&lt;br&gt;through the Executor&quot;]
+  E -- &quot;4a: returns&quot; --&gt; F[&quot;fire success,&lt;br&gt;publish topic.success&quot;]
+  E -- &quot;4b: raises&quot; --&gt; G[&quot;fire failure, publish&lt;br&gt;topic.failure, raise&quot;]
+  F --&gt;|5| H[&quot;fire complete,&lt;br&gt;release the slot&quot;]
+  G --&gt;|5| H
     </pre><div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>

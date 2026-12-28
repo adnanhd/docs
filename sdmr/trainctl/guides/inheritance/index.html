@@ -280,13 +280,13 @@ config:
 
 ---
 flowchart TD
-  A[&quot;resolve_torchfile(child)&quot;] --&gt; B[parse child]
-  B --&gt; C{FROM set?}
-  C --&gt;|no| D[return child config]
-  C --&gt;|yes| E[&quot;resolve_torchfile(parent)&quot;]
-  E --&gt; F[&quot;deep_merge(parent, child)&quot;]
-  F --&gt; G[&quot;apply overrides,&lt;br&gt;then DELETEs&quot;]
-  G --&gt; D
+  A[&quot;resolve_torchfile(child)&quot;] --&gt;|1| B[parse child]
+  B --&gt;|2| C{FROM set?}
+  C --&gt;|&quot;3a: no&quot;| D[return child config]
+  C --&gt;|&quot;3b: yes&quot;| E[&quot;resolve_torchfile(parent)&quot;]
+  E --&gt;|4| F[&quot;deep_merge(parent, child)&quot;]
+  F --&gt;|5| G[&quot;apply overrides,&lt;br&gt;then DELETEs&quot;]
+  G --&gt;|6| D
   style A fill:#4a9eff,color:#fff
   style D fill:#22c55e,color:#fff
     </pre><section id="basic-inheritance">
@@ -348,13 +348,13 @@ while overriding the training setup and batch size.</p>
 <h2>Deep Merge Behavior<a class="headerlink" href="#deep-merge-behavior" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
         flowchart TD
-    A[&quot;deep_merge(base, override)&quot;] --&gt; B{Both dicts?}
-    B --&gt;|Yes| C[&quot;For each key in override:&quot;]
-    C --&gt; D{Key in base?}
-    D --&gt;|Yes, both dicts| E[&quot;Recurse deeper&quot;]
-    D --&gt;|Yes, not both dicts| F[&quot;Override wins&quot;]
-    D --&gt;|No| G[&quot;Add new key&quot;]
-    B --&gt;|No| H[&quot;Override replaces entirely&quot;]
+    A[&quot;deep_merge(base, override)&quot;] --&gt;|1| B{Both dicts?}
+    B --&gt;|&quot;2a: Yes&quot;| C[&quot;For each key in override:&quot;]
+    C --&gt;|3| D{Key in base?}
+    D --&gt;|&quot;4a: Yes, both dicts&quot;| E[&quot;Recurse deeper&quot;]
+    D --&gt;|&quot;4b: Yes, not both dicts&quot;| F[&quot;Override wins&quot;]
+    D --&gt;|&quot;4c: No&quot;| G[&quot;Add new key&quot;]
+    B --&gt;|&quot;2b: No&quot;| H[&quot;Override replaces entirely&quot;]
 
     style A fill:#4a9eff,color:#fff
     </pre><p>A section defined by both child and parent is <strong>deep-merged</strong>:</p>
@@ -490,7 +490,7 @@ layer is a verified checkpoint:</p>
         L4[&quot;my_exp.torchfile&lt;br/&gt;FROM byol.torchfile&lt;br/&gt;DELETE TRAIN.loss&lt;br/&gt;TRAIN.loss: MyBetterLoss&quot;]
     end
 
-    L1 --&gt; L2 --&gt; L3 --&gt; L4
+    L1 --&gt;|1| L2 --&gt;|2| L3 --&gt;|3| L4
 
     style L1 fill:#60a5fa,color:#fff
     style L2 fill:#a78bfa,color:#fff

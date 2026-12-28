@@ -328,20 +328,20 @@ config:
 flowchart LR
   subgraph a [plan]
     direction TB
-    M[manifest] --&gt; V[&quot;check the list&lt;br&gt;of cells&quot;]
-    V -- bad --&gt; E[exit 1]
-    V --&gt; K[&quot;resolve K, skip&lt;br&gt;cells with out&quot;]
-    K --&gt; L[&quot;read the job&lt;br&gt;limits&quot;]
-    L --&gt; C[&quot;cut to the&lt;br&gt;headroom&quot;]
+    M[manifest] --&gt;|1| V[&quot;check the list&lt;br&gt;of cells&quot;]
+    V -- &quot;2a: bad&quot; --&gt; E[exit 1]
+    V --&gt;|2b| K[&quot;resolve K, skip&lt;br&gt;cells with out&quot;]
+    K --&gt;|3| L[&quot;read the job&lt;br&gt;limits&quot;]
+    L --&gt;|4| C[&quot;cut to the&lt;br&gt;headroom&quot;]
   end
   subgraph b [submit]
     direction TB
-    D[&quot;deal cells&lt;br&gt;into K chains&quot;] --&gt; P{--submit?}
-    P -- no --&gt; PL[print plan lines]
-    P -- yes --&gt; SB[&quot;slurmctl submit,&lt;br&gt;chain by chain&quot;]
-    SB --&gt; J[&quot;append to the&lt;br&gt;state file&quot;]
+    D[&quot;deal cells&lt;br&gt;into K chains&quot;] --&gt;|6| P{--submit?}
+    P -- &quot;7a: no&quot; --&gt; PL[print plan lines]
+    P -- &quot;7b: yes&quot; --&gt; SB[&quot;slurmctl submit,&lt;br&gt;chain by chain&quot;]
+    SB --&gt;|8| J[&quot;append to the&lt;br&gt;state file&quot;]
   end
-  a --&gt; b
+  a --&gt;|5| b
     </pre></section>
 </section>
 

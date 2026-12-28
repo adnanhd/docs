@@ -366,16 +366,16 @@ progress goes on at each scan, and the disks are read each time.</p></li>
 </ul>
 <pre  class="mermaid">
         flowchart LR
-  H[tierctl list hosts] --&gt; S[duwatch scan]
-  S -- disk reading --&gt; C[(cache: disks, passes,&lt;br&gt;folder tables)]
-  S -- walk step --&gt; C
-  S -- growth --&gt; G[(state: growth tables)]
-  C --&gt; L[duwatch list]
-  G --&gt; L
-  P[this host:&lt;br&gt;scratch, /proc] --&gt; L
-  L -- alerts --&gt; N[duwatch notify]
-  L -- alerts --&gt; W[duwatch show]
-  C --&gt; Z[list sizes, export]
+  H[tierctl list hosts] --&gt;|1| S[duwatch scan]
+  S -- &quot;2a: disk reading&quot; --&gt; C[(cache: disks, passes,&lt;br&gt;folder tables)]
+  S -- &quot;2b: walk step&quot; --&gt; C
+  S -- &quot;2c: growth&quot; --&gt; G[(state: growth tables)]
+  C --&gt;|3| L[duwatch list]
+  G --&gt;|3| L
+  P[this host:&lt;br&gt;scratch, /proc] --&gt;|3| L
+  L -- &quot;4a: alerts&quot; --&gt; N[duwatch notify]
+  L -- &quot;4b: alerts&quot; --&gt; W[duwatch show]
+  C --&gt;|4c| Z[list sizes, export]
     </pre></section>
 <section id="sequence-a-scan-of-one-host">
 <h2>Sequence: a scan of one host<a class="headerlink" href="#sequence-a-scan-of-one-host" title="Link to this heading">¶</a></h2>
@@ -395,6 +395,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as you
   participant T as tierctl
   participant D as duwatch

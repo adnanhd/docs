@@ -284,11 +284,11 @@ config:
 
 ---
 flowchart TD
-  T[&quot;torchfile and&lt;br&gt;its FROM chain&quot;] --&gt; K[weights key]
-  K --&gt;|hit| L[&quot;layer&lt;br&gt;HASH.pt + HASH.json&quot;]
-  K --&gt;|miss| TR[&quot;train under the&lt;br&gt;per-key lock&quot;]
-  TR --&gt; L
-  L --&gt;|FROM child overlays| C[child layer]
+  T[&quot;torchfile and&lt;br&gt;its FROM chain&quot;] --&gt;|1| K[weights key]
+  K --&gt;|&quot;2a: hit&quot;| L[&quot;layer&lt;br&gt;HASH.pt + HASH.json&quot;]
+  K --&gt;|&quot;2b: miss&quot;| TR[&quot;train under the&lt;br&gt;per-key lock&quot;]
+  TR --&gt;|3| L
+  L --&gt;|&quot;4: FROM child overlays&quot;| C[child layer]
     </pre><section id="two-files-per-layer">
 <h2>Two files per layer<a class="headerlink" href="#two-files-per-layer" title="Link to this heading">¶</a></h2>
 <p>For each cached layer the hub writes:</p>

@@ -531,15 +531,15 @@ config:
 
 ---
 flowchart TD
-  S[source: pull] --&gt;|value| T1[topic]
-  I[inject] --&gt; T1
-  T1 --&gt; N{&quot;node: inputs fresh,&lt;br&gt;trigger fired?&quot;}
-  N -- yes --&gt; C{cache hit?}
-  C -- no --&gt; F[fn]
-  F --&gt; T2[output topics]
-  C -- yes --&gt; T2
-  T2 --&gt; Sub[subscribers]
-  T2 --&gt; N
+  S[source: pull] --&gt;|&quot;1: value&quot;| T1[topic]
+  I[inject] --&gt;|1| T1
+  T1 --&gt;|2| N{&quot;node: inputs fresh,&lt;br&gt;trigger fired?&quot;}
+  N -- &quot;3: yes&quot; --&gt; C{cache hit?}
+  C -- &quot;4a: no&quot; --&gt; F[fn]
+  F --&gt;|5| T2[output topics]
+  C -- &quot;4b: yes&quot; --&gt; T2
+  T2 --&gt;|6| Sub[subscribers]
+  T2 --&gt;|6| N
     </pre><ul class="simple">
 <li><p>At the start of a round, nodes without triggers forget which inputs were fresh. A node fires once all its
 inputs got a value this round, so a node fed by two sources stops when either source ends.</p></li>

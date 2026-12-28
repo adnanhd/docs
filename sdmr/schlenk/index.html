@@ -338,6 +338,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant S as schlenk
   participant O as store
@@ -354,7 +355,26 @@ sequenceDiagram
   S-&gt;&gt;P: record: done or failed
   S-&gt;&gt;S: unmount
   S--&gt;&gt;U: exit status of CMD
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#schlenk-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#schlenk-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">pull</span> <span class="pre">src:my-app:code</span></code> names a store, a path in it and a slot.</p></li>
+<li><p>The store is asked for the newest commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code>.</p></li>
+<li><p>It gives the files of that commit, without the history.</p></li>
+<li><p>They become one read-only file, <code class="docutils literal notranslate"><span class="pre">my-app&#64;COMMIT.sqfs</span></code>, in the cache of this host.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> gets the commit and the sha256 of the image, on the line of the slot <code class="docutils literal notranslate"><span class="pre">code</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code> starts a run at the pins of <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>.</p></li>
+<li><p>The image is mounted at <code class="docutils literal notranslate"><span class="pre">my-project/code</span></code>. The command finds it as <code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS/code</span></code> and cannot change it.</p></li>
+<li><p>The ledger, <code class="docutils literal notranslate"><span class="pre">.schlenk/rows/HOST.tsv</span></code>, gets a line for the run: its id, its pins, its command and the state <code class="docutils literal notranslate"><span class="pre">running</span></code>.</p></li>
+<li><p>CMD runs. What it prints and what it writes into <code class="docutils literal notranslate"><span class="pre">$SCHLENK_OUT</span></code> stands in <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>.</p></li>
+<li><p>A second ledger line ends the run as <code class="docutils literal notranslate"><span class="pre">done</span></code>, or as <code class="docutils literal notranslate"><span class="pre">failed</span></code> when CMD ends with another status than 0.</p></li>
+<li><p>The image is unmounted, and <code class="docutils literal notranslate"><span class="pre">my-project/code</span></code> is empty again.</p></li>
+<li><p>schlenk ends with the exit status of CMD, so a script can go on it.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/schlenk.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#schlenk-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#schlenk-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>

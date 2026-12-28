@@ -292,6 +292,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant P as your code
   participant B as build
   participant R as registry
@@ -309,7 +310,20 @@ sequenceDiagram
   T--&gt;&gt;B: the object
   B-&gt;&gt;R: post_init, post_call
   B--&gt;&gt;P: the object, meta&lt;br/&gt;in the envelope
-    </pre><p>The import name is <code class="docutils literal notranslate"><span class="pre">registry</span></code>. The package needs Python 3.8 or later, pydantic 2 and typing-extensions. It runs on
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">register_artifact</span></code> puts the class <code class="docutils literal notranslate"><span class="pre">MyPart</span></code> into a registry.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build</span></code> gets an envelope that holds a <code class="docutils literal notranslate"><span class="pre">type</span></code> name and <code class="docutils literal notranslate"><span class="pre">data</span></code>.</p></li>
+<li><p>The name in <code class="docutils literal notranslate"><span class="pre">type</span></code> is looked up in the registry.</p></li>
+<li><p>The registry returns the class or function.</p></li>
+<li><p>Nested envelopes in <code class="docutils literal notranslate"><span class="pre">data</span></code> are built first, and a <code class="docutils literal notranslate"><span class="pre">$name</span></code> is replaced by the object of that name.</p></li>
+<li><p>The arguments are checked against the type hints of the target.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">pre_call</span></code> hook of the registry runs.</p></li>
+<li><p>The target is called with the checked arguments.</p></li>
+<li><p>It returns the object.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">post_init</span></code> and <code class="docutils literal notranslate"><span class="pre">post_call</span></code> hooks run.</p></li>
+<li><p>The object is returned, and the envelope gets the <code class="docutils literal notranslate"><span class="pre">meta</span></code> that was measured.</p></li>
+</ol>
+<p>The import name is <code class="docutils literal notranslate"><span class="pre">registry</span></code>. The package needs Python 3.8 or later, pydantic 2 and typing-extensions. It runs on
 POSIX systems only, since <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">registry</span></code> loads the <code class="docutils literal notranslate"><span class="pre">resource</span></code> and <code class="docutils literal notranslate"><span class="pre">syslog</span></code> modules.</p>
 <p>Related library: <a class="reference external" href="../../pylibs/eventforge/#eventforge-index" title="(in eventforge)"><span>eventforge</span></a> sends the same envelopes between threads, processes and hosts.</p>
 <p>Install it as <a class="reference internal" href="howto/install/#registry-pattern-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#registry-pattern-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and

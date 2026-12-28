@@ -293,6 +293,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant T as trainctl
   participant H as hub
@@ -308,7 +309,25 @@ sequenceDiagram
   T-&gt;&gt;T: evaluate and verify
   T-&gt;&gt;H: save the new layer
   T--&gt;&gt;U: status and metrics
-    </pre><p>Install it as <a class="reference internal" href="guides/installation/"><span class="doc">Installation</span></a> says. <a class="reference internal" href="guides/quickstart/"><span class="doc">Quickstart</span></a> is a
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">run</span> <span class="pre">FILE.torchfile</span></code> starts an experiment.</p></li>
+<li><p>The file is joined with the parents that its <code class="docutils literal notranslate"><span class="pre">FROM</span></code> lines name.</p></li>
+<li><p>The joined config and the wiring of its slots are checked.</p></li>
+<li><p>The hub is searched for a saved layer of this config, or of its nearest parent.</p></li>
+<li><p>When there is one, its trained weights are restored.</p></li>
+<li><p>The registry is asked for the class of each <code class="docutils literal notranslate"><span class="pre">type</span></code> in the config.</p></li>
+<li><p>The model, data, loss and metrics are built from these classes.</p></li>
+<li><p>The model is trained, one epoch after another.</p></li>
+<li><p>A last evaluation and the verification follow.</p></li>
+<li><p>The trained result is saved in the hub as a new layer.</p></li>
+<li><p>The status and the metrics are reported.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/trainctl.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:5", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="guides/installation/"><span class="doc">Installation</span></a> says. <a class="reference internal" href="guides/quickstart/"><span class="doc">Quickstart</span></a> is a
 first run.</p>
 <div class="toctree-wrapper compound">
 <ul>

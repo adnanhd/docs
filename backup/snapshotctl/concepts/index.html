@@ -343,14 +343,14 @@ config:
 
 ---
 flowchart TD
-  A[&quot;create: lock sequence,&lt;br&gt;take the next number&quot;] --&gt; C[&quot;make data/.partial-NAME&quot;]
-  C --&gt; D[&quot;rsync the source into it,&lt;br&gt;hard links to data/latest&quot;]
-  D -- status 0, 23 or 24 --&gt; E[&quot;write comment,&lt;br&gt;expiry, excludes&quot;]
-  E --&gt; F[&quot;rename to data/NAME,&lt;br&gt;point data/latest at it&quot;]
-  F --&gt; H[print its record]
-  D -- other status --&gt; X[&quot;remove the copy,&lt;br&gt;keep no snapshot&quot;]
-  H --&gt; P[&quot;create in the parent&lt;br&gt;source, if any&quot;]
-  X --&gt; P
+  A[&quot;create: lock sequence,&lt;br&gt;take the next number&quot;] --&gt;|1| C[&quot;make data/.partial-NAME&quot;]
+  C --&gt;|2| D[&quot;rsync the source into it,&lt;br&gt;hard links to data/latest&quot;]
+  D -- &quot;3a: status 0, 23 or 24&quot; --&gt; E[&quot;write comment,&lt;br&gt;expiry, excludes&quot;]
+  E --&gt;|4| F[&quot;rename to data/NAME,&lt;br&gt;point data/latest at it&quot;]
+  F --&gt;|5| H[print its record]
+  D -- &quot;3b: other status&quot; --&gt; X[&quot;remove the copy,&lt;br&gt;keep no snapshot&quot;]
+  H --&gt;|6| P[&quot;create in the parent&lt;br&gt;source, if any&quot;]
+  X --&gt;|4b| P
     </pre><ul class="simple">
 <li><p>rsync status 23 (files it could not read) and 24 (files that vanished) keep the snapshot without those files.
 rsync names them, and the status of <code class="docutils literal notranslate"><span class="pre">create</span></code> is 0.</p></li>
@@ -376,6 +376,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as you
   participant S as snapshotctl
   participant F as source folder

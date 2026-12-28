@@ -290,15 +290,15 @@ config:
 
 ---
 flowchart TD
-  S1[&quot;scheduler,&lt;br&gt;sacct over ssh&quot;] --&gt; R[records]
-  S2[runs.md] --&gt; R
-  S3[queue.org] --&gt; R
-  R --&gt; C{&quot;same key,&lt;br&gt;same fields?&quot;}
-  C -- no --&gt; L[list conflicts]
-  L --&gt; A[apply]
-  A --&gt; S[&quot;truth value written to&lt;br&gt;runs.md and queue.org&quot;]
-  A --&gt; J[journal.jsonl]
-  J --&gt; G[commit]
+  S1[&quot;scheduler,&lt;br&gt;sacct over ssh&quot;] --&gt;|1| R[records]
+  S2[runs.md] --&gt;|1| R
+  S3[queue.org] --&gt;|1| R
+  R --&gt;|2| C{&quot;same key,&lt;br&gt;same fields?&quot;}
+  C -- &quot;3: no&quot; --&gt; L[list conflicts]
+  L --&gt;|4| A[apply]
+  A --&gt;|5a| S[&quot;truth value written to&lt;br&gt;runs.md and queue.org&quot;]
+  A --&gt;|5b| J[journal.jsonl]
+  J --&gt;|6| G[commit]
     </pre><ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">conflicts</span></code> reads every source twice, <code class="docutils literal notranslate"><span class="pre">settle</span></code> seconds apart, and prints a key only when both reads agree
 on the conflict.</p></li>
@@ -325,6 +325,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as you
   participant R as reconcile
   participant H as host1

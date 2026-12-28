@@ -626,12 +626,12 @@ config:
 
 ---
 flowchart TD
-  F[&quot;key of a file:&lt;br&gt;inode, size, mtime, ctime&quot;] --&gt; C{&quot;in the cache?&quot;}
-  C -- yes --&gt; S[sha256 from the cache]
-  C -- no --&gt; R[&quot;take the disk lock,&lt;br&gt;read the file&quot;]
-  R --&gt; D{&quot;settled before the&lt;br&gt;read, same key after?&quot;}
-  D -- yes --&gt; W[sha256, cached]
-  D -- no --&gt; S2[sha256, not kept]
+  F[&quot;key of a file:&lt;br&gt;inode, size, mtime, ctime&quot;] --&gt;|1| C{&quot;in the cache?&quot;}
+  C -- &quot;2a: yes&quot; --&gt; S[sha256 from the cache]
+  C -- &quot;2b: no&quot; --&gt; R[&quot;take the disk lock,&lt;br&gt;read the file&quot;]
+  R --&gt;|3| D{&quot;settled before the&lt;br&gt;read, same key after?&quot;}
+  D -- &quot;4a: yes&quot; --&gt; W[sha256, cached]
+  D -- &quot;4b: no&quot; --&gt; S2[sha256, not kept]
     </pre><ul class="simple">
 <li><p>There is one cache file per file system: <code class="docutils literal notranslate"><span class="pre">hashes/ST_DEV.tsv</span></code> in recordkit's cache folder, <code class="docutils literal notranslate"><span class="pre">ST_DEV</span></code> the
 device number in decimal.</p></li>

@@ -292,6 +292,7 @@ config:
 
 ---
 sequenceDiagram
+  autonumber
   participant U as user
   participant D as drive-sync
   participant L as local folder
@@ -307,7 +308,23 @@ sequenceDiagram
     D--&gt;&gt;U: log: bisync done
   end
   U-&gt;&gt;D: pause, resume or sync&lt;br/&gt;into the FIFO
-    </pre><p>Install it as <a class="reference internal" href="howto/install/#drive-sync-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#drive-sync-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
+    </pre><ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">start</span> <span class="pre">drive-sync&#64;PROFILE</span></code> starts the service of one profile.</p></li>
+<li><p>It reads <code class="docutils literal notranslate"><span class="pre">PROFILE.conf</span></code> and makes a FIFO for commands.</p></li>
+<li><p>Each round first tries <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsjson</span></code> on the remote.</p></li>
+<li><p>The round goes on only when the remote answers, else it is skipped.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">bisync</span></code> then compares the local folder with the remote.</p></li>
+<li><p>Files that changed here are copied to the remote.</p></li>
+<li><p>Files that changed there are copied here.</p></li>
+<li><p>The log gets the line <code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">done</span></code>, or <code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">failed</span></code>.</p></li>
+<li><p>A word written into the FIFO, such as <code class="docutils literal notranslate"><span class="pre">pause</span></code>, <code class="docutils literal notranslate"><span class="pre">resume</span></code> or <code class="docutils literal notranslate"><span class="pre">sync</span></code>, is carried out at once.</p></li>
+</ol>
+<p>The same as a session:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/drive-sync.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#drive-sync-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#drive-sync-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
 <a class="reference internal" href="concepts/#drive-sync-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
 <div class="toctree-wrapper compound">
 <ul>
