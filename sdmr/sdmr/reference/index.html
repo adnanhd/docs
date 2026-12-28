@@ -3,14 +3,14 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="prev" title="Troubleshooting" href="../troubleshooting/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="sdmr cat" href="cat/"><link rel="prev" title="Troubleshooting" href="../troubleshooting/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Reference - sdmr</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -201,7 +201,20 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
+<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Reference</a><input aria-label="Toggle navigation of Reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="cat/">sdmr cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="check/">sdmr check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary/">sdmr glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="just/">sdmr just</a></li>
+<li class="toctree-l2"><a class="reference internal" href="list/">sdmr list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="log/">sdmr log</a></li>
+<li class="toctree-l2"><a class="reference internal" href="promote/">sdmr promote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="show/">sdmr show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="status/">sdmr status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="submit/">sdmr submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -236,164 +249,206 @@
         <article role="main" id="furo-main-content">
           <section id="reference">
 <span id="sdmr-reference"></span><h1>Reference<a class="headerlink" href="#reference" title="Link to this heading">¶</a></h1>
-<p class="lead">Read a project's runs, records and paper cells through schlenk, reconcile and tierctl</p>
+<p class="lead">Show where a project stands, send its runs and keep those its paper uses</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
-<div class="line"><strong>sdmr</strong> [<strong>--color</strong>[=<em>WHEN</em>]] [<strong>--no-pager</strong>] <em>COMMAND</em> ...</div>
-<div class="line"><strong>sdmr</strong> <strong>status</strong> [<em>DIR</em>]</div>
-<div class="line"><strong>sdmr</strong> <strong>log</strong></div>
-<div class="line"><strong>sdmr</strong> <strong>show</strong> <em>ID</em> [<em>DIR</em>]</div>
-<div class="line"><strong>sdmr</strong> <strong>check</strong> [<em>ARG</em>...] <em>CELL</em>...</div>
-<div class="line"><strong>sdmr</strong> <strong>list config</strong></div>
+<div class="line"><strong>sdmr</strong> [OPTION...] COMMAND [ARG...]</div>
 </div>
 </div>
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>sdmr reads the project of the current folder. Each command only calls schlenk, reconcile or tierctl and prints what
-they print, counted, sorted or put side by side; sdmr has no logic of its own and writes nothing.</p>
-<p><em>DIR</em> is a session folder. Without it, the session folder is the one in the folder of reconcile's <strong>files.projects</strong>
-setting that is named after the current path, with a dash for each character but a letter or digit, else after the
+<p>sdmr has a short name for each pipe of <a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>(1), <a class="reference external" href="../../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1) and <a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1) that a research project
+needs every day.</p>
+<p>It works as make does.</p>
+<p>A command line is printed in grey on standard error, that very line is run, and its output stands
+below it as it comes. Then the next line follows. A line that fails stops the command with its exit status.</p>
+<p>A printed line is whole, so a copy of it run in bash or fish in the same folder gives the same output. With <strong>-n</strong> the lines are
+printed and none is run.</p>
+<p>What is looked up has no line of its own: the folder of a ledger, the session folder, the host and the path of an
+output, a setting. The result stands in the printed line.</p>
+<p><strong>submit</strong> sends planned rows to a host, and <strong>promote</strong> keeps the runs that the paper uses. The other commands write
+nothing.</p>
+<p>A command that acts takes ids as arguments, else the first field of each line on standard input. With neither it does
+nothing.</p>
+<p>The ledger is that of the Schlenk.lock here or above. Where there is none, <strong>status</strong>, <strong>log</strong> and <strong>submit</strong> take the
+one folder below here that holds a Schlenk.lock. <strong>show</strong> and <strong>cat</strong> work in any folder, once the setting <strong>ledgers</strong>
+names the ledgers.</p>
+<p>The session folder holds the records of reconcile. It lies below reconcile's <strong>files.projects</strong> and is named after the
+path of the project, a dash for each character but a letter or digit. sdmr takes that of the present folder, or of the
 nearest folder above it that has one.</p>
-<p>schlenk runs, with <strong>-C</strong>, in the checkouts of the session folder. That is the folder it is named after when it holds
-a Schlenk.lock, else each folder one level below it with a lock and a <strong>.schlenk/rows</strong> ledger. When there is none, it
-runs in the folder the session folder is named after, and finds a lock above it as it always does.</p>
-<p><strong>status</strong> prints one line per count, made of its key, the count and the command that counts it. Run in the same
-folder, that command prints as many lines. The counts are:</p>
-<ul class="simple">
-<li><p>the rows of each state (<strong>rows-planned</strong>, <strong>rows-queued</strong>, <strong>rows-running</strong> and <strong>rows-failed</strong> always, then each
-other state the ledger holds), of each revision of the slot <strong>code_slot</strong> names (<strong>rows-pin-code=REV</strong>, and
-<strong>rows-pin-code=-</strong> for rows without that pin) and of each param (<strong>rows-param-KEY=VALUE</strong>, or <strong>rows-param-KEY</strong>
-for a key of more than <strong>param_values</strong> values), all from one <strong>schlenk list rows</strong>;</p></li>
-<li><p>the runs in each tier (<strong>runs-TIER</strong>), as <strong>tierctl list addresses</strong> places the folders of <strong>schlenk list outputs</strong>:
-each tier of the ladder that <strong>tierctl list config</strong> prints (<em>REGISTRY</em><strong>.ladder.order</strong>), in its order and 0 for
-a tier without runs, then each other tier an address names; without the ladder, the tiers the addresses name. A tier
-with a root (<em>REGISTRY</em><strong>.tier.</strong><em>TIER</em><strong>.root</strong>) is a level of that folder: a run counts at the level
-<strong>tierctl list levels</strong> labels it with, and without a label at the lowest level of its folder;</p></li>
-<li><p>the problems and failures of the session, its deliverables, and those of them that only tiers below the records tier
-hold.</p></li>
-</ul>
-<p>A line <strong>cpus-HOST</strong> holds, for each target of the session's runs file (<strong>reconcile list targets</strong>) in the resource
-reconcile counts, the CPUs the session's running jobs hold there and the target, as <strong>HELD/TARGET</strong>. The jobs are
-those of the rows <strong>schlenk list rows</strong> prints on that host in the state schlenk's <strong>states.running</strong> names, a job
-that several rows share counted once, and a row without a job counted as one.</p>
-<p>A job holds the CPUs schlenk's <strong>queue.options.HOST</strong> asks for: the number after a word of <strong>cpus_options</strong> times the
-number after a word of <strong>tasks_options</strong>, each 1 when the options lack it. On a host without queue options each job
-holds at least one CPU, and HELD reads <strong>&gt;=N</strong>.</p>
-<p>A host is named as <strong>tierctl list hosts</strong> names it, its aliases and ssh name included. Its command prints the running
-rows of the host.</p>
-<p>No host is asked over ssh. HELD is <strong>-</strong> when the rows cannot be read.</p>
-<p>When <strong>tierctl list hosts</strong> fails, a host is named as the target writes it. HELD then reads <strong>&gt;=N</strong> for the rows on
-that name, and <strong>-</strong> when it has none.</p>
-<p>A host whose running jobs no target counts holds them against no target, as <strong>HELD/-</strong>; a session without targets or
-running jobs prints one line <strong>cpus</strong>, <strong>0/-</strong>.</p>
-<p>The calls of <strong>status</strong> run side by side, each for at most <strong>status_timeout</strong> seconds. One that fails or passes it
-prints <strong>-</strong> as its count, with the command to run, and is named on stderr. The rows, runs and CPUs are printed as soon
-as their calls end, the problems, failures and deliverables after them.</p>
-<p><strong>log</strong> prints the runs of the project's rows, as <strong>schlenk list runs</strong> prints them, the newest first.</p>
-<p><strong>show</strong> prints a row as records whose first field names their part: row, run, output, stdout, stderr and deliverable.
-The stdout and stderr parts are the last <strong>tail_lines</strong> lines of those files in the row's output folder, when it is on
-this host. The deliverables are those of the row's job.</p>
-<p><strong>check</strong> runs <strong>reconcile check deliverable</strong> with its arguments as they are. The session folder of the current folder
-goes before the cells unless the first argument after the options is a folder or a list.</p>
-<p><strong>list config</strong> prints each setting, its value and its origin, default or the settings file.</p>
+<p>Each command is a recipe of the file sdmr.just, a few lines of shell below a comment. <strong>sdmr-just</strong>(7) has its syntax.</p>
 </section>
-<section id="options">
-<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
-<p>The options go before the command.</p>
+<section id="terms">
+<h2>Terms<a class="headerlink" href="#terms" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>--color</strong>[=<em>WHEN</em>]</dt><dd><p>colour the output: <strong>always</strong>, <strong>auto</strong>, when it is a terminal, or <strong>never</strong>. Without <em>WHEN</em> it is <strong>always</strong>, without
-the option it is the setting <strong>color</strong></p>
+<dt><code class="docutils literal notranslate"><span class="pre">row</span></code></dt><dd><p>One run as the ledger holds it</p>
 </dd>
-<dt><strong>--no-pager</strong></dt><dd><p>do not pipe the output into a pager</p>
+<dt><code class="docutils literal notranslate"><span class="pre">run</span></code></dt><dd><p>One network with one seed, as one row describes it</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">attempt</span></code></dt><dd><p>One execution of a row</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ledger</span></code></dt><dd><p>The rows and tags of one project</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">output</span> <span class="pre">folder</span></code></dt><dd><p>The folder that one row writes</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tier</span></code></dt><dd><p>The side of its registry on which an object stands</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">deliverable</span></code></dt><dd><p>One printed number of a paper, with its source files</p>
 </dd>
 </dl>
 </section>
-<section id="output">
-<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
-<p>Every command names each schlenk, reconcile and tierctl call it makes on stderr. The line holds <code class="docutils literal notranslate"><span class="pre">sdmr:</span> <span class="pre">run</span></code> and the
-call, before it runs, and stdout holds the records alone.</p>
-<p>On a terminal the records print as aligned columns. In a pipe they print as tab-separated records, the id or key first,
-as the called tool printed them, without colour or pager unless <strong>--color=always</strong> asks for colour.</p>
-<p>On a terminal the output goes through the pager; <strong>less</strong> gets the options <strong>FRX</strong> when LESS is not set, so that output
-of less than a screen prints at once.</p>
+<section id="commands">
+<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">man</span> <span class="pre">sdmr</span> <span class="pre">status</span></code> opens the page of <strong>status</strong>, and so for each command.</p>
+<section id="project-commands">
+<h3>Project Commands<a class="headerlink" href="#project-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
+<dl class="simple">
+<dt><strong>status</strong></dt><dd><p>Counts of rows, objects, failures, deliverables and problems</p>
+</dd>
+<dt><strong>log</strong></dt><dd><p>Every attempt of the project's rows, newest first</p>
+</dd>
+<dt><strong>show</strong> ID</dt><dd><p>One row, its attempts, the end of its output and its deliverables</p>
+</dd>
+<dt><strong>cat</strong> ID [FILE]</dt><dd><p>A file of the output of a run, from the host that holds it</p>
+</dd>
+<dt><strong>check</strong> CELLS...</dt><dd><p>Compute cells of a paper again from their runs and compare</p>
+</dd>
+</dl>
+</div>
 </section>
-<section id="settings">
-<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
-<p>The settings file is ~/.config/sdmr/config.toml, read line by line and never run. Each line is empty, a comment,
-<strong>key = number</strong> or, for <strong>code_slot</strong>, <strong>cpus_options</strong>, <strong>tasks_options</strong>, <strong>color</strong>, <strong>colors</strong> and <strong>pager</strong>,
-<strong>key = &quot;string&quot;</strong>. A line of another
-form is an error naming the line, and a misspelt key is an error naming the closest key.</p>
-<dl>
-<dt><strong>tail_lines</strong></dt><dd><p>lines of each stdout and stderr tail of <strong>show</strong>; default 20</p>
+<section id="run-commands">
+<h3>Run Commands<a class="headerlink" href="#run-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
+<dl class="simple">
+<dt><strong>submit</strong> HOST IDS...</dt><dd><p>Send planned rows to the queue of a host and mark them queued</p>
 </dd>
-<dt><strong>schlenk_timeout</strong>, <strong>reconcile_timeout</strong>, <strong>tierctl_timeout</strong></dt><dd><p>seconds a call of each tool may take in <strong>log</strong>, <strong>show</strong> and <strong>check</strong>; defaults 60, 300 and 120</p>
+<dt><strong>promote</strong> [FOLDER]</dt><dd><p>Keep the runs that the numbers of the paper need</p>
 </dd>
-<dt><strong>status_timeout</strong></dt><dd><p>seconds each call of <strong>status</strong> may take; default 5</p>
+<dt><strong>list owed</strong> [FOLDER]</dt><dd><p>Runs that the numbers of the paper need and that are not passive yet</p>
 </dd>
-<dt><strong>code_slot</strong></dt><dd><p>the slot whose revisions <strong>status</strong> counts the rows by; default &quot;code&quot;. A value the file gives that no pin of the
-ledger has is an error, exit 2, naming the closest slot</p>
+</dl>
+</div>
+</section>
+<section id="quota-commands">
+<h3>Quota Commands<a class="headerlink" href="#quota-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
+<dl class="simple">
+<dt><strong>list quotas</strong></dt><dd><p>Use of each host and folder beside its quota</p>
 </dd>
-<dt><strong>param_values</strong></dt><dd><p>the most values a param key may have for <strong>status</strong> to count the rows of each value; past it, the rows that have
-the key; default 10</p>
+</dl>
+</div>
+</section>
+<section id="setting-commands">
+<h3>Setting Commands<a class="headerlink" href="#setting-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
+<dl class="simple">
+<dt><strong>list config</strong></dt><dd><p>Settings, first the defaults, then those of ~/.config/sdmr/config.toml</p>
 </dd>
-<dt><strong>cpus_options</strong></dt><dd><p>the words of a queue option followed by the CPUs of one task, as WORD N or WORD=N; default &quot;--cpus-per-task -c&quot;</p>
+</dl>
+</div>
+</section>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--color[=WHEN]</span></code></dt><dd><p>Colour the command lines: always, auto or never</p>
 </dd>
-<dt><strong>tasks_options</strong></dt><dd><p>the words of a queue option followed by the tasks of one job; default &quot;--ntasks -n&quot;</p>
+<dt><code class="docutils literal notranslate"><span class="pre">-n,</span> <span class="pre">--dry-run</span></code></dt><dd><p>Print the command lines, and run none</p>
 </dd>
-<dt><strong>color</strong></dt><dd><p><strong>always</strong>, <strong>auto</strong> or <strong>never</strong>; default &quot;auto&quot;</p>
+<dt><code class="docutils literal notranslate"><span class="pre">-h,</span> <span class="pre">--help</span></code></dt><dd><p>Print this help, or that of the command before it</p>
 </dd>
-<dt><strong>colors</strong></dt><dd><p>the styles, as in GREP_COLORS: NAME=SGR pairs joined by a colon, where SGR is the numbers of a terminal's colour
-sequence joined by semicolons (31 red, 32 green, 33 yellow, 1 bold, 2 dim). A field that is NAME takes its style.</p>
-<p>In <strong>status</strong> the count of a key that is NAME or ends in -NAME takes it, unless it is 0. Two names are sdmr's own:
-<strong>command</strong>, the command of a <strong>status</strong> line, and <strong>run</strong>, the calls named on stderr.</p>
-<p>The default is &quot;failed=31:failures=31:problems=31:owed=33:queued=33:running=32:dropped=2:command=2:run=2&quot;</p>
+<dt><code class="docutils literal notranslate"><span class="pre">-V,</span> <span class="pre">--version</span></code></dt><dd><p>Print the version and the git commit</p>
 </dd>
-<dt><strong>pager</strong></dt><dd><p>the pager's command; default &quot;less&quot;. <strong>cat</strong> is none. A value of the file goes before PAGER, PAGER before the default</p>
+</dl>
+<p>Without <em>WHEN</em>, <strong>--color</strong> is always. Without the option it is auto: grey on a terminal, plain elsewhere.</p>
+</section>
+<section id="exit-status">
+<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>0</dt><dd><p>Every line succeeded</p>
+</dd>
+<dt>2</dt><dd><p>A wrong command, argument, option or setting</p>
+</dd>
+<dt>other</dt><dd><p>Exit status of the line or the look-up that failed</p>
 </dd>
 </dl>
 </section>
 <section id="environment">
 <h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>NO_COLOR</strong></dt><dd><p>when set and not empty, <strong>auto</strong> colours nothing; so does TERM=dumb</p>
+<dt><strong>NO_COLOR</strong></dt><dd><p>A value turns the grey of <strong>auto</strong> off</p>
 </dd>
-<dt><strong>PAGER</strong>, <strong>LESS</strong></dt><dd><p>the pager, none when empty or <strong>cat</strong>, and the options of less</p>
+<dt><strong>TERM</strong></dt><dd><p>The value dumb turns the grey of <strong>auto</strong> off</p>
+</dd>
+<dt><strong>XDG_CONFIG_HOME</strong></dt><dd><p>Folder that stands for <strong>~/.config</strong></p>
 </dd>
 </dl>
 </section>
-<section id="exit-status">
-<h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt>0</dt><dd><p>success, also when nothing is printed</p>
+<dt><strong>~/.config/sdmr/config.toml</strong></dt><dd><p>Settings, see <strong>sdmr</strong>(5)</p>
 </dd>
-<dt>1</dt><dd><p>a called tool failed or passed its timeout; the other lines still print</p>
+<dt><strong>~/.local/share/sdmr/sdmr.just</strong></dt><dd><p>The commands</p>
 </dd>
-<dt>2</dt><dd><p>a usage or settings error; a misspelt command names the closest one</p>
+<dt><strong>~/.local/share/sdmr/config.toml</strong></dt><dd><p>The defaults of the settings</p>
 </dd>
 </dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<div class="line-block">
-<div class="line">sdmr status</div>
-<div class="line">sdmr log | head</div>
-<div class="line">sdmr show 0829f5c0f60c</div>
-<div class="line">sdmr check --tex ~/tex/my-paper tab:results/U2/tsp</div>
+<p>Plan a run and send it:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>schlenk add row --name base --param seed=1 -- \
+    python code/fit.py --seed {seed}
+sdmr submit server1 base
+</pre></div>
 </div>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt>~/.config/sdmr/config.toml</dt><dd><p>settings</p>
-</dd>
-</dl>
+<p>Follow it, then read what it printed:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sdmr status | grep ^rows
+sdmr show base
+sdmr cat base | less
+</pre></div>
+</div>
+<p>Look for an error in all failed runs:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>schlenk list rows --state failed | sdmr cat - stderr | grep -i error
+</pre></div>
+</div>
+<p>Check two numbers of the paper again:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sdmr check tab:results/a tab:results/b
+</pre></div>
+</div>
+<p>Keep the runs behind the paper's numbers:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sdmr list owed
+sdmr promote
+</pre></div>
+</div>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>(1), <a class="reference external" href="../../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1), <a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1)</p>
+<p>sdmr-status(1), sdmr-log(1), sdmr-show(1), sdmr-cat(1), sdmr-check(1), sdmr-submit(1), sdmr-promote(1), sdmr-list(1),
+sdmr(5), sdmr-just(7), sdmr-glossary(7), <a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>(1), <a class="reference external" href="../../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1), <a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1), <a class="reference external" href="../../../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span class="xref std std-ref">slurmctl</span></a>(1)</p>
+</section>
+<section id="pages-of-the-commands">
+<h2>Pages of the commands<a class="headerlink" href="#pages-of-the-commands" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cat/">sdmr cat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="check/">sdmr check</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary/">sdmr glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="just/">sdmr just</a></li>
+<li class="toctree-l1"><a class="reference internal" href="list/">sdmr list</a></li>
+<li class="toctree-l1"><a class="reference internal" href="log/">sdmr log</a></li>
+<li class="toctree-l1"><a class="reference internal" href="promote/">sdmr promote</a></li>
+<li class="toctree-l1"><a class="reference internal" href="show/">sdmr show</a></li>
+<li class="toctree-l1"><a class="reference internal" href="status/">sdmr status</a></li>
+<li class="toctree-l1"><a class="reference internal" href="submit/">sdmr submit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="settings/">Settings file</a></li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -402,7 +457,15 @@ sequence joined by semicolons (31 red, 32 green, 33 yellow, 1 bold, 2 dim). A fi
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="cat/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">sdmr cat</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           <a class="prev-page" href="../troubleshooting/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
@@ -443,14 +506,21 @@ sequence joined by semicolons (31 red, 32 green, 33 yellow, 1 bold, 2 dim). A fi
 <li><a class="reference internal" href="#">Reference</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#description">Description</a></li>
+<li><a class="reference internal" href="#terms">Terms</a></li>
+<li><a class="reference internal" href="#commands">Commands</a><ul>
+<li><a class="reference internal" href="#project-commands">Project Commands</a></li>
+<li><a class="reference internal" href="#run-commands">Run Commands</a></li>
+<li><a class="reference internal" href="#quota-commands">Quota Commands</a></li>
+<li><a class="reference internal" href="#setting-commands">Setting Commands</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#options">Options</a></li>
-<li><a class="reference internal" href="#output">Output</a></li>
-<li><a class="reference internal" href="#settings">Settings</a></li>
-<li><a class="reference internal" href="#environment">Environment</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
-<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
 <li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#pages-of-the-commands">Pages of the commands</a></li>
 </ul>
 </li>
 </ul>

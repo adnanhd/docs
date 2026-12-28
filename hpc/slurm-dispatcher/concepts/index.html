@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -254,36 +254,18 @@ in which one run of the command handles them.</p>
 <section id="cells">
 <h2>Cells<a class="headerlink" href="#cells" title="Link to this heading">¶</a></h2>
 <p>A cell is one object of the manifest (<a class="reference internal" href="../manifest/#slurm-dispatcher-manifest"><span class="std std-ref">Manifest</span></a>) and becomes one Slurm job.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Part of a cell</p></th>
-<th class="head"><p>Role</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
-<td><p>The job name (<code class="docutils literal notranslate"><span class="pre">-J</span></code>) and the name in every output line.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cluster</span></code></p></td>
-<td><p>The partition the job is sent to (<code class="docutils literal notranslate"><span class="pre">-p</span></code>).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">out</span></code></p></td>
-<td><p>The file the cell's run writes. While it exists, the cell is skipped.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">command</span></code></p></td>
-<td><p>What the job runs (<code class="docutils literal notranslate"><span class="pre">--wrap</span></code>).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">gres</span></code>, <code class="docutils literal notranslate"><span class="pre">cpus</span></code>, <code class="docutils literal notranslate"><span class="pre">mem</span></code></p></td>
-<td><p>The walltime and resources of the job; each has a default.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">name</span></code></dt><dd><p>The job name (<code class="docutils literal notranslate"><span class="pre">-J</span></code>) and the name in every output line.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cluster</span></code></dt><dd><p>The partition the job is sent to (<code class="docutils literal notranslate"><span class="pre">-p</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">out</span></code></dt><dd><p>The file the cell's run writes. While it exists, the cell is skipped.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">command</span></code></dt><dd><p>What the job runs (<code class="docutils literal notranslate"><span class="pre">--wrap</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">gres</span></code>, <code class="docutils literal notranslate"><span class="pre">cpus</span></code>, <code class="docutils literal notranslate"><span class="pre">mem</span></code></dt><dd><p>The walltime and resources of the job; each has a default.</p>
+</dd>
+</dl>
 <p>Each cell gets its own walltime, unlike a Slurm job array, where all tasks share one.</p>
 </section>
 <section id="chains-and-k">
@@ -292,28 +274,13 @@ in which one run of the command handles them.</p>
 Empty chains are dropped.</p>
 <p>In a chain, every job after the first is submitted with <code class="docutils literal notranslate"><span class="pre">--dependency=afterany:&lt;job</span> <span class="pre">id</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">one</span> <span class="pre">before&gt;</span></code>. It
 starts once the job before it has ended, whatever its end state, so one failed cell does not stop its chain.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Quantity</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>K</p></td>
-<td><p>The number of chains. Each cell asks for one GPU unless its <code class="docutils literal notranslate"><span class="pre">gres</span></code> says otherwise, so K chains run at most
-K GPUs at once.</p></td>
-</tr>
-<tr class="row-odd"><td><p>chains</p></td>
-<td><p>The chains that hold at least one cell; fewer than K when there are fewer cells than K.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>K</dt><dd><p>The number of chains. Each cell asks for one GPU unless its <code class="docutils literal notranslate"><span class="pre">gres</span></code> says otherwise, so K chains run at most
+K GPUs at once.</p>
+</dd>
+<dt>chains</dt><dd><p>The chains that hold at least one cell; fewer than K when there are fewer cells than K.</p>
+</dd>
+</dl>
 <p>K comes from the first of these that is set (<a class="reference internal" href="../configuration/#slurm-dispatcher-configuration"><span class="std std-ref">Configuration</span></a>):</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">--k</span></code> on the command line, shown as source <code class="docutils literal notranslate"><span class="pre">cli</span></code>;</p></li>
@@ -326,7 +293,7 @@ are the first ones in this order, so put the cells you want first at the top.</p
 </section>
 <section id="skipped-cells">
 <h2>Skipped cells<a class="headerlink" href="#skipped-cells" title="Link to this heading">¶</a></h2>
-<p>A cell whose <code class="docutils literal notranslate"><span class="pre">out</span></code> path exists on the machine that runs the command is skipped. Running the same manifest again
+<p>A cell whose <code class="docutils literal notranslate"><span class="pre">out</span></code> path exists on the host that runs the command is skipped. Running the same manifest again
 therefore submits only the cells that have no result yet.</p>
 <p>A cell whose job is still pending or running has no result yet either. Run the manifest again only after its chains
 have ended, or the open cells are submitted a second time.</p>
@@ -350,20 +317,31 @@ rest are deferred to a later run.</p></li>
 <section id="one-run-in-order">
 <h2>One run, in order<a class="headerlink" href="#one-run-in-order" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-  M[manifest] --&gt; V{a JSON list, every cell&lt;br&gt;with name, cluster, out, command?}
-  V -- no --&gt; E[exit 1]
-  V -- yes --&gt; K[resolve K]
-  K --&gt; S[skip cells whose out exists]
-  S --&gt; L[read MaxSubmitJobs and queued tasks]
-  L --&gt; C{more cells than headroom?}
-  C -- yes --&gt; X[keep the first cells that fit]
-  C -- no --&gt; D[deal cells into K chains]
-  X --&gt; D
-  D --&gt; P{--submit?}
-  P -- no --&gt; PL[print plan lines]
-  P -- yes --&gt; SB[slurmctl submit, chain by chain]
-  SB --&gt; J[append to the state file]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart LR
+  subgraph a [plan]
+    direction TB
+    M[manifest] --&gt; V[&quot;check the list&lt;br&gt;of cells&quot;]
+    V -- bad --&gt; E[exit 1]
+    V --&gt; K[&quot;resolve K, skip&lt;br&gt;cells with out&quot;]
+    K --&gt; L[&quot;read the job&lt;br&gt;limits&quot;]
+    L --&gt; C[&quot;cut to the&lt;br&gt;headroom&quot;]
+  end
+  subgraph b [submit]
+    direction TB
+    D[&quot;deal cells&lt;br&gt;into K chains&quot;] --&gt; P{--submit?}
+    P -- no --&gt; PL[print plan lines]
+    P -- yes --&gt; SB[&quot;slurmctl submit,&lt;br&gt;chain by chain&quot;]
+    SB --&gt; J[&quot;append to the&lt;br&gt;state file&quot;]
+  end
+  a --&gt; b
     </pre></section>
 </section>
 

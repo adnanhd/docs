@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -370,7 +370,7 @@ training complete, 61.50s  accuracy=0.9534
 </section>
 <section id="step-4-add-custom-components">
 <h2>Step 4: Add Custom Components<a class="headerlink" href="#step-4-add-custom-components" title="Link to this heading">¶</a></h2>
-<p>Create a custom loss function in <code class="docutils literal notranslate"><span class="pre">my_loss.py</span></code> in the same directory:</p>
+<p>Create a custom loss function in <code class="docutils literal notranslate"><span class="pre">my_loss.py</span></code> in the same folder:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">LabelSmoothingLoss</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
@@ -385,7 +385,7 @@ training complete, 61.50s  accuracy=0.9534
         <span class="k">return</span> <span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span><span class="p">)</span> <span class="o">*</span> <span class="n">nll</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">smoothing</span> <span class="o">*</span> <span class="n">smooth</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>Any <code class="docutils literal notranslate"><span class="pre">.py</span></code> file in the torchfile's directory is auto-registered. Use it
+<p>Any <code class="docutils literal notranslate"><span class="pre">.py</span></code> file in the torchfile's folder is auto-registered. Use it
 directly in your torchfile, with no <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive needed:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>TRAIN:
   loss:
@@ -435,20 +435,26 @@ training loop.</p>
 <section id="understanding-what-happened">
 <h2>Understanding What Happened<a class="headerlink" href="#understanding-what-happened" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;python -m trainctl run mnist.torchfile&quot;] --&gt; B[&quot;Auto-register *.py&lt;br/&gt;from torchfile's directory&quot;]
-    B --&gt; C[&quot;Parse torchfile&lt;br/&gt;-&gt; resolve FROM chain&quot;]
-    C --&gt; D[&quot;Validate config&lt;br/&gt;(Pydantic + wiring)&quot;]
-    D --&gt; E[&quot;Build PyTorch objects&lt;br/&gt;(model, dataset, optimizer, ...)&quot;]
-    E --&gt; F[&quot;Run training loop&lt;br/&gt;(forward -&gt; loss -&gt; backward -&gt; step)&quot;]
-    F --&gt; G[&quot;Compute metrics&lt;br/&gt;+ run verifications&quot;]
-    G --&gt; H[&quot;Print results&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style H fill:#22c55e,color:#fff
-    </pre><p>When you ran <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code>, the system:</p>
+---
+flowchart TD
+  A[&quot;python -m trainctl run&lt;br&gt;mnist.torchfile&quot;] --&gt; B[&quot;auto-register \*.py of&lt;br&gt;the torchfile's folder&quot;]
+  B --&gt; C[&quot;parse torchfile,&lt;br&gt;resolve FROM chain&quot;]
+  C --&gt; D[&quot;validate config,&lt;br&gt;build PyTorch objects&quot;]
+  D --&gt; F[&quot;training loop: forward,&lt;br&gt;loss, backward, step&quot;]
+  F --&gt; G[&quot;compute metrics,&lt;br&gt;run verifications&quot;]
+  G --&gt; H[print results]
+  style A fill:#4a9eff,color:#fff
+  style H fill:#22c55e,color:#fff
+    </pre><p>The <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code> above made the system do this:</p>
 <ol class="arabic simple">
-<li><p><strong>Auto-registered</strong> all <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in the torchfile's directory.</p></li>
+<li><p><strong>Auto-registered</strong> all <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in the torchfile's folder.</p></li>
 <li><p><strong>Parsed</strong> the <code class="docutils literal notranslate"><span class="pre">.torchfile</span></code> DSL into structured config sections.</p></li>
 <li><p><strong>Validated</strong> the config against Pydantic schemas, checking types and wiring.</p></li>
 <li><p><strong>Built</strong> PyTorch objects: <code class="docutils literal notranslate"><span class="pre">nn.Sequential</span></code>, <code class="docutils literal notranslate"><span class="pre">MNIST</span></code> dataset, <code class="docutils literal notranslate"><span class="pre">Adam</span></code> optimizer,

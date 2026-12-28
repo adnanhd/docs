@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -279,57 +279,67 @@ bridge. At each stage of the training loop (<code class="docutils literal notran
 bound to the matching namespace path receives it. Multiple handlers can be
 active in the same run.</p>
 <pre  class="mermaid">
-        flowchart LR
-    L[&quot;training loop&lt;br/&gt;run_start, epoch_start,&lt;br/&gt;batch_end, epoch_end, run_end&quot;] --&gt; B[&quot;bridge&lt;br/&gt;(LogRecord per event)&quot;]
-    B --&gt; N1[&quot;run.*&quot;]
-    B --&gt; N2[&quot;dsl.*&quot;]
-    B --&gt; N3[&quot;cfg.*&quot;]
-    B --&gt; N4[&quot;env.*&quot;]
-    B --&gt; N5[&quot;obs.*&quot;]
-    N1 --&gt; H1[&quot;handlers bound to the path&quot;]
-    N2 --&gt; H1
-    N3 --&gt; H1
-    N4 --&gt; H1
-    N5 --&gt; H1
-    H1 --&gt; D[&quot;destinations:&lt;br/&gt;console, file, TensorBoard, wandb, MLflow&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  L[&quot;training loop: run_start,&lt;br&gt;epoch_start, batch_end,&lt;br&gt;epoch_end, run_end&quot;] --&gt; B[&quot;bridge: a LogRecord&lt;br&gt;per event&quot;]
+  B --&gt; N[&quot;paths run.\*, dsl.\*,&lt;br&gt;cfg.\*, env.\*, obs.\*&quot;]
+  N --&gt; H[&quot;handlers bound&lt;br&gt;to the path&quot;]
+  H --&gt; D[&quot;console, file,&lt;br&gt;TensorBoard, wandb, MLflow&quot;]
     </pre><p>The bridge exposes five namespaces:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 12.0%" />
-<col style="width: 40.0%" />
-<col style="width: 48.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>namespace</p></th>
-<th class="head"><p>grammar</p></th>
-<th class="head"><p>purpose</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">run.{status,summary,epoch,batch}</span></code></p></td>
-<td><p>training lifecycle events</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dsl</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dsl.&lt;name&gt;</span></code></p></td>
-<td><p>torchfile-defined metric outputs</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cfg</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cfg.&lt;section&gt;[.&lt;key&gt;]</span></code></p></td>
-<td><p>resolved config values (declared)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">env</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">env.{device,distributed,compile,seed}.&lt;key&gt;</span></code></p></td>
-<td><p>runtime environment (chosen device, live distributed topology)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">obs</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">obs.&lt;scope&gt;.&lt;component&gt;.&lt;method&gt;.&lt;metric&gt;</span></code></p></td>
-<td><p>per-op profiling (timing, memory, throughput)</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">run</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">grammar<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">run.{status,summary,epoch,batch}</span></code></p>
+</dd>
+<dt class="field-even">purpose<span class="colon">:</span></dt>
+<dd class="field-even"><p>training lifecycle events</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dsl</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">grammar<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">dsl.&lt;name&gt;</span></code></p>
+</dd>
+<dt class="field-even">purpose<span class="colon">:</span></dt>
+<dd class="field-even"><p>torchfile-defined metric outputs</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cfg</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">grammar<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">cfg.&lt;section&gt;[.&lt;key&gt;]</span></code></p>
+</dd>
+<dt class="field-even">purpose<span class="colon">:</span></dt>
+<dd class="field-even"><p>resolved config values (declared)</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">env</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">grammar<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">env.{device,distributed,compile,seed}.&lt;key&gt;</span></code></p>
+</dd>
+<dt class="field-even">purpose<span class="colon">:</span></dt>
+<dd class="field-even"><p>runtime environment (chosen device, live distributed topology)</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">obs</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">grammar<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">obs.&lt;scope&gt;.&lt;component&gt;.&lt;method&gt;.&lt;metric&gt;</span></code></p>
+</dd>
+<dt class="field-even">purpose<span class="colon">:</span></dt>
+<dd class="field-even"><p>per-op profiling (timing, memory, throughput)</p>
+</dd>
+</dl>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">cfg.env.*</span></code> is declared config; <code class="docutils literal notranslate"><span class="pre">env.*</span></code> is the actual runtime the run
 resolved to.</p>
 <p>Each namespace end-effect is strictly demand-driven, so an event is built and
@@ -598,7 +608,7 @@ iteration come from the <code class="docutils literal notranslate"><span class="
 </section>
 <section id="ad-hoc-scoped-profiling-ctx-profile-label">
 <h1>Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code><a class="headerlink" href="#ad-hoc-scoped-profiling-ctx-profile-label" title="Link to this heading">¶</a></h1>
-<p>When the built-in events do not bracket the region you want to
+<p>If the built-in events do not bracket the region you want to
 profile (e.g. one of two models in a multi-model loop, a specific
 preprocessing step, the body of a hook), use the
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">profile()</span></code> context manager. It writes
@@ -620,9 +630,9 @@ preprocessing step, the body of a hook), use the
 <p>Use <code class="docutils literal notranslate"><span class="pre">ctx.profile</span></code> for code the framework cannot bracket; the standard
 runner events are timed by the <code class="docutils literal notranslate"><span class="pre">obs.*</span></code> channels.</p>
 </section>
-<section id="the-run-log-directory">
-<h1>The run log directory<a class="headerlink" href="#the-run-log-directory" title="Link to this heading">¶</a></h1>
-<p>Every run gets a log directory, <code class="docutils literal notranslate"><span class="pre">log_root/&lt;config_hash&gt;/</span></code>, and writes
+<section id="the-run-log-folder">
+<h1>The run log folder<a class="headerlink" href="#the-run-log-folder" title="Link to this heading">¶</a></h1>
+<p>Every run gets a log folder, <code class="docutils literal notranslate"><span class="pre">log_root/&lt;config_hash&gt;/</span></code>, and writes
 four files into it:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">epochs.jsonl</span></code>: one <code class="docutils literal notranslate"><span class="pre">epoch_end</span></code> event per epoch (loss, effective
@@ -641,7 +651,7 @@ checks that did not pass.</p></li>
 assertions. A failed run writes no hub layer and no index tag, so this
 log dir is the only record it leaves; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">checks</span> <span class="pre">&lt;ref&gt;</span></code>
 read it. See <a class="reference internal" href="../verification/"><span class="doc">Verification System</span></a>.</p>
-<p>The log root is machine-local. A <code class="docutils literal notranslate"><span class="pre">hub://</span></code> pull carries the layer, not
+<p>The log root is host-local. A <code class="docutils literal notranslate"><span class="pre">hub://</span></code> pull carries the layer, not
 its log.</p>
 </section>
 <section id="reproducibility-record">
@@ -745,7 +755,7 @@ the full <code class="docutils literal notranslate"><span class="pre">resolved_c
 <li><a class="reference internal" href="#writing-a-custom-sink">Writing a custom sink</a></li>
 <li><a class="reference internal" href="#event-taxonomy">Event taxonomy</a></li>
 <li><a class="reference internal" href="#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li><a class="reference internal" href="#the-run-log-directory">The run log directory</a></li>
+<li><a class="reference internal" href="#the-run-log-folder">The run log folder</a></li>
 <li><a class="reference internal" href="#reproducibility-record">Reproducibility record</a></li>
 </ul>
 

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -201,7 +201,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/start-tool/">Start a tool on the library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-command/">Add a command with its help</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/add-config-key/">Add a configuration key</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/add-config-key/">Add a config key</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-list-word/">Add a list filter word</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/lock-tree/">Lock a tree for a write and for a dry run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/sizes/">Show sizes in IEC units</a></li>
@@ -210,8 +210,8 @@
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/messages/">Messages and version</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/directories/">Directories and sizes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/configuration/">Sources and configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/directories/">Folders and sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/configuration/">Sources and config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/help/">Help and arguments</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/records/">Records and filters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/locks/">Locks</a></li>
@@ -261,7 +261,7 @@
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PROG=snapshotctl                  # the tool's name, which begins every message
-CONFIG=.snapshotctl               # the configuration file of a source
+CONFIG=.snapshotctl               # the config file of a source
 IGNORE=.snapshotctlignore         # the ignore file beside it
 SCRIPT_PATH="$(realpath "$0")"
 source "$(dirname "$SCRIPT_PATH")/lib/common.sh"
@@ -271,8 +271,8 @@ source "$(dirname "$SCRIPT_PATH")/lib/common.sh"
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">common.sh</span></code> gives archivectl (Borg archives) and snapshotctl (rsync snapshots) one way to find their directories and
-configuration, print their help, read their ignore files, name their storage, filter and read records, and log what a
+<p><code class="docutils literal notranslate"><span class="pre">common.sh</span></code> gives archivectl (Borg archives) and snapshotctl (rsync snapshots) one way to find their folders and
+config, print their help, read their ignore files, name their storage, filter and read records, and log what a
 run writes.
 Each tool keeps it as its <code class="docutils literal notranslate"><span class="pre">lib</span></code> submodule.
 The library has no command of its own.</p>
@@ -289,14 +289,16 @@ The library has no command of its own.</p>
 <p>The tool's dispatcher sets four variables, defines <code class="docutils literal notranslate"><span class="pre">usage</span></code> and sources the library. Each command's module defines
 <code class="docutils literal notranslate"><span class="pre">show_help</span></code>, which <code class="docutils literal notranslate"><span class="pre">-h</span></code> prints.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PROG=snapshotctl                  # the tool's name, which begins every message
-CONFIG=.snapshotctl               # the configuration file of a source
+CONFIG=.snapshotctl               # the config file of a source
 IGNORE=.snapshotctlignore         # the ignore file beside it
 SCRIPT_PATH="$(realpath "$0")"
 source "$(dirname "$SCRIPT_PATH")/lib/common.sh"
+settings rsync rsync              # the user's config file, for storage of kind rsync and the program rsync
+open_echo                         # from here on, show prints command lines
 </pre></div>
 </div>
 <p>A command then calls what it needs:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>enter_repo BACKUP_DIR              # cd to the nearest directory upwards with CONFIG, read it, require BACKUP_DIR
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>enter_repo BACKUP_DIR              # cd to the nearest folder upwards with CONFIG, read it, require BACKUP_DIR
 open_log                           # from here on, say also writes the log
 parse_select_options "$@"          # the list filters: --older N, --newer N, --first N, --last N, --except-last N
 snapshot_entries | select_records  # keep the tool's records "id&lt;TAB&gt;date..." that the filters select
@@ -311,34 +313,45 @@ build_exclude_params rsync         # EXCLUDE_PARAMS: the ignore file as rsync op
 <dt><code class="docutils literal notranslate"><span class="pre">die</span> <span class="pre">MESSAGE</span> <span class="pre">[STATUS]</span></code>, <code class="docutils literal notranslate"><span class="pre">say</span> <span class="pre">MESSAGE</span></code></dt><dd><p>Print <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">MESSAGE</span></code> on stderr; <code class="docutils literal notranslate"><span class="pre">die</span></code> then exits with STATUS (1), <code class="docutils literal notranslate"><span class="pre">say</span></code> also appends MESSAGE to the log after
 the time and <code class="docutils literal notranslate"><span class="pre">[PID]</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">tool_dir</span> <span class="pre">KIND</span> <span class="pre">[path|source|record]</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code> or <code class="docutils literal notranslate"><span class="pre">data</span></code> directory of <code class="docutils literal notranslate"><span class="pre">PROG</span></code>, where it came from, or both as a record</p>
+<dt><code class="docutils literal notranslate"><span class="pre">tool_dir</span> <span class="pre">KIND</span> <span class="pre">[path|source|record]</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code> or <code class="docutils literal notranslate"><span class="pre">data</span></code> folder of <code class="docutils literal notranslate"><span class="pre">PROG</span></code>, where it came from, or both as a record</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">KIND</span></code></dt><dd><p>The storage root: <code class="docutils literal notranslate"><span class="pre">&lt;KIND&gt;_BACKUP_ROOT</span></code> from the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the config directory, else the data directory</p>
+<dt><code class="docutils literal notranslate"><span class="pre">settings</span> <span class="pre">KIND</span> <span class="pre">PROGRAM...</span></code></dt><dd><p>Read the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the config folder into <code class="docutils literal notranslate"><span class="pre">SETTING</span></code>, its keys with their defaults: <code class="docutils literal notranslate"><span class="pre">&lt;KIND&gt;_BACKUP_ROOT</span></code>,
+<code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code>, <code class="docutils literal notranslate"><span class="pre">echo</span></code>, <code class="docutils literal notranslate"><span class="pre">echo_programs</span></code>, which names some of the PROGRAMs, <code class="docutils literal notranslate"><span class="pre">color</span></code> and <code class="docutils literal notranslate"><span class="pre">colors</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">human_setting</span> <span class="pre">KIND</span></code>, <code class="docutils literal notranslate"><span class="pre">human_record</span> <span class="pre">KIND</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> of that file, <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>, or nothing; the record of it for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p>
+<dt><code class="docutils literal notranslate"><span class="pre">setting_records</span></code></dt><dd><p>The record of each of these keys but the root, with its origin, for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">KIND</span> <span class="pre">FLAG</span></code></dt><dd><p>Export <code class="docutils literal notranslate"><span class="pre">HUMAN=true</span></code> when FLAG is <code class="docutils literal notranslate"><span class="pre">true</span></code>, as <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> makes it, or while stdout is a terminal unless
+<dt><code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">FLAG</span></code></dt><dd><p>Export <code class="docutils literal notranslate"><span class="pre">HUMAN=true</span></code> when FLAG is <code class="docutils literal notranslate"><span class="pre">true</span></code>, as <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> makes it, or while stdout is a terminal unless
 <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> is <code class="docutils literal notranslate"><span class="pre">false</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">open_echo</span></code>, <code class="docutils literal notranslate"><span class="pre">color_option</span> <span class="pre">WORD</span></code></dt><dd><p>Open the copy of stderr that command lines go to, when <code class="docutils literal notranslate"><span class="pre">echo</span></code> asks for them; take <code class="docutils literal notranslate"><span class="pre">--color</span></code> or <code class="docutils literal notranslate"><span class="pre">--color=WHEN</span></code> in
+place of the setting <code class="docutils literal notranslate"><span class="pre">color</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">PROGRAM</span> <span class="pre">ARG...</span></code></dt><dd><p>Print this command line as a shell takes it, behind <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">SHOW_IN</span></code> when that is set and is not where the run began,
+behind the assignments <code class="docutils literal notranslate"><span class="pre">SHOW_ENV</span></code>, and with <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">NOTE</span></code> at its end</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shell_words</span> <span class="pre">WORD...</span></code></dt><dd><p>The words quoted where a shell needs it, on one line</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">started</span> <span class="pre">PROGRAM</span> <span class="pre">ARG...</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span> <span class="pre">ARG...</span></code></dt><dd><p>Run a program without the copy of stderr; <code class="docutils literal notranslate"><span class="pre">rsync</span></code> shows its command line first</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">in_units</span> <span class="pre">FIELD...</span></code></dt><dd><p>The records on stdin with each FIELD, a byte count, in IEC units while <code class="docutils literal notranslate"><span class="pre">HUMAN</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code></p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">open_log</span></code></dt><dd><p>Open the log that <code class="docutils literal notranslate"><span class="pre">say</span></code> appends to; a tool calls it only when it writes, so a dry run leaves no log</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">enter_repo</span> <span class="pre">VAR...</span></code></dt><dd><p>Change into the nearest directory at or above this one that holds <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, and read it; each VAR must be set</p>
+<dt><code class="docutils literal notranslate"><span class="pre">enter_repo</span> <span class="pre">VAR...</span></code></dt><dd><p>Change into the nearest folder at or above this one that holds <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, and read it; each VAR must be set</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">find_repo_root</span> <span class="pre">DIR</span> <span class="pre">NAME</span></code>, <code class="docutils literal notranslate"><span class="pre">require_config</span> <span class="pre">FILE</span> <span class="pre">VAR...</span></code>, <code class="docutils literal notranslate"><span class="pre">check_keys</span> <span class="pre">FILE</span> <span class="pre">KEY...</span></code></dt><dd><p>The steps of <code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: find the file, read it, refuse unknown keys</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">write_config</span> <span class="pre">FILE</span> <span class="pre">NAME=VALUE...</span></code></dt><dd><p>Write a configuration for <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code>, every value a TOML string, into a new file moved in
+<dt><code class="docutils literal notranslate"><span class="pre">write_config</span> <span class="pre">FILE</span> <span class="pre">NAME=VALUE...</span></code></dt><dd><p>Write a config for <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code>, every value a TOML string, into a new file moved in
 its place, so that a run reading it meanwhile reads it whole</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hold</span> <span class="pre">LOCK</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span> <span class="pre">DIR</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">FD</span></code></dt><dd><p>Lock the file LOCK, made readable by its owner only when missing, or the directory DIR, for this run alone or shared
+<dt><code class="docutils literal notranslate"><span class="pre">hold</span> <span class="pre">LOCK</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span> <span class="pre">DIR</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">FD</span></code></dt><dd><p>Lock the file LOCK, made readable by its owner only when missing, or the folder DIR, for this run alone or shared
 with other readers, who need no write permission, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>; a run that has to wait says <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code>
 on stderr first; <code class="docutils literal notranslate"><span class="pre">release</span></code> gives the lock back</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hold_tree</span> <span class="pre">DIR</span> <span class="pre">[shared|read]</span></code>, <code class="docutils literal notranslate"><span class="pre">release_tree</span></code></dt><dd><p>Lock the directory tree DIR, by its <code class="docutils literal notranslate"><span class="pre">lock_file</span></code>, in <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>: alone for a run that writes in it, shared for one
+<dt><code class="docutils literal notranslate"><span class="pre">hold_tree</span> <span class="pre">DIR</span> <span class="pre">[shared|read]</span></code>, <code class="docutils literal notranslate"><span class="pre">release_tree</span></code></dt><dd><p>Lock the folder tree DIR, by its <code class="docutils literal notranslate"><span class="pre">lock_file</span></code>, in <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>: alone for a run that writes in it, shared for one
 that reads it, and with <code class="docutils literal notranslate"><span class="pre">read</span></code> only when the lock file exists, so that a run that writes nothing makes none</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">lock_file</span> <span class="pre">PATH</span></code></dt><dd><p>The lock file in the state directory for PATH, a path beside which no lock file may go, named by <code class="docutils literal notranslate"><span class="pre">safe_name</span></code></p>
+<dt><code class="docutils literal notranslate"><span class="pre">lock_file</span> <span class="pre">PATH</span></code></dt><dd><p>The lock file in the state folder for PATH, a path beside which no lock file may go, named by <code class="docutils literal notranslate"><span class="pre">safe_name</span></code></p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">help_print</span> <span class="pre">[VERB]</span></code></dt><dd><p>The help of <code class="docutils literal notranslate"><span class="pre">PROG</span></code>, or of its command VERB, in the layout of <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--help</span></code></p>
 </dd>
@@ -355,6 +368,8 @@ nearest</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">select_records</span></code></dt><dd><p>Of the records <code class="docutils literal notranslate"><span class="pre">id&lt;TAB&gt;date...</span></code> on stdin, oldest first and dated <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code>, keep those older or newer
 than N days, then the first or last N, then all but the last N</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">take_kind</span> <span class="pre">VERB</span> <span class="pre">WORD</span> <span class="pre">KIND...</span></code></dt><dd><p>End the run with status 2 unless WORD, the word behind VERB, is one of its KINDs, naming the nearest</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">read_ids</span> <span class="pre">[ID...]</span></code></dt><dd><p>Set <code class="docutils literal notranslate"><span class="pre">IDS</span></code> to the ids given, or else to the first field of each line on stdin, once each</p>
 </dd>
@@ -382,7 +397,7 @@ them: 94, 4.0K, 822G, 1.8T</p>
 <h2>Directories<a class="headerlink" href="#directories" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tool_dir</span> <span class="pre">KIND</span></code> takes the first of its places, and with <code class="docutils literal notranslate"><span class="pre">source</span></code> or <code class="docutils literal notranslate"><span class="pre">record</span></code> says which one it took. A tool's
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints the records.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tool_dir state             # the state directory, ~/.local/state/snapshotctl by default
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tool_dir state             # the state folder, ~/.local/state/snapshotctl by default
 tool_dir state source      # default
 tool_dir state record      # state&lt;TAB&gt;DIR&lt;TAB&gt;default
 </pre></div>
@@ -398,27 +413,29 @@ tool's cache folder</p>
 <dt><code class="docutils literal notranslate"><span class="pre">default</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">~/.cache</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.local/state</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.config</span></code> or <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>, then <code class="docutils literal notranslate"><span class="pre">/PROG</span></code></p>
 </dd>
 </dl>
-<p>The log of <code class="docutils literal notranslate"><span class="pre">open_log</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;REPO_ROOT</span> <span class="pre">as</span> <span class="pre">safe_name&gt;.log</span></code>, mode 600 in a directory of mode 700. Each
+<p>The log of <code class="docutils literal notranslate"><span class="pre">open_log</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/&lt;REPO_ROOT</span> <span class="pre">as</span> <span class="pre">safe_name&gt;.log</span></code>, mode 600 in a folder of mode 700. Each
 line of <code class="docutils literal notranslate"><span class="pre">say</span></code> is <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DDTHH:MM:SS</span> <span class="pre">[PID]</span> <span class="pre">MESSAGE</span></code>, PID the run's process id, so that the lines of runs at once
 tell apart.</p>
 </section>
 <section id="help">
 <h2>Help<a class="headerlink" href="#help" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">help_print</span></code> builds both helps from tables the tool defines:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ABOUT="Keeps numbered rsync snapshots of a directory, unchanged files hard-linked."
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ABOUT="Keeps numbered snapshots of a folder on a local disk, made with rsync."
 COMMANDS=("Snapshot|delete [-n] [ID...]|Delete the snapshots named or piped in")    # group|synopsis|description
 OPTIONS=("-n --dry-run|Report what would be written and write nothing"            # option|description
          "delete -n --dry-run|Report what would be deleted and delete nothing")    # verb option|description
 ARGUMENTS=("delete|[ID...]|The snapshots, else the ids piped in")                  # verb|argument|description
 </pre></div>
 </div>
-<p>A <code class="docutils literal notranslate"><span class="pre">verb</span> <span class="pre">option|description</span></code> row gives an option in the words of one command. The commands go under one
-<code class="docutils literal notranslate"><span class="pre">&lt;group&gt;</span> <span class="pre">Commands:</span></code> heading each, and a command's help lists the commands nested under it, its <code class="docutils literal notranslate"><span class="pre">Arguments:</span></code> and its
-options. Descriptions start at column 31 and fold at column 79.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">verb</span> <span class="pre">option|description</span></code> row gives an option in the words of one command. Descriptions start at column 31 and fold
+at column 79, as a synopsis does.</p>
+<p>The help of the tool lists the commands with their arguments, one <code class="docutils literal notranslate"><span class="pre">&lt;group&gt;</span> <span class="pre">Commands:</span></code> heading over each group, and the
+options that more than one command or none takes. The help of a command has its synopsis, its description, the commands
+nested under it, its <code class="docutils literal notranslate"><span class="pre">Arguments:</span></code> and its options.</p>
 </section>
 <section id="ignore-files">
 <h2>Ignore files<a class="headerlink" href="#ignore-files" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">build_exclude_params</span></code> reads the <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code> file in the top directory of the source as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read:</p>
+<p><code class="docutils literal notranslate"><span class="pre">build_exclude_params</span></code> reads the <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code> file in the top folder of the source as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read:</p>
 <dl class="simple">
 <dt>Blank, or starting with <code class="docutils literal notranslate"><span class="pre">#</span></code></dt><dd><p>Skipped</p>
 </dd>
@@ -426,7 +443,7 @@ options. Descriptions start at column 31 and fold at column 79.</p>
 </dd>
 <dt>A pattern with a <code class="docutils literal notranslate"><span class="pre">/</span></code> at the start or inside</dt><dd><p>Matches from the top of the source</p>
 </dd>
-<dt>A pattern ending in <code class="docutils literal notranslate"><span class="pre">/</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">/</span></code> is dropped for borg, which cannot say directory only</p>
+<dt>A pattern ending in <code class="docutils literal notranslate"><span class="pre">/</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">/</span></code> is dropped for borg, which cannot say folder only</p>
 </dd>
 <dt>Starting with <code class="docutils literal notranslate"><span class="pre">sh:</span></code>, <code class="docutils literal notranslate"><span class="pre">fm:</span></code>, <code class="docutils literal notranslate"><span class="pre">re:</span></code>, <code class="docutils literal notranslate"><span class="pre">pp:</span></code> or <code class="docutils literal notranslate"><span class="pre">pf:</span></code></dt><dd><p>A borg pattern, passed to borg as it is</p>
 </dd>
@@ -435,7 +452,7 @@ options. Descriptions start at column 31 and fold at column 79.</p>
 </dl>
 <p>Without the file, <code class="docutils literal notranslate"><span class="pre">.cache</span></code>, <code class="docutils literal notranslate"><span class="pre">tmp</span></code> and <code class="docutils literal notranslate"><span class="pre">__pycache__</span></code> are left out. git takes the last line that matches and rsync
 the first rule, so rsync gets the lines last first, each <code class="docutils literal notranslate"><span class="pre">!</span></code> line as an <code class="docutils literal notranslate"><span class="pre">--include</span></code>. With a <code class="docutils literal notranslate"><span class="pre">!</span></code> line,
-<code class="docutils literal notranslate"><span class="pre">--prune-empty-dirs</span></code> also leaves out a directory that holds nothing let back in.</p>
+<code class="docutils literal notranslate"><span class="pre">--prune-empty-dirs</span></code> also leaves out a folder that holds nothing let back in.</p>
 </section>
 <section id="storage-names">
 <h2>Storage names<a class="headerlink" href="#storage-names" title="Link to this heading">¶</a></h2>
@@ -455,17 +472,18 @@ becomes its first 135 bytes, <code class="docutils literal notranslate"><span cl
 <h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> and the file <code class="docutils literal notranslate"><span class="pre">config</span></code> are TOML 1.0.0 without tables, read with Python's <code class="docutils literal notranslate"><span class="pre">tomllib</span></code> (Python 3.11 or
 later); nothing in them is run or expanded. The keys <code class="docutils literal notranslate"><span class="pre">ARRAY_KEYS</span></code> lists hold arrays of strings, the others one value.</p>
-<p><code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">KIND</span></code> reads the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the
-config directory, where only <code class="docutils literal notranslate"><span class="pre">&lt;KIND&gt;_BACKUP_ROOT</span></code> and <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code> may be set, as <code class="docutils literal notranslate"><span class="pre">RSYNC_BACKUP_ROOT</span></code> for
-<code class="docutils literal notranslate"><span class="pre">default_root</span> <span class="pre">rsync</span></code>. <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE=false</span></code> keeps the byte counts of records as bytes on a terminal too:</p>
+<p><code class="docutils literal notranslate"><span class="pre">settings</span> <span class="pre">KIND</span></code> reads the file <code class="docutils literal notranslate"><span class="pre">config</span></code> of the config folder, where only its keys may be set, as
+<code class="docutils literal notranslate"><span class="pre">RSYNC_BACKUP_ROOT</span></code> for <code class="docutils literal notranslate"><span class="pre">settings</span> <span class="pre">rsync</span></code>. <code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE=false</span></code> keeps the byte counts of records as bytes on a
+terminal too, and <code class="docutils literal notranslate"><span class="pre">echo</span></code> says when command lines are printed:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ~/.config/snapshotctl/config
 RSYNC_BACKUP_ROOT = "/srv/backup/rsync"
 HUMAN_READABLE = false
+echo = "always"
 </pre></div>
 </div>
 <p>The library reads these variables of the tool:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">PROG</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code>, <code class="docutils literal notranslate"><span class="pre">SCRIPT_PATH</span></code></dt><dd><p>The tool's name, configuration file, ignore file and dispatcher; required</p>
+<dt><code class="docutils literal notranslate"><span class="pre">PROG</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code>, <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code>, <code class="docutils literal notranslate"><span class="pre">SCRIPT_PATH</span></code></dt><dd><p>The tool's name, config file, ignore file and dispatcher; required</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">ABOUT</span></code>, <code class="docutils literal notranslate"><span class="pre">COMMANDS</span></code>, <code class="docutils literal notranslate"><span class="pre">OPTIONS</span></code>, <code class="docutils literal notranslate"><span class="pre">ARGUMENTS</span></code></dt><dd><p>The tables of <code class="docutils literal notranslate"><span class="pre">help_print</span></code>; <code class="docutils literal notranslate"><span class="pre">ARGUMENTS</span></code> may be unset</p>
 </dd>
@@ -475,10 +493,12 @@ HUMAN_READABLE = false
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LIST_WORDS</span></code></dt><dd><p>The words <code class="docutils literal notranslate"><span class="pre">list</span></code> takes besides the filters, offered as the nearest spelling of an unknown argument</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">LISTED</span></code>, <code class="docutils literal notranslate"><span class="pre">ID_LIST</span></code></dt><dd><p>The command that a wrong filter is said of, as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code>, and the list whose ids <code class="docutils literal notranslate"><span class="pre">delete</span></code> takes</p>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">INSTALLED_VERSION</span></code></dt><dd><p>The version that <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> stamps into the installed dispatcher, which <code class="docutils literal notranslate"><span class="pre">print_version</span></code> prints</p>
 </dd>
 </dl>
-<p>It sets <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code> (<code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>), <code class="docutils literal notranslate"><span class="pre">LOG_FILE</span></code> (<code class="docutils literal notranslate"><span class="pre">open_log</span></code>), <code class="docutils literal notranslate"><span class="pre">HELD</span></code> (<code class="docutils literal notranslate"><span class="pre">hold</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span></code>), <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>
+<p>It sets <code class="docutils literal notranslate"><span class="pre">SETTING</span></code> and <code class="docutils literal notranslate"><span class="pre">ORIGIN</span></code> (<code class="docutils literal notranslate"><span class="pre">settings</span></code>), <code class="docutils literal notranslate"><span class="pre">REPO_ROOT</span></code> (<code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>), <code class="docutils literal notranslate"><span class="pre">LOG_FILE</span></code> (<code class="docutils literal notranslate"><span class="pre">open_log</span></code>), <code class="docutils literal notranslate"><span class="pre">HELD</span></code> (<code class="docutils literal notranslate"><span class="pre">hold</span></code>, <code class="docutils literal notranslate"><span class="pre">hold_dir</span></code>), <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>
 (<code class="docutils literal notranslate"><span class="pre">hold_tree</span></code>), <code class="docutils literal notranslate"><span class="pre">SELECT_OLDER</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_NEWER</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_FIRST</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_LAST</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT_EXCEPT_LAST</span></code> and
 <code class="docutils literal notranslate"><span class="pre">HUMAN</span></code> (<code class="docutils literal notranslate"><span class="pre">parse_select_options</span></code>), <code class="docutils literal notranslate"><span class="pre">IDS</span></code> (<code class="docutils literal notranslate"><span class="pre">read_ids</span></code>), and <code class="docutils literal notranslate"><span class="pre">EXCLUDE_PATTERNS</span></code> and <code class="docutils literal notranslate"><span class="pre">EXCLUDE_PARAMS</span></code>
 (<code class="docutils literal notranslate"><span class="pre">build_exclude_params</span></code>).</p>
@@ -490,21 +510,23 @@ its commit, <code class="docutils literal notranslate"><span class="pre">-dirty<
 <p><code class="docutils literal notranslate"><span class="pre">die</span></code> takes the status, 1 by default.
 The library names three:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">EXIT_ERROR</span></code>, 1</dt><dd><p>An error, such as no <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> in the current directory or its parents</p>
+<dt><code class="docutils literal notranslate"><span class="pre">EXIT_ERROR</span></code>, 1</dt><dd><p>An error, such as no <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> in the current folder or its parents</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">EXIT_INVALID_ARGS</span></code>, 2</dt><dd><p>A wrong invocation: an unknown <code class="docutils literal notranslate"><span class="pre">list</span></code> argument, a filter without a number, an argument to a command that takes none,
-ids given and piped in together, or neither with a terminal on stdin</p>
+<dt><code class="docutils literal notranslate"><span class="pre">EXIT_INVALID_ARGS</span></code>, 2</dt><dd><p>A wrong invocation</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">EXIT_CONFIG_ERROR</span></code>, 3</dt><dd><p>A configuration that is missing, cannot be read, leaves a required variable empty or sets an unknown key</p>
+<dt><code class="docutils literal notranslate"><span class="pre">EXIT_CONFIG_ERROR</span></code>, 3</dt><dd><p>A missing or wrong config</p>
 </dd>
 </dl>
+<p>A wrong invocation is an unknown <code class="docutils literal notranslate"><span class="pre">list</span></code> argument, a filter without a number, an argument to a command that takes
+none, ids given and piped in together, or neither with a terminal on stdin. A wrong config is one that cannot be read,
+leaves a required variable empty or sets an unknown key.</p>
 <p>An unknown key or <code class="docutils literal notranslate"><span class="pre">list</span></code> argument is named with the nearest spelling, which is the candidate the fewest edits away, a swap of
 two neighbours counting as one, when that is at most a third of the word's length.</p>
 </section>
 <section id="development">
 <h2>Development<a class="headerlink" href="#development" title="Link to this heading">¶</a></h2>
-<p>The library has no tests of its own.
-The pytest suites of archivectl and snapshotctl run it through the tools, with the change checked out in <code class="docutils literal notranslate"><span class="pre">lib/</span></code>:</p>
+<p>The tests here run the folders, the config files, the printed line and the pages.
+The pytest suites of archivectl and snapshotctl run the rest through the tools, with the change checked out in <code class="docutils literal notranslate"><span class="pre">lib/</span></code>:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>make test       # in archivectl or snapshotctl
 </pre></div>
 </div>
@@ -520,7 +542,7 @@ backuplib is a library, so it has no binary and no completions.</p>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1), <a class="reference external" href="../../../backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a>(1)</p>
+<p><a class="reference external" href="../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1), <a class="reference external" href="../../../backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a>(1), sdmr-glossary(7)</p>
 </section>
 </section>
 

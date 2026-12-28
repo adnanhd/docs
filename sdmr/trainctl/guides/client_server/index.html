@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -269,7 +269,7 @@
           <section id="client-server-architecture">
 <h1>Client-Server Architecture<a class="headerlink" href="#client-server-architecture" title="Link to this heading">¶</a></h1>
 <div class="tip admonition">
-<p class="admonition-title">New here / just want to submit a run?</p>
+<p class="admonition-title">Submitting a first run</p>
 <p>Start with <a class="reference internal" href="../remote_submission/"><span class="doc">Submitting to a Remote Server (no source access needed)</span></a>. It walks through authoring a torchfile,
 submitting it to a server that is already up, monitoring progress, and
 fetching results, without any of the protocol detail below. <strong>This page is
@@ -277,12 +277,12 @@ the protocol and API reference</strong> that <a class="reference internal" href=
 depth.</p>
 </div>
 <p>trainctl supports a client-server split: experiments are authored and
-submitted from a client machine and executed on a GPU server. Communication
+submitted from a client host and executed on a GPU server. Communication
 happens over plain TCP using an RPC framework (<cite>eventforge</cite>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The client machine needs the base install, PyTorch included, because
-resolving a Torchfile imports the package. The GPU machine that runs the daemon needs
+<p>The client host needs the base install, PyTorch included, because
+resolving a Torchfile imports the package. The GPU host that runs the daemon needs
 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;trainctl[server]&quot;</span></code>. For a single workstation, local
 execution with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code> needs neither and is usually
 enough.</p>
@@ -299,33 +299,42 @@ package: <code class="docutils literal notranslate"><span class="pre">torchestra
 </ul>
 </div>
 <pre  class="mermaid">
-        sequenceDiagram
-    participant U as User/CLI
-    participant C as Client
-    participant S as Server
-    participant E as Engine
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 40
+    messageMargin: 16
+    width: 110
+    wrapPadding: 5
 
-    U-&gt;&gt;C: submit(&quot;experiment.torchfile&quot;)
-    C-&gt;&gt;C: resolve_torchfile() locally
-    C-&gt;&gt;S: RPC: submit_experiment(config)
-    S--&gt;&gt;C: experiment_id
-
-    S-&gt;&gt;E: build_experiment + run_experiment
-    loop Each Epoch
-        E-&gt;&gt;E: train + eval
-        E-&gt;&gt;S: on_epoch_end(EpochResult)
-    end
-    E--&gt;&gt;S: ExperimentResult
-
-    U-&gt;&gt;C: wait(exp_id)
-    C-&gt;&gt;S: RPC: get_status / get_results
-    S--&gt;&gt;C: results
-    C--&gt;&gt;U: result
+---
+sequenceDiagram
+  participant U as User/CLI
+  participant C as Client
+  participant S as Server
+  participant E as Engine
+  U-&gt;&gt;C: submit(torchfile)
+  C-&gt;&gt;C: resolve_torchfile()
+  C-&gt;&gt;S: submit_experiment
+  S--&gt;&gt;C: experiment_id
+  S-&gt;&gt;E: build and run
+  loop each epoch
+    E-&gt;&gt;E: train + eval
+    E-&gt;&gt;S: on_epoch_end
+  end
+  E--&gt;&gt;S: ExperimentResult
+  U-&gt;&gt;C: wait(exp_id)
+  C-&gt;&gt;S: get_status,&lt;br/&gt;get_results
+  S--&gt;&gt;C: results
+  C--&gt;&gt;U: result
     </pre><section id="running-the-server">
 <h2>Running the Server<a class="headerlink" href="#running-the-server" title="Link to this heading">¶</a></h2>
 <p>This section is for the admin who operates the daemon. If you are a submitter,
 skip to <a class="reference internal" href="#client-api-reference">Client API Reference</a>.</p>
-<p>Start the server on the GPU machine:</p>
+<p>Start the server on the GPU host:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>trainctl.server.app<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>--verbose
 </pre></div>
 </div>
@@ -347,7 +356,7 @@ python<span class="w"> </span>-m<span class="w"> </span>trainctl.server.app<span
 </pre></div>
 </div>
 <p>Experiments run through the same engine as the local runner, so results are
-identical to what <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code> produces on that machine.</p>
+identical to what <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code> produces on that host.</p>
 </section>
 <section id="security-model">
 <h2>Security Model<a class="headerlink" href="#security-model" title="Link to this heading">¶</a></h2>
@@ -377,7 +386,7 @@ rejected submission fails immediately with a reason, before anything is queued.<
 server process. When a submitter needs a new component, the operator installs
 and registers it. Code is never shipped in.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">run</span></code>, which is shell.</p></li>
-<li><p>Any source URI whose transport reaches off the machine (<code class="docutils literal notranslate"><span class="pre">ckpt+ssh://</span></code>,
+<li><p>Any source URI whose transport reaches off the host (<code class="docutils literal notranslate"><span class="pre">ckpt+ssh://</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ckpt+https://</span></code>, <code class="docutils literal notranslate"><span class="pre">data+git+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">data+hface://</span></code>, <code class="docutils literal notranslate"><span class="pre">data+gdrive://</span></code>,
 <code class="docutils literal notranslate"><span class="pre">hub+ssh://</span></code>). The server would fetch and load bytes the submitter names,
 which is how a config becomes code execution.</p></li>
@@ -400,65 +409,104 @@ code.</p>
 <h2>RPC Methods<a class="headerlink" href="#rpc-methods" title="Link to this heading">¶</a></h2>
 <p>The server exposes exactly these methods. The client's high-level helpers
 (<a class="reference internal" href="#client-api-reference">Client API Reference</a>) and CLI are thin wrappers over them.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 24.0%" />
-<col style="width: 24.0%" />
-<col style="width: 18.0%" />
-<col style="width: 34.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Method</p></th>
-<th class="head"><p>Args</p></th>
-<th class="head"><p>Returns</p></th>
-<th class="head"><p>Notes</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">submit_experiment</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">config:</span> <span class="pre">dict</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>Enqueue a resolved config; returns an 8-character experiment id.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get_status</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
-<td><p>Status, epoch progress, timestamps, error (shape below).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get_results</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
-<td><p>Full results; only valid once the run has completed or failed.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if a <code class="docutils literal notranslate"><span class="pre">pending</span></code>/<code class="docutils literal notranslate"><span class="pre">running</span></code> experiment was cancelled.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list_experiments</span></code></p></td>
-<td><p><em>(none)</em></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">list[dict]</span></code></p></td>
-<td><p>One summary row per known experiment.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list_gpus</span></code></p></td>
-<td><p><em>(none)</em></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">list[dict]</span></code></p></td>
-<td><p>Server GPUs: <code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">total_memory_gb</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_capability</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">load</span></code></p></td>
-<td><p><em>(none)</em></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
-<td><p>Scheduling load: <code class="docutils literal notranslate"><span class="pre">{active,</span> <span class="pre">queued,</span> <span class="pre">capacity}</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ping</span></code></p></td>
-<td><p><em>(none)</em></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>Health check; returns <code class="docutils literal notranslate"><span class="pre">&quot;pong&quot;</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">submit_experiment</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">config:</span> <span class="pre">dict</span></code></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Enqueue a resolved config; returns an 8-character experiment id.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">get_status</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Status, epoch progress, timestamps, error (shape below).</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">get_results</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Full results; only valid once the run has completed or failed.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">experiment_id:</span> <span class="pre">str</span></code></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if a <code class="docutils literal notranslate"><span class="pre">pending</span></code>/<code class="docutils literal notranslate"><span class="pre">running</span></code> experiment was cancelled.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">list_experiments</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>(none)</em></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">list[dict]</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>One summary row per known experiment.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">list_gpus</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>(none)</em></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">list[dict]</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Server GPUs: <code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">total_memory_gb</span></code>, <code class="docutils literal notranslate"><span class="pre">compute_capability</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">load</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>(none)</em></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Scheduling load: <code class="docutils literal notranslate"><span class="pre">{active,</span> <span class="pre">queued,</span> <span class="pre">capacity}</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ping</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Args<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>(none)</em></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p>
+</dd>
+<dt class="field-odd">Notes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Health check; returns <code class="docutils literal notranslate"><span class="pre">&quot;pong&quot;</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><strong>There is no RPC to list the server's registered component types.</strong> A client
@@ -501,41 +549,23 @@ down. Every RPC helper raises <code class="docutils literal notranslate"><span c
 </section>
 <section id="high-level-helpers">
 <h3>High-level helpers<a class="headerlink" href="#high-level-helpers" title="Link to this heading">¶</a></h3>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Method</p></th>
-<th class="head"><p>Behaviour</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">submit(torchfile)</span></code></p></td>
-<td><p>Accepts a path (<code class="docutils literal notranslate"><span class="pre">str</span></code>/<code class="docutils literal notranslate"><span class="pre">Path</span></code>) or an already-resolved config <code class="docutils literal notranslate"><span class="pre">dict</span></code>.
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">submit(torchfile)</span></code></dt><dd><p>Accepts a path (<code class="docutils literal notranslate"><span class="pre">str</span></code>/<code class="docutils literal notranslate"><span class="pre">Path</span></code>) or an already-resolved config <code class="docutils literal notranslate"><span class="pre">dict</span></code>.
 Paths are flattened client-side via <code class="docutils literal notranslate"><span class="pre">resolve_torchfile()</span></code>, then shipped
-to <code class="docutils literal notranslate"><span class="pre">submit_experiment</span></code>. Returns the experiment id.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">wait(exp_id,</span> <span class="pre">poll_interval=2.0,</span> <span class="pre">callback=None)</span></code></p></td>
-<td><p>Polls <code class="docutils literal notranslate"><span class="pre">get_status</span></code> every <code class="docutils literal notranslate"><span class="pre">poll_interval</span></code> seconds until a terminal
+to <code class="docutils literal notranslate"><span class="pre">submit_experiment</span></code>. Returns the experiment id.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">wait(exp_id,</span> <span class="pre">poll_interval=2.0,</span> <span class="pre">callback=None)</span></code></dt><dd><p>Polls <code class="docutils literal notranslate"><span class="pre">get_status</span></code> every <code class="docutils literal notranslate"><span class="pre">poll_interval</span></code> seconds until a terminal
 state, calling <code class="docutils literal notranslate"><span class="pre">callback(status)</span></code> each poll. Returns the full results
 dict on <code class="docutils literal notranslate"><span class="pre">completed</span></code>; raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> on <code class="docutils literal notranslate"><span class="pre">failed</span></code> or
-<code class="docutils literal notranslate"><span class="pre">cancelled</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status(exp_id)</span></code></p></td>
-<td><p>Alias for the <code class="docutils literal notranslate"><span class="pre">get_status</span></code> RPC.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results(exp_id)</span></code></p></td>
-<td><p>Alias for the <code class="docutils literal notranslate"><span class="pre">get_results</span></code> RPC.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cancel(exp_id)</span></code></p></td>
-<td><p>Alias for the <code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code> RPC.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<code class="docutils literal notranslate"><span class="pre">cancelled</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">status(exp_id)</span></code></dt><dd><p>Alias for the <code class="docutils literal notranslate"><span class="pre">get_status</span></code> RPC.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">results(exp_id)</span></code></dt><dd><p>Alias for the <code class="docutils literal notranslate"><span class="pre">get_results</span></code> RPC.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cancel(exp_id)</span></code></dt><dd><p>Alias for the <code class="docutils literal notranslate"><span class="pre">cancel_experiment</span></code> RPC.</p>
+</dd>
+</dl>
 <p>The <code class="docutils literal notranslate"><span class="pre">status</span></code> / <code class="docutils literal notranslate"><span class="pre">results</span></code> / <code class="docutils literal notranslate"><span class="pre">cancel</span></code> names are rewritten to their RPC
 counterparts through an internal alias table.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">TrainctlClient</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="mi">9090</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
@@ -570,7 +600,7 @@ error and never an <code class="docutils literal notranslate"><span class="pre">
 <section id="client-cli">
 <h3>Client CLI<a class="headerlink" href="#client-cli" title="Link to this heading">¶</a></h3>
 <p>The same operations are available from the shell. <code class="docutils literal notranslate"><span class="pre">--server</span></code> and <code class="docutils literal notranslate"><span class="pre">--port</span></code>
-are <strong>global</strong> flags and must come <em>before</em> the subcommand:</p>
+are <strong>global</strong> options and must come <em>before</em> the subcommand:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>ping
 torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>run<span class="w"> </span>./exp.torchfile<span class="w"> </span>--wait
 torchestrator-client<span class="w"> </span>--server<span class="w"> </span>gpu-server<span class="w"> </span>--port<span class="w"> </span><span class="m">9090</span><span class="w"> </span>status<span class="w"> </span>&lt;id&gt;

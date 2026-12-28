@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -225,7 +225,16 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/gui/">recordview gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">recordview list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/repos/">recordview repos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/schlenk/">recordview schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/tierctl/">recordview tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/tui/">recordview tui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -260,25 +269,20 @@
         <article role="main" id="furo-main-content">
           <section id="promote-or-demote-the-output-of-runs">
 <span id="recordview-howto-move-outputs"></span><h1>Promote or demote the output of runs<a class="headerlink" href="#promote-or-demote-the-output-of-runs" title="Link to this heading">¶</a></h1>
-<p>The output folders of schlenk rows move between tiers with tierctl (<a class="reference external" href="../../../../sdmr/tierctl/howto/promote-results/#tierctl-howto-promote-results" title="(in tierctl)"><span>Record a run's results</span></a>).</p>
+<p>tierctl keeps the tier and the state of the output of a schlenk row (<a class="reference external" href="../../../../sdmr/tierctl/howto/promote-results/#tierctl-howto-promote-results" title="(in tierctl)"><span>Promote the runs of a paper</span></a>).</p>
 <ol class="arabic">
 <li><p>On the rows page of the schlenk tab, mark the rows with space.</p></li>
-<li><p>Press <code class="docutils literal notranslate"><span class="pre">P</span></code> to promote, or <code class="docutils literal notranslate"><span class="pre">D</span></code> to demote. <code class="docutils literal notranslate"><span class="pre">D</span></code> asks the expiry first; the prompt opens with <code class="docutils literal notranslate"><span class="pre">demote.expire</span></code>,
-<code class="docutils literal notranslate"><span class="pre">15d</span></code> by default. Enter runs the <code class="docutils literal notranslate"><span class="pre">-n</span></code> form:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>ID...<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>ID...<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>demote<span class="w"> </span>--expire<span class="w"> </span>15d<span class="w"> </span>-n
+<li><p>Press <code class="docutils literal notranslate"><span class="pre">P</span></code> to promote, or <code class="docutils literal notranslate"><span class="pre">D</span></code> to demote. The prompt shows the states that <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints for
+passive or for active, and Tab completes one. An empty answer names no state. Enter runs the <code class="docutils literal notranslate"><span class="pre">-n</span></code> form:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>ID...<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>--to<span class="w"> </span>POSITIVE<span class="w"> </span>-n
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>ID...<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>demote<span class="w"> </span>--to<span class="w"> </span>INCONCLUSIVE<span class="w"> </span>-n
 </pre></div>
 </div>
 </li>
 <li><p>Read the records in the <code class="docutils literal notranslate"><span class="pre">-n</span></code> pane, then press <code class="docutils literal notranslate"><span class="pre">y</span></code> to run, or any other key to cancel.</p></li>
 <li><p>If the bottom line counts errors, press <code class="docutils literal notranslate"><span class="pre">!</span></code> to read them.</p></li>
 </ol>
-<p>An empty expiry answer passes no <code class="docutils literal notranslate"><span class="pre">--expire</span></code>. To change the first text of the prompt:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[demote]</span>
-<span class="n">expire</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"60d"</span>
-</pre></div>
-</div>
-<p>On the tierctl tab, <code class="docutils literal notranslate"><span class="pre">P</span></code> promotes on the levels and demoted pages and <code class="docutils literal notranslate"><span class="pre">D</span></code> demotes on the levels and items pages
+<p>On the tierctl tab, <code class="docutils literal notranslate"><span class="pre">P</span></code> and <code class="docutils literal notranslate"><span class="pre">D</span></code> do the same on both pages, and <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">U</span></code> and <code class="docutils literal notranslate"><span class="pre">X</span></code> archive, unarchive and drop
 (<a class="reference internal" href="../../keys/tierctl/#recordview-keys-tierctl"><span class="std std-ref">tierctl tab</span></a>).</p>
 </section>
 

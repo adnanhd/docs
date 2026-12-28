@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -273,15 +273,23 @@ content-addressed by torchfile sha256. <code class="docutils literal notranslate
 (<code class="docutils literal notranslate"><span class="pre">hub://resnet18.mnist</span></code>) and a transport for fetching layers from
 another host (<code class="docutils literal notranslate"><span class="pre">hub+ssh://</span></code>, <code class="docutils literal notranslate"><span class="pre">hub+https://</span></code>).</p>
 <pre  class="mermaid">
-        flowchart LR
-    F[&quot;FROM hub://name&quot;] --&gt; I{&quot;name in the&lt;br/&gt;local index?&quot;}
-    I --&gt;|yes| C[&quot;local cache&lt;br/&gt;HASH.pt + HASH.json&quot;]
-    I --&gt;|no| T{&quot;transport&quot;}
-    T --&gt;|hub+ssh| S[&quot;trainctl archive NAME&lt;br/&gt;on the remote host&quot;]
-    T --&gt;|hub+https| H[&quot;GET index.json&lt;br/&gt;and HASH.pt, HASH.json&quot;]
-    S --&gt; C
-    H --&gt; C
-    C --&gt; R[&quot;restore the FROM chain&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  F[&quot;FROM hub://name&quot;] --&gt; I{&quot;name in the&lt;br&gt;local index?&quot;}
+  I --&gt;|yes| C[&quot;local cache&lt;br&gt;HASH.pt + HASH.json&quot;]
+  I --&gt;|no| T{transport}
+  T --&gt;|hub+ssh| S[&quot;trainctl archive NAME&lt;br&gt;on the remote host&quot;]
+  T --&gt;|hub+https| H[&quot;GET index.json,&lt;br&gt;HASH.pt, HASH.json&quot;]
+  S --&gt; C
+  H --&gt; C
+  C --&gt; R[restore the FROM chain]
     </pre><section id="local-hub-names">
 <h2>Local hub names<a class="headerlink" href="#local-hub-names" title="Link to this heading">¶</a></h2>
 <p>The local hub keeps an index at
@@ -303,31 +311,13 @@ local name index.</p>
 <h2>Layers from another host<a class="headerlink" href="#layers-from-another-host" title="Link to this heading">¶</a></h2>
 <p>Two remote transports ship today. Each accepts either a logical
 name (resolved against the remote's index) or a raw hash:</p>
-<div class="table-wrapper docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>URI</p></th>
-<th class="head"><p>transport</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hub+ssh://[user&#64;]host[:port]/&lt;name&gt;</span></code></p></td>
-<td><p>runs <code class="docutils literal notranslate"><span class="pre">trainctl</span>
-<span class="pre">archive</span> <span class="pre">&lt;name&gt;</span></code> on the host
-over ssh; the remote
-resolves the name against
-its own hub and streams the
-layer back. No scp, no
-remote path assumptions.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hub+https://host[:port]/&lt;path&gt;/&lt;name&gt;</span></code></p></td>
-<td><p>stdlib urllib GET against
-<code class="docutils literal notranslate"><span class="pre">&lt;path&gt;/index.json</span></code> and
-<code class="docutils literal notranslate"><span class="pre">&lt;path&gt;/&lt;hash&gt;.{pt,json}</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">hub+ssh://[user&#64;]host[:port]/&lt;name&gt;</span></code></dt><dd><p>runs <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">archive</span> <span class="pre">&lt;name&gt;</span></code> on the host over ssh; the remote resolves the name
+against its own hub and streams the layer back. No scp, no remote path assumptions.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hub+https://host[:port]/&lt;path&gt;/&lt;name&gt;</span></code></dt><dd><p>stdlib urllib GET against <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;/index.json</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;/&lt;hash&gt;.{pt,json}</span></code>.</p>
+</dd>
+</dl>
 <p>Every transport is <strong>by name</strong>. The client sends a layer name and the
 serving side maps it to bytes. The client never learns, assumes, or
 reaches into the remote's filesystem layout.</p>
@@ -335,8 +325,8 @@ reaches into the remote's filesystem layout.</p>
 lazily on first reference. The local cache then becomes the durable copy, so
 subsequent FROMs are zero-network.</p>
 </section>
-<section id="end-to-end-example-gpu-host-to-a-local-machine">
-<h2>End-to-end example: GPU host to a local machine<a class="headerlink" href="#end-to-end-example-gpu-host-to-a-local-machine" title="Link to this heading">¶</a></h2>
+<section id="end-to-end-example-gpu-host-to-a-local-host">
+<h2>End-to-end example: GPU host to a local host<a class="headerlink" href="#end-to-end-example-gpu-host-to-a-local-host" title="Link to this heading">¶</a></h2>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># HPC login node (where the GPU run actually trained):
 $ trainctl run my_pretrain.torchfile
 $ trainctl tag mybig.resnet50.imagenet ./my_pretrain.torchfile
@@ -361,7 +351,7 @@ $ trainctl run eval.torchfile
 5d0c9e41... cell    completed
 </pre></div>
 </div>
-<p>The pull is logged at INFO level, which the CLI does not show. The pulled layer stays in the local machine's hub
+<p>The pull is logged at INFO level, which the CLI does not show. The pulled layer stays in the local host's hub
 (<code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code>), so reruns are local. <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">list</span> <span class="pre">tags</span></code> shows tagged names
 on both sides.</p>
 </section>
@@ -381,9 +371,9 @@ The target can be a hash (<code class="docutils literal notranslate"><span class
 </section>
 <section id="copying-a-layer-by-hand">
 <h2>Copying a layer by hand<a class="headerlink" href="#copying-a-layer-by-hand" title="Link to this heading">¶</a></h2>
-<p>No verb moves a layer between machines. A layer is two files under
+<p>No verb moves a layer between hosts. A layer is two files under
 <code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;hash&gt;.pt</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;hash&gt;.json</span></code>; a tool that copies both into
-the other machine's <code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code> has moved it, and <code class="docutils literal notranslate"><span class="pre">tag</span></code> names it there.
+the other host's <code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code> has moved it, and <code class="docutils literal notranslate"><span class="pre">tag</span></code> names it there.
 The sidecar carries <code class="docutils literal notranslate"><span class="pre">pt_sha256</span></code>, the digest of the payload, so
 <code class="docutils literal notranslate"><span class="pre">sha256sum</span> <span class="pre">&lt;hash&gt;.pt</span></code> checks a copy against it.</p>
 </section>
@@ -485,7 +475,7 @@ carries.</p>
 <li><a class="reference internal" href="#">hub:// URIs: named layers and remote parents</a><ul>
 <li><a class="reference internal" href="#local-hub-names">Local hub names</a></li>
 <li><a class="reference internal" href="#layers-from-another-host">Layers from another host</a></li>
-<li><a class="reference internal" href="#end-to-end-example-gpu-host-to-a-local-machine">End-to-end example: GPU host to a local machine</a></li>
+<li><a class="reference internal" href="#end-to-end-example-gpu-host-to-a-local-host">End-to-end example: GPU host to a local host</a></li>
 <li><a class="reference internal" href="#cli-commands">CLI commands</a></li>
 <li><a class="reference internal" href="#copying-a-layer-by-hand">Copying a layer by hand</a></li>
 <li><a class="reference internal" href="#programmatic-hub-api">Programmatic hub API</a></li>

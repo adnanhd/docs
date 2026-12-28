@@ -3,14 +3,14 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="prev" title="Troubleshooting" href="../troubleshooting/">
+<link rel="index" title="Index" href="../genindex/"><link rel="search" title="Search" href="../search/"><link rel="next" title="duwatch export" href="export/"><link rel="prev" title="Troubleshooting" href="../troubleshooting/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Reference - duwatch</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -215,7 +215,7 @@
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Alert lists</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/list-places/">list places</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/list-outputs/">list outputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-sizes/">list sizes, export</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-hosts/">list hosts, sessions, config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scan/">scan</a></li>
@@ -230,7 +230,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Reference</a></li>
+<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Reference</a><input aria-label="Toggle navigation of Reference" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="export/">duwatch export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="list/">duwatch list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notify/">duwatch notify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scan/">duwatch scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="show/">duwatch show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -265,363 +273,237 @@
         <article role="main" id="furo-main-content">
           <section id="reference">
 <span id="duwatch-reference"></span><h1>Reference<a class="headerlink" href="#reference" title="Link to this heading">¶</a></h1>
-<p class="lead">Watches the disks of the hosts and the processes of the sessions</p>
+<p class="lead">Warn when a disk, a folder or a session goes over its limit</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
-<div class="line"><strong>duwatch</strong> [OPTION...] COMMAND ...</div>
+<div class="line"><strong>duwatch</strong> [OPTION...] COMMAND [ARG...]</div>
 </div>
 </div>
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>watches the disks of the hosts and the processes of the sessions</p>
-<p>duwatch watches disks and processes and deletes nothing.
-It prints each condition over a limit as an alert record on stdout.
-A timer or a hook passes the alerts on.</p>
-<p><strong>list</strong> reads this machine: its session scratch folders, loose entries and watched processes.
-It also reads the last scan of each host and the places given on stdin.
-<strong>scan</strong> reads the disks of each host and walks its roots in budgeted steps.
-<strong>notify</strong> sends alerts to the desktop, and <strong>show</strong> prints lines for a session.
-<strong>export</strong> prints the last scan of a host for ncdu.</p>
-<p><strong>list sizes</strong> prints the record of each directory of a host's last scan.
-Given paths, it prints each directory at or below them once, sorted by path.
-A binary search of the scan finds them, so a subtree prints at once.</p>
-<p>A relative path is taken from the current folder; with <strong>--host</strong> it is an error.
-A trailing slash does not matter.
-stderr names a path with nothing at or below it, and the closest scanned path.</p>
-<p><strong>export</strong> prints a host's last scan in the JSON export format 1.2 of ncdu.
-<strong>ncdu -f</strong> <em>FILE</em> browses what it printed.
-It starts at <em>PATH</em>, else at the deepest folder over every scanned directory.</p>
-<p>A directory's asize and dsize are the bytes of the regular files directly in it.
-So the totals ncdu adds up are those of <strong>list sizes</strong>.
-A folder above the scanned roots has its name alone.</p>
+<p>duwatch warns before a disk, a folder or a session goes over its limit. It deletes nothing and stops nothing.</p>
+<p><strong>duwatch scan</strong> walks the folders of each host and reads its disks. A timer runs it, one part of the walk at a time.</p>
+<p><strong>duwatch list</strong> prints what is over a limit. <strong>duwatch notify</strong> sends these lines to the desktop. <strong>duwatch show</strong>
+prints them for a session.</p>
+<p>On a terminal the command line of each du, df, lfs or ssh stands on standard error before it starts. The walk of scan is
+a script of duwatch and has no line.</p>
+<p>The hosts, the folders, the limits and what counts as a session are settings. <strong>duwatch</strong>(5) describes them.</p>
 </section>
-<section id="options">
-<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
+<section id="terms">
+<h2>Terms<a class="headerlink" href="#terms" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>-V</strong>, <strong>--version</strong></dt><dd><p>Print version</p>
+<dt>scan root</dt><dd><p>A folder of a host that scan walks</p>
+</dd>
+<dt>pass</dt><dd><p>One walk of all scan roots of a host</p>
+</dd>
+<dt>output folder</dt><dd><p>The folder that one row writes</p>
+</dd>
+<dt>watched tree</dt><dd><p>The process of a session with its child processes</p>
+</dd>
+<dt>scratch folder</dt><dd><p>The folder in which a session keeps its temporary files</p>
+</dd>
+<dt>loose entry</dt><dd><p>An entry of the home folder that no setting allows there</p>
+</dd>
+<dt>band</dt><dd><p>A step of a limit</p>
 </dd>
 </dl>
 </section>
 <section id="commands">
 <h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
-<section id="duwatch-list">
-<h3>duwatch list<a class="headerlink" href="#duwatch-list" title="Link to this heading">¶</a></h3>
-<div class="line-block">
-<div class="line"><strong>duwatch list</strong> [--process=PID] [--host=HOST] [--human-readable] KIND... [PATH...]</div>
+<p><code class="docutils literal notranslate"><span class="pre">man</span> <span class="pre">duwatch</span> <span class="pre">scan</span></code> opens the page of <strong>scan</strong>, and so for each command.</p>
+<section id="disk-commands">
+<h3>Disk Commands<a class="headerlink" href="#disk-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
+<dl class="simple">
+<dt><strong>scan</strong></dt><dd><p>Measure disks and walk the folders of each host, one part per call</p>
+</dd>
+<dt><strong>list quota</strong></dt><dd><p>File systems and accounts that are nearly full</p>
+</dd>
+<dt><strong>list growth</strong></dt><dd><p>Folders that gained too many bytes in a short time</p>
+</dd>
+<dt><strong>list sizes</strong> [PATH...]</dt><dd><p>Bytes, files and newest change of each scanned folder</p>
+</dd>
+<dt><strong>list loose</strong></dt><dd><p>Files in the home folder that no setting allows there</p>
+</dd>
+<dt><strong>list hung</strong></dt><dd><p>Network mounts and folders that do not answer</p>
+</dd>
+<dt><strong>list missing</strong></dt><dd><p>Configured folders that are gone or cannot be read</p>
+</dd>
+<dt><strong>list outputs</strong></dt><dd><p>Trouble in the output folders of runs read from stdin</p>
+</dd>
+<dt><strong>export</strong> [PATH]</dt><dd><p>Write the last scan of a host as JSON for ncdu -f</p>
+</dd>
+</dl>
 </div>
-<p>Print alerts, directory sizes or settings</p>
-<dl class="simple">
-<dt><strong>--process</strong> <em>&lt;PID&gt;</em></dt><dd><p>Only the io, memory and cpu alerts of the tree holding PID</p>
-</dd>
-<dt><strong>--host</strong> <em>&lt;HOST&gt;</em></dt><dd><p>The host of sizes; this machine without it</p>
-</dd>
-<dt><strong>--human-readable</strong></dt><dd><p>The bytes of sizes in IEC units in a pipe too</p>
-</dd>
-<dt>&lt;<em>KIND</em>&gt;</dt><dd><p>The kinds: alerts in any mix; the others alone</p>
-</dd>
-<dt>&lt;<em>PATH</em>&gt;</dt><dd><p>The folders of sizes; every scanned directory without it</p>
-</dd>
-</dl>
-<p><em>KIND</em> is one or more of:</p>
-<dl class="simple">
-<dt><strong>usage</strong></dt><dd><p>Every alert over its limit</p>
-</dd>
-<dt><strong>live</strong></dt><dd><p>Scratch folders of live sessions over their limit</p>
-</dd>
-<dt><strong>dead</strong></dt><dd><p>Scratch folders of ended sessions over their limit together</p>
-</dd>
-<dt><strong>places</strong></dt><dd><p>The alerts of the places read on stdin</p>
-</dd>
-<dt><strong>growth</strong></dt><dd><p>Directories and places that grew past the limit</p>
-</dd>
-<dt><strong>quota</strong></dt><dd><p>File systems and quotas near full</p>
-</dd>
-<dt><strong>hung</strong></dt><dd><p>Roots and network mounts that do not answer</p>
-</dd>
-<dt><strong>missing</strong></dt><dd><p>Roots and places that cannot be read</p>
-</dd>
-<dt><strong>loose</strong></dt><dd><p>Entries of the loose folders not allowed, and loose names below the loose trees</p>
-</dd>
-<dt><strong>io</strong></dt><dd><p>Processes of a watched tree writing over the limits</p>
-</dd>
-<dt><strong>memory</strong></dt><dd><p>Watched trees over their memory limit</p>
-</dd>
-<dt><strong>cpu</strong></dt><dd><p>Watched trees over the cpu limit</p>
-</dd>
-<dt><strong>sizes</strong></dt><dd><p>Bytes, files and newest time of each scanned directory</p>
-</dd>
-<dt><strong>hosts</strong></dt><dd><p>The hosts of the places, this machine and the scanned hosts</p>
-</dd>
-<dt><strong>sessions</strong></dt><dd><p>The ids and names of the sessions and the ids show has served</p>
-</dd>
-<dt><strong>config</strong></dt><dd><p>Every setting and folder with its source</p>
-</dd>
-</dl>
 </section>
-<section id="duwatch-export">
-<h3>duwatch export<a class="headerlink" href="#duwatch-export" title="Link to this heading">¶</a></h3>
-<div class="line-block">
-<div class="line"><strong>duwatch export</strong> --host=HOST [PATH]</div>
+<section id="session-commands">
+<h3>Session Commands<a class="headerlink" href="#session-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
+<dl class="simple">
+<dt><strong>list live</strong></dt><dd><p>Scratch folders of open sessions that are over their limit</p>
+</dd>
+<dt><strong>list dead</strong></dt><dd><p>Scratch folders that ended sessions left behind</p>
+</dd>
+<dt><strong>list io</strong></dt><dd><p>Processes of a session that write too much to a disk</p>
+</dd>
+<dt><strong>list memory</strong></dt><dd><p>Sessions close to the limit of their cgroup</p>
+</dd>
+<dt><strong>list cpu</strong></dt><dd><p>Sessions that hold more cores than allowed</p>
+</dd>
+<dt><strong>list sessions</strong></dt><dd><p>Id and name of each session, open or served before</p>
+</dd>
+</dl>
 </div>
-<p>Print a host's last scan for ncdu -f</p>
+</section>
+<section id="alert-commands">
+<h3>Alert Commands<a class="headerlink" href="#alert-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
 <dl class="simple">
-<dt><strong>--host</strong> <em>&lt;HOST&gt;</em></dt><dd><p>The host whose scan is printed</p>
+<dt><strong>list alerts</strong></dt><dd><p>Alerts of every kind together</p>
 </dd>
-<dt>&lt;<em>PATH</em>&gt;</dt><dd><p>The top folder; the deepest folder over every scanned directory without it</p>
+<dt><strong>notify</strong></dt><dd><p>Send alerts from stdin to the desktop, each once</p>
+</dd>
+<dt><strong>show</strong> SESSION</dt><dd><p>Print alerts from stdin that a session has not seen lately</p>
 </dd>
 </dl>
-</section>
-<section id="duwatch-scan">
-<h3>duwatch scan<a class="headerlink" href="#duwatch-scan" title="Link to this heading">¶</a></h3>
-<div class="line-block">
-<div class="line"><strong>duwatch scan</strong> [-n]</div>
 </div>
-<p>Read disks and walk one step per host</p>
+</section>
+<section id="setting-commands">
+<h3>Setting Commands<a class="headerlink" href="#setting-commands" title="Link to this heading">¶</a></h3>
+<div class="commands docutils container">
 <dl class="simple">
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Print where each step would start, write nothing</p>
+<dt><strong>list hosts</strong></dt><dd><p>Hosts that have a scan or a folder to watch</p>
+</dd>
+<dt><strong>list config</strong></dt><dd><p>Value of each key in force, and the file that sets it</p>
 </dd>
 </dl>
-</section>
-<section id="duwatch-notify">
-<h3>duwatch notify<a class="headerlink" href="#duwatch-notify" title="Link to this heading">¶</a></h3>
-<div class="line-block">
-<div class="line"><strong>duwatch notify</strong> [-n]</div>
 </div>
-<p>Send new alerts to the desktop</p>
+</section>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Print what would be sent, remember nothing</p>
+<dt><code class="docutils literal notranslate"><span class="pre">--color[=WHEN]</span></code></dt><dd><p>Colour the output: always, auto or never</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">-h,</span> <span class="pre">--help</span></code></dt><dd><p>Print this help, or that of the command before it</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">-V,</span> <span class="pre">--version</span></code></dt><dd><p>Print the version and the git commit</p>
 </dd>
 </dl>
 </section>
-<section id="duwatch-show">
-<h3>duwatch show<a class="headerlink" href="#duwatch-show" title="Link to this heading">¶</a></h3>
-<div class="line-block">
-<div class="line"><strong>duwatch show</strong> [-n] [--cooldown=SECONDS] SESSION</div>
-</div>
-<p>Print lines a session has not seen lately</p>
-<dl class="simple">
-<dt><strong>-n</strong>, <strong>--dry-run</strong></dt><dd><p>Print what would be shown, remember nothing</p>
-</dd>
-<dt><strong>--cooldown</strong> <em>&lt;SECONDS&gt;</em></dt><dd><p>Seconds before a line is shown again; show_cooldown without it</p>
-</dd>
-<dt>&lt;<em>SESSION</em>&gt;</dt><dd><p>An agent or session id</p>
-</dd>
-</dl>
-</section>
-</section>
-<section id="records">
-<h2>Records<a class="headerlink" href="#records" title="Link to this heading">¶</a></h2>
-<p>stdout carries records only, one per line, the fields split by tabs.
-<strong>export</strong> alone prints JSON, which ncdu reads.</p>
-<p>A backslash, tab, newline and carriage return are written <strong>\\</strong>, <strong>\t</strong>, <strong>\n</strong> and <strong>\r</strong>.
-Other control bytes and bytes that are not UTF-8 are written <strong>\xNN</strong>.</p>
-<p>No output means nothing was found.
-Messages go to stderr.</p>
-<p>On a terminal <strong>list</strong> aligns its records under a line of their field names.
-With align false it prints them as above there too.</p>
-<p>On a terminal, <strong>list sizes</strong> prints its bytes in IEC units, as du -h does.
-881567010501 bytes show as 822G.
-With human_readable false it prints bytes there too.</p>
-<p><strong>--human-readable</strong> prints the units in a pipe as well, where sort -h orders them.</p>
-<dl>
-<dt><strong>alert</strong></dt><dd><p><em>id message</em>.
-The id joins the kind, the host and what the alert is about by colons.
-One condition keeps one id, so a notice is sent once.</p>
-<p>A live id ends in its band: 1, 2, 4, 8 ... times live_limit.
-A folder that doubles gets a new id and alerts again.
-One that stays in its band does not.</p>
-<p>Process kinds are io, memory and cpu.
-Disk kinds are fs, hung, missing, growth, quota, busy, iowait and unreachable.
-Local kinds are live, dead and loose.</p>
-</dd>
-<dt><strong>place</strong></dt><dd><p><em>run host path</em>, read by <strong>list places</strong>.</p>
-</dd>
-<dt><strong>host</strong></dt><dd><p>Ten fields, read by <strong>scan</strong>.
-duwatch uses the first three: name, aliases joined by commas, and ssh destination.
-A dash stands for none.</p>
-</dd>
-<dt><strong>size</strong></dt><dd><p><em>path bytes files newest</em>, printed by <strong>list sizes</strong>.
-Every time that duwatch prints or logs is local time as RFC 3339 has it.
-An example is 2026-12-23T15:17:05+03:00.</p>
-</dd>
-<dt><strong>setting</strong></dt><dd><p><em>key value source</em>, printed by <strong>list config</strong>.</p>
-</dd>
-<dt><strong>step</strong></dt><dd><p><em>host pass added entries cursor</em>, printed by <strong>scan</strong>.
-The cursor is empty once the pass has ended.</p>
-</dd>
-</dl>
-</section>
-<section id="hosts">
-<h2>Hosts<a class="headerlink" href="#hosts" title="Link to this heading">¶</a></h2>
-<p><strong>scan</strong> scans each host of its input that has a place table.
-The input is host records as <strong>tierctl list hosts</strong> prints them.
-Each record has a root field per tier that tiers_command prints.</p>
-<p>An empty tiers_command fails as a failing one does.
-When tiers_command fails, no host is scanned.</p>
-<p>A host with an ssh destination is reached over ssh; the others run here.
-A place's ssh key, when set, names the destination of its disk reading and walk.
-It takes the place of the destination in the host record.</p>
-<p>Nothing is installed on a host.
-The disk reading is one sh script.
-It runs at each scan before the walk.</p>
-<p>It reads the roots and the mounted entries of the place.
-A mounted file system without group quota alerts as quota below quota_free percent left.</p>
-<p>The walk is one Python file sent on stdin.
-The walker takes io_class and nice from limits.
-It paces its calls and stops when its budget is spent.</p>
-<p>scan takes io_class and nice first, and so does du of the scratch folders.
-A dry run keeps the priority it started with.
-Each step goes on where the last one stopped.</p>
-<p>Walks run at once; their tables are stored one host at a time.
-A step is stored a row at a time.
-scan_memory caps the records held in memory; more are sorted in temp files.</p>
-<p>A pass ends when every root has been walked.
-After a complete pass, a directory keeps its key of device, inode and mtime.</p>
-<p>A directory whose key is unchanged is not listed again.
-Its file sizes then come from that pass.</p>
-<p>When a step ends with budget left, it lists some unchanged directories again.
-Over restat refreshes every unchanged directory is listed again once.
-restat_share caps the share of the budget this takes.</p>
-<p>A host with slurm set walks as a daily batch job.
-It never walks on its login node.</p>
-<p>The job is submitted from log_dir by the submit command.
-Its files lie in job_dir.</p>
-<p>A place's every key spaces its passes.
-A new pass starts once the last complete pass began that long ago.
-A pass in progress goes on at each scan; the disks are read each time.</p>
-<p>With slurm set, every takes the place of the daily job.
-every 0s, the default, starts the next pass at once.</p>
-<p><strong>list places</strong> reads the places of each host with one sh script.
-hosts_command gives each host name its ssh destination and its canonical name.
-Its records are read with the tiers of tiers_command.</p>
-<p>Runs at once give what they give one after another.
-A scan of a host waits for another scan of it.
-<strong>list places</strong> reads a host once while other runs wait for its readings.</p>
-<p><strong>notify</strong> and <strong>show</strong> take their state in turn.
-Readers of a host's disks or growth wait while a scan writes them.
-A run that waits says so on stderr as <strong>duwatch: waiting for</strong> <em>FILE</em>.</p>
-</section>
-<section id="settings">
-<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
-<p>Each settings file is read in three layers, a later layer winning key by key.
-First come the compiled defaults, then the shipped file, then the user's files.
-The user's files are the main file, then its drop-in folder in name order.</p>
-<p>The compiled defaults hold limits, bands and timeouts.
-Every host, path, mount, program and file name is empty there.
-An empty value turns its feature off.</p>
-<p>The shipped files give today's values, and <strong>make install</strong> replaces them.
-Edit the user's files instead.</p>
-<p><strong>list config</strong> prints every key with the file that set it, or default.
-It also prints each folder duwatch uses and where that folder came from.</p>
-<dl>
-<dt><strong>limits</strong></dt><dd><p>The limits, bands and timeouts of the alerts and the notify command.
-It also sets the output and the priority.</p>
-<p>A <strong>[[limit]]</strong> table sets limits for the folders its path or project names.
-path is a glob in which * crosses /.
-project is folder names that follow each other in a path, such as place/paper.</p>
-<p>An entry covers the shallowest folder it names and all below it.
-For each key, the entry whose folder is deepest wins; of equals, the later one.
-A grown directory, a place, a disk root and a mount take these limits.</p>
-<p>A mount takes the largest quota_free of its places.
-growth_window is the oldest a place's base may be for a growth alert.</p>
-<p>Tree growth is what grew between the last two passes of a scan.
-It alerts only when those passes ended at most growth_window apart.</p>
-<p>An io alert takes io_rate and io_mib of the file its process writes.
-They win over io_rate_by_mount and io_mib_by_mount, which give them for a whole mount.
-Memory and cpu alerts take memory and cpu_cores of their tree head's working folder.</p>
-<p><strong>list config</strong> prints each key of each entry as limit.N.KEY.</p>
-</dd>
-<dt><strong>places</strong></dt><dd><p>The hosts and tiers commands, the defaults of every place and one table per host.
-A host table names its roots, what to leave out and its walking pace.</p>
-<p>Its mounted entries must be mounted before a root below them is walked.
-Each disk reading reads them too.
-So a mount no walk covers, such as /tmp, has its quota alert.</p>
-</dd>
-<dt><strong>machine</strong></dt><dd><p>What belongs to this machine: its names, mounts, scratch folder and proc folder.
-It names the watched process, its session files and the keys they hold.
-It also lists the entries of the loose folders that are allowed.</p>
-</dd>
-</dl>
-<p>The Configuration section of the documentation lists every key.
-Each has its type, default and effect.</p>
-</section>
-<section id="files">
-<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<p>Each folder below can be moved by its variable, such as DUWATCH_CACHE_DIR.
-Without one, the cache folder is SDMR_CACHE_HOME/duwatch when SDMR_CACHE_HOME is set.
-SDMR_CACHE_HOME is the base of every SDM&amp;R (scientific data management and reproducibility) tool's cache.</p>
-<p>Then the XDG variable of that folder decides, then the default shown.</p>
-<dl class="simple">
-<dt><em>~/.config/duwatch/limits.toml</em></dt><dd><p>The limits; <strong>limits.d</strong> holds drop-ins.</p>
-</dd>
-<dt><em>~/.config/duwatch/places.toml</em></dt><dd><p>The hosts and their places; <strong>places.d</strong> holds drop-ins.</p>
-</dd>
-<dt><em>~/.config/duwatch/defaults/</em></dt><dd><p>The shipped settings, which lie under the user's files.</p>
-</dd>
-<dt><em>~/.local/share/duwatch/machine.toml</em></dt><dd><p>The settings of this machine; <strong>machine.d</strong> holds drop-ins.</p>
-</dd>
-<dt><em>~/.cache/duwatch/scans/</em></dt><dd><p>The passes, directory tables and disk readings of each host, which a rescan rebuilds.</p>
-</dd>
-<dt><em>~/.local/state/duwatch/</em></dt><dd><p>The process samples, place readings, alerts sent and lines shown to each session.
-Writing one removes the temp files its killed writers left beside it.</p>
-</dd>
-<dt><em>~/.local/state/duwatch/scans/</em></dt><dd><p>The growth of each host between its last two passes, with their end times.</p>
-</dd>
-<dt><em>$XDG_RUNTIME_DIR/duwatch/</em></dt><dd><p>The locks; the state folder holds them without a runtime folder.</p>
-</dd>
-</dl>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
+<p>Records go to standard output, one per line, their fields separated by tabs, the id first and - for an empty field. In a
+field a backslash, tab, newline and carriage return are written <code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code>, <code class="docutils literal notranslate"><span class="pre">\n</span></code> and <code class="docutils literal notranslate"><span class="pre">\r</span></code>, any other control byte
+<code class="docutils literal notranslate"><span class="pre">\xNN</span></code>. On a terminal the records stand in columns under their field names. Messages go to standard error, and an empty
+answer prints nothing.</p>
+<p>On a terminal sizes also have units, such as 822G.</p>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><strong>0</strong></dt><dd><p>Success, also when alerts were printed.</p>
+<dt>0</dt><dd><p>Success, also for an empty answer</p>
 </dd>
-<dt><strong>1</strong></dt><dd><p>A failure, such as a bad setting value or a host that cannot be read.
-Also a session, process or path argument that matches nothing.
-The other arguments still act.</p>
+<dt>1</dt><dd><p>A part failed or a name matched nothing; the rest was done</p>
 </dd>
-<dt><strong>2</strong></dt><dd><p>A usage error, such as a misspelt settings key, kind or host.
-The error names the closest valid spelling.</p>
+<dt>2</dt><dd><p>A wrong command, option, argument or setting</p>
+</dd>
+</dl>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Folder</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DUWATCH_CONFIG_DIR</span></code></p></td>
+<td><p>limits.toml, places.toml</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/.config/duwatch</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DUWATCH_DATA_DIR</span></code></p></td>
+<td><p>machine.toml</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/.local/share/duwatch</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DUWATCH_STATE_DIR</span></code></p></td>
+<td><p>growth, alerts sent</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DUWATCH_CACHE_DIR</span></code></p></td>
+<td><p>the scans</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DUWATCH_RUNTIME_DIR</span></code></p></td>
+<td><p>the locks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/run/user/UID/duwatch</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An unset variable follows its XDG variable, such as XDG_CONFIG_HOME for the first. SDMR_CACHE_HOME holds the cache
+before XDG_CACHE_HOME.</p>
+</section>
+<section id="files">
+<h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>~/.config/duwatch/limits.toml</dt><dd><p>The limits of alerts</p>
+</dd>
+<dt>~/.config/duwatch/places.toml</dt><dd><p>The hosts and folders that scan walks</p>
+</dd>
+<dt>~/.local/share/duwatch/machine.toml</dt><dd><p>This host: its names, sessions and home folder</p>
 </dd>
 </dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>printf 'r1\tserver1\t/srv/data/run1\n' | duwatch list places
-duwatch list io memory cpu --process $$
-duwatch list sizes --host server1 | sort -t "$(printf '\t')" -k2,2nr | head
-duwatch list sizes --human-readable /srv/data | sort -t "$(printf '\t')" -k2,2hr
-duwatch list sizes --host server1 /srv/data/run1 /srv/data/run2
-duwatch export --host server1 /srv/data &gt; data.json &amp;&amp; ncdu -f data.json
-duwatch list live dead loose growth quota hung missing | duwatch notify -n
-duwatch scan -n &lt; hosts
-some-hook | duwatch show --cooldown 600 SESSION
+<p>Alerts of this host and of every scan:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>duwatch list alerts
+</pre></div>
+</div>
+<p>Alerts of the output folders of a session:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>reconcile list places ~/sessions/my-project | duwatch list outputs
+</pre></div>
+</div>
+<p>The ten largest folders of a host:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>duwatch list sizes --host server1 |
+   sort -t "$(printf '\t')" -k2,2nr | head
+</pre></div>
+</div>
+<p>A folder of a host in ncdu:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>duwatch export --host server1 /srv/data &gt; data.json
+ncdu -f data.json
+</pre></div>
+</div>
+<p>A timer that scans and notifies:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl list hosts | duwatch scan
+duwatch list alerts | duwatch notify
 </pre></div>
 </div>
 </section>
-<section id="standards">
-<h2>Standards<a class="headerlink" href="#standards" title="Link to this heading">¶</a></h2>
-<dl class="simple">
-<dt>Times</dt><dd><p>RFC 3339, <a class="reference external" href="https://www.rfc-editor.org/rfc/rfc3339">https://www.rfc-editor.org/rfc/rfc3339</a>, since 2026-12-23.
-Older lines of sent.jsonl have local time as YYYY-MM-DD HH:MM; nothing reads them.
-The state files hold the same in UTC, or seconds since 1970.</p>
-</dd>
-<dt>The settings</dt><dd><p>TOML 1.0, <a class="reference external" href="https://toml.io/en/v1.0.0">https://toml.io/en/v1.0.0</a>.</p>
-</dd>
-<dt>The log of sent alerts</dt><dd><p>JSON Lines, <a class="reference external" href="https://jsonlines.org">https://jsonlines.org</a>.</p>
-</dd>
-<dt>The export</dt><dd><p>The JSON export format 1.2 of ncdu, <a class="reference external" href="https://dev.yorhel.nl/ncdu/jsonfmt">https://dev.yorhel.nl/ncdu/jsonfmt</a>.</p>
-</dd>
-<dt>Sizes with units</dt><dd><p>The binary prefixes of IEC 80000-13.</p>
-</dd>
-</dl>
-</section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1), <a class="reference external" href="../../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1)</p>
+<p><strong>duwatch-scan</strong>(1), <strong>duwatch-list</strong>(1), <strong>duwatch-export</strong>(1), <strong>duwatch-notify</strong>(1), <strong>duwatch-show</strong>(1),
+<strong>duwatch</strong>(5), <strong>sdmr-glossary</strong>(7), <a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1), <a class="reference external" href="../../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a>(1), <strong>ncdu</strong>(1)</p>
+</section>
+<section id="pages-of-the-commands">
+<h2>Pages of the commands<a class="headerlink" href="#pages-of-the-commands" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="export/">duwatch export</a></li>
+<li class="toctree-l1"><a class="reference internal" href="list/">duwatch list</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notify/">duwatch notify</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scan/">duwatch scan</a></li>
+<li class="toctree-l1"><a class="reference internal" href="show/">duwatch show</a></li>
+<li class="toctree-l1"><a class="reference internal" href="settings/">Settings file</a></li>
+</ul>
+</div>
 </section>
 </section>
 
@@ -630,7 +512,15 @@ The state files hold the same in UTC, or seconds since 1970.</p>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="export/">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">duwatch export</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           <a class="prev-page" href="../troubleshooting/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
@@ -671,23 +561,22 @@ The state files hold the same in UTC, or seconds since 1970.</p>
 <li><a class="reference internal" href="#">Reference</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#description">Description</a></li>
-<li><a class="reference internal" href="#options">Options</a></li>
+<li><a class="reference internal" href="#terms">Terms</a></li>
 <li><a class="reference internal" href="#commands">Commands</a><ul>
-<li><a class="reference internal" href="#duwatch-list">duwatch list</a></li>
-<li><a class="reference internal" href="#duwatch-export">duwatch export</a></li>
-<li><a class="reference internal" href="#duwatch-scan">duwatch scan</a></li>
-<li><a class="reference internal" href="#duwatch-notify">duwatch notify</a></li>
-<li><a class="reference internal" href="#duwatch-show">duwatch show</a></li>
+<li><a class="reference internal" href="#disk-commands">Disk Commands</a></li>
+<li><a class="reference internal" href="#session-commands">Session Commands</a></li>
+<li><a class="reference internal" href="#alert-commands">Alert Commands</a></li>
+<li><a class="reference internal" href="#setting-commands">Setting Commands</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#records">Records</a></li>
-<li><a class="reference internal" href="#hosts">Hosts</a></li>
-<li><a class="reference internal" href="#settings">Settings</a></li>
-<li><a class="reference internal" href="#files">Files</a></li>
+<li><a class="reference internal" href="#options">Options</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
+<li><a class="reference internal" href="#environment">Environment</a></li>
+<li><a class="reference internal" href="#files">Files</a></li>
 <li><a class="reference internal" href="#examples">Examples</a></li>
-<li><a class="reference internal" href="#standards">Standards</a></li>
 <li><a class="reference internal" href="#see-also">See also</a></li>
+<li><a class="reference internal" href="#pages-of-the-commands">Pages of the commands</a></li>
 </ul>
 </li>
 </ul>

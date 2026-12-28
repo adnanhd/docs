@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -289,35 +289,24 @@ of tensors.</p>
 <h2>Execution Flow<a class="headerlink" href="#execution-flow" title="Link to this heading">¶</a></h2>
 <p>For each batch, the runner executes this pipeline:</p>
 <pre  class="mermaid">
-        flowchart LR
-    subgraph DataLoader
-        DL[&quot;batch -&gt; slot&quot;]
-    end
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    subgraph Slots[&quot;Slot Dictionary&quot;]
-        S1[&quot;image&quot;]
-        S2[&quot;label&quot;]
-        S3[&quot;logits&quot;]
-        S4[&quot;loss&quot;]
-    end
-
-    subgraph Components
-        Model[&quot;Model&lt;br/&gt;call: {input: image}&lt;br/&gt;outs: [logits]&quot;]
-        Loss[&quot;Loss&lt;br/&gt;call: {input: logits, target: label}&lt;br/&gt;outs: [loss]&quot;]
-        Metric[&quot;Metric&lt;br/&gt;call: {input: logits, target: label}&quot;]
-    end
-
-    DL --&gt;|&quot;write&quot;| S1
-    DL --&gt;|&quot;write&quot;| S2
-    S1 --&gt;|&quot;read&quot;| Model
-    Model --&gt;|&quot;write&quot;| S3
-    S3 --&gt;|&quot;read&quot;| Loss
-    S2 --&gt;|&quot;read&quot;| Loss
-    Loss --&gt;|&quot;write&quot;| S4
-    S3 --&gt;|&quot;read&quot;| Metric
-    S2 --&gt;|&quot;read&quot;| Metric
-
-    style Slots fill:#fef9c3,stroke:#ca8a04
+---
+flowchart TD
+  DL[DataLoader] --&gt;|writes| S1[slot image]
+  DL --&gt;|writes| S2[slot label]
+  S1 --&gt;|read| M[&quot;Model&lt;br&gt;call: input: image&lt;br&gt;outs: logits&quot;]
+  M --&gt;|writes| S3[slot logits]
+  S3 --&gt;|read| L[&quot;Loss&lt;br&gt;call: input: logits,&lt;br&gt;target: label&lt;br&gt;outs: loss&quot;]
+  S2 --&gt;|read| L
+  L --&gt;|writes| S4[slot loss]
+  S3 --&gt;|read| Me[&quot;Metric&lt;br&gt;call: input: logits,&lt;br&gt;target: label&quot;]
+  S2 --&gt;|read| Me
     </pre></section>
 <section id="the-call-and-outs-fields">
 <h2>The <code class="docutils literal notranslate"><span class="pre">call</span></code> and <code class="docutils literal notranslate"><span class="pre">outs</span></code> Fields<a class="headerlink" href="#the-call-and-outs-fields" title="Link to this heading">¶</a></h2>
@@ -445,31 +434,35 @@ for the backward pass:</p>
 <h2>Training Loop<a class="headerlink" href="#training-loop" title="Link to this heading">¶</a></h2>
 <p>The full training loop with hooks and slot wiring:</p>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;run_experiment()&quot;] --&gt; V[&quot;Build verifications&quot;]
-    V --&gt; D[&quot;run_start hooks&quot;]
-    D --&gt; E[&quot;For each epoch&quot;]
-    E --&gt; F[&quot;epoch_start hooks&quot;]
-    F --&gt; G[&quot;For each batch&quot;]
-    G --&gt; H[&quot;Populate slots from batch&quot;]
-    H --&gt; I[&quot;batch_start hooks&quot;]
-    I --&gt; J{SKIP?}
-    J --&gt;|No| K[&quot;Model -&gt; Loss -&gt; Backward -&gt; Step&quot;]
-    J --&gt;|Yes| N[&quot;batch_end hooks&quot;]
-    K --&gt; N
-    N --&gt; O[&quot;Update metrics&quot;]
-    O --&gt; G
-    G --&gt;|done| P[&quot;scheduler.step()&quot;]
-    P --&gt; Q[&quot;Compute metrics + reset&quot;]
-    Q --&gt; R[&quot;epoch_end hooks&quot;]
-    R --&gt; S{STOP?}
-    S --&gt;|Yes| T[&quot;run_end hooks&quot;]
-    S --&gt;|No| E
-    E --&gt;|done| T
-    T --&gt; U[&quot;Post verifications -&gt; ExperimentResult&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style U fill:#22c55e,color:#fff
+---
+flowchart LR
+  subgraph a [run and epoch]
+    direction TB
+    A[&quot;run_experiment()&quot;] --&gt; V[&quot;verifications,&lt;br&gt;run_start hooks&quot;]
+    V --&gt; E[&quot;epoch_start&lt;br&gt;hooks&quot;]
+    E --&gt; P[&quot;all batches,&lt;br&gt;scheduler.step()&quot;]
+    P --&gt; Q[&quot;metrics,&lt;br&gt;epoch_end hooks&quot;]
+    Q --&gt;|next epoch| E
+    Q --&gt;|&quot;STOP, or last&quot;| T[&quot;run_end hooks,&lt;br&gt;post verifications&quot;]
+  end
+  subgraph b [each batch]
+    direction TB
+    H[fill slots] --&gt; I[&quot;batch_start&lt;br&gt;hooks&quot;]
+    I --&gt;|no SKIP| K[&quot;model, loss,&lt;br&gt;backward, step&quot;]
+    I --&gt;|SKIP| N[&quot;batch_end&lt;br&gt;hooks&quot;]
+    K --&gt; N
+    N --&gt; O[update metrics]
+  end
+  a ~~~ b
+  style A fill:#4a9eff,color:#fff
+  style T fill:#22c55e,color:#fff
     </pre></section>
 <section id="metric-lifecycle">
 <h2>Metric Lifecycle<a class="headerlink" href="#metric-lifecycle" title="Link to this heading">¶</a></h2>

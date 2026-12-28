@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -215,7 +215,7 @@
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list/">Alert lists</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/list-places/">list places</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/list-outputs/">list outputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-sizes/">list sizes, export</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-hosts/">list hosts, sessions, config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/scan/">scan</a></li>
@@ -230,7 +230,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/export/">duwatch export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">duwatch list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/notify/">duwatch notify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/scan/">duwatch scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/show/">duwatch show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -268,67 +276,40 @@
 <p>The kind is the first word of the id; the rest names the host and what is over its limit.</p>
 <ol class="arabic">
 <li><p>Read the id and the message:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>usage<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^quota:'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^quota:'</span>
 <span class="go">quota:host2:/home/&lt;user&gt;:space:8  host2:/home/&lt;user&gt; has 8.9% of its space quota left, 177.5 GiB</span>
 </pre></div>
 </div>
 </li>
 <li><p>Find the kind below and do what it says.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Id</p></th>
-<th class="head"><p>What to do</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">io:&lt;host&gt;:pid&lt;N&gt;:&lt;mount&gt;</span></code></p></td>
-<td><p>A process writes fast; the message names the mount and a file. Stop the process or move its output.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">memory:&lt;host&gt;:pid&lt;N&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>The tree is above that band of its MemoryHigh or MemoryMax; the message names the largest pid. End or
-shrink it before the cgroup throttles or kills it.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpu:&lt;host&gt;:pid&lt;N&gt;</span></code></p></td>
-<td><p>The tree averages over the core limit; the message names the busiest pid.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hung:&lt;host&gt;:&lt;folder|server&gt;</span></code></p></td>
-<td><p>The folder, or a file server's network mounts, does not answer. Start no job that reads it.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missing:&lt;host&gt;:&lt;folder&gt;</span></code></p></td>
-<td><p>The folder does not exist or cannot be read. For a run folder, correct the record that gives its path.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">growth:&lt;host&gt;:&lt;folder&gt;:&lt;date&gt;</span></code></p></td>
-<td><p>The folder grew past its limit within the window. Check what writes there; if it grows by design, give it
-a <code class="docutils literal notranslate"><span class="pre">[[limit]]</span></code> (<a class="reference internal" href="../set-limit/#duwatch-howto-set-limit"><span class="std std-ref">Give a folder its own limits</span></a>).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quota:&lt;host&gt;:&lt;root&gt;:space|files:&lt;left&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">fs:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>The quota or file system is near full. Free outputs you own; <a class="reference internal" href="../find-large/#duwatch-howto-find-large"><span class="std std-ref">Find what takes the space on a host</span></a> shows the
-largest.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">busy:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait:&lt;host&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>The disk is IO bound. Start no IO-heavy job there.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unreachable:&lt;host&gt;</span></code></p></td>
-<td><p>The host could not be read; its places are unchecked. Check ssh to it.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">live:&lt;host&gt;:&lt;folder&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>A live session's scratch folder is over its limit; it alerts again at each doubling.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dead:&lt;host&gt;:&lt;scratch&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>The folders of ended sessions are over their limit together. Remove those no one needs.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loose:&lt;host&gt;:&lt;path&gt;</span></code></p></td>
-<td><p>An entry no <code class="docutils literal notranslate"><span class="pre">allowed</span></code> pattern matches. Move it into place, or allow it
-(<a class="reference internal" href="../allow-entries/#duwatch-howto-allow-entries"><span class="std std-ref">Keep a folder tidy</span></a>).</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">io:&lt;host&gt;:pid&lt;N&gt;:&lt;mount&gt;</span></code></dt><dd><p>A process writes fast; the message names the mount and a file. Stop the process or move its output.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">memory:&lt;host&gt;:pid&lt;N&gt;:&lt;band&gt;</span></code></dt><dd><p>The tree is above that band of its MemoryHigh or MemoryMax; the message names the largest pid. End or shrink it
+before the cgroup throttles or kills it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cpu:&lt;host&gt;:pid&lt;N&gt;</span></code></dt><dd><p>The tree averages over the core limit; the message names the busiest pid.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hung:&lt;host&gt;:&lt;folder|server&gt;</span></code></dt><dd><p>The folder, or a file server's network mounts, does not answer. Start no job that reads it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">missing:&lt;host&gt;:&lt;folder&gt;</span></code></dt><dd><p>The folder does not exist or cannot be read. For an output folder, correct the record that gives its path.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">growth:&lt;host&gt;:&lt;folder&gt;:&lt;date&gt;</span></code></dt><dd><p>The folder grew past its limit within the window. Check what writes there; if it grows by design, give it a
+<code class="docutils literal notranslate"><span class="pre">[[limit]]</span></code> (<a class="reference internal" href="../set-limit/#duwatch-howto-set-limit"><span class="std std-ref">Give a folder its own limits</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">quota:&lt;host&gt;:&lt;root&gt;:space|files:&lt;left&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">fs:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code></dt><dd><p>The quota or file system is near full. Free outputs you own; <a class="reference internal" href="../find-large/#duwatch-howto-find-large"><span class="std std-ref">Find what takes the space on a host</span></a> shows the largest.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">busy:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait:&lt;host&gt;:&lt;band&gt;</span></code></dt><dd><p>The disk is IO bound. Start no IO-heavy job there.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">unreachable:&lt;host&gt;</span></code></dt><dd><p>The host could not be read; its output folders are unchecked. Check ssh to it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">live:&lt;host&gt;:&lt;folder&gt;:&lt;band&gt;</span></code></dt><dd><p>A live session's scratch folder is over its limit; it alerts again at each doubling.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dead:&lt;host&gt;:&lt;scratch&gt;:&lt;band&gt;</span></code></dt><dd><p>The folders of ended sessions are over their limit together. Remove those no one needs.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">loose:&lt;host&gt;:&lt;path&gt;</span></code></dt><dd><p>An entry no <code class="docutils literal notranslate"><span class="pre">allowed</span></code> pattern matches. Move it into place, or allow it (<a class="reference internal" href="../allow-entries/#duwatch-howto-allow-entries"><span class="std std-ref">Keep a folder tidy</span></a>).</p>
+</dd>
+</dl>
 </li>
 <li><p>Check again. The alert is gone from <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">KIND</span></code> once the condition is.</p></li>
 </ol>

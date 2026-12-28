@@ -6,11 +6,11 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Change a setting" href="../change-a-setting/"><link rel="prev" title="Find jobs that waste their allocation" href="../check-usage/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Fold old logs into images - slurmctl</title>
+        <title>Wait for jobs - slurmctl</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -208,7 +208,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../cancel-jobs/">Cancel jobs or tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../resubmit-failed/">Submit failed tasks again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-usage/">Find jobs that waste their allocation</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Fold old logs into images</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Wait for jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../change-a-setting/">Change a setting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -218,14 +218,24 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/cancel/">cancel, resubmit, update</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-jobs/">Job lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-cluster/">Cluster lists</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/logs/">list logs, cat, pack logs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/logs/">list logs, cat</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-config/">list config</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/cancel/">slurmctl cancel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/cat/">slurmctl cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">slurmctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/resubmit/">slurmctl resubmit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/submit/">slurmctl submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">slurmctl update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">slurmctl watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -258,67 +268,27 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="fold-old-logs-into-images">
-<span id="slurmctl-howto-pack-logs"></span><h1>Fold old logs into images<a class="headerlink" href="#fold-old-logs-into-images" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">pack</span> <span class="pre">logs</span></code> folds the plain logs of ended jobs into one squashfs image per month or week and removes the plain
-files; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">logs</span></code> and <code class="docutils literal notranslate"><span class="pre">cat</span></code> read them from the image.</p>
+          <section id="wait-for-jobs">
+<span id="slurmctl-howto-pack-logs"></span><h1>Wait for jobs<a class="headerlink" href="#wait-for-jobs" title="Link to this heading">¶</a></h1>
 <ol class="arabic">
-<li><p>Check that <code class="docutils literal notranslate"><span class="pre">mksquashfs</span></code> and <code class="docutils literal notranslate"><span class="pre">unsquashfs</span></code> exist where the packer job will run and where you read logs:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>mksquashfs<span class="w"> </span>unsquashfs
+<li><p>Wait for a job and print each task when its state changes:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>watch<span class="w"> </span><span class="m">1201</span>
+</pre></div>
+</div>
+<p>It asks <code class="docutils literal notranslate"><span class="pre">squeue</span></code> and <code class="docutils literal notranslate"><span class="pre">sacct</span></code> every <code class="docutils literal notranslate"><span class="pre">watch.seconds</span></code> seconds and ends when every task has ended.</p>
+</li>
+<li><p>Wait for the active jobs of this project:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>--state<span class="w"> </span>active<span class="w"> </span><span class="p">|</span><span class="w"> </span>slurmctl<span class="w"> </span>watch
 </pre></div>
 </div>
 </li>
-<li><p>See which logs are still plain:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-</pre></div>
-</div>
-</li>
-<li><p>See the packer job that would be submitted:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>slurmctl<span class="w"> </span>pack<span class="w"> </span>logs<span class="w"> </span>-n
-</pre></div>
-</div>
-<p>It is one job named <code class="docutils literal notranslate"><span class="pre">slurmctl-pack</span></code> with <code class="docutils literal notranslate"><span class="pre">--dependency=singleton</span></code>, so a second packer waits for the first.</p>
-</li>
-<li><p>Submit it:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>slurmctl<span class="w"> </span>pack<span class="w"> </span>logs
-<span class="go">1240</span>
-</pre></div>
-</div>
-</li>
-<li><p>When the job has ended, its own log lists each file it packed and the image, and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">logs</span></code> shows them as
-<code class="docutils literal notranslate"><span class="pre">packed</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>cat<span class="w"> </span><span class="m">1240</span>
-<span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span><span class="m">1190</span>
+<li><p>Read the output once the job has completed:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>watch<span class="w"> </span><span class="m">1201</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>slurmctl<span class="w"> </span>cat<span class="w"> </span><span class="m">1201</span>
 </pre></div>
 </div>
 </li>
 </ol>
-<p>Settings that change the result (<a class="reference internal" href="../../configuration/#slurmctl-configuration"><span class="std std-ref">Configuration</span></a>):</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack.period</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">month</span></code> (<code class="docutils literal notranslate"><span class="pre">logs/2026-11.sqfs</span></code>) or <code class="docutils literal notranslate"><span class="pre">week</span></code> (<code class="docutils literal notranslate"><span class="pre">logs/2026-W47.sqfs</span></code>); <code class="docutils literal notranslate"><span class="pre">--period</span></code> overrides it</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">logs.keep_months</span></code>, <code class="docutils literal notranslate"><span class="pre">logs.keep_logs</span></code></p></td>
-<td><p>the oldest whole images go beyond 12 months or 200000 logs</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack.partition</span></code>, <code class="docutils literal notranslate"><span class="pre">pack.time</span></code>, <code class="docutils literal notranslate"><span class="pre">pack.mem</span></code></p></td>
-<td><p>the packer job's partition, time limit and memory</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Logs of queued jobs, and logs outside the day folders, stay as they are.</p>
+<p>The exit status is <code class="docutils literal notranslate"><span class="pre">0</span></code> when every task completed and <code class="docutils literal notranslate"><span class="pre">1</span></code> when a task did not or an id matched no job.</p>
 </section>
 
         </article>

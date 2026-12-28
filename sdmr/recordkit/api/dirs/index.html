@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -271,33 +271,19 @@ the default under <code class="docutils literal notranslate"><span class="pre">H
 <span class="p">}</span>
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 50.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Function</p></th>
-<th class="head"><p>Gives</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Dirs::of(tool:</span> <span class="pre">&amp;str)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Dirs&gt;</span></code></p></td>
-<td><p>the folders of <code class="docutils literal notranslate"><span class="pre">tool</span></code> from the process environment</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dirs::from_env(tool:</span> <span class="pre">&amp;str,</span> <span class="pre">get:</span> <span class="pre">impl</span> <span class="pre">Fn(&amp;str)</span> <span class="pre">-&gt;</span> <span class="pre">Option&lt;OsString&gt;)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Dirs&gt;</span></code></p></td>
-<td><p>the same, from the variables <code class="docutils literal notranslate"><span class="pre">get</span></code> returns; for tests</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">records(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">Vec&lt;(&amp;'static</span> <span class="pre">str,</span> <span class="pre">&amp;Path,</span> <span class="pre">Source)&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">path</span> <span class="pre">source</span></code> of each folder, in the order config, data, state, cache, runtime</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">Dirs::of(tool:</span> <span class="pre">&amp;str)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Dirs&gt;</span></code></dt><dd><p>the folders of <code class="docutils literal notranslate"><span class="pre">tool</span></code> from the process environment</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Dirs::from_env(tool:</span> <span class="pre">&amp;str,</span> <span class="pre">get:</span> <span class="pre">impl</span> <span class="pre">Fn(&amp;str)</span> <span class="pre">-&gt;</span> <span class="pre">Option&lt;OsString&gt;)</span> <span class="pre">-&gt;</span> <span class="pre">Result&lt;Dirs&gt;</span></code></dt><dd><p>the same, from the variables <code class="docutils literal notranslate"><span class="pre">get</span></code> returns; for tests</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">records(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">Vec&lt;(&amp;'static</span> <span class="pre">str,</span> <span class="pre">&amp;Path,</span> <span class="pre">Source)&gt;</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">path</span> <span class="pre">source</span></code> of each folder, in the order config, data, state, cache, runtime</p>
+</dd>
+</dl>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">TOOL</span></code> is the tool's name in upper case with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>: <code class="docutils literal notranslate"><span class="pre">my-tool</span></code> reads <code class="docutils literal notranslate"><span class="pre">MY_TOOL_CONFIG_DIR</span></code>.</p></li>
-<li><p>A variable counts only when it holds an absolute path.</p></li>
+<li><p>A relative path in a <code class="docutils literal notranslate"><span class="pre">TOOL_*_DIR</span></code> variable is an error, whichever folder it names: <code class="docutils literal notranslate"><span class="pre">TOOL_CONFIG_DIR:</span> <span class="pre">&quot;conf&quot;</span> <span class="pre">is</span> <span class="pre">a</span>
+<span class="pre">relative</span> <span class="pre">path;</span> <span class="pre">give</span> <span class="pre">an</span> <span class="pre">absolute</span> <span class="pre">one</span></code> (exit 2). An empty one is as unset.</p></li>
+<li><p>An XDG variable or <code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code> counts only when it holds an absolute path.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">HOME</span></code> is needed only for a folder that no variable sets. Without it: <code class="docutils literal notranslate"><span class="pre">TOOL_CONFIG_DIR,</span> <span class="pre">XDG_CONFIG_HOME</span> <span class="pre">and</span> <span class="pre">HOME</span>
 <span class="pre">are</span> <span class="pre">unset</span> <span class="pre">or</span> <span class="pre">relative</span></code> (exit 1).</p></li>
 </ul>
@@ -308,40 +294,45 @@ the default under <code class="docutils literal notranslate"><span class="pre">H
 <span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span>
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 20.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Variant</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">name()</span></code></p></th>
-<th class="head"><p>The folder came from</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Env</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">env</span></code></p></td>
-<td><p>a <code class="docutils literal notranslate"><span class="pre">TOOL_*_DIR</span></code> variable</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Sdmr</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sdmr</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code>, the base of every SDM&amp;R (scientific data management and reproducibility) tool's
-cache; the cache folder only</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Xdg</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">xdg</span></code></p></td>
-<td><p>an <code class="docutils literal notranslate"><span class="pre">XDG_*</span></code> variable</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Default</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
-<td><p>the default under <code class="docutils literal notranslate"><span class="pre">HOME</span></code>; for runtime, the state folder</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">Env</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd"><code class="docutils literal notranslate"><span class="pre">name()</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">env</span></code></p>
+</dd>
+<dt class="field-even">The folder came from<span class="colon">:</span></dt>
+<dd class="field-even"><p>a <code class="docutils literal notranslate"><span class="pre">TOOL_*_DIR</span></code> variable</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Sdmr</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd"><code class="docutils literal notranslate"><span class="pre">name()</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">sdmr</span></code></p>
+</dd>
+<dt class="field-even">The folder came from<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code>, the base of every SDM&amp;R (scientific data management and reproducibility) tool's
+cache; the cache folder only</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Xdg</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd"><code class="docutils literal notranslate"><span class="pre">name()</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">xdg</span></code></p>
+</dd>
+<dt class="field-even">The folder came from<span class="colon">:</span></dt>
+<dd class="field-even"><p>an <code class="docutils literal notranslate"><span class="pre">XDG_*</span></code> variable</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Default</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd"><code class="docutils literal notranslate"><span class="pre">name()</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p>
+</dd>
+<dt class="field-even">The folder came from<span class="colon">:</span></dt>
+<dd class="field-even"><p>the default under <code class="docutils literal notranslate"><span class="pre">HOME</span></code>; for runtime, the state folder</p>
+</dd>
+</dl>
+</dd>
+</dl>
 </section>
 <section id="example">
 <h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -274,14 +274,22 @@ subscribes to its output. The data source is never pulled, the model never
 called, the backward step never fired, until a downstream consumer demands
 the result.</p>
 <pre  class="mermaid">
-        flowchart RL
-    SL[&quot;stepped_loss&lt;br/&gt;demand root&quot;] --&gt;|demands| BW[&quot;backward&quot;]
-    BW --&gt;|demands| SUM[&quot;sum_losses&quot;]
-    SUM --&gt;|demands| LS[&quot;loss nodes&quot;]
-    LS --&gt;|demands| MD[&quot;model&quot;]
-    MD --&gt;|demands| DT[&quot;data source&quot;]
-    MT[&quot;metric sinks&quot;] -.-&gt;|only when subscribed| MD
-    SUB[&quot;subscriber&quot;] --&gt;|subscribe| SL
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  SUB[subscriber] --&gt;|subscribe| SL[&quot;stepped_loss,&lt;br&gt;demand root&quot;]
+  SL --&gt;|demands| BW[backward]
+  BW --&gt;|demands| SUM[sum_losses]
+  SUM --&gt;|demands| LS[loss nodes]
+  LS --&gt;|demands| MD[model]
+  MD --&gt;|demands| DT[data source]
+  MT[metric sinks] -.-&gt;|only when subscribed| MD
     </pre><section id="enabling">
 <h2>Enabling<a class="headerlink" href="#enabling" title="Link to this heading">¶</a></h2>
 <p>Set <code class="docutils literal notranslate"><span class="pre">orchestra_executor</span></code> in the <code class="docutils literal notranslate"><span class="pre">ENV</span></code> block:</p>

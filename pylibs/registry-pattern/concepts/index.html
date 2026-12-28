@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -273,7 +273,15 @@ data that <code class="docutils literal notranslate"><span class="pre">build</sp
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <p>The diagram shows the registry classes with their base mixins, the envelope and type-guard classes, the meter and reporter base classes, and the error hierarchy.</p>
 <pre  class="mermaid">
-        classDiagram
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class ImmutableValidatorMixin {
     +get_artifact(key) ValType
     +has_identifier(key) bool
@@ -289,18 +297,51 @@ data that <code class="docutils literal notranslate"><span class="pre">build</sp
     +batch_validate(items)
     +safe_register_batch(items)
   }
+  ImmutableValidatorMixin &lt;|-- MutableValidatorMixin
+  MutableValidatorMixin &lt;|-- TypeRegistry
+  MutableValidatorMixin &lt;|-- FunctionalRegistry
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class TypeRegistry~Cls~ {
     +str repo
     +register_artifact(key, item) Type
     +unregister_identifier(key)
     +register_module_subclasses(module) ModuleType
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class FunctionalRegistry {
     +str repo
     +register_artifact(key, item) Callable
     +unregister_identifier(key)
     +register_module_functions(module) ModuleType
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class BuildCfg {
     +str type
     +str repo
@@ -313,6 +354,18 @@ data that <code class="docutils literal notranslate"><span class="pre">build</sp
     +expected_type
     +validate(value) T
   }
+  BuildableValidator ..&gt; BuildCfg : builds from
+  Buildable ..&gt; BuildCfg : accepts
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class FactoryMeter {
     +str name
     +on_build_start()
@@ -327,6 +380,17 @@ data that <code class="docutils literal notranslate"><span class="pre">build</sp
     +on_built()
     +on_error()
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
+  direction LR
   class ValidationError {
     +message
     +suggestions
@@ -336,59 +400,25 @@ data that <code class="docutils literal notranslate"><span class="pre">build</sp
   class ConformanceError
   class InheritanceError
   class RegistryError
-  ImmutableValidatorMixin &lt;|-- MutableValidatorMixin
-  MutableValidatorMixin &lt;|-- TypeRegistry
-  MutableValidatorMixin &lt;|-- FunctionalRegistry
   ValidationError &lt;|-- CoercionError
   ValidationError &lt;|-- ConformanceError
   ValidationError &lt;|-- InheritanceError
   ValidationError &lt;|-- RegistryError
-  BuildableValidator ..&gt; BuildCfg : builds from
-  Buildable ..&gt; BuildCfg : accepts
     </pre><p>Left out: RegistryAccessorMixin and RegistryMutatorMixin (the other two mixins), the seven built-in meters, the three built-in reporters, and the pipeline registries ValidatorRegistry and SerializerRegistry.</p>
 </section>
 <section id="envelopes">
 <h2>Envelopes<a class="headerlink" href="#envelopes" title="Link to this heading">¶</a></h2>
 <p>An envelope is a mapping, or a <a class="reference internal" href="../api/container/#registry.container.BuildCfg" title="registry.container.BuildCfg"><code class="xref py py-class docutils literal notranslate"><span class="pre">BuildCfg</span></code></a>, with these keys:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 12.0%" />
-<col style="width: 14.0%" />
-<col style="width: 16.0%" />
-<col style="width: 58.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Type</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>required</p></td>
-<td><p>The registered name of a class or function.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">repo</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code></p></td>
-<td><p>The registry path to look the name up in; <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> searches every registry.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
-<td><p>required</p></td>
-<td><p>The keyword arguments of the call. A value may be an envelope or a <code class="docutils literal notranslate"><span class="pre">$</span></code> reference.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">meta</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dict</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
-<td><p>Output of the build: what hooks, markers and meters write.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">type</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">str</span></code>, required</span></dt><dd><p>The registered name of a class or function.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">repo</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">str</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code></span></dt><dd><p>The registry path to look the name up in; <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> searches every registry.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">data</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">dict</span></code>, required</span></dt><dd><p>The keyword arguments of the call. A value may be an envelope or a <code class="docutils literal notranslate"><span class="pre">$</span></code> reference.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">meta</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">dict</span></code>, default <code class="docutils literal notranslate"><span class="pre">{}</span></code></span></dt><dd><p>Output of the build: what hooks, markers and meters write.</p>
+</dd>
+</dl>
 <ul class="simple">
 <li><p>A mapping without <code class="docutils literal notranslate"><span class="pre">data</span></code> is no envelope, so <code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">&quot;x&quot;}</span></code> stays a plain dict.</p></li>
 <li><p>Any other top-level key moves to <code class="docutils literal notranslate"><span class="pre">meta[&quot;_extra_cfg_keys&quot;]</span></code>.</p></li>
@@ -396,36 +426,20 @@ data that <code class="docutils literal notranslate"><span class="pre">build</sp
 </section>
 <section id="registries">
 <h2>Registries<a class="headerlink" href="#registries" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 22.0%" />
-<col style="width: 22.0%" />
-<col style="width: 22.0%" />
-<col style="width: 34.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Class</p></th>
-<th class="head"><p>Holds</p></th>
-<th class="head"><p>Key</p></th>
-<th class="head"><p>Checks at registration</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TypeRegistry[T]</span></code></p></td>
-<td><p>classes</p></td>
-<td><p>the class <code class="docutils literal notranslate"><span class="pre">__name__</span></code></p></td>
-<td><p>is a class; <code class="docutils literal notranslate"><span class="pre">abstract=True</span></code>: subclass of <code class="docutils literal notranslate"><span class="pre">T</span></code>; <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>: has the public members of <code class="docutils literal notranslate"><span class="pre">T</span></code>
-(in 0.5.1 it refuses every class when <code class="docutils literal notranslate"><span class="pre">T</span></code> has a method: <a class="reference internal" href="../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FunctionalRegistry</span></code></p></td>
-<td><p>functions (<code class="docutils literal notranslate"><span class="pre">def</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda</span></code>, builtins)</p></td>
-<td><p>the function <code class="docutils literal notranslate"><span class="pre">__name__</span></code></p></td>
-<td><p>is a function; <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>: its signature matches <code class="docutils literal notranslate"><span class="pre">FunctionalRegistry[[A,</span> <span class="pre">B],</span> <span class="pre">R]</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">TypeRegistry[T]</span></code></dt><dd><p>Holds classes, by the class <code class="docutils literal notranslate"><span class="pre">__name__</span></code>.</p>
+<p>Checks at registration:</p>
+<ul class="simple">
+<li><p>is a class</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">abstract=True</span></code>: subclass of <code class="docutils literal notranslate"><span class="pre">T</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">strict=True</span></code>: has the public members of <code class="docutils literal notranslate"><span class="pre">T</span></code> (in 0.5.1 it refuses every class when <code class="docutils literal notranslate"><span class="pre">T</span></code> has a method:
+<a class="reference internal" href="../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>)</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FunctionalRegistry</span></code></dt><dd><p>Holds functions (<code class="docutils literal notranslate"><span class="pre">def</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda</span></code>, builtins), by the function <code class="docutils literal notranslate"><span class="pre">__name__</span></code>.</p>
+<p>Checks at registration: is a function; <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>: its signature matches <code class="docutils literal notranslate"><span class="pre">FunctionalRegistry[[A,</span> <span class="pre">B],</span> <span class="pre">R]</span></code></p>
+</dd>
+</dl>
 <p>A registry is a subclass used as a class, and all its methods are classmethods. Each subclass has its own storage
 and a <code class="docutils literal notranslate"><span class="pre">repo</span></code> path, which defaults to the class name. A subclass of a registry is a sub-registry, which holds its own
 names and inherits its parent's hooks.</p>
@@ -449,59 +463,44 @@ candidates.</p></li>
 <section id="build-steps">
 <h2>Build steps<a class="headerlink" href="#build-steps" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-  E[envelope] --&gt; R[resolve type in repo]
-  R --&gt; D[build nested envelopes,&lt;br&gt;resolve $ references]
-  D --&gt; V[validate data:&lt;br&gt;config schema]
-  V --&gt; P[pre_call hook,&lt;br&gt;validate markers]
-  P --&gt; C[&quot;call target(**kwargs)&quot;]
-  C --&gt; H[post_init hook, compute markers,&lt;br&gt;post_call hook]
-  H --&gt; M[meters, then reporters]
-  M --&gt; S[meta_schema check]
-  S --&gt; W[meta written to envelope&lt;br&gt;and result.__meta__]
-    </pre><div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 8.0%" />
-<col style="width: 32.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Step</p></th>
-<th class="head"><p>What runs</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>1</p></td>
-<td><p>nested envelopes, <code class="docutils literal notranslate"><span class="pre">$</span></code> references</p></td>
-<td><p>Each value of <code class="docutils literal notranslate"><span class="pre">data</span></code>, in order: an envelope is built, a <code class="docutils literal notranslate"><span class="pre">$</span></code> string is resolved, any other value is kept.</p></td>
-</tr>
-<tr class="row-odd"><td><p>2</p></td>
-<td><p>the validator (default <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">data</span></code> is checked against the config schema and converted. Keys the target does not take are lost
-(<a class="reference internal" href="../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>).</p></td>
-</tr>
-<tr class="row-even"><td><p>3</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pre_call</span></code> hook, validate markers</p></td>
-<td><p>Checks before the call; raising stops the build.</p></td>
-</tr>
-<tr class="row-odd"><td><p>4</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">target(**kwargs)</span></code></p></td>
-<td><p>The class is instantiated or the function called.</p></td>
-</tr>
-<tr class="row-even"><td><p>5</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">post_init</span></code> hook, compute markers, <code class="docutils literal notranslate"><span class="pre">post_call</span></code> hook</p></td>
-<td><p>Checks of the result and values written into <code class="docutils literal notranslate"><span class="pre">meta</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>6</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">meta_schema</span></code></p></td>
-<td><p>When the registry or the markers give a meta schema, <code class="docutils literal notranslate"><span class="pre">meta</span></code> is validated; an empty <code class="docutils literal notranslate"><span class="pre">meta</span></code> is skipped
-(<a class="reference internal" href="../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>).</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  E[envelope] --&gt; R[&quot;resolve type in repo,&lt;br&gt;build nested envelopes&quot;]
+  R --&gt; V[&quot;validate data:&lt;br&gt;config schema&quot;]
+  V --&gt; P[&quot;pre_call hook,&lt;br&gt;validate markers&quot;]
+  P --&gt; C[&quot;call target(\*\*kwargs)&quot;]
+  C --&gt; H[&quot;post_init hook, markers,&lt;br&gt;post_call hook&quot;]
+  H --&gt; M[&quot;meters, reporters,&lt;br&gt;meta_schema check&quot;]
+  M --&gt; W[&quot;meta written to envelope&lt;br&gt;and result.\_\_meta\_\_&quot;]
+    </pre><ol class="arabic">
+<li><p>nested envelopes, <code class="docutils literal notranslate"><span class="pre">$</span></code> references</p>
+<p>Each value of <code class="docutils literal notranslate"><span class="pre">data</span></code>, in order: an envelope is built, a <code class="docutils literal notranslate"><span class="pre">$</span></code> string is resolved, any other value is kept.</p>
+</li>
+<li><p>the validator (default <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>)</p>
+<p><code class="docutils literal notranslate"><span class="pre">data</span></code> is checked against the config schema and converted. Keys the target does not take are lost
+(<a class="reference internal" href="../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>).</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pre_call</span></code> hook, validate markers</p>
+<p>Checks before the call; raising stops the build.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">target(**kwargs)</span></code></p>
+<p>The class is instantiated or the function called.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">post_init</span></code> hook, compute markers, <code class="docutils literal notranslate"><span class="pre">post_call</span></code> hook</p>
+<p>Checks of the result and values written into <code class="docutils literal notranslate"><span class="pre">meta</span></code>.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meta_schema</span></code></p>
+<p>When the registry or the markers give a meta schema, <code class="docutils literal notranslate"><span class="pre">meta</span></code> is validated; an empty <code class="docutils literal notranslate"><span class="pre">meta</span></code> is skipped
+(<a class="reference internal" href="../troubleshooting/#registry-pattern-troubleshooting-known-issues"><span class="std std-ref">Known issues</span></a>).</p>
+</li>
+</ol>
 <p>Meters and reporters run at the start, after step 3, after step 5, and on an error. <code class="docutils literal notranslate"><span class="pre">build</span></code> returns the result of
 step 4.</p>
 </section>
@@ -509,74 +508,39 @@ step 4.</p>
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
 <p>A string value of <code class="docutils literal notranslate"><span class="pre">data</span></code> that starts with <code class="docutils literal notranslate"><span class="pre">$</span></code> is a reference. Its scope is <code class="docutils literal notranslate"><span class="pre">ctx</span></code> plus the siblings built
 before it; a nested envelope sees the scope of its parent.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Form</p></th>
-<th class="head"><p>Value</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">$name</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scope[&quot;name&quot;]</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">$name.attr</span></code></p></td>
-<td><p>an attribute of it, any depth</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">$name.method()</span></code></p></td>
-<td><p>the result of calling it with no arguments</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">$file:///path/cfg.yaml</span></code></p></td>
-<td><p>the parsed file; the extension picks the loader (<code class="docutils literal notranslate"><span class="pre">json</span></code>, <code class="docutils literal notranslate"><span class="pre">yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">yml</span></code>, <code class="docutils literal notranslate"><span class="pre">toml</span></code>, <code class="docutils literal notranslate"><span class="pre">xml</span></code>)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">$https://...</span></code>, <code class="docutils literal notranslate"><span class="pre">$http://...</span></code></p></td>
-<td><p>the JSON body of a GET, 10 s timeout</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">$&lt;scheme&gt;://...</span></code></p></td>
-<td><p>the result of a handler added with <a class="reference internal" href="../api/factory/#registry.factory.register_ref_scheme" title="registry.factory.register_ref_scheme"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_ref_scheme()</span></code></a></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">$$text</span></code></p></td>
-<td><p>the literal string <code class="docutils literal notranslate"><span class="pre">$text</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>The value of each form:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">$name</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scope[&quot;name&quot;]</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$name.attr</span></code></dt><dd><p>an attribute of it, any depth</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$name.method()</span></code></dt><dd><p>the result of calling it with no arguments</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$file:///path/cfg.yaml</span></code></dt><dd><p>the parsed file; the extension picks the loader (<code class="docutils literal notranslate"><span class="pre">json</span></code>, <code class="docutils literal notranslate"><span class="pre">yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">yml</span></code>, <code class="docutils literal notranslate"><span class="pre">toml</span></code>, <code class="docutils literal notranslate"><span class="pre">xml</span></code>)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$https://...</span></code>, <code class="docutils literal notranslate"><span class="pre">$http://...</span></code></dt><dd><p>the JSON body of a GET, 10 s timeout</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$&lt;scheme&gt;://...</span></code></dt><dd><p>the result of a handler added with <a class="reference internal" href="../api/factory/#registry.factory.register_ref_scheme" title="registry.factory.register_ref_scheme"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_ref_scheme()</span></code></a></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$$text</span></code></dt><dd><p>the literal string <code class="docutils literal notranslate"><span class="pre">$text</span></code></p>
+</dd>
+</dl>
 <p>Only a string that is a whole value of <code class="docutils literal notranslate"><span class="pre">data</span></code> is resolved; strings inside lists and plain dicts stay as they are.</p>
 </section>
 <section id="schemas">
 <h2>Schemas<a class="headerlink" href="#schemas" title="Link to this heading">¶</a></h2>
 <p>At registration each target gets a config schema, a pydantic class derived from its signature.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Annotation of a parameter</p></th>
-<th class="head"><p>Field in the config schema</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">dict</span></code>, <code class="docutils literal notranslate"><span class="pre">tuple</span></code>, and generics of them</p></td>
-<td><p>the same type</p></td>
-</tr>
-<tr class="row-odd"><td><p>any other class <code class="docutils literal notranslate"><span class="pre">T</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Buildable[T]</span></code>: an instance of <code class="docutils literal notranslate"><span class="pre">T</span></code> or an envelope that builds one</p></td>
-</tr>
-<tr class="row-even"><td><p>none, or <code class="docutils literal notranslate"><span class="pre">Any</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Any</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">*args</span></code>, <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code></p></td>
-<td><p>left out</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>The field of the schema for each annotation of a parameter:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">dict</span></code>, <code class="docutils literal notranslate"><span class="pre">tuple</span></code>, and generics of them</dt><dd><p>the same type</p>
+</dd>
+<dt>any other class <code class="docutils literal notranslate"><span class="pre">T</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Buildable[T]</span></code>: an instance of <code class="docutils literal notranslate"><span class="pre">T</span></code> or an envelope that builds one</p>
+</dd>
+<dt>none, or <code class="docutils literal notranslate"><span class="pre">Any</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Any</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">*args</span></code>, <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code></dt><dd><p>left out</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">register_artifact(params_model=MyParams)</span></code> sets the config schema to your own pydantic class. A meta schema comes
 from the compute markers on the signature (<a class="reference internal" href="../howto/markers/#registry-pattern-howto-markers"><span class="std std-ref">Write an Annotated marker</span></a>), or from a <code class="docutils literal notranslate"><span class="pre">meta_schema</span></code>
 attribute of the registry, which wins.</p>
@@ -584,33 +548,16 @@ attribute of the registry, which wins.</p>
 <section id="hooks">
 <h2>Hooks<a class="headerlink" href="#hooks" title="Link to this heading">¶</a></h2>
 <p>A hook is a classmethod of a registry. Sub-registries inherit hooks; call <code class="docutils literal notranslate"><span class="pre">super()</span></code> to run the parent's too.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Hook</p></th>
-<th class="head"><p>Runs</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pre_call(cls,</span> <span class="pre">target,</span> <span class="pre">kwargs,</span> <span class="pre">ctx,</span> <span class="pre">meta)</span></code></p></td>
-<td><p>before the call, after validation</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">post_init(cls,</span> <span class="pre">instance,</span> <span class="pre">meta)</span></code></p></td>
-<td><p>after the call</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">post_call(cls,</span> <span class="pre">result,</span> <span class="pre">meta,</span> <span class="pre">ctx)</span></code></p></td>
-<td><p>after <code class="docutils literal notranslate"><span class="pre">post_init</span></code> and the compute markers</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">serialize_meta(cls,</span> <span class="pre">instance,</span> <span class="pre">meta)</span></code></p></td>
-<td><p>in <code class="docutils literal notranslate"><span class="pre">serialize</span></code>, to fill the envelope's <code class="docutils literal notranslate"><span class="pre">meta</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">pre_call(cls,</span> <span class="pre">target,</span> <span class="pre">kwargs,</span> <span class="pre">ctx,</span> <span class="pre">meta)</span></code></dt><dd><p>before the call, after validation</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">post_init(cls,</span> <span class="pre">instance,</span> <span class="pre">meta)</span></code></dt><dd><p>after the call</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">post_call(cls,</span> <span class="pre">result,</span> <span class="pre">meta,</span> <span class="pre">ctx)</span></code></dt><dd><p>after <code class="docutils literal notranslate"><span class="pre">post_init</span></code> and the compute markers</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">serialize_meta(cls,</span> <span class="pre">instance,</span> <span class="pre">meta)</span></code></dt><dd><p>in <code class="docutils literal notranslate"><span class="pre">serialize</span></code>, to fill the envelope's <code class="docutils literal notranslate"><span class="pre">meta</span></code></p>
+</dd>
+</dl>
 </section>
 <section id="the-meta-of-a-build">
 <h2>The meta of a build<a class="headerlink" href="#the-meta-of-a-build" title="Link to this heading">¶</a></h2>
@@ -633,32 +580,15 @@ attribute of the registry, which wins.</p>
 </section>
 <section id="meters-and-reporters">
 <h2>Meters and reporters<a class="headerlink" href="#meters-and-reporters" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 40.0%" />
-<col style="width: 40.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Kind</p></th>
-<th class="head"><p>Does</p></th>
-<th class="head"><p>Built in</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>meter</p></td>
-<td><p>measures a build and writes into <code class="docutils literal notranslate"><span class="pre">meta</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">LifetimeMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">CPUMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">MemoryMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">IOMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">NetworkMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">HeapMeter</span></code>,
-<code class="docutils literal notranslate"><span class="pre">RecursionMeter</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>reporter</p></td>
-<td><p>sends build events elsewhere; writes nothing into <code class="docutils literal notranslate"><span class="pre">meta</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">JournalReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">HTTPDashboardReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt>meter</dt><dd><p>measures a build and writes into <code class="docutils literal notranslate"><span class="pre">meta</span></code></p>
+<p>Built in: <code class="docutils literal notranslate"><span class="pre">LifetimeMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">CPUMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">MemoryMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">IOMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">NetworkMeter</span></code>, <code class="docutils literal notranslate"><span class="pre">HeapMeter</span></code>,
+<code class="docutils literal notranslate"><span class="pre">RecursionMeter</span></code></p>
+</dd>
+<dt>reporter</dt><dd><p>sends build events elsewhere; writes nothing into <code class="docutils literal notranslate"><span class="pre">meta</span></code></p>
+<p>Built in: <code class="docutils literal notranslate"><span class="pre">JournalReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">HTTPDashboardReporter</span></code>, <code class="docutils literal notranslate"><span class="pre">OpenTelemetryReporter</span></code></p>
+</dd>
+</dl>
 <p>Both are attached for the whole process, one per <code class="docutils literal notranslate"><span class="pre">name</span></code>. At each stage the meters run first, so reporters see
 their values. An exception inside a meter or reporter is ignored.</p>
 </section>

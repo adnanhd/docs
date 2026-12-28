@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -215,7 +215,7 @@
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Alert lists</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/list-places/">list places</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/list-outputs/">list outputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-sizes/">list sizes, export</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-hosts/">list hosts, sessions, config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scan/">scan</a></li>
@@ -230,7 +230,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/export/">duwatch export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">duwatch list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/notify/">duwatch notify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/scan/">duwatch scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/show/">duwatch show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -269,150 +277,89 @@
 (<a class="reference internal" href="../configuration/#duwatch-configuration"><span class="std std-ref">Configuration</span></a>), and prints each condition over a limit as an alert.</p>
 <section id="sources">
 <h2>Sources<a class="headerlink" href="#sources" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 45.0%" />
-<col style="width: 35.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Source</p></th>
-<th class="head"><p>Read from</p></th>
-<th class="head"><p>Alert kinds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>scratch folders</p></td>
-<td><p>this machine: <code class="docutils literal notranslate"><span class="pre">&lt;scratch&gt;/&lt;project&gt;/&lt;session&gt;</span></code> folders, sized with <code class="docutils literal notranslate"><span class="pre">du</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">live</span></code>, <code class="docutils literal notranslate"><span class="pre">dead</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>loose folders</p></td>
-<td><p>this machine: the entries of each <code class="docutils literal notranslate"><span class="pre">loose_dirs</span></code> folder below <code class="docutils literal notranslate"><span class="pre">HOME</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">loose</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>process trees</p></td>
-<td><p>this machine: <code class="docutils literal notranslate"><span class="pre">/proc</span></code> and the cgroups of each watched process and its children</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">io</span></code>, <code class="docutils literal notranslate"><span class="pre">memory</span></code>, <code class="docutils literal notranslate"><span class="pre">cpu</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>scans</p></td>
-<td><p>each host with a place table: its last disk reading and the growth between its last two passes</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">fs</span></code>, <code class="docutils literal notranslate"><span class="pre">quota</span></code>, <code class="docutils literal notranslate"><span class="pre">busy</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait</span></code>, <code class="docutils literal notranslate"><span class="pre">hung</span></code>, <code class="docutils literal notranslate"><span class="pre">missing</span></code>, <code class="docutils literal notranslate"><span class="pre">unreachable</span></code>, <code class="docutils literal notranslate"><span class="pre">growth</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>places</p></td>
-<td><p>the run folders read on stdin, each read on its host when <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">places</span></code> runs</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">hung</span></code>, <code class="docutils literal notranslate"><span class="pre">missing</span></code>, <code class="docutils literal notranslate"><span class="pre">growth</span></code>, <code class="docutils literal notranslate"><span class="pre">quota</span></code>, <code class="docutils literal notranslate"><span class="pre">unreachable</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The first four come from <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">KIND...</span></code>; the places come only from <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">places</span></code>.</p>
+<dl>
+<dt>scratch folders</dt><dd><p>this host: <code class="docutils literal notranslate"><span class="pre">&lt;scratch&gt;/&lt;project&gt;/&lt;session&gt;</span></code> folders, sized with <code class="docutils literal notranslate"><span class="pre">du</span></code></p>
+<p>Alert kinds: <code class="docutils literal notranslate"><span class="pre">live</span></code>, <code class="docutils literal notranslate"><span class="pre">dead</span></code></p>
+</dd>
+<dt>loose folders</dt><dd><p>this host: the entries of each <code class="docutils literal notranslate"><span class="pre">loose_dirs</span></code> folder below <code class="docutils literal notranslate"><span class="pre">HOME</span></code></p>
+<p>Alert kinds: <code class="docutils literal notranslate"><span class="pre">loose</span></code></p>
+</dd>
+<dt>process trees</dt><dd><p>this host: <code class="docutils literal notranslate"><span class="pre">/proc</span></code> and the cgroups of each watched process and its children</p>
+<p>Alert kinds: <code class="docutils literal notranslate"><span class="pre">io</span></code>, <code class="docutils literal notranslate"><span class="pre">memory</span></code>, <code class="docutils literal notranslate"><span class="pre">cpu</span></code></p>
+</dd>
+<dt>scans</dt><dd><p>each host with a place table: its last disk reading and the growth between its last two passes</p>
+<p>Alert kinds: <code class="docutils literal notranslate"><span class="pre">fs</span></code>, <code class="docutils literal notranslate"><span class="pre">quota</span></code>, <code class="docutils literal notranslate"><span class="pre">busy</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait</span></code>, <code class="docutils literal notranslate"><span class="pre">hung</span></code>, <code class="docutils literal notranslate"><span class="pre">missing</span></code>, <code class="docutils literal notranslate"><span class="pre">unreachable</span></code>, <code class="docutils literal notranslate"><span class="pre">growth</span></code></p>
+</dd>
+<dt>outputs</dt><dd><p>the output folders read on stdin, each read on its host when <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> runs</p>
+<p>Alert kinds: <code class="docutils literal notranslate"><span class="pre">hung</span></code>, <code class="docutils literal notranslate"><span class="pre">missing</span></code>, <code class="docutils literal notranslate"><span class="pre">growth</span></code>, <code class="docutils literal notranslate"><span class="pre">quota</span></code>, <code class="docutils literal notranslate"><span class="pre">unreachable</span></code></p>
+</dd>
+</dl>
+<p>The first four come from <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">KIND...</span></code>; the output folders come only from <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">outputs</span></code>.</p>
 </section>
 <section id="alerts">
 <h2>Alerts<a class="headerlink" href="#alerts" title="Link to this heading">¶</a></h2>
 <p>An alert is a record <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">TAB</span> <span class="pre">message</span></code>. The id joins the kind, the host and what the alert is about by colons, so one
 condition keeps one id from run to run.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Id</p></th>
-<th class="head"><p>Raised when</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">live:&lt;host&gt;:&lt;folder&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>a live session's scratch folder is over <code class="docutils literal notranslate"><span class="pre">live_limit</span></code>; band is 1, 2, 4 ... times the limit</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dead:&lt;host&gt;:&lt;scratch&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>the folders of ended sessions together are over <code class="docutils literal notranslate"><span class="pre">dead_limit</span></code>; band is the total in MiB, rounded down to a
-multiple of <code class="docutils literal notranslate"><span class="pre">dead_band</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loose:&lt;host&gt;:&lt;path&gt;</span></code></p></td>
-<td><p>an entry of a loose folder matches no pattern of <code class="docutils literal notranslate"><span class="pre">allowed</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">io:&lt;host&gt;:pid&lt;N&gt;:&lt;mount&gt;</span></code></p></td>
-<td><p>a process of a watched tree writes over <code class="docutils literal notranslate"><span class="pre">io_rate</span></code> per second or <code class="docutils literal notranslate"><span class="pre">io_mib</span></code> since the sample before</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">memory:&lt;host&gt;:pid&lt;N&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>a watched tree uses over <code class="docutils literal notranslate"><span class="pre">memory</span></code> percent of its MemoryHigh, else MemoryMax</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpu:&lt;host&gt;:pid&lt;N&gt;</span></code></p></td>
-<td><p>a watched tree averages over <code class="docutils literal notranslate"><span class="pre">cpu_cores</span></code> cores since the sample before</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fs:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>a file system is over <code class="docutils literal notranslate"><span class="pre">fs_use</span></code> percent full</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quota:&lt;host&gt;:&lt;root&gt;:space|files:&lt;left&gt;</span></code></p></td>
-<td><p>less than <code class="docutils literal notranslate"><span class="pre">quota_free</span></code> percent of a quota or file system is left</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">busy:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait:&lt;host&gt;:&lt;band&gt;</span></code></p></td>
-<td><p>a disk is busy <code class="docutils literal notranslate"><span class="pre">io_util</span></code> percent of the time, or the CPUs wait on IO <code class="docutils literal notranslate"><span class="pre">iowait</span></code> percent of it</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hung:&lt;host&gt;:&lt;folder&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">hung:&lt;host&gt;:&lt;server&gt;</span></code></p></td>
-<td><p>a root, a place or a file server's network mounts do not answer <code class="docutils literal notranslate"><span class="pre">stat</span> <span class="pre">-f</span></code> in time</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missing:&lt;host&gt;:&lt;folder&gt;</span></code></p></td>
-<td><p>a root or a place does not exist or cannot be read</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unreachable:&lt;host&gt;</span></code></p></td>
-<td><p>the host could not be read</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">growth:&lt;host&gt;:&lt;folder&gt;:&lt;date&gt;</span></code></p></td>
-<td><p>a directory or a place grew <code class="docutils literal notranslate"><span class="pre">growth_limit</span></code> or more within <code class="docutils literal notranslate"><span class="pre">growth_window</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">live:&lt;host&gt;:&lt;folder&gt;:&lt;band&gt;</span></code></dt><dd><p>a live session's scratch folder is over <code class="docutils literal notranslate"><span class="pre">live_limit</span></code>; band is 1, 2, 4 ... times the limit</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dead:&lt;host&gt;:&lt;scratch&gt;:&lt;band&gt;</span></code></dt><dd><p>the folders of ended sessions together are over <code class="docutils literal notranslate"><span class="pre">dead_limit</span></code>; band is the total in MiB, rounded down to a multiple
+of <code class="docutils literal notranslate"><span class="pre">dead_band</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">loose:&lt;host&gt;:&lt;path&gt;</span></code></dt><dd><p>an entry of a loose folder matches no pattern of <code class="docutils literal notranslate"><span class="pre">allowed</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">io:&lt;host&gt;:pid&lt;N&gt;:&lt;mount&gt;</span></code></dt><dd><p>a process of a watched tree writes over <code class="docutils literal notranslate"><span class="pre">io_rate</span></code> per second or <code class="docutils literal notranslate"><span class="pre">io_mib</span></code> since the sample before</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">memory:&lt;host&gt;:pid&lt;N&gt;:&lt;band&gt;</span></code></dt><dd><p>a watched tree uses over <code class="docutils literal notranslate"><span class="pre">memory</span></code> percent of its MemoryHigh, else MemoryMax</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cpu:&lt;host&gt;:pid&lt;N&gt;</span></code></dt><dd><p>a watched tree averages over <code class="docutils literal notranslate"><span class="pre">cpu_cores</span></code> cores since the sample before</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fs:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code></dt><dd><p>a file system is over <code class="docutils literal notranslate"><span class="pre">fs_use</span></code> percent full</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">quota:&lt;host&gt;:&lt;root&gt;:space|files:&lt;left&gt;</span></code></dt><dd><p>less than <code class="docutils literal notranslate"><span class="pre">quota_free</span></code> percent of a quota or file system is left</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">busy:&lt;host&gt;:&lt;root&gt;:&lt;band&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">iowait:&lt;host&gt;:&lt;band&gt;</span></code></dt><dd><p>a disk is busy <code class="docutils literal notranslate"><span class="pre">io_util</span></code> percent of the time, or the CPUs wait on IO <code class="docutils literal notranslate"><span class="pre">iowait</span></code> percent of it</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hung:&lt;host&gt;:&lt;folder&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">hung:&lt;host&gt;:&lt;server&gt;</span></code></dt><dd><p>a root, an output folder or a file server's network mounts do not answer <code class="docutils literal notranslate"><span class="pre">stat</span> <span class="pre">-f</span></code> in time</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">missing:&lt;host&gt;:&lt;folder&gt;</span></code></dt><dd><p>a root or an output folder does not exist or cannot be read</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">unreachable:&lt;host&gt;</span></code></dt><dd><p>the host could not be read</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">growth:&lt;host&gt;:&lt;folder&gt;:&lt;date&gt;</span></code></dt><dd><p>a folder or an output folder grew <code class="docutils literal notranslate"><span class="pre">growth_limit</span></code> or more within <code class="docutils literal notranslate"><span class="pre">growth_window</span></code></p>
+</dd>
+</dl>
 <p>A condition that gets worse crosses into a new band and so gets a new id. <a class="reference internal" href="../commands/notify/#duwatch-cmd-notify"><span class="std std-ref">notify, show</span></a> sends an id once
 and again only after it was absent for <code class="docutils literal notranslate"><span class="pre">same_crossing</span></code>.</p>
 </section>
-<section id="hosts-and-places">
-<h2>Hosts and places<a class="headerlink" href="#hosts-and-places" title="Link to this heading">¶</a></h2>
+<section id="hosts-and-output-folders">
+<h2>Hosts and output folders<a class="headerlink" href="#hosts-and-output-folders" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>A host is scanned when it has a <code class="docutils literal notranslate"><span class="pre">[place.&lt;host&gt;]</span></code> table in <code class="docutils literal notranslate"><span class="pre">places.toml</span></code>. The table names its roots, what to
 leave out, and the pace of the walk (<a class="reference internal" href="../configuration/places/#duwatch-configuration-places"><span class="std std-ref">places.toml keys</span></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">scan</span></code> reads host records on stdin, as <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints them. duwatch uses three of their fields: the
 name, the aliases joined by commas, and the ssh destination; <code class="docutils literal notranslate"><span class="pre">-</span></code> stands for none.</p></li>
-<li><p>A host with an ssh destination is reached over ssh; the others run on this machine.</p></li>
-<li><p>A place is a run folder: a record <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">TAB</span> <span class="pre">host</span> <span class="pre">TAB</span> <span class="pre">path</span></code> on the stdin of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">places</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">hosts_command</span></code> gives <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">places</span></code> the ssh destination and the canonical name of each host name.</p></li>
+<li><p>A host with an ssh destination is reached over ssh; the others run on this host.</p></li>
+<li><p>An output folder is given as a record <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">TAB</span> <span class="pre">host</span> <span class="pre">TAB</span> <span class="pre">path</span></code> on the stdin of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hosts_command</span></code> gives <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> the ssh destination and the canonical name of each host name.</p></li>
 </ul>
 </section>
 <section id="scans">
 <h2>Scans<a class="headerlink" href="#scans" title="Link to this heading">¶</a></h2>
 <p>A scan has two parts, both run by <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">scan</span></code> for each host.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Part</p></th>
-<th class="head"><p>What it does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>disk reading</p></td>
-<td><p>One <code class="docutils literal notranslate"><span class="pre">sh</span></code> script, run at every scan. It reads each root and <code class="docutils literal notranslate"><span class="pre">mounted</span></code> entry: <code class="docutils literal notranslate"><span class="pre">statfs</span></code>, device, Lustre group
-quota, the io load over a few seconds, and the network mounts that do not answer.</p></td>
-</tr>
-<tr class="row-odd"><td><p>walk step</p></td>
-<td><p>One Python file sent on stdin. It walks the roots in sorted order from the cursor the last step left, paces
-its calls (<code class="docutils literal notranslate"><span class="pre">rate</span></code>, <code class="docutils literal notranslate"><span class="pre">batch</span></code>) and stops when <code class="docutils literal notranslate"><span class="pre">budget</span></code> is spent.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>disk reading</dt><dd><p>One <code class="docutils literal notranslate"><span class="pre">sh</span></code> script, run at every scan. It reads each root and <code class="docutils literal notranslate"><span class="pre">mounted</span></code> entry: <code class="docutils literal notranslate"><span class="pre">statfs</span></code>, device, Lustre group
+quota, the io load over a few seconds, and the network mounts that do not answer.</p>
+</dd>
+<dt>walk step</dt><dd><p>One Python file sent on stdin. It walks the roots in sorted order from the cursor the last step left, paces its
+calls (<code class="docutils literal notranslate"><span class="pre">rate</span></code>, <code class="docutils literal notranslate"><span class="pre">batch</span></code>) and stops when <code class="docutils literal notranslate"><span class="pre">budget</span></code> is spent.</p>
+</dd>
+</dl>
 <ul class="simple">
-<li><p>A pass ends when every root has been walked. Its directory table replaces the last one, and the growth of each
-directory between the two passes is kept.</p></li>
-<li><p>After a complete pass, a directory whose device, inode and mtime are unchanged is not listed again; its files come
-from the last pass. Over <code class="docutils literal notranslate"><span class="pre">restat</span></code> refreshes every unchanged directory is listed again once.</p></li>
+<li><p>A pass ends when every root has been walked. Its folder table replaces the last one, and the growth of each
+folder between the two passes is kept.</p></li>
+<li><p>After a complete pass, a folder whose device, inode and mtime are unchanged is not listed again; its files come
+from the last pass. Over <code class="docutils literal notranslate"><span class="pre">restat</span></code> refreshes every unchanged folder is listed again once.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">every</span></code> spaces the passes: a new one starts only once the last complete one began that long ago. A pass in
 progress goes on at each scan, and the disks are read each time.</p></li>
 <li><p>A host with <code class="docutils literal notranslate"><span class="pre">slurm</span> <span class="pre">=</span> <span class="pre">true</span></code> walks as a batch job, never on its login node: once a day, or as <code class="docutils literal notranslate"><span class="pre">every</span></code> allows.</p></li>
@@ -420,12 +367,12 @@ progress goes on at each scan, and the disks are read each time.</p></li>
 <pre  class="mermaid">
         flowchart LR
   H[tierctl list hosts] --&gt; S[duwatch scan]
-  S -- disk reading --&gt; C[(cache: disks, passes,&lt;br&gt;directory tables)]
+  S -- disk reading --&gt; C[(cache: disks, passes,&lt;br&gt;folder tables)]
   S -- walk step --&gt; C
   S -- growth --&gt; G[(state: growth tables)]
   C --&gt; L[duwatch list]
   G --&gt; L
-  P[this machine:&lt;br&gt;scratch, /proc] --&gt; L
+  P[this host:&lt;br&gt;scratch, /proc] --&gt; L
   L -- alerts --&gt; N[duwatch notify]
   L -- alerts --&gt; W[duwatch show]
   C --&gt; Z[list sizes, export]
@@ -435,38 +382,38 @@ progress goes on at each scan, and the disks are read each time.</p></li>
 <p>The diagram follows <code class="docutils literal notranslate"><span class="pre">scan</span></code> for one host over ssh: the disk reading, then a walk step on the host itself, or a batch
 job for a host with <code class="docutils literal notranslate"><span class="pre">slurm</span> <span class="pre">=</span> <span class="pre">true</span></code>. The hosts are scanned in parallel, each under its own lock.</p>
 <pre  class="mermaid">
-        sequenceDiagram
-  actor you
-  participant tierctl
-  participant duwatch
-  participant host1 as scanned host
-  participant cache as cache folder
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 40
+    messageMargin: 16
+    width: 110
+    wrapPadding: 5
 
-  tierctl-&gt;&gt;duwatch: list hosts (host records on stdin)
-  you-&gt;&gt;duwatch: scan -n, then scan
-  duwatch-&gt;&gt;host1: sh -s, the disk-reading script on stdin (over ssh)
-  host1--&gt;&gt;duwatch: statfs, device, Lustre quota, io load, hung mounts
-  duwatch-&gt;&gt;cache: the disks and the problems of the host
+---
+sequenceDiagram
+  participant U as you
+  participant T as tierctl
+  participant D as duwatch
+  participant H as scanned host
+  participant C as cache folder
+  T-&gt;&gt;D: list hosts
+  U-&gt;&gt;D: scan
+  D-&gt;&gt;H: disk script&lt;br/&gt;over ssh
+  H--&gt;&gt;D: disks, load
+  D-&gt;&gt;C: disks, problems
   alt slurm is not set
-    duwatch-&gt;&gt;host1: python -I -, the walk script on stdin, with a time budget
-    host1--&gt;&gt;duwatch: the directories walked, from the cursor
-    duwatch-&gt;&gt;cache: directory tables, growth, the cursor of the pass
-    duwatch--&gt;&gt;you: host, pass, added, entries, cursor
+    D-&gt;&gt;H: walk script
+    H--&gt;&gt;D: folders walked
   else slurm = true
-    opt a job was submitted
-      duwatch-&gt;&gt;host1: read started-ID and exit-ID
-      duwatch-&gt;&gt;host1: if the job ended, cat records-ID.tsv.gz, then rm -f its files
-      duwatch-&gt;&gt;cache: directory tables and growth of the pass
-    end
-    opt a new pass is due
-      duwatch-&gt;&gt;host1: mkdir -p the job and log folders
-      duwatch-&gt;&gt;host1: cat &gt; walk.py and job.slurm
-      duwatch-&gt;&gt;host1: cd the log folder, submit job.slurm
-      host1--&gt;&gt;duwatch: job id
-      duwatch-&gt;&gt;cache: the job id into the state of the host
-    end
-    duwatch--&gt;&gt;you: host, pass, added, entries, cursor
+    D-&gt;&gt;H: read an ended job,&lt;br/&gt;submit a due pass
+    H--&gt;&gt;D: records, job id
   end
+  D-&gt;&gt;C: tables, growth,&lt;br/&gt;cursor or job id
+  D--&gt;&gt;U: pass record
     </pre></section>
 <section id="sessions-and-process-trees">
 <h2>Sessions and process trees<a class="headerlink" href="#sessions-and-process-trees" title="Link to this heading">¶</a></h2>
@@ -485,45 +432,24 @@ two samples <code class="docutils literal notranslate"><span class="pre">sample_
 </section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Path</p></th>
-<th class="head"><p>Holds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.json</span></code></p></td>
-<td><p>the passes of the host: complete, current, previous, and the Slurm job</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.tsv</span></code></p></td>
-<td><p>the directories of the last complete pass, sorted by path</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.part.&lt;steps&gt;.tsv</span></code></p></td>
-<td><p>the directories of the pass in progress after that many steps</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.disks.tsv</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;host&gt;.problems.tsv</span></code></p></td>
-<td><p>the last disk reading, and its hung mounts and unreachable host</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/scans/&lt;host&gt;.grown.tsv</span></code></p></td>
-<td><p>the directories that grew between the last two passes, with the end times of both</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/sample.json</span></code></p></td>
-<td><p>the last process sample</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/places.json</span></code></p></td>
-<td><p>the place readings and the state of each host they were read on</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/notify.json</span></code>, <code class="docutils literal notranslate"><span class="pre">sent.jsonl</span></code></p></td>
-<td><p>the ids <code class="docutils literal notranslate"><span class="pre">notify</span></code> has seen and the lines <code class="docutils literal notranslate"><span class="pre">show</span></code> printed to each session; every alert sent</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.json</span></code></dt><dd><p>the passes of the host: complete, current, previous, and the Slurm job</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.tsv</span></code></dt><dd><p>the folders of the last complete pass, sorted by path</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.part.&lt;steps&gt;.tsv</span></code></dt><dd><p>the folders of the pass in progress after that many steps</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.cache/duwatch/scans/&lt;host&gt;.disks.tsv</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;host&gt;.problems.tsv</span></code></dt><dd><p>the last disk reading, and its hung mounts and unreachable host</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/scans/&lt;host&gt;.grown.tsv</span></code></dt><dd><p>the folders that grew between the last two passes, with the end times of both</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/sample.json</span></code></dt><dd><p>the last process sample</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/places.json</span></code></dt><dd><p>the output folder readings and the state of each host they were read on</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/state/duwatch/notify.json</span></code>, <code class="docutils literal notranslate"><span class="pre">sent.jsonl</span></code></dt><dd><p>the ids <code class="docutils literal notranslate"><span class="pre">notify</span></code> has seen and the lines <code class="docutils literal notranslate"><span class="pre">show</span></code> printed to each session; every alert sent</p>
+</dd>
+</dl>
 <p>A rescan rebuilds the cache folder. The state folder holds what no rescan gives back. The folders can be moved
 (<a class="reference internal" href="../environment/#duwatch-environment"><span class="std std-ref">Environment</span></a>).</p>
 </section>
@@ -583,7 +509,7 @@ two samples <code class="docutils literal notranslate"><span class="pre">sample_
 <li><a class="reference internal" href="#">Concepts</a><ul>
 <li><a class="reference internal" href="#sources">Sources</a></li>
 <li><a class="reference internal" href="#alerts">Alerts</a></li>
-<li><a class="reference internal" href="#hosts-and-places">Hosts and places</a></li>
+<li><a class="reference internal" href="#hosts-and-output-folders">Hosts and output folders</a></li>
 <li><a class="reference internal" href="#scans">Scans</a></li>
 <li><a class="reference internal" href="#sequence-a-scan-of-one-host">Sequence: a scan of one host</a></li>
 <li><a class="reference internal" href="#sessions-and-process-trees">Sessions and process trees</a></li>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -271,18 +271,24 @@
 <p>trainctl supports config inheritance through the <code class="docutils literal notranslate"><span class="pre">FROM</span></code> directive, allowing
 you to build upon existing configurations and override only what changes.</p>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;resolve_torchfile(child)&quot;] --&gt; B[&quot;Parse child&quot;]
-    B --&gt; C{FROM set?}
-    C --&gt;|No| D[&quot;Return child config&quot;]
-    C --&gt;|Yes| E[&quot;resolve_torchfile(parent)&quot;]
-    E --&gt; F[&quot;deep_merge(parent, child)&quot;]
-    F --&gt; G[&quot;Apply overrides&quot;]
-    G --&gt; H[&quot;Apply DELETEs&quot;]
-    H --&gt; D
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style D fill:#22c55e,color:#fff
+---
+flowchart TD
+  A[&quot;resolve_torchfile(child)&quot;] --&gt; B[parse child]
+  B --&gt; C{FROM set?}
+  C --&gt;|no| D[return child config]
+  C --&gt;|yes| E[&quot;resolve_torchfile(parent)&quot;]
+  E --&gt; F[&quot;deep_merge(parent, child)&quot;]
+  F --&gt; G[&quot;apply overrides,&lt;br&gt;then DELETEs&quot;]
+  G --&gt; D
+  style A fill:#4a9eff,color:#fff
+  style D fill:#22c55e,color:#fff
     </pre><section id="basic-inheritance">
 <h2>Basic Inheritance<a class="headerlink" href="#basic-inheritance" title="Link to this heading">¶</a></h2>
 <p>A child Torchfile inherits all sections from a parent:</p>
@@ -351,7 +357,7 @@ while overriding the training setup and batch size.</p>
     B --&gt;|No| H[&quot;Override replaces entirely&quot;]
 
     style A fill:#4a9eff,color:#fff
-    </pre><p>When child and parent both define a section, they are <strong>deep-merged</strong>:</p>
+    </pre><p>A section defined by both child and parent is <strong>deep-merged</strong>:</p>
 <ul class="simple">
 <li><p>Dict keys from the child override the parent.</p></li>
 <li><p>Dict keys only in the parent are preserved.</p></li>
@@ -531,7 +537,7 @@ overwrites the first.</p>
 section FITS this config (same <code class="docutils literal notranslate"><span class="pre">type</span></code> and <code class="docutils literal notranslate"><span class="pre">data</span></code>). A child that
 overrides MODEL cannot load the parent's weights, so <code class="docutils literal notranslate"><span class="pre">weight_source_of</span></code>
 answers <code class="docutils literal notranslate"><span class="pre">scratch</span></code>, the sidecar records no load step, and the key stops
-depending on whether the parent happens to be cached on this machine.</p>
+depending on whether the parent happens to be cached on this host.</p>
 <p><code class="docutils literal notranslate"><span class="pre">weight_source_of</span></code> used to answer on payload existence alone while the
 builder additionally required the MODEL section to match. A child of a
 different width therefore got a sidecar and a lineage claiming

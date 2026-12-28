@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -274,41 +274,55 @@ Torchfile, the registry resolves it to <code class="docutils literal notranslate
 <section id="registry-architecture">
 <h2>Registry Architecture<a class="headerlink" href="#registry-architecture" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart LR
-    subgraph &quot;_REPO_MAP&quot;
-        models[&quot;models -&gt; ModelRegistry&quot;]
-        datasets[&quot;datasets -&gt; DatasetRegistry&quot;]
-        transforms[&quot;transforms -&gt; TransformRegistry&quot;]
-        optimizers[&quot;optimizers -&gt; OptimizerRegistry&quot;]
-        schedulers[&quot;schedulers -&gt; SchedulerRegistry&quot;]
-        losses[&quot;losses -&gt; LossRegistry&quot;]
-        metrics[&quot;metrics -&gt; MetricRegistry&quot;]
-        loops[&quot;loops -&gt; LoopRegistry&quot;]
-        hooks[&quot;hooks -&gt; HookRegistry&quot;]
-        custom[&quot;models.iclr24 -&gt; CustomRegistry&quot;]
-    end
+        ---
+config:
+  flowchart:
+    nodeSpacing: 20
+    rankSpacing: 30
 
-    style custom fill:#f59e0b,color:#000
+---
+flowchart LR
+  subgraph a [_REPO_MAP]
+    direction TB
+    m[&quot;models: ModelRegistry&quot;] ~~~ d[&quot;datasets: DatasetRegistry&quot;]
+    d ~~~ t[&quot;transforms: TransformRegistry&quot;]
+    t ~~~ o[&quot;optimizers: OptimizerRegistry&quot;]
+    o ~~~ s[&quot;schedulers: SchedulerRegistry&quot;]
+  end
+  subgraph b [ ]
+    direction TB
+    l[&quot;losses: LossRegistry&quot;] ~~~ me[&quot;metrics: MetricRegistry&quot;]
+    me ~~~ lo[&quot;loops: LoopRegistry&quot;]
+    lo ~~~ h[&quot;hooks: HookRegistry&quot;]
+    h ~~~ c[&quot;models.iclr24: CustomRegistry&quot;]
+  end
+  a ~~~ b
+  style c fill:#f59e0b,color:#000
     </pre><p>Each component's <code class="docutils literal notranslate"><span class="pre">repo</span></code> field selects which registry to look up in. If <code class="docutils literal notranslate"><span class="pre">repo</span></code>
 is not specified, a default registry is used based on the component type.</p>
 </section>
 <section id="recursive-component-building">
 <h2>Recursive Component Building<a class="headerlink" href="#recursive-component-building" title="Link to this heading">¶</a></h2>
-<p>When building a model, nested dicts with a <code class="docutils literal notranslate"><span class="pre">type</span></code> key are recursively built:</p>
+<p>Nested dicts with a <code class="docutils literal notranslate"><span class="pre">type</span></code> key in a model are built recursively:</p>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;_build_recursive(cfg)&quot;] --&gt; B[&quot;Extract type, data&quot;]
-    B --&gt; C[&quot;For each value in data:&quot;]
-    C --&gt; D{&quot;Has 'type' key?&quot;}
-    D --&gt;|Yes| E[&quot;Recurse:&lt;br/&gt;build nested component&quot;]
-    D --&gt;|No, dict of buildables| F[&quot;Build each -&gt; OrderedDict&quot;]
-    D --&gt;|No, list of buildables| G[&quot;Build each -&gt; list&quot;]
-    D --&gt;|No| H[&quot;Keep as-is&quot;]
-    E &amp; F &amp; G &amp; H --&gt; I[&quot;registry.get_artifact(type)&quot;]
-    I --&gt; J[&quot;cls(**built_data)&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style J fill:#22c55e,color:#fff
+---
+flowchart TD
+  A[&quot;_build_recursive(cfg)&quot;] --&gt; B[&quot;extract type, data;&lt;br&gt;for each value in data&quot;]
+  B --&gt; D{&quot;a type key?&quot;}
+  D --&gt;|yes| E[&quot;build the nested&lt;br&gt;component&quot;]
+  D --&gt;|no| F[&quot;dict or list of buildables:&lt;br&gt;build each. Else keep&quot;]
+  E --&gt; I[&quot;registry.get_artifact(type)&quot;]
+  F --&gt; I
+  I --&gt; J[&quot;cls(**built_data)&quot;]
+  style A fill:#4a9eff,color:#fff
+  style J fill:#22c55e,color:#fff
     </pre></section>
 <section id="modelregistry">
 <h2>ModelRegistry<a class="headerlink" href="#modelregistry" title="Link to this heading">¶</a></h2>
@@ -473,7 +487,7 @@ datasets. They are registered in <code class="docutils literal notranslate"><spa
         flowchart TD
     A[&quot;_build_dataset(config)&quot;] --&gt; B[&quot;Lookup class&lt;br/&gt;from DatasetRegistry&quot;]
     B --&gt; C[&quot;Build transform&lt;br/&gt;if specified&quot;]
-    C --&gt; D{Has build() method?}
+    C --&gt; D{&quot;TrainctlDataset subclass&quot;}
     D --&gt;|Yes| G[&quot;cls.build(**cfg)&quot;]
     D --&gt;|No| H[&quot;cls(**cfg)&quot;]
     G --&gt; I[&quot;Dataset instance&quot;]

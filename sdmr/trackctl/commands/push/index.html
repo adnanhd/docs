@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -216,7 +216,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">trackctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/push/">trackctl push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -258,27 +263,12 @@ after runs start or end. Sending the same events again finds the same runs and m
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>trackctl push [-n] [EVENTS...]
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Argument</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EVENTS</span></code></p></td>
-<td><p>Files of run events, one JSON object a line, read in their order; <code class="docutils literal notranslate"><span class="pre">-</span></code> is stdin. With none, stdin.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-n</span></code></p></td>
-<td><p>Print the files it would send; reach no tracker, write no file.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">EVENTS</span></code></dt><dd><p>Files of run events, one JSON object a line, read in their order; <code class="docutils literal notranslate"><span class="pre">-</span></code> is stdin. With none, stdin.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">-n</span></code></dt><dd><p>Print the files it would send; reach no tracker, write no file.</p>
+</dd>
+</dl>
 <p>On a terminal with no file given, push refuses to wait for stdin:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n
 <span class="go">trackctl: push reads run events from files or on stdin, one JSON object a line</span>
@@ -294,67 +284,31 @@ The events are grouped by experiment (job namespace) and key, in the order they 
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">push</span></code> prints one record per run:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>key</p></td>
-<td><p>the run's key: the field the <code class="docutils literal notranslate"><span class="pre">key</span></code> setting names, else the run id</p></td>
-</tr>
-<tr class="row-odd"><td><p>run id</p></td>
-<td><p>the tracker's run id</p></td>
-</tr>
-<tr class="row-even"><td><p>experiment</p></td>
-<td><p>the job namespace</p></td>
-</tr>
-<tr class="row-odd"><td><p>status</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">RUNNING</span></code>, <code class="docutils literal notranslate"><span class="pre">FINISHED</span></code>, <code class="docutils literal notranslate"><span class="pre">FAILED</span></code> or <code class="docutils literal notranslate"><span class="pre">KILLED</span></code>; <code class="docutils literal notranslate"><span class="pre">-</span></code> for none</p></td>
-</tr>
-<tr class="row-even"><td><p>start, end</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code> in the <code class="docutils literal notranslate"><span class="pre">zone</span></code> setting's zone; <code class="docutils literal notranslate"><span class="pre">-</span></code> for none</p></td>
-</tr>
-<tr class="row-odd"><td><p>name</p></td>
-<td><p>the run name, the job name</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>key</dt><dd><p>the run's key: the field the <code class="docutils literal notranslate"><span class="pre">key</span></code> setting names, else the run id</p>
+</dd>
+<dt>run id</dt><dd><p>the tracker's run id</p>
+</dd>
+<dt>experiment</dt><dd><p>the job namespace</p>
+</dd>
+<dt>status</dt><dd><p><code class="docutils literal notranslate"><span class="pre">RUNNING</span></code>, <code class="docutils literal notranslate"><span class="pre">FINISHED</span></code>, <code class="docutils literal notranslate"><span class="pre">FAILED</span></code> or <code class="docutils literal notranslate"><span class="pre">KILLED</span></code>; <code class="docutils literal notranslate"><span class="pre">-</span></code> for none</p>
+</dd>
+<dt>start, end</dt><dd><p><code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code> in the <code class="docutils literal notranslate"><span class="pre">zone</span></code> setting's zone; <code class="docutils literal notranslate"><span class="pre">-</span></code> for none</p>
+</dd>
+<dt>name</dt><dd><p>the run name, the job name</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">-n</span></code> prints one record per file it would send:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>key</p></td>
-<td><p>the run's key</p></td>
-</tr>
-<tr class="row-odd"><td><p>tracker</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code> or <code class="docutils literal notranslate"><span class="pre">wandb</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>file</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">PATH</span></code> on this host, else <code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">-</span></code> for a run with no file</p></td>
-</tr>
-<tr class="row-odd"><td><p>size</p></td>
-<td><p>bytes; <code class="docutils literal notranslate"><span class="pre">-</span></code> for a run with no file</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>key</dt><dd><p>the run's key</p>
+</dd>
+<dt>tracker</dt><dd><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code> or <code class="docutils literal notranslate"><span class="pre">wandb</span></code></p>
+</dd>
+<dt>file</dt><dd><p><code class="docutils literal notranslate"><span class="pre">PATH</span></code> on this host, else <code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">-</span></code> for a run with no file</p>
+</dd>
+<dt>size</dt><dd><p>bytes; <code class="docutils literal notranslate"><span class="pre">-</span></code> for a run with no file</p>
+</dd>
+</dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
@@ -376,7 +330,8 @@ The events are grouped by experiment (job namespace) and key, in the order they 
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push
 </pre></div>
 </div>
-<p>A bad line, and a file that cannot be read, are named; the other events are still read, and the exit status is 1:</p>
+<p>A bad line, and a file that cannot be read, are named; the other events are still read, and the exit status is 1.</p>
+<p>A bad line and a missing file:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n<span class="w"> </span>bad.jsonl<span class="w"> </span>events.jsonl<span class="w"> </span>missing.jsonl
 <span class="go">trackctl: missing.jsonl: No such file or directory</span>
 <span class="go">trackctl: no run event push can send ('run'): {"eventType":"START"}</span>

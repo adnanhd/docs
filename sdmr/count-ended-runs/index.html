@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -196,12 +196,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../audit-a-project/">Quickstart: audit a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-view-of-a-project/">Quickstart: one view of a project</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tasks</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../add-rows-of-a-commit/">Add the rows of a new commit</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Count the runs that have ended</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table-from-logs/">Make a table from the logs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-paper-numbers/">Check the numbers of a paper</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release-a-paper/">Release a paper</a></li>
 </ul>
@@ -262,17 +262,14 @@ them only reads, except step 1.</p>
 </div>
 </li>
 <li><p>Count the rows by state, by code revision and by param (<a class="reference internal" href="../one-view-of-a-project/#sdmr-one-view-of-a-project"><span class="std std-ref">Quickstart: one view of a project</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>status<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^rows-'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2
-<span class="go">rows-planned      1</span>
-<span class="go">rows-queued       0</span>
-<span class="go">rows-running      0</span>
-<span class="go">rows-failed       0</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>status<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(rows|pin|param)-'</span>
 <span class="go">rows-done 4</span>
-<span class="go">rows-pin-code=SHA1        3</span>
-<span class="go">rows-pin-code=SHA1        2</span>
-<span class="go">rows-param-n=10   2</span>
-<span class="go">rows-param-n=20   2</span>
-<span class="go">rows-param-n=30   1</span>
+<span class="go">rows-planned      1</span>
+<span class="go">pin-code=SHA1     3</span>
+<span class="go">pin-code=SHA1     2</span>
+<span class="go">param-n=20        2</span>
+<span class="go">param-n=10        2</span>
+<span class="go">param-n=30        1</span>
 </pre></div>
 </div>
 </li>
@@ -291,7 +288,8 @@ them only reads, except step 1.</p>
 </pre></div>
 </div>
 </li>
-<li><p>Read when each run started and ended, the newest first. <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> names its calls on stderr, which is left out:</p>
+<li><p>Read when each run started and ended, the newest first. <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> prints the line it runs on stderr, which is left
+out:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>log<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2,5-7
 <span class="go">ID        done    TIME    TIME</span>
 <span class="go">ID        done    TIME    TIME</span>

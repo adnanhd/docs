@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -321,7 +321,7 @@ dataloader_pin_memory = true   # so is how the batches are staged
 <p>All four dataloader knobs are the same kind of choice: how many processes fetch
 the batches, whether they stay alive between epochs, whether batches are staged
 in page-locked memory, and how deep the prefetch queue runs are answers about a
-machine and not about an experiment. <code class="docutils literal notranslate"><span class="pre">dataloader_num_workers</span></code>,
+host and not about an experiment. <code class="docutils literal notranslate"><span class="pre">dataloader_num_workers</span></code>,
 <code class="docutils literal notranslate"><span class="pre">dataloader_persistent_workers</span></code>, <code class="docutils literal notranslate"><span class="pre">dataloader_pin_memory</span></code> and
 <code class="docutils literal notranslate"><span class="pre">dataloader_prefetch_factor</span></code> set the default for every data block, and none
 reaches the run's identity. A box with a GPU and a box without, or a login
@@ -335,7 +335,7 @@ dataset that draws randomness in <code class="docutils literal notranslate"><spa
 sample CONTENT differed between 0 and 2 workers. Persistent workers carried
 that stream across the epoch boundary where respawned ones were re-seeded.</p>
 <p>The sample ORDER never moved, because the sampler runs in the main process,
-and that made it easy to get wrong. A machine that picked the worker count
+and that made it easy to get wrong. A host that picked the worker count
 would have handed you somebody else's model under your name.</p>
 <p>What changed is the loader. A sample is now a pure function of
 <code class="docutils literal notranslate"><span class="pre">(seed,</span> <span class="pre">epoch,</span> <span class="pre">index)</span></code> (see <a class="reference internal" href="../torchfile_syntax/"><span class="doc">Torchfile Syntax Reference</span></a>), and every run has a
@@ -425,7 +425,7 @@ mismatched image warns instead of silently drifting (see <a class="reference int
 <span class="w">    </span><span class="nb">exec</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w"> </span>run<span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>Build once in the trainctl checkout (on a machine where you have the rights),
+<p>Build once in the trainctl checkout (on a host where you have the rights),
 then copy the <code class="docutils literal notranslate"><span class="pre">.sif</span></code> to the cluster:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apptainer<span class="w"> </span>build<span class="w"> </span>trainctl.sif<span class="w"> </span>trainctl.def
 
@@ -530,9 +530,9 @@ which does not resolve.</p>
 </section>
 <section id="running-the-daemon-systemd">
 <h2>Running the daemon (systemd)<a class="headerlink" href="#running-the-daemon-systemd" title="Link to this heading">¶</a></h2>
-<p>The RPC server is the <strong>front door</strong> to a machine: it accepts run submissions
+<p>The RPC server is the <strong>front door</strong> to a host: it accepts run submissions
 through <code class="xref py py-func docutils literal notranslate"><span class="pre">execute()</span></code>, so a peer never reaches into this
-machine's filesystem, never learns its paths, and never <code class="docutils literal notranslate"><span class="pre">scp</span></code>'s a file. Start
+host's filesystem, never learns its paths, and never <code class="docutils literal notranslate"><span class="pre">scp</span></code>'s a file. Start
 it once as a managed service and clients talk to it by name:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"trainctl[server]"</span>
 
@@ -570,8 +570,8 @@ journalctl<span class="w"> </span>--user<span class="w"> </span>-u<span class="w
 </pre></div>
 </div>
 </section>
-<section id="system-level-boots-with-the-machine">
-<h3>System level (boots with the machine)<a class="headerlink" href="#system-level-boots-with-the-machine" title="Link to this heading">¶</a></h3>
+<section id="system-level-boots-with-the-host">
+<h3>System level (boots with the host)<a class="headerlink" href="#system-level-boots-with-the-host" title="Link to this heading">¶</a></h3>
 <p>Runs as a dedicated service account and starts at boot. Write
 <code class="docutils literal notranslate"><span class="pre">/etc/systemd/system/trainctl.service</span></code>:</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Unit]</span>
@@ -619,7 +619,7 @@ point.</p>
 <li><p><a class="reference internal" href="../remote_submission/"><span class="doc">Submitting to a Remote Server (no source access needed)</span></a>: submit a torchfile to a server that has the data
 (or the private test set) and get back only the result.</p></li>
 <li><p><a class="reference internal" href="../launcher/"><span class="doc">Launcher</span></a>: the <code class="docutils literal notranslate"><span class="pre">load</span></code> / <code class="docutils literal notranslate"><span class="pre">execute</span></code> primitives underneath.</p></li>
-<li><p><a class="reference internal" href="../hub_uri/"><span class="doc">hub:// URIs: named layers and remote parents</span></a>: pull a cached layer from another machine via
+<li><p><a class="reference internal" href="../hub_uri/"><span class="doc">hub:// URIs: named layers and remote parents</span></a>: pull a cached layer from another host via
 <code class="docutils literal notranslate"><span class="pre">ckpt+ssh://</span></code> / <code class="docutils literal notranslate"><span class="pre">ckpt+http://</span></code>.</p></li>
 </ul>
 </section>
@@ -690,7 +690,7 @@ point.</p>
 <li><a class="reference internal" href="#slurm">SLURM</a></li>
 <li><a class="reference internal" href="#running-the-daemon-systemd">Running the daemon (systemd)</a><ul>
 <li><a class="reference internal" href="#user-level-no-root">User level (no root)</a></li>
-<li><a class="reference internal" href="#system-level-boots-with-the-machine">System level (boots with the machine)</a></li>
+<li><a class="reference internal" href="#system-level-boots-with-the-host">System level (boots with the host)</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#provenance">Provenance</a></li>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -263,7 +263,15 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
 <h2>Types<a class="headerlink" href="#types" title="Link to this heading">¶</a></h2>
 <p>The diagram shows every public struct and enum of recordkit and the references between them. Error is the error type of every call that can fail.</p>
 <pre  class="mermaid">
-        classDiagram
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Error {
     &lt;&lt;enumeration&gt;&gt;
     Usage
@@ -273,6 +281,31 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +io(path, error) Error
     +code() u8
   }
+  class Mode {
+    &lt;&lt;enumeration&gt;&gt;
+    Shared
+    Exclusive
+  }
+  class Lock
+  class Source {
+    &lt;&lt;enumeration&gt;&gt;
+    Env
+    Sdmr
+    Xdg
+    Default
+    +name() str
+  }
+  Lock ..&gt; Mode : lock and try_lock take a Mode
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Records~W~ {
     +new(out, fields, aligned) Records
     +human_readable(bytes, table, pipe) Records
@@ -280,6 +313,16 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +write_line(line)
     +finish()
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Table {
     +header
     +rows
@@ -290,6 +333,17 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +read(path) Table
     +write(path)
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
+  direction LR
   class RowReader~R~ {
     +header
     +new(reader, source) RowReader
@@ -299,12 +353,16 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +write(row)
     +finish()
   }
-  class Mode {
-    &lt;&lt;enumeration&gt;&gt;
-    Shared
-    Exclusive
-  }
-  class Lock
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Config {
     +table
     +origin
@@ -315,14 +373,45 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +lines() Vec
     +check_keys(known)
   }
-  class Source {
-    &lt;&lt;enumeration&gt;&gt;
-    Env
-    Sdmr
-    Xdg
-    Default
-    +name() str
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
+  class Hashes {
+    +new(cache, locks, settings) Hashes
+    +script(tool) String
+    +set_deep(deep)
+    +reads() u64
+    +cache_bytes() u64
+    +disk_lock(tool, dev) Option
+    +sha256(tool, path, meta) Result
   }
+  class Settings {
+    +keep_after
+    +merge_bytes
+    +merge_lines
+    +warm_after
+    +say_after
+    +yield_after
+  }
+  Hashes *-- Settings
+  Hashes ..&gt; Lock : disk_lock returns
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Dirs {
     +config
     +data
@@ -334,23 +423,6 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +from_env(tool, get) Dirs
     +records() Vec
   }
-  class Settings {
-    +keep_after
-    +merge_bytes
-    +merge_lines
-    +warm_after
-    +say_after
-    +yield_after
-  }
-  class Hashes {
-    +new(cache, locks, settings) Hashes
-    +script(tool) String
-    +set_deep(deep)
-    +reads() u64
-    +cache_bytes() u64
-    +disk_lock(tool, dev) Option
-    +sha256(tool, path, meta) Result
-  }
   class Host {
     +name
     +aliases
@@ -358,7 +430,7 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
     +kind
     +roots
     +purge
-    +root(tier) Option
+    +root(layer) Option
     +answers_to(name) bool
     +to_line() String
     +from_line_with(line, tiers) Host
@@ -366,14 +438,11 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
   class Tiers {
     +from_config(config) Tiers
     +names() slice
-    +contains(tier) bool
+    +contains(layer) bool
     +fields() Vec
     +roots(root) Vec
   }
   Dirs *-- Source : sources
-  Hashes *-- Settings
-  Hashes ..&gt; Lock : disk_lock returns
-  Lock ..&gt; Mode : lock and try_lock take a Mode
   Tiers ..&gt; Config : from_config reads
   Host ..&gt; Tiers : from_line_with checks
     </pre><p>Left out: the type alias Result, the free functions of every module (priority and version hold only functions), and the private types of the hash cache. recordkit defines no public trait.</p>
@@ -383,33 +452,16 @@ page explains each; <a class="reference internal" href="../api/#recordkit-api-in
 <p>A record is one line of fields separated by tabs, its id first. A list command prints one record a line on stdout;
 the next command reads the same records on stdin. An empty answer prints nothing.</p>
 <p>A field is bytes. Escaping keeps every byte, so a field may hold a tab, a newline or a byte that is not UTF-8:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Byte</p></th>
-<th class="head"><p>Written as</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>backslash, tab, newline, carriage return</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code>, <code class="docutils literal notranslate"><span class="pre">\n</span></code>, <code class="docutils literal notranslate"><span class="pre">\r</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>any other control byte (below 0x20, and 0x7f)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">\xNN</span></code>, two lowercase hex digits</p></td>
-</tr>
-<tr class="row-even"><td><p>a byte that is not part of a UTF-8 character</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">\xNN</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>anything else</p></td>
-<td><p>itself</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>backslash, tab, newline, carriage return</dt><dd><p><code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code>, <code class="docutils literal notranslate"><span class="pre">\n</span></code>, <code class="docutils literal notranslate"><span class="pre">\r</span></code></p>
+</dd>
+<dt>any other control byte (below 0x20, and 0x7f)</dt><dd><p><code class="docutils literal notranslate"><span class="pre">\xNN</span></code>, two lowercase hex digits</p>
+</dd>
+<dt>a byte that is not part of a UTF-8 character</dt><dd><p><code class="docutils literal notranslate"><span class="pre">\xNN</span></code></p>
+</dd>
+<dt>anything else</dt><dd><p>itself</p>
+</dd>
+</dl>
 <p>Unescaping is strict and takes only what escaping writes. <code class="docutils literal notranslate"><span class="pre">\x41</span></code>, <code class="docutils literal notranslate"><span class="pre">\xAB</span></code>, a raw tab inside a field or a trailing
 backslash is an error.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\t%s\n'</span><span class="w"> </span><span class="s1">'a\tb'</span><span class="w"> </span>c<span class="w"> </span><span class="p">|</span><span class="w"> </span>mytool<span class="w"> </span><span class="nb">echo</span>
@@ -463,28 +515,13 @@ owner and group are kept.</p>
 </tbody>
 </table>
 </div>
-<p>How a later layer merges:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Value</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>a table</p></td>
-<td><p>merged key by key</p></td>
-</tr>
-<tr class="row-odd"><td><p>a string, number, boolean or array</p></td>
-<td><p>replaces the earlier value whole</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Merging of a later layer:</p>
+<dl class="simple">
+<dt>a table</dt><dd><p>merged key by key</p>
+</dd>
+<dt>a string, number, boolean or array</dt><dd><p>replaces the earlier value whole</p>
+</dd>
+</dl>
 <p>Every leaf remembers the file that set it. <code class="docutils literal notranslate"><span class="pre">Config::records</span></code> gives <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">value</span> <span class="pre">origin</span></code> for each leaf, the
 records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>.</p>
 <p>A key no pattern of the tool knows is a usage error, exit 2, naming the file, the key and the closest known key.
@@ -492,66 +529,86 @@ A value of the wrong type is a failure, exit 1.</p>
 </section>
 <section id="folders">
 <h2>Folders<a class="headerlink" href="#folders" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">Dirs::of(tool)</span></code> finds five folders. For each, the first source that is set and absolute wins; a relative value
-is ignored. <code class="docutils literal notranslate"><span class="pre">TOOL</span></code> is the tool's name in upper case with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 12.0%" />
-<col style="width: 22.0%" />
-<col style="width: 30.0%" />
-<col style="width: 36.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Folder</p></th>
-<th class="head"><p>Holds</p></th>
-<th class="head"><p>Variables, in order</p></th>
-<th class="head"><p>Default</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>config</p></td>
-<td><p>settings</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TOOL_CONFIG_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/tool</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">~/.config/tool</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>data</p></td>
-<td><p>machine settings and records</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TOOL_DATA_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_DATA_HOME/tool</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">~/.local/share/tool</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>state</p></td>
-<td><p>logs, journals, last-run times</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TOOL_STATE_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_STATE_HOME/tool</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/tool</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>cache</p></td>
-<td><p>data that can be made again</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TOOL_CACHE_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$SDMR_CACHE_HOME/tool</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/tool</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">~/.cache/tool</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>runtime</p></td>
-<td><p>locks</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TOOL_RUNTIME_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/tool</span></code></p></td>
-<td><p>the state folder</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">Dirs::of(tool)</span></code> finds five folders. For each, the first source that is set wins. <code class="docutils literal notranslate"><span class="pre">TOOL</span></code> is the tool's name in
+upper case with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>.</p>
+<p>A relative path in a <code class="docutils literal notranslate"><span class="pre">TOOL_*_DIR</span></code> variable is a usage error, exit 2. In an XDG variable or <code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code> it is
+ignored.</p>
+<dl class="simple">
+<dt>config</dt><dd><dl class="field-list simple">
+<dt class="field-odd">Holds<span class="colon">:</span></dt>
+<dd class="field-odd"><p>settings</p>
+</dd>
+<dt class="field-even">Variables, in order<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">TOOL_CONFIG_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/tool</span></code></p>
+</dd>
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">~/.config/tool</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt>data</dt><dd><dl class="field-list simple">
+<dt class="field-odd">Holds<span class="colon">:</span></dt>
+<dd class="field-odd"><p>host settings and records</p>
+</dd>
+<dt class="field-even">Variables, in order<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">TOOL_DATA_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_DATA_HOME/tool</span></code></p>
+</dd>
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">~/.local/share/tool</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt>state</dt><dd><dl class="field-list simple">
+<dt class="field-odd">Holds<span class="colon">:</span></dt>
+<dd class="field-odd"><p>logs, journals, last-run times</p>
+</dd>
+<dt class="field-even">Variables, in order<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">TOOL_STATE_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_STATE_HOME/tool</span></code></p>
+</dd>
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">~/.local/state/tool</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt>cache</dt><dd><dl class="field-list simple">
+<dt class="field-odd">Holds<span class="colon">:</span></dt>
+<dd class="field-odd"><p>data that can be made again</p>
+</dd>
+<dt class="field-even">Variables, in order<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">TOOL_CACHE_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$SDMR_CACHE_HOME/tool</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/tool</span></code></p>
+</dd>
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">~/.cache/tool</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt>runtime</dt><dd><dl class="field-list simple">
+<dt class="field-odd">Holds<span class="colon">:</span></dt>
+<dd class="field-odd"><p>locks</p>
+</dd>
+<dt class="field-even">Variables, in order<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">TOOL_RUNTIME_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/tool</span></code></p>
+</dd>
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the state folder</p>
+</dd>
+</dl>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">Dirs::records</span></code> tells where each came from: <code class="docutils literal notranslate"><span class="pre">env</span></code>, <code class="docutils literal notranslate"><span class="pre">sdmr</span></code>, <code class="docutils literal notranslate"><span class="pre">xdg</span></code> or <code class="docutils literal notranslate"><span class="pre">default</span></code>. A tool prints them in
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> as <code class="docutils literal notranslate"><span class="pre">dir.&lt;name&gt;</span></code>.</p>
 </section>
 <section id="host-records">
 <h2>Host records<a class="headerlink" href="#host-records" title="Link to this heading">¶</a></h2>
 <p>A host record is the record <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints (<a class="reference external" href="../../../sdmr/tierctl/commands/list-setup/#tierctl-cmd-list-setup" title="(in tierctl)"><span>Setup lists</span></a>):</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>host  aliases  ssh  kind  TIER...  purge
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>host  aliases  ssh  kind  LAYER...  purge
 </pre></div>
 </div>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">aliases</span></code> are joined by <code class="docutils literal notranslate"><span class="pre">,</span></code>. An unset value is <code class="docutils literal notranslate"><span class="pre">-</span></code>.</p></li>
-<li><p>There is one root field per tier. The settings key <code class="docutils literal notranslate"><span class="pre">tiers</span></code> names the tiers in record order; unset, they are
-<code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">results</span> <span class="pre">reports</span> <span class="pre">scratch</span> <span class="pre">cache</span></code>.</p></li>
-<li><p>A tool that reads the records names the tiers of the tool that prints them: it reads <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code>.</p></li>
+<li><p>There is one root field per layer. The settings key <code class="docutils literal notranslate"><span class="pre">layers</span></code> names the layers in record order and has no default.</p></li>
+<li><p>A tool that reads the records takes the layers from the tool that prints them. tierctl names them in the line
+<code class="docutils literal notranslate"><span class="pre">hosts.layers</span></code> of <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">config</span></code>.</p></li>
 <li><p>A name that two records claim, as host or alias, is an error.</p></li>
 </ul>
 </section>
@@ -560,21 +617,27 @@ is ignored. <code class="docutils literal notranslate"><span class="pre">TOOL</s
 <p>A tool that needs a file's sha256 asks <code class="docutils literal notranslate"><span class="pre">Hashes::sha256</span></code>. The cache keeps each file's sha256 by a key of inode,
 size, mtime and ctime, so a file whose key is unchanged is not read again.</p>
 <pre  class="mermaid">
-        flowchart TD
-  F[file and its metadata] --&gt; K[key: inode, size, mtime, ctime]
-  K --&gt; C{key in the cache file&lt;br&gt;of its file system?}
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  F[&quot;key of a file:&lt;br&gt;inode, size, mtime, ctime&quot;] --&gt; C{&quot;in the cache?&quot;}
   C -- yes --&gt; S[sha256 from the cache]
-  C -- no --&gt; L[take the disk lock]
-  L --&gt; R[read the file, sha256]
-  R --&gt; D{changed more than keep_after&lt;br&gt;before the read, and same key after?}
-  D -- yes --&gt; W[append the line to the cache file]
+  C -- no --&gt; R[&quot;take the disk lock,&lt;br&gt;read the file&quot;]
+  R --&gt; D{&quot;settled before the&lt;br&gt;read, same key after?&quot;}
+  D -- yes --&gt; W[sha256, cached]
   D -- no --&gt; S2[sha256, not kept]
     </pre><ul class="simple">
 <li><p>There is one cache file per file system: <code class="docutils literal notranslate"><span class="pre">hashes/ST_DEV.tsv</span></code> in recordkit's cache folder, <code class="docutils literal notranslate"><span class="pre">ST_DEV</span></code> the
 device number in decimal.</p></li>
 <li><p>A line is <code class="docutils literal notranslate"><span class="pre">inode</span> <span class="pre">size</span> <span class="pre">mtime</span> <span class="pre">ctime</span> <span class="pre">sha256</span></code>, the times as GNU find's <code class="docutils literal notranslate"><span class="pre">%T&#64;</span></code> prints them.</p></li>
 <li><p>The cache folder is <code class="docutils literal notranslate"><span class="pre">RECORDKIT_CACHE_DIR</span></code>, else <code class="docutils literal notranslate"><span class="pre">$SDMR_CACHE_HOME/recordkit</span></code>, else
-<code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/recordkit</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.cache/recordkit</span></code>. Every tool on the machine shares it.</p></li>
+<code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/recordkit</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.cache/recordkit</span></code>. Every tool on the host shares it.</p></li>
 <li><p>With a locks folder, one process at a time reads file contents on each disk. The others print
 <code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">DISK</span></code>. The one that reads gives the disk to them after <code class="docutils literal notranslate"><span class="pre">yield_after</span></code>, and reads its rest later.</p></li>
 <li><p>On another host, the bash program of <code class="docutils literal notranslate"><span class="pre">hashes::script</span></code> hashes through that host's cache in the same way
@@ -587,35 +650,35 @@ the lines after it were appended since.</p>
 </section>
 <section id="errors-and-exit-status">
 <h2>Errors and exit status<a class="headerlink" href="#errors-and-exit-status" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 25.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Exit</p></th>
-<th class="head"><p>Error</p></th>
-<th class="head"><p>Used for</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
-<td><p>none</p></td>
-<td><p>success, also when nothing is printed</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Error::Failure</span></code></p></td>
-<td><p>the work failed or was refused: a file that cannot be read, a bad record, a wrong value type</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Error::Usage</span></code></p></td>
-<td><p>wrong arguments or a misspelt key or value; the message names the closest valid spelling</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">0</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Error<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
+<dt class="field-even">Used for<span class="colon">:</span></dt>
+<dd class="field-even"><p>success, also when nothing is printed</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">1</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Error<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Error::Failure</span></code></p>
+</dd>
+<dt class="field-even">Used for<span class="colon">:</span></dt>
+<dd class="field-even"><p>the work failed or was refused: a file that cannot be read, a bad record, a wrong value type</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">2</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Error<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">Error::Usage</span></code></p>
+</dd>
+<dt class="field-even">Used for<span class="colon">:</span></dt>
+<dd class="field-even"><p>wrong arguments or a misspelt key or value; the message names the closest valid spelling</p>
+</dd>
+</dl>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">cli::main</span></code> prints the message as <code class="docutils literal notranslate"><span class="pre">TOOL:</span> <span class="pre">message</span></code> on stderr and exits with the code of the error.</p>
 </section>
 </section>

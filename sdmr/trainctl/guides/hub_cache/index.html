@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -275,39 +275,30 @@ subsequent rerun (or any child torchfile that does <code class="docutils literal
 <span class="pre">file&gt;</span></code>) restores the trained module wholesale instead of training
 from scratch.</p>
 <pre  class="mermaid">
-        flowchart LR
-    T[&quot;torchfile&lt;br/&gt;and its FROM chain&quot;] --&gt; K[&quot;weights key&quot;]
-    K --&gt;|hit| L[&quot;layer&lt;br/&gt;HASH.pt + HASH.json&quot;]
-    K --&gt;|miss| TR[&quot;train under the&lt;br/&gt;per-key lock&quot;]
-    TR --&gt; L
-    L --&gt;|FROM child overlays| C[&quot;child layer&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  T[&quot;torchfile and&lt;br&gt;its FROM chain&quot;] --&gt; K[weights key]
+  K --&gt;|hit| L[&quot;layer&lt;br&gt;HASH.pt + HASH.json&quot;]
+  K --&gt;|miss| TR[&quot;train under the&lt;br&gt;per-key lock&quot;]
+  TR --&gt; L
+  L --&gt;|FROM child overlays| C[child layer]
     </pre><section id="two-files-per-layer">
 <h2>Two files per layer<a class="headerlink" href="#two-files-per-layer" title="Link to this heading">¶</a></h2>
 <p>For each cached layer the hub writes:</p>
-<div class="table-wrapper docutils container">
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>file</p></th>
-<th class="head"><p>size</p></th>
-<th class="head"><p>contents</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;sha&gt;.pt</span></code></p></td>
-<td><p>large</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">torch.save</span></code> of model + dataset + optimizer +
-scheduler + snapshot + history. Loading needs the
-model class importable.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;sha&gt;.json</span></code></p></td>
-<td><p>small</p></td>
-<td><p>Sidecar metadata: snapshot, components present,
-the original torchfile text. Read by <code class="docutils literal notranslate"><span class="pre">list</span></code>
-without unpickling.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;sha&gt;.pt</span></code><span class="classifier">large</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">torch.save</span></code> of model + dataset + optimizer + scheduler + snapshot + history. Loading needs the model class
+importable.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;sha&gt;.json</span></code><span class="classifier">small</span></dt><dd><p>Sidecar metadata: snapshot, components present, the original torchfile text. Read by <code class="docutils literal notranslate"><span class="pre">list</span></code> without unpickling.</p>
+</dd>
+</dl>
 <p>The sidecar means <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">list</span></code> runs without needing
 your custom model classes on the Python path.</p>
 </section>
@@ -431,7 +422,7 @@ trained weights.</p></li>
 <code class="docutils literal notranslate"><span class="pre">persistent_workers</span></code>, <code class="docutils literal notranslate"><span class="pre">pin_memory</span></code> and <code class="docutils literal notranslate"><span class="pre">prefetch_factor</span></code>) in
 <code class="docutils literal notranslate"><span class="pre">DATA</span></code> and in <code class="docutils literal notranslate"><span class="pre">EVAL.data</span></code> alike. How many processes fetch the
 batches, whether they stay alive, how the batches are staged and how
-deep they queue is the machine's business, so a box with a GPU and a
+deep they queue is the host's business, so a box with a GPU and a
 box without address one artifact. The first two were excluded only
 in 0.45.0, and only against a measurement (see below).</p></li>
 <li><p>File paths, key ordering, whitespace, and comments in the
@@ -540,7 +531,7 @@ torchfile, trains both sides, and compares.</p></li>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">recorded</span></code> claim says the field cannot be proven inert cheaply, so the
 run RECORDS it (<code class="docutils literal notranslate"><span class="pre">capture_provenance</span></code>) and drift is reported and never
 silent. <code class="docutils literal notranslate"><span class="pre">compile</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code> and <code class="docutils literal notranslate"><span class="pre">cuda_visible_devices</span></code> are recorded.
-They are machine-local execution choices, and restoring a layer baked under
+They are host-local execution choices, and restoring a layer baked under
 a different <code class="docutils literal notranslate"><span class="pre">compile</span></code> setting warns.</p></li>
 </ul>
 <p>All four dataloader-concurrency fields are excluded, and each carries
@@ -606,7 +597,7 @@ proof fails is a red test and never a wrong cache hit in a user's
 hub. That is the mechanism; the exclusions themselves used to be
 prose that nothing checked.</p>
 <p>The registry is also what bounds the host probe. When
-<code class="docutils literal notranslate"><span class="pre">dataloader_pin_memory</span></code> is left unset the machine chooses it from
+<code class="docutils literal notranslate"><span class="pre">dataloader_pin_memory</span></code> is left unset the host chooses it from
 the device it has (see <a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>), and
 <code class="docutils literal notranslate"><span class="pre">tests/test_resource_policy.py</span></code> asserts that the set of fields the
 probe may choose is a subset of the fields excluded from every
@@ -616,7 +607,7 @@ choice can change how fast a run loads and never what the run IS.</p>
 the gradient, so it carries no exclusion, and adding it to the settable
 set fails that assertion with no reviewer needed.</p>
 <p>Note what the registry buys and what it does not. <code class="docutils literal notranslate"><span class="pre">num_workers</span></code> is
-excluded, so a machine may DEFAULT it through
+excluded, so a host may DEFAULT it through
 <code class="docutils literal notranslate"><span class="pre">settings.dataloader_num_workers</span></code>, and it is still not probe-settable,
 because no reading of a host says how many workers an experiment wants.</p>
 </section>

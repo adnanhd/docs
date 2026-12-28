@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -223,7 +223,19 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/check/">snapshotctl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/create/">snapshotctl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/delete/">snapshotctl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/diff/">snapshotctl diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/init/">snapshotctl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">snapshotctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/restore/">snapshotctl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/status/">snapshotctl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/watch/">snapshotctl watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -258,11 +270,11 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="snapshotctl-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial makes a directory of notes a backup source, takes snapshots of it, compares them, brings a file back
-and removes old snapshots. It assumes snapshotctl is installed (<a class="reference internal" href="../#snapshotctl-index"><span class="std std-ref">snapshotctl</span></a>) and a directory
+<p>This tutorial makes a folder of notes a backup source, takes snapshots of it, compares them, brings a file back
+and removes old snapshots. It assumes snapshotctl is installed (<a class="reference internal" href="../#snapshotctl-index"><span class="std std-ref">snapshotctl</span></a>) and a folder
 <code class="docutils literal notranslate"><span class="pre">~/notes</span></code> holds a few files.</p>
-<section id="make-the-directory-a-source">
-<h2>1. Make the directory a source<a class="headerlink" href="#make-the-directory-a-source" title="Link to this heading">¶</a></h2>
+<section id="make-the-folder-a-source">
+<h2>1. Make the folder a source<a class="headerlink" href="#make-the-folder-a-source" title="Link to this heading">¶</a></h2>
 <p>See what <code class="docutils literal notranslate"><span class="pre">init</span></code> would write:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/notes
 <span class="gp">$ </span>snapshotctl<span class="w"> </span>init<span class="w"> </span>-n
@@ -274,10 +286,11 @@ and removes old snapshots. It assumes snapshotctl is installed (<a class="refere
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>init
 <span class="gp">$ </span>cat<span class="w"> </span>.snapshotctl
 <span class="gp"># </span>Backup<span class="w"> </span>repository<span class="w"> </span>configuration<span class="w"> </span><span class="k">for</span><span class="w"> </span>~/notes
-<span class="go">SOURCE_DIR=./</span>
-<span class="go">BACKUP_DIR=~/.local/share/snapshotctl/home__user__notes</span>
+<span class="go">SOURCE_DIR = "./"</span>
+<span class="go">BACKUP_DIR = "~/.local/share/snapshotctl/home__user__notes"</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">~</span></code> stands for the home folder on this page; the file holds the whole path.</p>
 <p><a class="reference internal" href="../configuration/#snapshotctl-configuration"><span class="std std-ref">Configuration</span></a> lists the other keys the file may set.</p>
 </section>
 <section id="take-a-snapshot">
@@ -286,7 +299,7 @@ and removes old snapshots. It assumes snapshotctl is installed (<a class="refere
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>--expires<span class="w"> </span>30d<span class="w"> </span>-m<span class="w"> </span><span class="s2">"before the upgrade"</span>
 <span class="go">snapshotctl: would create snapshot 1 of ~/notes</span>
 <span class="go">snapshotctl: it would expire after 2027-01-18</span>
-<span class="go">created directory ~/.local/share/snapshotctl/home__user__notes/data/1</span>
+<span class="go">created folder ~/.local/share/snapshotctl/home__user__notes/data/1</span>
 <span class="go">cd+++++++++ ./</span>
 <span class="go">&gt;f+++++++++ .snapshotctl</span>
 <span class="go">&gt;f+++++++++ notes.txt</span>
@@ -304,7 +317,7 @@ says <code class="docutils literal notranslate"><span class="pre">created</span>
 <section id="list-the-snapshots">
 <h2>3. List the snapshots<a class="headerlink" href="#list-the-snapshots" title="Link to this heading">¶</a></h2>
 <p>After a few more snapshots:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots
 <span class="go">1    2026-12-01 10:00:00     249     3       14      before the upgrade</span>
 <span class="go">2    2026-12-10 15:00:00     269     4       0</span>
 <span class="go">3    2026-12-18 09:00:00     279     4       27      weekly</span>
@@ -315,7 +328,7 @@ says <code class="docutils literal notranslate"><span class="pre">created</span>
 </section>
 <section id="see-what-changed">
 <h2>4. See what changed<a class="headerlink" href="#see-what-changed" title="Link to this heading">¶</a></h2>
-<p>Compare snapshot 3 with the directory as it is now:</p>
+<p>Compare snapshot 3 with the folder as it is now:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>diff<span class="w"> </span><span class="m">3</span>
 <span class="go">plan.md      removed</span>
 <span class="go">notes.txt    modified</span>
@@ -336,10 +349,10 @@ says <code class="docutils literal notranslate"><span class="pre">created</span>
 </section>
 <section id="remove-old-snapshots">
 <h2>6. Remove old snapshots<a class="headerlink" href="#remove-old-snapshots" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">list</span></code> selects, <code class="docutils literal notranslate"><span class="pre">delete</span></code> reads the numbers back from stdin. Check with <code class="docutils literal notranslate"><span class="pre">-n</span></code> first; each snapshot it would remove
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code> selects, <code class="docutils literal notranslate"><span class="pre">delete</span></code> reads the numbers back from stdin. Check with <code class="docutils literal notranslate"><span class="pre">-n</span></code> first; each snapshot it would remove
 is named on stderr as <code class="docutils literal notranslate"><span class="pre">would</span> <span class="pre">delete</span> <span class="pre">snapshot</span> <span class="pre">N</span></code>.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--older<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>snapshotctl<span class="w"> </span>delete<span class="w"> </span>-n
-<span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--older<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>snapshotctl<span class="w"> </span>delete
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--older<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>snapshotctl<span class="w"> </span>delete<span class="w"> </span>-n
+<span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--older<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>snapshotctl<span class="w"> </span>delete
 </pre></div>
 </div>
 </section>
@@ -405,7 +418,7 @@ is named on stderr as <code class="docutils literal notranslate"><span class="pr
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#make-the-directory-a-source">1. Make the directory a source</a></li>
+<li><a class="reference internal" href="#make-the-folder-a-source">1. Make the folder a source</a></li>
 <li><a class="reference internal" href="#take-a-snapshot">2. Take a snapshot</a></li>
 <li><a class="reference internal" href="#list-the-snapshots">3. List the snapshots</a></li>
 <li><a class="reference internal" href="#see-what-changed">4. See what changed</a></li>

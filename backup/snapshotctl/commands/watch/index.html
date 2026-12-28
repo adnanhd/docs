@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -223,7 +223,19 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/check/">snapshotctl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/create/">snapshotctl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/delete/">snapshotctl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/diff/">snapshotctl diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">snapshotctl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">snapshotctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/restore/">snapshotctl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/status/">snapshotctl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">snapshotctl watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -280,34 +292,19 @@ change prints a record at once.</p></li>
 </section>
 <section id="record">
 <h2>Record<a class="headerlink" href="#record" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>date</p></td>
-<td><p>When the changes settled, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>count</p></td>
-<td><p>The number of changes since the last record</p></td>
-</tr>
-<tr class="row-even"><td><p>path</p></td>
-<td><p>The last path that changed, relative to the source</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>date</dt><dd><p>When the changes settled, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code></p>
+</dd>
+<dt>count</dt><dd><p>The number of changes since the last record</p>
+</dd>
+<dt>path</dt><dd><p>The last path that changed, relative to the source</p>
+</dd>
+</dl>
 </section>
 <section id="example">
 <h2>Example<a class="headerlink" href="#example" title="Link to this heading">¶</a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">DEBOUNCE=10</span></code>, a change to <code class="docutils literal notranslate"><span class="pre">notes.txt</span></code>, a new <code class="docutils literal notranslate"><span class="pre">drafts/new.md</span></code> and a file under the ignored <code class="docutils literal notranslate"><span class="pre">.cache</span></code>:</p>
+<p><code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> is 10. <code class="docutils literal notranslate"><span class="pre">notes.txt</span></code> changes, then <code class="docutils literal notranslate"><span class="pre">drafts/new.md</span></code> is new, and a file comes under the ignored <code class="docutils literal notranslate"><span class="pre">.cache</span></code>.</p>
+<p>One record for the three changes:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>watch
 <span class="go">2026-12-19 08:35:40  2       drafts/new.md</span>
 </pre></div>
@@ -315,7 +312,7 @@ change prints a record at once.</p></li>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">1</span></code> when <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> is missing or <code class="docutils literal notranslate"><span class="pre">SOURCE_DIR</span></code> is no directory; <code class="docutils literal notranslate"><span class="pre">3</span></code> when <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> is no number of
+<p><code class="docutils literal notranslate"><span class="pre">1</span></code> when <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> is missing or <code class="docutils literal notranslate"><span class="pre">SOURCE_DIR</span></code> is no folder; <code class="docutils literal notranslate"><span class="pre">3</span></code> when <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> is no number of
 seconds.</p>
 </section>
 </section>

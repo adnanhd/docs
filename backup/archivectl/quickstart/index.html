@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -213,19 +213,36 @@
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, include, exclude</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/store/">store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/store/">create</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/restore/">restore</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/release/">release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/free/">free</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/delete/">delete, prune</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/status/">status, index, check</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/key/">export-key, change-passphrase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/key/">export key, update passphrase</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/check/">archivectl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/create/">archivectl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/delete/">archivectl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/exclude/">archivectl exclude</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/export/">archivectl export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/free/">archivectl free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/include/">archivectl include</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index-command/">archivectl index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/init/">archivectl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">archivectl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/prune/">archivectl prune</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/restore/">archivectl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/status/">archivectl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/update/">archivectl update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -285,26 +302,26 @@ holds, and brings one file back. It assumes borg and pass are installed and pass
 </section>
 <section id="choose-what-to-store">
 <h2>2. Choose what to store<a class="headerlink" href="#choose-what-to-store" title="Link to this heading">¶</a></h2>
-<p>With no <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code> line, <code class="docutils literal notranslate"><span class="pre">store</span></code> archives the whole folder. Name the paths to narrow it, and the paths to leave
+<p>With no <code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code>, <code class="docutils literal notranslate"><span class="pre">create</span></code> archives the whole folder. Name the paths to narrow it, and the paths to leave
 out:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>include<span class="w"> </span>-n<span class="w"> </span>run.py<span class="w"> </span>data<span class="w"> </span>results<span class="w"> </span>notes.md
-<span class="go">archivectl: would add INCLUDE+=(run.py) to ~/my-project/.archivectl</span>
-<span class="go">archivectl: would add INCLUDE+=(data) to ~/my-project/.archivectl</span>
-<span class="go">archivectl: would add INCLUDE+=(results) to ~/my-project/.archivectl</span>
-<span class="go">archivectl: would add INCLUDE+=(notes.md) to ~/my-project/.archivectl</span>
+<span class="go">archivectl: would add run.py to INCLUDE of ~/my-project/.archivectl</span>
+<span class="go">archivectl: would add data to INCLUDE of ~/my-project/.archivectl</span>
+<span class="go">archivectl: would add results to INCLUDE of ~/my-project/.archivectl</span>
+<span class="go">archivectl: would add notes.md to INCLUDE of ~/my-project/.archivectl</span>
 <span class="gp">$ </span>archivectl<span class="w"> </span>include<span class="w"> </span>run.py<span class="w"> </span>data<span class="w"> </span>results<span class="w"> </span>notes.md
 <span class="gp">$ </span>archivectl<span class="w"> </span>exclude<span class="w"> </span>-n<span class="w"> </span>results/tmp
-<span class="go">archivectl: would add EXCLUDE+=(results/tmp) to ~/my-project/.archivectl</span>
+<span class="go">archivectl: would add results/tmp to EXCLUDE of ~/my-project/.archivectl</span>
 </pre></div>
 </div>
 <p>Patterns such as <code class="docutils literal notranslate"><span class="pre">*.log</span></code> go into <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> (<a class="reference internal" href="../configuration/#archivectl-configuration"><span class="std std-ref">Configuration</span></a>).</p>
 </section>
 <section id="store-an-archive">
 <h2>3. Store an archive<a class="headerlink" href="#store-an-archive" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>store<span class="w"> </span>-m<span class="w"> </span><span class="s2">"first run"</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>create<span class="w"> </span>-m<span class="w"> </span><span class="s2">"first run"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">store</span></code> makes archive 1 and prints its record: number, date, size, files, the bytes only it holds, and its comment,
+<p><code class="docutils literal notranslate"><span class="pre">create</span></code> makes archive 1 and prints its record: number, date, size, files, the bytes only it holds, and its comment,
 which starts with <code class="docutils literal notranslate"><span class="pre">host=</span></code> and this host's name. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">archives</span></code> prints the same record for every archive:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>archives
 <span class="go">1    2026-12-01 10:00:00     18K     4       15K     host=host1 first run</span>
@@ -315,9 +332,9 @@ which starts with <code class="docutils literal notranslate"><span class="pre">h
 </section>
 <section id="see-what-the-archive-holds">
 <h2>4. See what the archive holds<a class="headerlink" href="#see-what-the-archive-holds" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">list</span></code> prints one record per file: path, host, archive, mtime, size, SHA-256, and <code class="docutils literal notranslate"><span class="pre">yes</span></code> when the file here has
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">files</span></code> prints one record per file: path, host, archive, mtime, size, SHA-256, and <code class="docutils literal notranslate"><span class="pre">yes</span></code> when the file here has
 that content.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>files
 <span class="go">data/input.csv       host1   1_2026-12-01_100000     2026-11-20T06:00:00     18K     c665a286...     yes</span>
 <span class="go">notes.md     host1   1_2026-12-01_100000     2026-12-01T06:30:00     22      e09a0f95...     yes</span>
 <span class="go">results/run1/summary.json    host1   1_2026-12-01_100000     2026-12-01T06:30:00     16      f7bb69d0...     yes</span>
@@ -335,13 +352,13 @@ takes.</p>
 <h2>5. Bring a file back<a class="headerlink" href="#bring-a-file-back" title="Link to this heading">¶</a></h2>
 <p>Delete a file, and the archive still holds it; the last field turns to <code class="docutils literal notranslate"><span class="pre">no</span></code>:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rm<span class="w"> </span>notes.md
-<span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>notes.md
+<span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>files<span class="w"> </span>notes.md
 <span class="go">notes.md     host1   1_2026-12-01_100000     2026-12-01T06:30:00     22      e09a0f95...     no</span>
 </pre></div>
 </div>
 <p>Feed the record to <code class="docutils literal notranslate"><span class="pre">restore</span></code>, with <code class="docutils literal notranslate"><span class="pre">-n</span></code> first:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>notes.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>archivectl<span class="w"> </span>restore<span class="w"> </span>-n
-<span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>notes.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>archivectl<span class="w"> </span>restore
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>files<span class="w"> </span>notes.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>archivectl<span class="w"> </span>restore<span class="w"> </span>-n
+<span class="gp">$ </span>archivectl<span class="w"> </span>list<span class="w"> </span>files<span class="w"> </span>notes.md<span class="w"> </span><span class="p">|</span><span class="w"> </span>archivectl<span class="w"> </span>restore
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">restore</span> <span class="pre">-n</span></code> says <code class="docutils literal notranslate"><span class="pre">archivectl:</span> <span class="pre">would</span> <span class="pre">restore</span> <span class="pre">notes.md</span> <span class="pre">from</span> <span class="pre">archive</span> <span class="pre">1_2026-12-01_100000</span> <span class="pre">of</span> <span class="pre">host1</span></code> on stderr for

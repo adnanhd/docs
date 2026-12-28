@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -228,14 +228,32 @@
 <li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/add/">schlenk add</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/free/">schlenk free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">schlenk init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">schlenk list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/lock/">schlenk-lock(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/mount/">schlenk mount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/move/">schlenk move</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/pull/">schlenk pull</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/push/">schlenk push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/remove/">schlenk remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/rows/">schlenk-rows(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/run/">schlenk run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/unmount/">schlenk unmount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">schlenk update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">schlenk watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -270,22 +288,21 @@
         <article role="main" id="furo-main-content">
           <section id="mounts-and-containers">
 <span id="schlenk-cmd-mount"></span><h1>Mounts and containers<a class="headerlink" href="#mounts-and-containers" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">mount</span></code> makes the pinned trees readable in their slot folders, <code class="docutils literal notranslate"><span class="pre">unmount</span></code> takes them away, and <code class="docutils literal notranslate"><span class="pre">bind</span></code> prints
+<p><code class="docutils literal notranslate"><span class="pre">mount</span></code> makes the pinned trees readable in their slot folders, <code class="docutils literal notranslate"><span class="pre">unmount</span></code> takes them away, and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">binds</span></code> prints
 the arguments a container needs to see them. <code class="docutils literal notranslate"><span class="pre">run</span></code> does all of this around one command
 (<a class="reference internal" href="../run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>); use these verbs to look at a tree by hand or to wire a container yourself.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk mount SLOT... [-n]
 schlenk unmount SLOT... [-n]
-schlenk bind [--docker] SLOT...
+schlenk list binds [--docker] [SLOT...]
 schlenk list mounts [--human-readable]
-schlenk list tools
 </pre></div>
 </div>
 </section>
 <section id="mount">
 <h2>mount<a class="headerlink" href="#mount" title="Link to this heading">¶</a></h2>
-<p>Mounts each slot, fetching what is missing.</p>
+<p>Mounts each slot, pulling what is missing.</p>
 <ul class="simple">
 <li><p>An <code class="docutils literal notranslate"><span class="pre">ro</span></code> slot is a read-only squashfuse mount of its image.</p></li>
 <li><p>An <code class="docutils literal notranslate"><span class="pre">rw</span></code> slot is a fuse-overlayfs over that image, so writes go to an overlay; an <code class="docutils literal notranslate"><span class="pre">rw</span></code> slot whose path has no
@@ -311,35 +328,20 @@ write. A job checks with <code class="docutils literal notranslate"><span class=
 </pre></div>
 </div>
 </section>
-<section id="bind">
-<h2>bind<a class="headerlink" href="#bind" title="Link to this heading">¶</a></h2>
+<section id="list-binds">
+<h2>list binds<a class="headerlink" href="#list-binds" title="Link to this heading">¶</a></h2>
 <p>Prints, per slot, the apptainer arguments that mount its image inside a container; a setuid apptainer mounts the
 image in the kernel, without FUSE. Under a lock the container sees slot <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> at <code class="docutils literal notranslate"><span class="pre">/work/SLOT</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Slot</p></th>
-<th class="head"><p>Last field</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ro</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">IMAGE:/work/SLOT:ro,image-src=/</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rw</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">IMAGE:/work/SLOT:image-src=/</span> <span class="pre">--overlay</span> <span class="pre">IMAGE.overlay.img</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--docker</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">-v</span> <span class="pre">FOLDER:/work/SLOT:MODE</span></code>, for a slot already mounted on the host</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="k">$(</span>schlenk<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>code<span class="w"> </span>data<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2-<span class="k">)</span><span class="w"> </span>app.sif<span class="w"> </span>python<span class="w"> </span>/work/code/run.py
+<p>The last field, by the mode of the slot:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">ro</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">IMAGE:/work/SLOT:ro,image-src=/</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">rw</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">--bind</span> <span class="pre">IMAGE:/work/SLOT:image-src=/</span> <span class="pre">--overlay</span> <span class="pre">IMAGE.overlay.img</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--docker</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">-v</span> <span class="pre">FOLDER:/work/SLOT:MODE</span></code>, for a slot already mounted on the host</p>
+</dd>
+</dl>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="k">$(</span>schlenk<span class="w"> </span>list<span class="w"> </span>binds<span class="w"> </span>code<span class="w"> </span>data<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2-<span class="k">)</span><span class="w"> </span>app.sif<span class="w"> </span>python<span class="w"> </span>/work/code/run.py
 </pre></div>
 </div>
 <p>Docker and podman cannot open a squashfs image, so their slots are mounted on the host first (<a class="reference internal" href="../../howto/containers/#schlenk-howto-containers"><span class="std std-ref">Run in a container</span></a>).</p>
@@ -378,21 +380,6 @@ image in the kernel, without FUSE. Under a lock the container sees slot <code cl
 </tr>
 </tbody>
 </table>
-</div>
-</section>
-<section id="list-tools">
-<h2>list tools<a class="headerlink" href="#list-tools" title="Link to this heading">¶</a></h2>
-<p>Prints the env backends <code class="docutils literal notranslate"><span class="pre">run</span></code> can use: <code class="docutils literal notranslate"><span class="pre">uv</span></code>, <code class="docutils literal notranslate"><span class="pre">conda</span></code>, <code class="docutils literal notranslate"><span class="pre">micromamba</span></code>, <code class="docutils literal notranslate"><span class="pre">python3</span></code>, <code class="docutils literal notranslate"><span class="pre">podman</span></code>, <code class="docutils literal notranslate"><span class="pre">docker</span></code> and
-<code class="docutils literal notranslate"><span class="pre">apptainer</span></code>, each with its path and version, both empty when it is not found.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>tools
-<span class="go">uv   ~/.local/bin/uv uv 0.13.12 (x86_64-unknown-linux-gnu)</span>
-<span class="go">conda</span>
-<span class="go">micromamba</span>
-<span class="go">python3      /usr/bin/python3        Python 3.14.10</span>
-<span class="go">podman</span>
-<span class="go">docker       /usr/bin/docker Docker version 29.10.2, build 57d3ebd50e</span>
-<span class="go">apptainer</span>
-</pre></div>
 </div>
 </section>
 <section id="exit-status">
@@ -457,9 +444,8 @@ fuse-overlayfs, sshfs) or a check refuses the image.</p>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#mount">mount</a></li>
 <li><a class="reference internal" href="#unmount">unmount</a></li>
-<li><a class="reference internal" href="#bind">bind</a></li>
+<li><a class="reference internal" href="#list-binds">list binds</a></li>
 <li><a class="reference internal" href="#list-mounts">list mounts</a></li>
-<li><a class="reference internal" href="#list-tools">list tools</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>
 </li>

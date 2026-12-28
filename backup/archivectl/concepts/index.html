@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -213,19 +213,36 @@
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/init/">init, include, exclude</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/store/">store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/store/">create</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/restore/">restore</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/release/">release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/free/">free</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/delete/">delete, prune</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/status/">status, index, check</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/key/">export-key, change-passphrase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/key/">export key, update passphrase</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/check/">archivectl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/create/">archivectl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/delete/">archivectl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/exclude/">archivectl exclude</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/export/">archivectl export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/free/">archivectl free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/include/">archivectl include</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index-command/">archivectl index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/init/">archivectl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">archivectl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/prune/">archivectl prune</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/restore/">archivectl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/status/">archivectl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/update/">archivectl update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -264,75 +281,47 @@
 same source into that repository. archivectl reads all their archives as one logical archive, and each host keeps the
 part of it its <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> lines name.</p>
 <pre  class="mermaid">
-        flowchart LR
-  H1[host1: ~/my-project] -- store --&gt; R[(Borg repository)]
-  H2[host2: ~/my-project] -- store --&gt; R
-  R -- borg list --&gt; I[index: one entry per file of each archive]
-  I --&gt; V[logical archive: newest of each path and host]
-  V --&gt; L[list]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  H1[&quot;host1: ~/my-project&quot;] -- create --&gt; R[(Borg repository)]
+  H2[&quot;host2: ~/my-project&quot;] -- create --&gt; R
+  R -- borg list --&gt; I[&quot;index: one entry per&lt;br&gt;file of each archive&quot;]
+  I --&gt; V[&quot;logical archive: newest&lt;br&gt;of each path and host&quot;]
+  V --&gt; L[list files]
   V --&gt; RS[restore]
-  V --&gt; RL[release]
+  V --&gt; RL[free]
     </pre><section id="source">
 <h2>Source<a class="headerlink" href="#source" title="Link to this heading">¶</a></h2>
 <p>A source is a folder that holds <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, written by <code class="docutils literal notranslate"><span class="pre">init</span></code>. Every other command finds the nearest
 <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> in the current folder or above it, changes into that folder and reads the file. <code class="docutils literal notranslate"><span class="pre">-C</span> <span class="pre">DIR</span></code> starts
 the search in <code class="docutils literal notranslate"><span class="pre">DIR</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>File</p></th>
-<th class="head"><p>Holds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.archivectl</span></code></p></td>
-<td><p>the repository, the passphrase command and the manifest; a bash file (<a class="reference internal" href="../configuration/#archivectl-configuration"><span class="std std-ref">Configuration</span></a>)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code></p></td>
-<td><p>patterns <code class="docutils literal notranslate"><span class="pre">store</span></code> leaves out, read as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">.archivectl</span></code></dt><dd><p>the repository, the passphrase command and the manifest; a TOML file (<a class="reference internal" href="../configuration/#archivectl-configuration"><span class="std std-ref">Configuration</span></a>)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code></dt><dd><p>patterns <code class="docutils literal notranslate"><span class="pre">create</span></code> leaves out, read as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> is read</p>
+</dd>
+</dl>
 </section>
 <section id="manifest">
 <h2>Manifest<a class="headerlink" href="#manifest" title="Link to this heading">¶</a></h2>
 <p>Three arrays of <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code> say what is stored and what each host keeps.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 18.0%" />
-<col style="width: 30.0%" />
-<col style="width: 52.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Array</p></th>
-<th class="head"><p>Written by</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">include</span></code></p></td>
-<td><p>The paths <code class="docutils literal notranslate"><span class="pre">store</span></code> archives; with none, the whole source. A path outside the source is stored by its absolute
-path less the leading <code class="docutils literal notranslate"><span class="pre">/</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exclude</span></code></p></td>
-<td><p>The paths <code class="docutils literal notranslate"><span class="pre">store</span></code> leaves out.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FILTER</span></code></p></td>
-<td><p>by hand</p></td>
-<td><p>The view each host keeps. <code class="docutils literal notranslate"><span class="pre">list</span></code> and <code class="docutils literal notranslate"><span class="pre">restore</span></code> show it when given no filter, and <code class="docutils literal notranslate"><span class="pre">release</span></code> deletes what
-it leaves out.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">INCLUDE</span></code><span class="classifier">written by <code class="docutils literal notranslate"><span class="pre">include</span></code></span></dt><dd><p>The paths <code class="docutils literal notranslate"><span class="pre">create</span></code> archives; with none, the whole source. A path outside the source is stored by its absolute
+path less the leading <code class="docutils literal notranslate"><span class="pre">/</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">EXCLUDE</span></code><span class="classifier">written by <code class="docutils literal notranslate"><span class="pre">exclude</span></code></span></dt><dd><p>The paths <code class="docutils literal notranslate"><span class="pre">create</span></code> leaves out.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FILTER</span></code><span class="classifier">written by hand</span></dt><dd><p>The view each host keeps. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">files</span></code> and <code class="docutils literal notranslate"><span class="pre">restore</span></code> show it when given no filter, and <code class="docutils literal notranslate"><span class="pre">free</span></code> deletes what
+it leaves out.</p>
+</dd>
+</dl>
 </section>
 <section id="repository">
 <h2>Repository<a class="headerlink" href="#repository" title="Link to this heading">¶</a></h2>
@@ -346,65 +335,56 @@ and every other <code class="docutils literal notranslate"><span class="pre">/</
 </section>
 <section id="archives">
 <h2>Archives<a class="headerlink" href="#archives" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">store</span></code> runs borg inside the source, so every host stores the same relative paths whatever its home folder.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 22.0%" />
-<col style="width: 78.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Part</p></th>
-<th class="head"><p>Form</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>name</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">N_YYYY-MM-DD_HHMMSS</span></code>, <code class="docutils literal notranslate"><span class="pre">N</span></code> the archive's number</p></td>
-</tr>
-<tr class="row-odd"><td><p>number</p></td>
-<td><p>one more than the last number given and every number in the repository, so a number never comes back after a
-<code class="docutils literal notranslate"><span class="pre">delete</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>comment</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">host=&lt;host&gt;</span></code>, then the <code class="docutils literal notranslate"><span class="pre">-m</span></code> text: <code class="docutils literal notranslate"><span class="pre">host=host1</span> <span class="pre">first</span> <span class="pre">run</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>id</p></td>
-<td><p>the number or the name; <code class="docutils literal notranslate"><span class="pre">delete</span></code> takes either</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">create</span></code> runs borg inside the source, so every host stores the same relative paths whatever its home folder.</p>
+<dl class="simple">
+<dt>name</dt><dd><p><code class="docutils literal notranslate"><span class="pre">N_YYYY-MM-DD_HHMMSS</span></code>, <code class="docutils literal notranslate"><span class="pre">N</span></code> the archive's number</p>
+</dd>
+<dt>number</dt><dd><p>one more than the last number given and every number in the repository, so a number never comes back after a
+<code class="docutils literal notranslate"><span class="pre">delete</span></code></p>
+</dd>
+<dt>comment</dt><dd><p><code class="docutils literal notranslate"><span class="pre">host=&lt;host&gt;</span></code>, then the <code class="docutils literal notranslate"><span class="pre">-m</span></code> text: <code class="docutils literal notranslate"><span class="pre">host=host1</span> <span class="pre">first</span> <span class="pre">run</span></code></p>
+</dd>
+<dt>id</dt><dd><p>the number or the name; <code class="docutils literal notranslate"><span class="pre">delete</span></code> takes either</p>
+</dd>
+</dl>
 <p>An archive named in another form is not archivectl's, so the lists and the index leave it out.</p>
 </section>
 <section id="sequence-storing-an-archive">
 <h2>Sequence: storing an archive<a class="headerlink" href="#sequence-storing-an-archive" title="Link to this heading">¶</a></h2>
-<p>The diagram follows one <code class="docutils literal notranslate"><span class="pre">store</span></code> from host1 into a Borg repository on host2, which borg reaches over ssh, and the two
+<p>The diagram follows one <code class="docutils literal notranslate"><span class="pre">create</span></code> from host1 into a Borg repository on host2, which borg reaches over ssh, and the two
 ways it ends.</p>
 <pre  class="mermaid">
-        sequenceDiagram
-  actor you
-  participant archivectl
-  participant source as source folder
-  participant borg
-  participant pass
-  participant repo as Borg repository on host2
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 40
+    messageMargin: 16
+    width: 110
+    wrapPadding: 5
 
-  you-&gt;&gt;archivectl: store -n, then store -m TEXT
-  archivectl-&gt;&gt;source: hold it under a shared lock, change into it
-  archivectl-&gt;&gt;borg: info REPO (asks for the passphrase)
-  borg-&gt;&gt;pass: BORG_PASSCOMMAND, entry archivectl/NAME
-  archivectl-&gt;&gt;borg: list REPO (to take the next number)
-  archivectl-&gt;&gt;borg: create REPO::NAME paths, comment host=host1
-  borg-&gt;&gt;source: read the files
-  borg-&gt;&gt;repo: write the archive, over ssh
-  borg--&gt;&gt;archivectl: status
-  alt status 0, or a warning
-    archivectl-&gt;&gt;borg: list REPO (the record of the archive)
-    archivectl--&gt;&gt;you: stored archive N of ROOT for host1, with its record
+---
+sequenceDiagram
+  participant U as you
+  participant A as archivectl
+  participant S as source folder
+  participant B as borg
+  participant R as repo on host2
+  U-&gt;&gt;A: create -m TEXT
+  A-&gt;&gt;S: shared lock
+  A-&gt;&gt;B: info, list&lt;br/&gt;(passphrase&lt;br/&gt;from pass)
+  A-&gt;&gt;B: create
+  B-&gt;&gt;S: read files
+  B-&gt;&gt;R: write over ssh
+  B--&gt;&gt;A: status
+  alt status 0 or warning
+    A-&gt;&gt;B: list the archive
+    A--&gt;&gt;U: its record
   else error
-    archivectl-&gt;&gt;borg: delete REPO::NAME (only this run's archive)
-    archivectl--&gt;&gt;you: failed (borg status N)
+    A-&gt;&gt;B: delete it
+    A--&gt;&gt;U: failed
   end
     </pre></section>
 <section id="index">
@@ -421,51 +401,36 @@ is dropped.</p></li>
 <section id="logical-archive-and-views">
 <h2>Logical archive and views<a class="headerlink" href="#logical-archive-and-views" title="Link to this heading">¶</a></h2>
 <p>The logical archive is the newest entry of each path for each host, by archive number.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Rule</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>One content per path</p></td>
-<td><p>When two hosts hold a path with the same SHA-256, it is shown once.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Selection</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">--host</span></code>, <code class="docutils literal notranslate"><span class="pre">--within</span></code>, <code class="docutils literal notranslate"><span class="pre">--older</span></code>, <code class="docutils literal notranslate"><span class="pre">--max</span></code> and paths select; with none of them, this host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code>
-lines; with no <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> line for this host, every file.</p></td>
-</tr>
-<tr class="row-even"><td><p>This host</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ARCHIVECTL_HOST</span></code>, else the short host name.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Two contents</p></td>
-<td><p>A path two hosts stored with different content is restored twice, the newest at its name and the other at
-<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>A <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> line names a host and what it keeps:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">FILTER</span><span class="o">+=(</span><span class="s1">'host1 path=results within=30d'</span><span class="o">)</span><span class="w">    </span><span class="c1"># host1 keeps results changed in the last 30 days</span>
-<span class="nv">FILTER</span><span class="o">+=(</span><span class="s1">'host1 path=run.py path=notes.md'</span><span class="o">)</span><span class="w"> </span><span class="c1"># and these two paths</span>
-<span class="nv">FILTER</span><span class="o">+=(</span><span class="s1">'host2'</span><span class="o">)</span><span class="w">                             </span><span class="c1"># host2 keeps everything</span>
+<dl class="simple">
+<dt>One content per path</dt><dd><p>When two hosts hold a path with the same SHA-256, it is shown once.</p>
+</dd>
+<dt>Selection</dt><dd><p><code class="docutils literal notranslate"><span class="pre">--host</span></code>, <code class="docutils literal notranslate"><span class="pre">--within</span></code>, <code class="docutils literal notranslate"><span class="pre">--older</span></code>, <code class="docutils literal notranslate"><span class="pre">--max</span></code> and paths select; with none of them, this host's <code class="docutils literal notranslate"><span class="pre">FILTER</span></code>
+lines; with no <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> line for this host, every file.</p>
+</dd>
+<dt>This host</dt><dd><p><code class="docutils literal notranslate"><span class="pre">ARCHIVECTL_HOST</span></code>, else the short host name.</p>
+</dd>
+<dt>Two contents</dt><dd><p>A path two hosts stored with different content is restored twice, the newest at its name and the other at
+<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.&lt;host&gt;</span></code>.</p>
+</dd>
+</dl>
+<p>A <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> rule names a host and what it keeps:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">FILTER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"host1 path=results within=30d"</span><span class="p">,</span><span class="w">     </span><span class="c1"># host1 keeps results changed in the last 30 days</span>
+<span class="w">    </span><span class="s2">"host1 path=run.py path=notes.md"</span><span class="p">,</span><span class="w">   </span><span class="c1"># and these two paths</span>
+<span class="w">    </span><span class="s2">"host2"</span><span class="p">,</span><span class="w">                             </span><span class="c1"># host2 keeps everything</span>
+<span class="p">]</span>
 </pre></div>
 </div>
-<p>A file is in a host's view when one of its lines selects it. <code class="docutils literal notranslate"><span class="pre">within</span></code> tests the mtime of the newest entry of each
+<p>A file is in a host's view when one of its rules selects it. <code class="docutils literal notranslate"><span class="pre">within</span></code> tests the mtime of the newest entry of each
 path; <code class="docutils literal notranslate"><span class="pre">max</span></code> takes paths newest first until their sizes add up to it. See <a class="reference internal" href="../howto/host-views/#archivectl-howto-host-views"><span class="std std-ref">Give each host its own view</span></a>.</p>
 </section>
 <section id="delete-safety">
 <h2>Delete safety<a class="headerlink" href="#delete-safety" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">release</span></code> deletes a local file only when its SHA-256 equals an index entry for its path. A changed file, or one
+<li><p><code class="docutils literal notranslate"><span class="pre">free</span></code> deletes a local file only when its SHA-256 equals an index entry for its path. A changed file, or one
 the index lacks, is kept.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">restore</span></code> never writes over a file here whose content no archive holds; it keeps it and says so.</p></li>
-<li><p>A released file stays in the logical archive only while an archive holding it is kept. <code class="docutils literal notranslate"><span class="pre">delete</span></code> and <code class="docutils literal notranslate"><span class="pre">prune</span></code> can
+<li><p>A freed file stays in the logical archive only while an archive holding it is kept. <code class="docutils literal notranslate"><span class="pre">delete</span></code> and <code class="docutils literal notranslate"><span class="pre">prune</span></code> can
 drop it.</p></li>
 </ul>
 </section>
@@ -473,34 +438,18 @@ drop it.</p></li>
 <h2>Runs at once<a class="headerlink" href="#runs-at-once" title="Link to this heading">¶</a></h2>
 <p>Runs may overlap and give what the same runs give one after another. A run that has to wait for another says
 <code class="docutils literal notranslate"><span class="pre">archivectl:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">&lt;what&gt;</span></code> on stderr.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Lock</p></th>
-<th class="head"><p>Held by</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>the repository</p></td>
-<td><p>every command that reads or writes it, alone; a dry run only when another run made the lock file</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.archivectl</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">include</span></code> and <code class="docutils literal notranslate"><span class="pre">exclude</span></code> while they rewrite it</p></td>
-</tr>
-<tr class="row-even"><td><p>the restore target</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">restore</span></code> alone; <code class="docutils literal notranslate"><span class="pre">store</span></code> shared on the source it reads; <code class="docutils literal notranslate"><span class="pre">release</span></code> alone on the files it deletes</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>the repository</dt><dd><p>every command that reads or writes it, alone; a dry run only when another run made the lock file</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">.archivectl</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">include</span></code> and <code class="docutils literal notranslate"><span class="pre">exclude</span></code> while they rewrite it</p>
+</dd>
+<dt>the restore target</dt><dd><p><code class="docutils literal notranslate"><span class="pre">restore</span></code> alone; <code class="docutils literal notranslate"><span class="pre">create</span></code> shared on the source it reads; <code class="docutils literal notranslate"><span class="pre">free</span></code> alone on the files it deletes</p>
+</dd>
+</dl>
 <p>The locks are files of this host's state folder. Runs on two hosts that share a repository still meet borg's own
 lock.</p>
-<p><code class="docutils literal notranslate"><span class="pre">restore</span></code>, <code class="docutils literal notranslate"><span class="pre">release</span></code> and <code class="docutils literal notranslate"><span class="pre">delete</span></code> read their stdin before they take a lock, so
-<code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">list</span> <span class="pre">|</span> <span class="pre">archivectl</span> <span class="pre">release</span></code> does not wait on itself.</p>
+<p><code class="docutils literal notranslate"><span class="pre">restore</span></code>, <code class="docutils literal notranslate"><span class="pre">free</span></code> and <code class="docutils literal notranslate"><span class="pre">delete</span></code> read their stdin before they take a lock, so
+<code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">list</span> <span class="pre">files</span> <span class="pre">|</span> <span class="pre">archivectl</span> <span class="pre">free</span></code> does not wait on itself.</p>
 </section>
 </section>
 

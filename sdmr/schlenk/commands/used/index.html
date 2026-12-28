@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -228,14 +228,32 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Used files, changes and proofs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/add/">schlenk add</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/free/">schlenk free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">schlenk init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">schlenk list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/lock/">schlenk-lock(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/mount/">schlenk mount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/move/">schlenk move</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/pull/">schlenk pull</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/push/">schlenk push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/remove/">schlenk remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/rows/">schlenk-rows(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/run/">schlenk run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/unmount/">schlenk unmount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">schlenk update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">schlenk watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -270,60 +288,50 @@
         <article role="main" id="furo-main-content">
           <section id="used-files-changes-and-proofs">
 <span id="schlenk-cmd-used"></span><h1>Used files, changes and proofs<a class="headerlink" href="#used-files-changes-and-proofs" title="Link to this heading">¶</a></h1>
-<p>A run of a row records which files of its code slots it read. These commands use that record to say which rows a new
-revision of the code affects, and whether a run read the code its pins name.</p>
+<p>An attempt of a row records which files of its code slots it read. These commands use that record to say which rows a
+new revision of the code affects, and whether a run read the code its pins name.</p>
 <p>The code slots are those of the <code class="docutils literal notranslate"><span class="pre">used.slots</span></code> setting, <code class="docutils literal notranslate"><span class="pre">code</span></code> by default. A run keeps its list beside the rows folder
 in <code class="docutils literal notranslate"><span class="pre">used/</span></code> and in its output folder.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk update used [NAME|ID...] [-n]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk update inputs [-n] [NAME|ID...]
 schlenk list changes --at SLOT=REV [NAME|ID...]
 schlenk list proofs [--state STATE] [--pin SLOT=REV] [--param KEY=VALUE] [--outside] [NAME|ID...]
 </pre></div>
 </div>
 </section>
-<section id="update-used">
-<h2>update used<a class="headerlink" href="#update-used" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> makes a static list for rows that have none, such as rows that have not run yet. Without words it takes
+<section id="update-inputs">
+<h2>update inputs<a class="headerlink" href="#update-inputs" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">inputs</span></code> makes a static list for rows that have none, such as rows that have not run yet. Without words it takes
 every row without a list; with words it takes the chosen rows. <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the records and writes nothing.</p>
 <p>The list comes from the code at the pins. It holds the files the command names, what their Python imports load and the
 files their strings name.</p>
-<p>A command that names no Python script of the tree gets the whole tree. The list errs on the side of too many files.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>id</p></td>
-<td><p>the row id</p></td>
-</tr>
-<tr class="row-odd"><td><p>host</p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting</p></td>
-</tr>
-<tr class="row-even"><td><p>start</p></td>
-<td><p>the start of the run, <code class="docutils literal notranslate"><span class="pre">-</span></code> for a static list</p></td>
-</tr>
-<tr class="row-odd"><td><p>list</p></td>
-<td><p>the sha256 that names the list file</p></td>
-</tr>
-<tr class="row-even"><td><p>kind</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">tree</span></code> (every file of the code slots) or <code class="docutils literal notranslate"><span class="pre">static</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>used
+<ul class="simple">
+<li><p>Of an import it holds every file of the package, however deep, relative imports too.</p></li>
+<li><p>Of a module name built at run time, such as <code class="docutils literal notranslate"><span class="pre">import_module(&quot;plugins.&quot;</span> <span class="pre">+</span> <span class="pre">name)</span></code>, it holds the package the name
+starts with, or the whole tree when it starts with none.</p></li>
+<li><p>A string that ends with the path of a file or folder adds it. One that starts a script or module, such as
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">tools.w</span></code> or <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">tools/w2.py</span></code>, adds that too.</p></li>
+</ul>
+<p>A command that names no Python script of the tree gets the whole tree, as does every command where <code class="docutils literal notranslate"><span class="pre">python3</span></code> is
+missing. The list errs on the side of too many files.</p>
+<dl class="simple">
+<dt>id</dt><dd><p>the row id</p>
+</dd>
+<dt>host</dt><dd><p>the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting</p>
+</dd>
+<dt>start</dt><dd><p>the start of the run, <code class="docutils literal notranslate"><span class="pre">-</span></code> for a static list</p>
+</dd>
+<dt>list</dt><dd><p>the sha256 that names the list file</p>
+</dd>
+<dt>kind</dt><dd><p><code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">tree</span></code> (every file of the code slots) or <code class="docutils literal notranslate"><span class="pre">static</span></code></p>
+</dd>
+</dl>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>inputs
 <span class="go">4bc1c5d304e8 host1   -       9591468a...     static</span>
 <span class="go">ac0c67ef...  host1   -       9591468a...     static</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>used
-<span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>used<span class="w"> </span>nothere
+<span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>inputs
+<span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>inputs<span class="w"> </span>nothere
 <span class="go">schlenk: no row nothere; the closest is rate-0.1</span>
 </pre></div>
 </div>
@@ -333,67 +341,42 @@ files their strings name.</p>
 <h2>list changes<a class="headerlink" href="#list-changes" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> holds the list of each chosen row against the tree that <code class="docutils literal notranslate"><span class="pre">SLOT</span></code>, a slot of the lock, has at <code class="docutils literal notranslate"><span class="pre">REV</span></code>.
 <code class="docutils literal notranslate"><span class="pre">REV</span></code> is taken as <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span> <span class="pre">--pin</span></code> takes it. <code class="docutils literal notranslate"><span class="pre">--at</span></code> is required.</p>
+<p>The list of a row is that of the run its latest record ends. When that run has none it is that of the latest run with
+one, else the static list.</p>
 <p>A Python file counts as the same when its syntax tree without docstrings is the same, so comments and layout do not
 count. This needs <code class="docutils literal notranslate"><span class="pre">python3</span></code>; <code class="docutils literal notranslate"><span class="pre">perl</span></code> is needed in every case.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>id</p></td>
-<td><p>the row id</p></td>
-</tr>
-<tr class="row-odd"><td><p>name</p></td>
-<td><p>the row name</p></td>
-</tr>
-<tr class="row-even"><td><p>group</p></td>
-<td><p>12 hex digits; rows with the same code list, pins of the other slots and command share it</p></td>
-</tr>
-<tr class="row-odd"><td><p>verdict</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">same</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code>, <code class="docutils literal notranslate"><span class="pre">unknown</span></code> or <code class="docutils literal notranslate"><span class="pre">reproduced</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>detail</p></td>
-<td><p>the changed files, what the row has not recorded, the reproducing row id, or <code class="docutils literal notranslate"><span class="pre">-</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Verdict</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">same</span></code></p></td>
-<td><p>every file is the same and the row pins an env</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
-<td><p>the detail names the files that differ, comma-separated</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unknown</span></code></p></td>
-<td><p>the row lacks a record: <code class="docutils literal notranslate"><span class="pre">environment</span></code> (no env pin), <code class="docutils literal notranslate"><span class="pre">code</span></code> (no list) or both</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reproduced</span></code></p></td>
-<td><p>a <code class="docutils literal notranslate"><span class="pre">done</span></code> row of the group pinned to <code class="docutils literal notranslate"><span class="pre">SLOT=REV</span></code> has the <code class="docutils literal notranslate"><span class="pre">changes.tag</span></code> tag, <code class="docutils literal notranslate"><span class="pre">reproduced</span></code> by default</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Without <code class="docutils literal notranslate"><span class="pre">NAME|ID</span></code> words the command reads report records on stdin, the id first. It prints one record per report: id,
-kind, rows, verdict and detail. Empty stdin means every row.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SLOT</span></code> may be another slot than the row's own, such as a release in another repository. The files are then compared by
+their paths below the slot.</p>
+<p>A file whose path is gone at <code class="docutils literal notranslate"><span class="pre">REV</span></code> counts as the same when a file the list does not hold has its bytes, else its Python
+code. A folder counts as the same when it has the same names. When the pin of the row and <code class="docutils literal notranslate"><span class="pre">REV</span></code> have the same tree or
+code digest, every file is the same.</p>
+<dl class="simple">
+<dt>id</dt><dd><p>the row id</p>
+</dd>
+<dt>name</dt><dd><p>the row name</p>
+</dd>
+<dt>batch</dt><dd><p>12 hex digits; rows with the same code list, pins of the other slots and command share it, the numbers in the
+command left aside for rows without params</p>
+</dd>
+<dt>verdict</dt><dd><p><code class="docutils literal notranslate"><span class="pre">same</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code>, <code class="docutils literal notranslate"><span class="pre">unknown</span></code> or <code class="docutils literal notranslate"><span class="pre">reproduced</span></code></p>
+</dd>
+<dt>detail</dt><dd><p>the changed files, what the row has not recorded, the reproducing row id, or <code class="docutils literal notranslate"><span class="pre">-</span></code></p>
+</dd>
+</dl>
+<p>Verdicts:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">same</span></code></dt><dd><p>every file is the same and the row pins an env</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">changed</span></code></dt><dd><p>the detail names the files that differ, comma-separated</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">unknown</span></code></dt><dd><p>the row lacks a record: <code class="docutils literal notranslate"><span class="pre">environment</span></code> (no env pin), <code class="docutils literal notranslate"><span class="pre">code</span></code> (no list) or both</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">reproduced</span></code></dt><dd><p>a <code class="docutils literal notranslate"><span class="pre">done</span></code> row of the batch pinned to <code class="docutils literal notranslate"><span class="pre">SLOT=REV</span></code> has the <code class="docutils literal notranslate"><span class="pre">changes.tag</span></code> tag, <code class="docutils literal notranslate"><span class="pre">reproduced</span></code> by default</p>
+</dd>
+</dl>
+<p>The row that reproduces a batch may have any name. Its command, its params and the pins of its other slots are those of a
+row of the batch.</p>
+<p>Without <code class="docutils literal notranslate"><span class="pre">NAME|ID</span></code> words every row is compared.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>changes<span class="w"> </span>--at<span class="w"> </span><span class="nv">code</span><span class="o">=</span>4cf3e02c
 <span class="go">4bc1c5d304e8 rate-0.01       d25443f4a88e    changed code/fit.py</span>
 <span class="go">ac0c67ef...  rate-0.1        d25443f4a88e    changed code/fit.py</span>
@@ -401,93 +384,75 @@ kind, rows, verdict and detail. Empty stdin means every row.</p>
 <span class="go">4bc1c5d304e8 rate-0.01       d25443f4a88e    unknown environment</span>
 </pre></div>
 </div>
-<p>To plan one row of each changed group at the new revision:</p>
+<p>To plan one row of each changed batch at the new revision:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>changes<span class="w"> </span>--at<span class="w"> </span><span class="nv">code</span><span class="o">=</span>4cf3e02c<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$4 == "changed"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-t<span class="s1">$'\t'</span><span class="w"> </span>-u<span class="w"> </span>-k3,3<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span>4cf3e02c
 </pre></div>
 </div>
+<p>Once that row ran, <code class="docutils literal notranslate"><span class="pre">scripts/compare</span> <span class="pre">OLD</span> <span class="pre">NEW</span></code> says whether it left the results of the row it was planned from. Then
+<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">add</span> <span class="pre">tag</span> <span class="pre">reproduced</span> <span class="pre">NEW</span></code> marks the whole batch.</p>
 </section>
 <section id="list-proofs">
 <h2>list proofs<a class="headerlink" href="#list-proofs" title="Link to this heading">¶</a></h2>
 <p>Proofs are made from the time of the <code class="docutils literal notranslate"><span class="pre">verify.since</span></code> setting on. Before a run, the files of each code slot are read,
 and a read-only slot of a <code class="docutils literal notranslate"><span class="pre">git</span></code> store that differs from its commit refuses the run.</p>
-<p>During the run, the files that processes open in those slots are noted. This needs <code class="docutils literal notranslate"><span class="pre">perl</span></code> and <code class="docutils literal notranslate"><span class="pre">python3</span></code>.</p>
+<p>Nothing is fetched for that. On a host that has no repository with the commit, the files are held against the image that
+the slot pins.</p>
+<p>During the run, the files that processes open in those slots are noted, whatever program opens them. This needs <code class="docutils literal notranslate"><span class="pre">perl</span></code>
+and <code class="docutils literal notranslate"><span class="pre">python3</span></code>.</p>
+<p>The processes of the run are looked at every <code class="docutils literal notranslate"><span class="pre">verify.every</span></code> seconds. The program file that a shell, Python, Perl, R,
+Julia or Ruby among them runs has to lie in one of these places:</p>
+<ul class="simple">
+<li><p>a slot or the output folder;</p></li>
+<li><p>the <code class="docutils literal notranslate"><span class="pre">bin</span></code> or <code class="docutils literal notranslate"><span class="pre">lib</span></code> folder of its interpreter, or a system folder;</p></li>
+<li><p>the temp folder, when the run wrote it there.</p></li>
+</ul>
+<p>A proof does not see a program that ends between two looks, nor a module that a Python process with a <code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code> of
+its own imports from outside. It cannot tell when another run opens files of the same slot.</p>
 <p>A run is <code class="docutils literal notranslate"><span class="pre">verified</span></code> when it read at least one file of its code slots, each file read is that of its pin, and it ran no
 program from outside. Else it is <code class="docutils literal notranslate"><span class="pre">unverified</span></code>. The state of the row does not depend on it.</p>
 <p>The command prints the latest run of each chosen row that is <code class="docutils literal notranslate"><span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code> and started at <code class="docutils literal notranslate"><span class="pre">verify.since</span></code> or
 later. The output folder of a row run on another host is read over ssh, by the name in <code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>id</p></td>
-<td><p>the row id</p></td>
-</tr>
-<tr class="row-odd"><td><p>start</p></td>
-<td><p>the start of the run</p></td>
-</tr>
-<tr class="row-even"><td><p>verdict</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">verified</span></code>, <code class="docutils literal notranslate"><span class="pre">unverified</span></code>, or <code class="docutils literal notranslate"><span class="pre">none</span></code> for a run that left no proof</p></td>
-</tr>
-<tr class="row-odd"><td><p>detail</p></td>
-<td><p>the reason</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>When there is no such run, a line on stderr says that none is checked. While <code class="docutils literal notranslate"><span class="pre">verify.since</span></code> is unset the exit status is
+1, so that an empty answer is not read as verified.</p>
+<dl class="simple">
+<dt>id</dt><dd><p>the row id</p>
+</dd>
+<dt>start</dt><dd><p>the start of the run</p>
+</dd>
+<dt>verdict</dt><dd><p><code class="docutils literal notranslate"><span class="pre">verified</span></code>, <code class="docutils literal notranslate"><span class="pre">unverified</span></code>, or <code class="docutils literal notranslate"><span class="pre">none</span></code> for a run that left no proof</p>
+</dd>
+<dt>detail</dt><dd><p>the reason</p>
+</dd>
+</dl>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>proofs
-<span class="go">4bc1c5d304e8 2026-12-23 06:08        verified        1 files read, each as its pin holds it</span>
+<span class="go">4bc1c5d304e8 2026-12-23T06:08:00+03:00       verified        1 files read, each as its pin holds it</span>
 </pre></div>
 </div>
 <p>A run that read nothing of its code slot, here because the command named a path outside it, shows:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>proofs
-<span class="go">be8108a0e6c3 2026-12-23 06:12        unverified      it read no file of its code slots</span>
+<span class="go">be8108a0e6c3 2026-12-23T06:12:00+03:00       unverified      it read no file of its code slots</span>
 </pre></div>
 </div>
 <p>The proof itself is the file <code class="docutils literal notranslate"><span class="pre">.schlenk/proof</span></code> in the output folder, one record a line.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>First field</p></th>
-<th class="head"><p>Then</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">id</span></code></p></td>
-<td><p>row id, start, verdict, reason</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pin</span></code></p></td>
-<td><p>slot, <code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV</span></code> of a code slot</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read</span></code></p></td>
-<td><p>path and sha256 of a file read</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">outside</span></code></p></td>
-<td><p>a program file or module run from outside the slots</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ran</span></code></p></td>
-<td><p>an interpreter seen</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>The first field, with the fields after it:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">id</span></code></dt><dd><p>row id, start, verdict, reason</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">pin</span></code></dt><dd><p>slot, <code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV</span></code> of a code slot</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">read</span></code></dt><dd><p>path and sha256 of a file read</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">outside</span></code></dt><dd><p>a program file or module run from outside the slots</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ran</span></code></dt><dd><p>an interpreter seen</p>
+</dd>
+</dl>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">0</span></code>, also when nothing matches a filter. <code class="docutils literal notranslate"><span class="pre">1</span></code> when a word or slot matches nothing, or a host does not answer
-(<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs</span></code>). <code class="docutils literal notranslate"><span class="pre">2</span></code> on a usage or settings error, such as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> without <code class="docutils literal notranslate"><span class="pre">--at</span></code> or an unknown slot in
+<p><code class="docutils literal notranslate"><span class="pre">0</span></code>, also when nothing matches a filter. <code class="docutils literal notranslate"><span class="pre">1</span></code> when a word or slot matches nothing, and for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs</span></code> when a host
+does not answer or <code class="docutils literal notranslate"><span class="pre">verify.since</span></code> is unset. <code class="docutils literal notranslate"><span class="pre">2</span></code> on a usage or settings error, such as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> without <code class="docutils literal notranslate"><span class="pre">--at</span></code> or an unknown slot in
 <code class="docutils literal notranslate"><span class="pre">used.slots</span></code>.</p>
 </section>
 </section>
@@ -545,7 +510,7 @@ later. The output folder of a row run on another host is read over ssh, by the n
             <ul>
 <li><a class="reference internal" href="#">Used files, changes and proofs</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#update-used">update used</a></li>
+<li><a class="reference internal" href="#update-inputs">update inputs</a></li>
 <li><a class="reference internal" href="#list-changes">list changes</a></li>
 <li><a class="reference internal" href="#list-proofs">list proofs</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -273,22 +273,30 @@ validated, type-safe Python objects. This page explains the full pipeline.</p>
 <section id="pipeline-overview">
 <h2>Pipeline Overview<a class="headerlink" href="#pipeline-overview" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;experiment.torchfile&quot;] --&gt; B[&quot;Parser&lt;br/&gt;parse_torchfile() -&gt; ParsedTorchfile&quot;]
-    B --&gt; B2[&quot;Fold components&lt;br/&gt;into data: form&quot;]
-    B2 --&gt; C{FROM directive?}
-    C --&gt;|Yes| D[&quot;Resolve parent&lt;br/&gt;(recursive)&quot;]
-    D --&gt; E[&quot;Deep merge&lt;br/&gt;parent -&gt; child&quot;]
-    C --&gt;|No| E
-    E --&gt; F[&quot;Apply dot-path overrides&quot;]
-    F --&gt; G[&quot;Apply DELETE directives&quot;]
-    G --&gt; G2[&quot;Pick per-type blocks,&lt;br/&gt;replace ${SECTION.path} refs&quot;]
-    G2 --&gt; H[&quot;TorchfileConfig&lt;br/&gt;Pydantic validation&quot;]
-    H --&gt; I[&quot;wiring_errors()&lt;br/&gt;slot key checks&quot;]
-    I --&gt; J[&quot;build_experiment(config)&lt;br/&gt;-&gt; BuiltExperiment&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 20
+    rankSpacing: 30
 
-    style A fill:#4a9eff,color:#fff
-    style J fill:#22c55e,color:#fff
+---
+flowchart LR
+  subgraph a [parse and merge]
+    direction TB
+    A[experiment.torchfile] --&gt; B[&quot;parse_torchfile()&quot;]
+    B --&gt; B2[&quot;fold components&lt;br&gt;into data: form&quot;]
+    B2 --&gt; C[&quot;resolve and deep merge&lt;br&gt;the FROM parent, if any&quot;]
+  end
+  subgraph b [apply and build]
+    direction TB
+    F[&quot;apply dot-path overrides&lt;br&gt;and DELETE directives&quot;] --&gt; G[&quot;pick per-type blocks,&lt;br&gt;replace ${SECTION.path}&quot;]
+    G --&gt; H[&quot;TorchfileConfig&lt;br&gt;validation&quot;]
+    H --&gt; I[&quot;wiring_errors()&lt;br&gt;slot key checks&quot;]
+    I --&gt; J[&quot;build_experiment()&quot;]
+  end
+  a --&gt; b
+  style A fill:#4a9eff,color:#fff
+  style J fill:#22c55e,color:#fff
     </pre></section>
 <section id="stage-1-parsing">
 <h2>Stage 1: Parsing<a class="headerlink" href="#stage-1-parsing" title="Link to this heading">¶</a></h2>
@@ -374,7 +382,7 @@ flat, so the hub key of such a run changes once.</p>
 </section>
 <section id="type-aware-deep-merge">
 <h3>Type-Aware Deep Merge<a class="headerlink" href="#type-aware-deep-merge" title="Link to this heading">¶</a></h3>
-<p>When the child changes the <code class="docutils literal notranslate"><span class="pre">type</span></code> key of a component, the <code class="docutils literal notranslate"><span class="pre">data</span></code> sub-dict
+<p>If the child changes the <code class="docutils literal notranslate"><span class="pre">type</span></code> key of a component, the <code class="docutils literal notranslate"><span class="pre">data</span></code> sub-dict
 is <strong>replaced entirely</strong> instead of merged, because the old constructor kwargs
 belong to a different class. Wiring keys (<code class="docutils literal notranslate"><span class="pre">call</span></code>, <code class="docutils literal notranslate"><span class="pre">outs</span></code>, <code class="docutils literal notranslate"><span class="pre">meta</span></code>, <code class="docutils literal notranslate"><span class="pre">repo</span></code>)
 are preserved from the parent.</p>
@@ -479,39 +487,20 @@ syntax and its rules are in <a class="reference internal" href="../torchfile_syn
 <section id="the-buildcfg-convention">
 <h3>The BuildCfg Convention<a class="headerlink" href="#the-buildcfg-convention" title="Link to this heading">¶</a></h3>
 <p>All runtime components follow the <strong>BuildCfg</strong> convention:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Purpose</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">repo</span></code></p></td>
-<td><p>Optional registry name (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;models&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;losses&quot;</span></code>). Defaults per component type.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
-<td><p>Registry lookup key (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;Conv2d&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Adam&quot;</span></code>). <strong>Required</strong>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data</span></code></p></td>
-<td><p>Constructor kwargs (<code class="docutils literal notranslate"><span class="pre">__init__</span></code> arguments). Nested dicts with <code class="docutils literal notranslate"><span class="pre">type</span></code> keys are recursively built.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">call</span></code></p></td>
-<td><p>Runtime wiring: <code class="docutils literal notranslate"><span class="pre">{param_name:</span> <span class="pre">slot_key}</span></code> mapping for <code class="docutils literal notranslate"><span class="pre">forward()</span></code>/<code class="docutils literal notranslate"><span class="pre">update()</span></code> calls.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outs</span></code></p></td>
-<td><p>Slot keys this component writes to at runtime.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">meta</span></code></p></td>
-<td><p>Metadata for verification assertions and passthrough info.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">repo</span></code></dt><dd><p>Optional registry name (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;models&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;losses&quot;</span></code>). Defaults per component type.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">type</span></code></dt><dd><p>Registry lookup key (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;Conv2d&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Adam&quot;</span></code>). <strong>Required</strong>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">data</span></code></dt><dd><p>Constructor kwargs (<code class="docutils literal notranslate"><span class="pre">__init__</span></code> arguments). Nested dicts with <code class="docutils literal notranslate"><span class="pre">type</span></code> keys are recursively built.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">call</span></code></dt><dd><p>Runtime wiring: <code class="docutils literal notranslate"><span class="pre">{param_name:</span> <span class="pre">slot_key}</span></code> mapping for <code class="docutils literal notranslate"><span class="pre">forward()</span></code>/<code class="docutils literal notranslate"><span class="pre">update()</span></code> calls.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">outs</span></code></dt><dd><p>Slot keys this component writes to at runtime.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">meta</span></code></dt><dd><p>Metadata for verification assertions and passthrough info.</p>
+</dd>
+</dl>
 <p>Two base classes implement this:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">WiredComponent</span></code>: Full BuildCfg (model, loss, metric); has <code class="docutils literal notranslate"><span class="pre">call</span></code> and <code class="docutils literal notranslate"><span class="pre">outs</span></code>.</p></li>
@@ -541,22 +530,27 @@ satisfied by upstream components:</p>
 <section id="stage-4-building">
 <h2>Stage 4: Building<a class="headerlink" href="#stage-4-building" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;build_experiment(config)&quot;] --&gt; B[&quot;Load REGISTER directives&quot;]
-    B --&gt; C[&quot;Configure registries&quot;]
-    C --&gt; D[&quot;Resolve env&lt;br/&gt;(env vars &gt; .env &gt; torchfile)&quot;]
-    D --&gt; E[&quot;Set seed + determinism&quot;]
-    E --&gt; F[&quot;Build model&lt;br/&gt;(recursive)&quot;]
-    E --&gt; G[&quot;Build dataset&lt;br/&gt;+ transforms&quot;]
-    F --&gt; H[&quot;Build optimizer&lt;br/&gt;-&gt; scheduler&quot;]
-    G --&gt; I[&quot;Build dataloader&quot;]
-    E --&gt; J[&quot;Build losses&quot;]
-    E --&gt; K[&quot;Build metrics + hooks&quot;]
-    F &amp; I &amp; H &amp; J &amp; K --&gt; L[&quot;Move to device&quot;]
-    L --&gt; M[&quot;BuiltExperiment&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style M fill:#22c55e,color:#fff
+---
+flowchart TD
+  A[&quot;build_experiment(config)&quot;] --&gt; B[&quot;load REGISTER directives,&lt;br&gt;configure registries&quot;]
+  B --&gt; D[&quot;resolve env: env vars,&lt;br&gt;.env, torchfile&quot;]
+  D --&gt; E[&quot;set seed and determinism&quot;]
+  E --&gt; F[&quot;build model, then&lt;br&gt;optimizer and scheduler&quot;]
+  E --&gt; G[&quot;build dataset, transforms,&lt;br&gt;dataloader&quot;]
+  E --&gt; J[&quot;build losses,&lt;br&gt;metrics, hooks&quot;]
+  F --&gt; L[move to device]
+  G --&gt; L
+  J --&gt; L
+  L --&gt; M[BuiltExperiment]
+  style A fill:#4a9eff,color:#fff
+  style M fill:#22c55e,color:#fff
     </pre><p>The builder (<code class="docutils literal notranslate"><span class="pre">trainctl.engine.builder</span></code>) constructs live PyTorch objects:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">trainctl.engine.builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_experiment</span><span class="p">,</span> <span class="n">to_config</span>
 
@@ -605,12 +599,12 @@ JSON-serializable and suitable for re-feeding to the builder.</p>
 that use <code class="docutils literal notranslate"><span class="pre">__slots__</span></code> without that attribute will silently not be stamped;
 <code class="docutils literal notranslate"><span class="pre">to_config</span></code> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for those instances.</p>
 </section>
-<section id="machine-global-settings">
-<h2>Machine-Global Settings<a class="headerlink" href="#machine-global-settings" title="Link to this heading">¶</a></h2>
+<section id="host-global-settings">
+<h2>Host-Global Settings<a class="headerlink" href="#host-global-settings" title="Link to this heading">¶</a></h2>
 <p>Where the <code class="docutils literal notranslate"><span class="pre">ENV:</span></code> section / <code class="xref py py-class docutils literal notranslate"><span class="pre">EnvConfig</span></code>
 describes <em>how</em> one experiment runs (device, seed, distributed),
 <code class="xref py py-class docutils literal notranslate"><span class="pre">TrainctlSettings</span></code> describes <em>where
-things live on this machine</em>: namespace roots that differ between a workstation,
+things live on this host</em>: namespace roots that differ between a workstation,
 an HPC scratch mount, and a CI runner, and so should never be hardcoded into
 a torchfile.</p>
 <p>It is a <code class="docutils literal notranslate"><span class="pre">pydantic-settings</span></code> model. Values resolve with priority (highest
@@ -642,7 +636,7 @@ file does not know is an error naming the closest valid one.
 <p>All sub-roots (<code class="docutils literal notranslate"><span class="pre">hub.data_root</span></code>, <code class="docutils literal notranslate"><span class="pre">hub.ckpt_root</span></code>, <code class="docutils literal notranslate"><span class="pre">run.log_dir</span></code>) derive from
 <code class="docutils literal notranslate"><span class="pre">hub.root</span></code> (default <code class="docutils literal notranslate"><span class="pre">~/.local/share/trainctl</span></code>) when unset. Override any
 sub-root independently, or move everything by changing <code class="docutils literal notranslate"><span class="pre">hub.root</span></code>.
-<code class="docutils literal notranslate"><span class="pre">hub.ckpt_root</span></code> is also the pickle-hub root (the directory
+<code class="docutils literal notranslate"><span class="pre">hub.ckpt_root</span></code> is also the pickle-hub root (the folder
 <code class="xref py py-func docutils literal notranslate"><span class="pre">trainctl.cache.cache_dir()</span></code> writes to).</p>
 <p>Settings can declare <code class="docutils literal notranslate"><span class="pre">file</span></code> namespace roots, which must be absolute, and
 <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">http</span></code>, <code class="docutils literal notranslate"><span class="pre">https</span></code> and <code class="docutils literal notranslate"><span class="pre">tcp</span></code> endpoint aliases. Inspect the
@@ -657,202 +651,265 @@ different environment name: <code class="docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">hub.data_root</span></code> is <code class="docutils literal notranslate"><span class="pre">TRAINCTL_DATA_ROOT</span></code>, <code class="docutils literal notranslate"><span class="pre">hub.ckpt_root</span></code> is
 <code class="docutils literal notranslate"><span class="pre">TRAINCTL_CKPT_ROOT</span></code>, <code class="docutils literal notranslate"><span class="pre">run.log_dir</span></code> is <code class="docutils literal notranslate"><span class="pre">TRAINCTL_LOG_ROOT</span></code> and
 <code class="docutils literal notranslate"><span class="pre">ssh.remote_command</span></code> is <code class="docutils literal notranslate"><span class="pre">TRAINCTL_SSH_REMOTE_TRAINCTL</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
+<div class="table-wrapper docutils container">
 <table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 14.0%" />
-<col style="width: 20.0%" />
-<col style="width: 46.0%" />
-</colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
 <th class="head"><p>Type</p></th>
 <th class="head"><p>Default</p></th>
-<th class="head"><p>Effect</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hub.root</span></code></p></td>
 <td><p>path</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">$XDG_DATA_HOME/trainctl</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.local/share/trainctl</span></code></p></td>
-<td><p>Parent of every sub-root that is not set.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hub.data_root</span></code></p></td>
 <td><p>path</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;hub.root&gt;/data</span></code></p></td>
-<td><p>Root of the <code class="docutils literal notranslate"><span class="pre">data://</span></code> namespace.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hub.ckpt_root</span></code></p></td>
 <td><p>path</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;hub.root&gt;/hub</span></code></p></td>
-<td><p>Root of the <code class="docutils literal notranslate"><span class="pre">ckpt://</span></code> namespace and of the pickle hub.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run.log_dir</span></code></p></td>
 <td><p>path</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;hub.root&gt;/log</span></code></p></td>
-<td><p>Root of the per-run workspace (<code class="docutils literal notranslate"><span class="pre">run_root</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefixes</span></code></p></td>
 <td><p>table of tables of strings</p></td>
 <td><p>empty</p></td>
-<td><p>Maps a transport and a name to a value. For <code class="docutils literal notranslate"><span class="pre">file</span></code> the value is an
-absolute namespace root. For <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">http</span></code>, <code class="docutils literal notranslate"><span class="pre">https</span></code> and <code class="docutils literal notranslate"><span class="pre">tcp</span></code>
-it is the endpoint (<code class="docutils literal notranslate"><span class="pre">user&#64;host:port</span></code>) that a URI netloc stands for.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">defaults</span></code></p></td>
 <td><p>table of tables</p></td>
 <td><p>empty</p></td>
-<td><p>Fields injected for a dataset type when a torchfile omits them,
-such as <code class="docutils literal notranslate"><span class="pre">{&quot;MNIST&quot;:</span> <span class="pre">{&quot;root&quot;:</span> <span class="pre">&quot;data://mnist&quot;}}</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cache_policy</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">check</span></code>, <code class="docutils literal notranslate"><span class="pre">accept</span></code>, <code class="docutils literal notranslate"><span class="pre">fresh</span></code> or <code class="docutils literal notranslate"><span class="pre">force</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">check</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">check</span></code> retrains and compares metrics with any cached result.
-<code class="docutils literal notranslate"><span class="pre">accept</span></code> uses the cached state and skips redundant work.
-<code class="docutils literal notranslate"><span class="pre">fresh</span></code> ignores the exact hub match but still allows the chain cache
-and resume. <code class="docutils literal notranslate"><span class="pre">force</span></code> ignores every cache and retrains.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evict_hface_after_cache</span></code></p></td>
 <td><p>boolean</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p>Removes a <code class="docutils literal notranslate"><span class="pre">data+hface://</span></code> raw download from the Hugging Face cache
-once the built dataset is pickled into the hub. A later cache miss
-downloads it again.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device</span></code></p></td>
 <td><p>string</p></td>
 <td><p>unset (cuda if available, else cpu)</p></td>
-<td><p>Target device such as <code class="docutils literal notranslate"><span class="pre">cuda</span></code>, <code class="docutils literal notranslate"><span class="pre">cuda:1</span></code> or <code class="docutils literal notranslate"><span class="pre">cpu</span></code>. Under
-<code class="docutils literal notranslate"><span class="pre">torchrun</span></code> each rank uses <code class="docutils literal notranslate"><span class="pre">cuda:$LOCAL_RANK</span></code> instead.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cuda_visible_devices</span></code></p></td>
 <td><p>string</p></td>
 <td><p>unset (nothing is exported)</p></td>
-<td><p>Exported as <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> before the engine touches CUDA,
-unless that variable is already set.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compile</span></code></p></td>
 <td><p>boolean or table</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> or a table of keyword arguments, such as
-<code class="docutils literal notranslate"><span class="pre">{mode</span> <span class="pre">=</span> <span class="pre">&quot;max-autotune&quot;}</span></code>, passed to <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> for the model.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dataloader_num_workers</span></code></p></td>
 <td><p>integer, 0 or more</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
-<td><p>Default <code class="docutils literal notranslate"><span class="pre">num_workers</span></code> of every data block. A torchfile field of the
-same name pins it for that block.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dataloader_persistent_workers</span></code></p></td>
 <td><p>boolean</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p>Default <code class="docutils literal notranslate"><span class="pre">persistent_workers</span></code> of every data block.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dataloader_pin_memory</span></code></p></td>
 <td><p>boolean</p></td>
 <td><p>unset (on when a GPU is visible)</p></td>
-<td><p>Default <code class="docutils literal notranslate"><span class="pre">pin_memory</span></code> of every data block. Unset lets a probe of the
-visible CUDA devices choose.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dataloader_prefetch_factor</span></code></p></td>
 <td><p>integer, 1 or more</p></td>
 <td><p>unset (not passed to torch)</p></td>
-<td><p>Default <code class="docutils literal notranslate"><span class="pre">prefetch_factor</span></code> of every data block.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log_level</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">INFO</span></code></p></td>
-<td><p>Level of the <code class="docutils literal notranslate"><span class="pre">&lt;log_prefix&gt;.&lt;ns&gt;</span></code> channel roots. An unknown level
-name is an error.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">log_prefix</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">trainctl</span></code></p></td>
-<td><p>Name prefix of the logger channels.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.remote_command</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span></code></p></td>
-<td><p>Command that starts trainctl on a remote host when a <code class="docutils literal notranslate"><span class="pre">hub+ssh://</span></code>
-layer is pulled by name. The client runs <code class="docutils literal notranslate"><span class="pre">&lt;command&gt;</span> <span class="pre">archive</span> <span class="pre">&lt;name&gt;</span></code>
-over SSH. Change it when trainctl sits behind conda or apptainer on
-the remote.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gpu_count</span></code></p></td>
 <td><p>integer, 0 or more</p></td>
 <td><p>unset (counted from the visible GPUs)</p></td>
-<td><p>Number of GPUs the dispatch pool may use. It caps the runs that need
-a GPU at the same time.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpu_memory_gib</span></code></p></td>
 <td><p>number above 0</p></td>
 <td><p>unset (read from GPU 0)</p></td>
-<td><p>Memory budget of one GPU in GiB. The runner refuses to launch a run
-whose estimated model footprint exceeds it.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ram_gib</span></code></p></td>
 <td><p>number above 0</p></td>
 <td><p>unset (read from the host)</p></td>
-<td><p>Host memory budget in GiB.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_concurrent_runs</span></code></p></td>
 <td><p>integer, 1 or more</p></td>
 <td><p>unset (no limit)</p></td>
-<td><p>Most experiment runs at one time on this machine. The dispatch pool
-queues the rest until a slot frees.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">server_trust_submissions</span></code></p></td>
 <td><p>boolean</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p>When false the server refuses a submission that carries <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code>
-or <code class="docutils literal notranslate"><span class="pre">RUN</span></code>, or a source URI fetched from a location the submitter
-controls. <code class="docutils literal notranslate"><span class="pre">true</span></code> allows submitter code, so set it only when every
-client is trusted.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">server.host</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code></p></td>
-<td><p>Address the RPC server binds to. The client defaults to the same
-value.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">server.port</span></code></p></td>
 <td><p>integer, 1 to 65535</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">9090</span></code></p></td>
-<td><p>Port of the RPC server. The client defaults to the same value.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">server.workers</span></code></p></td>
 <td><p>integer, 1 or more</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
-<td><p>Experiments the RPC server runs at once.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">web.port</span></code></p></td>
 <td><p>integer, 1 to 65535</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">8768</span></code></p></td>
-<td><p>Port <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">web</span></code> listens on. <code class="docutils literal notranslate"><span class="pre">--port</span></code> overrides it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output.float_format</span></code></p></td>
 <td><p>string</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">repr</span></code></p></td>
-<td><p>Format of a float cell in a TSV record: <code class="docutils literal notranslate"><span class="pre">repr</span></code> for the shortest text
-that reads back exactly, or one <code class="docutils literal notranslate"><span class="pre">%</span></code> format such as <code class="docutils literal notranslate"><span class="pre">%.4g</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list.layers.cols</span></code></p></td>
 <td><p>string</p></td>
 <td><p>empty (no extra columns)</p></td>
-<td><p>Comma separated axis and metric names that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">layers</span></code> prints
-after <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code> and <code class="docutils literal notranslate"><span class="pre">name</span></code>. <code class="docutils literal notranslate"><span class="pre">--cols</span></code> overrides it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test.import_budget_ms</span></code></p></td>
 <td><p>integer, 1 or more</p></td>
 <td><p>unset (check off)</p></td>
-<td><p>Time budget in milliseconds for <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">trainctl.cli</span></code>. The
-import-cost test fails above it.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">hub.root</span></code></dt><dd><p>Parent of every sub-root that is not set.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hub.data_root</span></code></dt><dd><p>Root of the <code class="docutils literal notranslate"><span class="pre">data://</span></code> namespace.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hub.ckpt_root</span></code></dt><dd><p>Root of the <code class="docutils literal notranslate"><span class="pre">ckpt://</span></code> namespace and of the pickle hub.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">run.log_dir</span></code></dt><dd><p>Root of the per-run workspace (<code class="docutils literal notranslate"><span class="pre">run_root</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">prefixes</span></code></dt><dd><dl class="simple">
+<dt>Maps a transport and a name to a value. For <code class="docutils literal notranslate"><span class="pre">file</span></code> the value is an</dt><dd><p>absolute namespace root. For <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">http</span></code>, <code class="docutils literal notranslate"><span class="pre">https</span></code> and <code class="docutils literal notranslate"><span class="pre">tcp</span></code>
+it is the endpoint (<code class="docutils literal notranslate"><span class="pre">user&#64;host:port</span></code>) that a URI netloc stands for.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">defaults</span></code></dt><dd><dl class="simple">
+<dt>Fields injected for a dataset type when a torchfile omits them,</dt><dd><p>such as <code class="docutils literal notranslate"><span class="pre">{&quot;MNIST&quot;:</span> <span class="pre">{&quot;root&quot;:</span> <span class="pre">&quot;data://mnist&quot;}}</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cache_policy</span></code></dt><dd><dl>
+<dt><code class="docutils literal notranslate"><span class="pre">check</span></code> retrains and compares metrics with any cached result.</dt><dd><p><code class="docutils literal notranslate"><span class="pre">accept</span></code> uses the cached state and skips redundant work.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fresh</span></code> ignores the exact hub match but still allows the chain cache
+and resume. <code class="docutils literal notranslate"><span class="pre">force</span></code> ignores every cache and retrains.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">evict_hface_after_cache</span></code></dt><dd><dl class="simple">
+<dt>Removes a <code class="docutils literal notranslate"><span class="pre">data+hface://</span></code> raw download from the Hugging Face cache</dt><dd><p>once the built dataset is pickled into the hub. A later cache miss
+downloads it again.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">device</span></code></dt><dd><dl class="simple">
+<dt>Target device such as <code class="docutils literal notranslate"><span class="pre">cuda</span></code>, <code class="docutils literal notranslate"><span class="pre">cuda:1</span></code> or <code class="docutils literal notranslate"><span class="pre">cpu</span></code>. Under</dt><dd><p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> each rank uses <code class="docutils literal notranslate"><span class="pre">cuda:$LOCAL_RANK</span></code> instead.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cuda_visible_devices</span></code></dt><dd><dl class="simple">
+<dt>Exported as <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> before the engine touches CUDA,</dt><dd><p>unless that variable is already set.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">compile</span></code></dt><dd><dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">true</span></code> or a table of keyword arguments, such as</dt><dd><p><code class="docutils literal notranslate"><span class="pre">{mode</span> <span class="pre">=</span> <span class="pre">&quot;max-autotune&quot;}</span></code>, passed to <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> for the model.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dataloader_num_workers</span></code></dt><dd><dl class="simple">
+<dt>Default <code class="docutils literal notranslate"><span class="pre">num_workers</span></code> of every data block. A torchfile field of the</dt><dd><p>same name pins it for that block.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dataloader_persistent_workers</span></code></dt><dd><p>Default <code class="docutils literal notranslate"><span class="pre">persistent_workers</span></code> of every data block.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dataloader_pin_memory</span></code></dt><dd><dl class="simple">
+<dt>Default <code class="docutils literal notranslate"><span class="pre">pin_memory</span></code> of every data block. Unset lets a probe of the</dt><dd><p>visible CUDA devices choose.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dataloader_prefetch_factor</span></code></dt><dd><p>Default <code class="docutils literal notranslate"><span class="pre">prefetch_factor</span></code> of every data block.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">log_level</span></code></dt><dd><dl class="simple">
+<dt>Level of the <code class="docutils literal notranslate"><span class="pre">&lt;log_prefix&gt;.&lt;ns&gt;</span></code> channel roots. An unknown level</dt><dd><p>name is an error.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">log_prefix</span></code></dt><dd><p>Name prefix of the logger channels.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ssh.remote_command</span></code></dt><dd><dl class="simple">
+<dt>Command that starts trainctl on a remote host when a <code class="docutils literal notranslate"><span class="pre">hub+ssh://</span></code></dt><dd><p>layer is pulled by name. The client runs <code class="docutils literal notranslate"><span class="pre">&lt;command&gt;</span> <span class="pre">archive</span> <span class="pre">&lt;name&gt;</span></code>
+over SSH. Change it when trainctl sits behind conda or apptainer on
+the remote.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">gpu_count</span></code></dt><dd><dl class="simple">
+<dt>Number of GPUs the dispatch pool may use. It caps the runs that need</dt><dd><p>a GPU at the same time.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">gpu_memory_gib</span></code></dt><dd><dl class="simple">
+<dt>Memory budget of one GPU in GiB. The runner refuses to launch a run</dt><dd><p>whose estimated model footprint exceeds it.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ram_gib</span></code></dt><dd><p>Host memory budget in GiB.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">max_concurrent_runs</span></code></dt><dd><dl class="simple">
+<dt>Most experiment runs at one time on this host. The dispatch pool</dt><dd><p>queues the rest until a slot frees.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">server_trust_submissions</span></code></dt><dd><dl class="simple">
+<dt>When false the server refuses a submission that carries <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code></dt><dd><p>or <code class="docutils literal notranslate"><span class="pre">RUN</span></code>, or a source URI fetched from a location the submitter
+controls. <code class="docutils literal notranslate"><span class="pre">true</span></code> allows submitter code, so set it only when every
+client is trusted.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">server.host</span></code></dt><dd><dl class="simple">
+<dt>Address the RPC server binds to. The client defaults to the same</dt><dd><p>value.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">server.port</span></code></dt><dd><p>Port of the RPC server. The client defaults to the same value.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">server.workers</span></code></dt><dd><p>Experiments the RPC server runs at once.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">web.port</span></code></dt><dd><p>Port <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">web</span></code> listens on. <code class="docutils literal notranslate"><span class="pre">--port</span></code> overrides it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">output.float_format</span></code></dt><dd><dl class="simple">
+<dt>Format of a float cell in a TSV record: <code class="docutils literal notranslate"><span class="pre">repr</span></code> for the shortest text</dt><dd><p>that reads back exactly, or one <code class="docutils literal notranslate"><span class="pre">%</span></code> format such as <code class="docutils literal notranslate"><span class="pre">%.4g</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">list.layers.cols</span></code></dt><dd><dl class="simple">
+<dt>Comma separated axis and metric names that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">layers</span></code> prints</dt><dd><p>after <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code> and <code class="docutils literal notranslate"><span class="pre">name</span></code>. <code class="docutils literal notranslate"><span class="pre">--cols</span></code> overrides it.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">test.import_budget_ms</span></code></dt><dd><dl class="simple">
+<dt>Time budget in milliseconds for <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">trainctl.cli</span></code>. The</dt><dd><p>import-cost test fails above it.</p>
+</dd>
+</dl>
+</dd>
+</dl>
 </section>
 <section id="environment-variables">
 <h3>Environment variables<a class="headerlink" href="#environment-variables" title="Link to this heading">¶</a></h3>
@@ -860,15 +917,15 @@ import-cost test fails above it.</p></td>
 </section>
 <section id="a-settings-file-never-fails-a-correct-torchfile">
 <span id="settings-never-fail-a-run"></span><h3>A settings file never fails a correct torchfile<a class="headerlink" href="#a-settings-file-never-fails-a-correct-torchfile" title="Link to this heading">¶</a></h3>
-<p>The settings file is machine state. A torchfile that is correct must build the
-same way on every machine, so a stale key in one <code class="docutils literal notranslate"><span class="pre">~/.config</span></code> file is not
+<p>The settings file is host state. A torchfile that is correct must build the
+same way on every host, so a stale key in one <code class="docutils literal notranslate"><span class="pre">~/.config</span></code> file is not
 allowed to break it. That splits the two settings blocks that get passed as
 keyword arguments into a call the run makes.</p>
 <dl>
 <dt><code class="docutils literal notranslate"><span class="pre">defaults.&lt;DatasetType&gt;</span></code></dt><dd><p>Names a FIELD OF A TYPE. A key that type's constructor does not take is
 inapplicable, so it is left out of the build and reported on the
 <code class="docutils literal notranslate"><span class="pre">trainctl.engine.environment</span></code> logger. The dataset is then built
-exactly as the torchfile declares it, identical to a machine with no
+exactly as the torchfile declares it, identical to a host with no
 settings file at all.</p>
 <p>Keys the constructor DOES take are still injected, so one stale key does
 not disable its usable siblings.</p>
@@ -886,7 +943,7 @@ fails loudly. The constructor raises on it, naming the key.</p>
 IS a hard failure. It checks every entry whose type is registered in the
 current environment and exits <code class="docutils literal notranslate"><span class="pre">1</span></code>, so the settings file is checked by the
 command whose subject is the settings file. Entries naming a type this
-environment does not have are left alone, because a machine-global file
+environment does not have are left alone, because a host-global file
 legitimately carries defaults for a project that is not installed in every
 venv.</p>
 </section>
@@ -894,7 +951,7 @@ venv.</p>
 <h3>Per-run workspace (<code class="docutils literal notranslate"><span class="pre">run_root</span></code>)<a class="headerlink" href="#per-run-workspace-run-root" title="Link to this heading">¶</a></h3>
 <p>Every run gets an isolated workspace at <code class="docutils literal notranslate"><span class="pre">&lt;run_root&gt;/&lt;config_hash&gt;/</span></code>.
 All runtime artifacts land here: per-epoch curves, tfevent files, EMA
-saves, verification payloads, dataset caches. The directory is keyed by
+saves, verification payloads, dataset caches. The folder is keyed by
 the same content hash as the layer's <code class="docutils literal notranslate"><span class="pre">.pt</span></code> / sidecar, so meta and raw
 dumps join on <code class="docutils literal notranslate"><span class="pre">config_hash</span></code> with no extra id, and the whole run is
 orphanable as a unit.</p>
@@ -906,7 +963,7 @@ the config key stays <code class="docutils literal notranslate"><span class="pre
 </pre></div>
 </div>
 <p>At runtime, <code class="docutils literal notranslate"><span class="pre">trainctl.cache.run_dir</span></code> resolves and creates the
-directory.  Hooks receive it as <code class="docutils literal notranslate"><span class="pre">ctx.run_dir</span></code> on
+folder.  Hooks receive it as <code class="docutils literal notranslate"><span class="pre">ctx.run_dir</span></code> on
 <code class="xref py py-class docutils literal notranslate"><span class="pre">HookContext</span></code>, so hook code writes
 artifacts there instead of hardcoding paths into the torchfile.
 <code class="docutils literal notranslate"><span class="pre">cache.log_run_dir</span></code> is a back-compat alias for <code class="docutils literal notranslate"><span class="pre">cache.run_dir</span></code>.</p>
@@ -963,7 +1020,7 @@ root: data+hface://stanford/eeg-cybersickness
 <li><dl class="simple">
 <dt>No path at all. A dataset whose constructor DECLARES <code class="docutils literal notranslate"><span class="pre">root</span></code> gets</dt><dd><p><code class="docutils literal notranslate"><span class="pre">data+file://</span></code> injected when the torchfile omits it, and the per-type
 <code class="docutils literal notranslate"><span class="pre">defaults</span></code> entry above injects any other field the constructor declares,
-so the same torchfile resolves correctly on every machine. A constructor
+so the same torchfile resolves correctly on every host. A constructor
 that only swallows <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> has not asked for a root and does not get
 one. A <code class="docutils literal notranslate"><span class="pre">defaults</span></code> key it cannot take is reported and left out (see
 <a class="reference internal" href="#settings-never-fail-a-run"><span class="std std-ref">A settings file never fails a correct torchfile</span></a>).</p>
@@ -1105,7 +1162,7 @@ same delta via <code class="docutils literal notranslate"><span class="pre">FROM
 </li>
 <li><a class="reference internal" href="#stage-4-building">Stage 4: Building</a></li>
 <li><a class="reference internal" href="#round-trip-to-config">Round-Trip: to_config()</a></li>
-<li><a class="reference internal" href="#machine-global-settings">Machine-Global Settings</a><ul>
+<li><a class="reference internal" href="#host-global-settings">Host-Global Settings</a><ul>
 <li><a class="reference internal" href="#settings-keys">Settings keys</a></li>
 <li><a class="reference internal" href="#environment-variables">Environment variables</a></li>
 <li><a class="reference internal" href="#a-settings-file-never-fails-a-correct-torchfile">A settings file never fails a correct torchfile</a></li>

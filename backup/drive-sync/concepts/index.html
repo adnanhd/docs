@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -217,7 +217,10 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -256,11 +259,11 @@
 when one is due, and waits again.</p>
 <section id="profiles">
 <h2>Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h2>
-<p>A profile is a name, such as <code class="docutils literal notranslate"><span class="pre">my-drive</span></code>, and a bash file of settings, <code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">directory&gt;/my-drive.conf</span></code>.</p>
+<p>A profile is a name, such as <code class="docutils literal notranslate"><span class="pre">my-drive</span></code>, and a bash file of settings, <code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">folder&gt;/my-drive.conf</span></code>.</p>
 <ul class="simple">
 <li><p>The remote defaults to <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;:</span></code>, the rclone remote of the same name; <code class="docutils literal notranslate"><span class="pre">REMOTE</span></code> sets another remote or a path
 in one, such as <code class="docutils literal notranslate"><span class="pre">my-drive:papers</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> names the local directory; the daemon creates it when it is missing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> names the local folder; the daemon creates it when it is missing.</p></li>
 <li><p>One daemon runs per profile. The systemd unit <code class="docutils literal notranslate"><span class="pre">drive-sync&#64;&lt;profile&gt;.service</span></code> runs
 <code class="docutils literal notranslate"><span class="pre">~/.local/libexec/drive-sync</span> <span class="pre">&lt;profile&gt;</span></code>.</p></li>
 </ul>
@@ -269,73 +272,37 @@ in one, such as <code class="docutils literal notranslate"><span class="pre">my-
 <section id="rounds">
 <h2>Rounds<a class="headerlink" href="#rounds" title="Link to this heading">¶</a></h2>
 <p>A round runs one <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">bisync</span> <span class="pre">REMOTE</span> <span class="pre">LOCAL</span></code> with these options:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Value</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--max-delete</span></code>, <code class="docutils literal notranslate"><span class="pre">--conflict-resolve</span></code>, <code class="docutils literal notranslate"><span class="pre">--transfers</span></code>, <code class="docutils literal notranslate"><span class="pre">--checkers</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">MAX_DELETE</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFLICT_RESOLVE</span></code>, <code class="docutils literal notranslate"><span class="pre">TRANSFERS</span></code>, <code class="docutils literal notranslate"><span class="pre">CHECKERS</span></code> of the profile</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--filters-file</span></code></p></td>
-<td><p>a copy of <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> in <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/filters/</span></code>, when <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> names a file</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--conflict-suffix</span> <span class="pre">old,new</span></code>, <code class="docutils literal notranslate"><span class="pre">--recover</span></code>, <code class="docutils literal notranslate"><span class="pre">--resilient</span></code>, <code class="docutils literal notranslate"><span class="pre">--create-empty-src-dirs</span></code></p></td>
-<td><p>always</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--log-file</span></code>, <code class="docutils literal notranslate"><span class="pre">--log-level</span> <span class="pre">INFO</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;profile&gt;-bisync.log</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EXTRA_ARGS</span></code></p></td>
-<td><p>appended last</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--max-delete</span></code>, <code class="docutils literal notranslate"><span class="pre">--conflict-resolve</span></code>, <code class="docutils literal notranslate"><span class="pre">--transfers</span></code>, <code class="docutils literal notranslate"><span class="pre">--checkers</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">MAX_DELETE</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFLICT_RESOLVE</span></code>, <code class="docutils literal notranslate"><span class="pre">TRANSFERS</span></code>, <code class="docutils literal notranslate"><span class="pre">CHECKERS</span></code> of the profile</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--filters-file</span></code></dt><dd><p>a copy of <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> in <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/filters/</span></code>, when <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> names a file</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--conflict-suffix</span> <span class="pre">old,new</span></code>, <code class="docutils literal notranslate"><span class="pre">--recover</span></code>, <code class="docutils literal notranslate"><span class="pre">--resilient</span></code>, <code class="docutils literal notranslate"><span class="pre">--create-empty-src-dirs</span></code></dt><dd><p>always</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--log-file</span></code>, <code class="docutils literal notranslate"><span class="pre">--log-level</span> <span class="pre">INFO</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/&lt;profile&gt;-bisync.log</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">EXTRA_ARGS</span></code></dt><dd><p>appended last</p>
+</dd>
+</dl>
 <p>Before each round the daemon lists the top of the remote with <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsjson</span> <span class="pre">REMOTE</span> <span class="pre">--max-depth</span> <span class="pre">1</span></code>. When that
 fails, it logs <code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">bisync</span></code> and runs nothing.</p>
 </section>
 <section id="round-triggers">
 <h2>Round triggers<a class="headerlink" href="#round-triggers" title="Link to this heading">¶</a></h2>
 <p>Each round is logged as <code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">starting</span> <span class="pre">(&lt;reason&gt;)</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Reason</p></th>
-<th class="head"><p>When</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">start</span></code></p></td>
-<td><p>the daemon starts</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">request</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">SIGUSR1</span></code>; <code class="docutils literal notranslate"><span class="pre">SIGHUP</span></code>; <code class="docutils literal notranslate"><span class="pre">SIGUSR2</span></code> when it resumes; a FIFO command other than <code class="docutils literal notranslate"><span class="pre">pause</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code> and
-<code class="docutils literal notranslate"><span class="pre">quit</span></code> (<a class="reference internal" href="../commands/control/#drive-sync-cmd-control"><span class="std std-ref">Control commands</span></a>)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> seconds after the last local change, with <code class="docutils literal notranslate"><span class="pre">WATCH=1</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">interval</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> seconds after the end of the last round</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">remote</span></code></p></td>
-<td><p>a check every <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> seconds found the remote listing changed</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">start</span></code></dt><dd><p>the daemon starts</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">request</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">SIGUSR1</span></code>; <code class="docutils literal notranslate"><span class="pre">SIGHUP</span></code>; <code class="docutils literal notranslate"><span class="pre">SIGUSR2</span></code> when it resumes; a FIFO command other than <code class="docutils literal notranslate"><span class="pre">pause</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code> and
+<code class="docutils literal notranslate"><span class="pre">quit</span></code> (<a class="reference internal" href="../commands/control/#drive-sync-cmd-control"><span class="std std-ref">Control commands</span></a>)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">local</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> seconds after the last local change, with <code class="docutils literal notranslate"><span class="pre">WATCH=1</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">interval</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> seconds after the end of the last round</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">remote</span></code></dt><dd><p>a check every <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> seconds found the remote listing changed</p>
+</dd>
+</dl>
 <pre  class="mermaid">
         flowchart LR
   W[wait: FIFO line&lt;br&gt;or next due time] --&gt; P{paused?}
@@ -353,14 +320,14 @@ fails, it logs <code class="docutils literal notranslate"><span class="pre">offl
 </section>
 <section id="local-changes">
 <h2>Local changes<a class="headerlink" href="#local-changes" title="Link to this heading">¶</a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">WATCH=1</span></code>, <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> watches <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> and its subdirectories and writes each change to the control FIFO
+<p>With <code class="docutils literal notranslate"><span class="pre">WATCH=1</span></code>, <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> watches <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> and its subfolders and writes each change to the control FIFO
 as <code class="docutils literal notranslate"><span class="pre">changed</span> <span class="pre">TIME</span> <span class="pre">PATH</span></code>. Each change restarts the <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> wait, so a burst of changes makes one round.</p>
 <ul class="simple">
 <li><p>A change made while a round ran counts only if it left a file written since that round began. The files a round
 fetches carry the remote's times, so a round does not start another one.</p></li>
 <li><p>Paths that the leading <code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">``</span> <span class="pre">rules</span> <span class="pre">of</span> <span class="pre">``FILTER</span></code> exclude, up to its first <code class="docutils literal notranslate"><span class="pre">+</span></code> or <code class="docutils literal notranslate"><span class="pre">!</span></code> rule, are not watched. A
 rule with <code class="docutils literal notranslate"><span class="pre">[</span></code> or <code class="docutils literal notranslate"><span class="pre">{</span></code> is left to rclone.</p></li>
-<li><p>The watch stays off when <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> has more directories than <code class="docutils literal notranslate"><span class="pre">/proc/sys/fs/inotify/max_user_watches</span></code>, when
+<li><p>The watch stays off when <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> has more folders than <code class="docutils literal notranslate"><span class="pre">/proc/sys/fs/inotify/max_user_watches</span></code>, when
 <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> is missing, or when there is no control FIFO. The log says which.</p></li>
 </ul>
 </section>
@@ -381,64 +348,54 @@ rule with <code class="docutils literal notranslate"><span class="pre">[</span><
 <p>The diagram follows one round of a profile's daemon, from a trigger to the log line, with the check of the remote
 before it.</p>
 <pre  class="mermaid">
-        sequenceDiagram
-  actor you
-  participant inotify as inotifywait
-  participant daemon as drive-sync
-  participant rclone
-  participant remote as rclone remote
-  participant local as LOCAL directory
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 40
+    messageMargin: 16
+    width: 110
+    wrapPadding: 5
 
-  inotify-&gt;&gt;daemon: changed TIME PATH (WATCH=1)
-  you-&gt;&gt;daemon: sync (a line on the control FIFO)
-  Note over daemon: a round is due: start, request, local, interval or remote
-  daemon-&gt;&gt;rclone: lsjson REMOTE --max-depth 1
-  rclone-&gt;&gt;remote: list the top of the remote
-  remote--&gt;&gt;rclone: listing
-  rclone--&gt;&gt;daemon: exit status
-  alt the remote does not answer
-    daemon-&gt;&gt;daemon: log offline, skipping bisync
+---
+sequenceDiagram
+  participant I as inotifywait
+  participant D as drive-sync
+  participant C as rclone
+  participant R as remote
+  participant L as LOCAL folder
+  I-&gt;&gt;D: changed PATH
+  Note over D: sync line, or&lt;br/&gt;a due round
+  D-&gt;&gt;C: lsjson REMOTE
+  C-&gt;&gt;R: list the top
+  R--&gt;&gt;C: listing
+  C--&gt;&gt;D: status
+  alt no answer
+    D-&gt;&gt;D: log offline
   else
-    daemon-&gt;&gt;rclone: bisync REMOTE LOCAL
-    rclone-&gt;&gt;remote: read and write the changed files
-    rclone-&gt;&gt;local: read and write the changed files
-    rclone--&gt;&gt;daemon: exit status
-    daemon-&gt;&gt;daemon: log bisync done, or bisync failed
+    D-&gt;&gt;C: bisync
+    C-&gt;&gt;R: read, write
+    C-&gt;&gt;L: read, write
+    C--&gt;&gt;D: status
   end
     </pre></section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Path</p></th>
-<th class="head"><p>Holds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">directory&gt;/&lt;profile&gt;.conf</span></code></p></td>
-<td><p>the profile</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;profile&gt;.log</span></code></p></td>
-<td><p>the daemon log; the same lines go to the journal of the unit</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;profile&gt;-bisync.log</span></code>, <code class="docutils literal notranslate"><span class="pre">-pull.log</span></code>, <code class="docutils literal notranslate"><span class="pre">-push.log</span></code>, <code class="docutils literal notranslate"><span class="pre">-poll.log</span></code></p></td>
-<td><p>rclone's log of each kind of run</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/filters/&lt;name&gt;</span></code></p></td>
-<td><p>the copy of <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> that bisync reads, and the <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.md5</span></code> bisync keeps beside it</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</span></code></p></td>
-<td><p>the control FIFO, mode 600, removed at shutdown</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The config directory is <code class="docutils literal notranslate"><span class="pre">~/.config/drive-sync</span></code> and the state directory <code class="docutils literal notranslate"><span class="pre">~/.local/state/drive-sync</span></code> unless the
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">folder&gt;/&lt;profile&gt;.conf</span></code></dt><dd><p>the profile</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/&lt;profile&gt;.log</span></code></dt><dd><p>the daemon log; the same lines go to the journal of the unit</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/&lt;profile&gt;-bisync.log</span></code>, <code class="docutils literal notranslate"><span class="pre">-pull.log</span></code>, <code class="docutils literal notranslate"><span class="pre">-push.log</span></code>, <code class="docutils literal notranslate"><span class="pre">-poll.log</span></code></dt><dd><p>rclone's log of each kind of run</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/filters/&lt;name&gt;</span></code></dt><dd><p>the copy of <code class="docutils literal notranslate"><span class="pre">FILTER</span></code> that bisync reads, and the <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.md5</span></code> bisync keeps beside it</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/drive-sync-&lt;profile&gt;.ctl</span></code></dt><dd><p>the control FIFO, mode 600, removed at shutdown</p>
+</dd>
+</dl>
+<p>The config folder is <code class="docutils literal notranslate"><span class="pre">~/.config/drive-sync</span></code> and the state folder <code class="docutils literal notranslate"><span class="pre">~/.local/state/drive-sync</span></code> unless the
 environment says otherwise (<a class="reference internal" href="../environment/#drive-sync-environment"><span class="std std-ref">Environment</span></a>).</p>
 <p>A daemon log line reads <code class="docutils literal notranslate"><span class="pre">[&lt;time&gt;]</span> <span class="pre">[&lt;profile&gt;]</span> <span class="pre">&lt;message&gt;</span></code>, the time in ISO 8601 with seconds.</p>
 </section>

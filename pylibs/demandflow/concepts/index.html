@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -268,7 +268,15 @@ two ways. This page explains the parts, the two ways, and how results are cached
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <p>The diagram shows the demand graph with its sources, recurrences and memo store, and the node, context, publisher, subscriber, timer and executor classes of the communication layer.</p>
 <pre  class="mermaid">
-        classDiagram
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 15
+
+---
+classDiagram
   class DemandGraph {
     +source(name, pull) Source
     +node(name, inputs, fn)
@@ -281,6 +289,16 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +flow() bool
     +run_recurrences()
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Source {
     +str name
     +outs
@@ -294,10 +312,18 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +int iterations
     +feedback
   }
-  class DemandHandler {
-    +str topic
-    +callback
-  }
+  DemandGraph *-- Source
+  DemandGraph *-- Recurrence
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class MemoStore {
     +get(key)
     +put(key, value)
@@ -311,13 +337,34 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +comparator
     +diverged(cached, fresh) bool
   }
-  class Context {
-    +publish(topic, data)
-    +subscribe(topic, callback, qos)
-    +declare_queryable()
-    +query(key, request, timeout_s) Any
-    +close()
+  DemandGraph *-- MemoStore
+  DemandGraph ..&gt; CachePolicy : demand takes
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
+  class DemandHandler {
+    +str topic
+    +callback
   }
+  DemandGraph --&gt; DemandHandler : subscribe returns
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
+  direction LR
   class Node {
     +str name
     +create_publisher(topic, qos) Publisher
@@ -326,6 +373,21 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +create_timer()
     +destroy()
   }
+  Node --&gt; Context
+  Node *-- Publisher
+  Node *-- Subscriber
+  Node *-- Timer
+  Node &lt;|-- LifecycleNode
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class LifecycleNode {
     +configure()
     +activate()
@@ -333,6 +395,23 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +cleanup()
     +shutdown()
   }
+  class Context {
+    +publish(topic, data)
+    +subscribe(topic, callback, qos)
+    +declare_queryable()
+    +query(key, request, timeout_s) Any
+    +close()
+  }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Publisher {
     +publish(data)
   }
@@ -346,6 +425,17 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +fire()
     +reset()
   }
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
+  direction LR
   class Executor {
     +add_node(node)
     +remove_node(node)
@@ -353,6 +443,19 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +spin_once(timeout_s)
     +shutdown()
   }
+  Executor o-- Node
+  Executor &lt;|-- SingleThreadedExecutor
+  Executor &lt;|-- MultiThreadedExecutor
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class SingleThreadedExecutor {
     +spin_once(timeout_s)
   }
@@ -360,114 +463,51 @@ two ways. This page explains the parts, the two ways, and how results are cached
     +spin()
     +spin_once(timeout_s)
   }
-  DemandGraph *-- Source
-  DemandGraph *-- Recurrence
-  DemandGraph *-- MemoStore
-  DemandGraph --&gt; DemandHandler : subscribe returns
-  DemandGraph ..&gt; CachePolicy : demand takes
-  Node --&gt; Context
-  Node *-- Publisher
-  Node *-- Subscriber
-  Node *-- Timer
-  Node &lt;|-- LifecycleNode
-  Executor o-- Node
-  Executor &lt;|-- SingleThreadedExecutor
-  Executor &lt;|-- MultiThreadedExecutor
     </pre><p>Left out: QoS, ResourcePolicy, the service and action classes, LifecycleState, TransitionError, MultiProcessExecutor (it does not extend Executor), and the dataflow Node of demandflow.demand, which shares its name with the communication Node drawn here.</p>
 </section>
 <section id="graph-parts">
 <h2>Graph parts<a class="headerlink" href="#graph-parts" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 30.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Part</p></th>
-<th class="head"><p>Made with</p></th>
-<th class="head"><p>What it does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>topic</p></td>
-<td><p>a string name</p></td>
-<td><p>A named value. Each topic has at most one producer; a second raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>node</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">g.node(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;g.compute</span></code></p></td>
-<td><p>Calls <code class="docutils literal notranslate"><span class="pre">fn</span></code> with its input topics as keyword arguments and publishes the result on its output topics.</p></td>
-</tr>
-<tr class="row-even"><td><p>source</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">g.source(...)</span></code></p></td>
-<td><p>Calls <code class="docutils literal notranslate"><span class="pre">pull()</span></code> for the next value; <code class="docutils literal notranslate"><span class="pre">StopIteration</span></code> ends it. Used by <code class="docutils literal notranslate"><span class="pre">flow()</span></code> only.</p></td>
-</tr>
-<tr class="row-odd"><td><p>subscriber</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">g.subscribe(topic,</span> <span class="pre">callback)</span></code></p></td>
-<td><p>Gets each value <code class="docutils literal notranslate"><span class="pre">flow()</span></code> publishes on the topic. It is what makes a topic demanded.</p></td>
-</tr>
-<tr class="row-even"><td><p>trigger</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">triggers=[...]</span></code> of a node</p></td>
-<td><p>A topic that makes a node fire, without being passed to it.</p></td>
-</tr>
-<tr class="row-odd"><td><p>recurrence</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">g.recurrence(...)</span></code></p></td>
-<td><p>A loop node that feeds its output back as its input for a number of iterations.</p></td>
-</tr>
-<tr class="row-even"><td><p>relation</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&#64;g.relation</span></code></p></td>
-<td><p>A function of a key whose inputs are the results for other keys, such as a step and the step before.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt>topic<span class="classifier">made with a string name</span></dt><dd><p>A named value. Each topic has at most one producer; a second raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd>
+<dt>node<span class="classifier">made with <code class="docutils literal notranslate"><span class="pre">g.node(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;g.compute</span></code></span></dt><dd><p>Calls <code class="docutils literal notranslate"><span class="pre">fn</span></code> with its input topics as keyword arguments and publishes the result on its output topics.</p>
+</dd>
+<dt>source<span class="classifier">made with <code class="docutils literal notranslate"><span class="pre">g.source(...)</span></code></span></dt><dd><p>Calls <code class="docutils literal notranslate"><span class="pre">pull()</span></code> for the next value; <code class="docutils literal notranslate"><span class="pre">StopIteration</span></code> ends it. Used by <code class="docutils literal notranslate"><span class="pre">flow()</span></code> only.</p>
+</dd>
+<dt>subscriber<span class="classifier">made with <code class="docutils literal notranslate"><span class="pre">g.subscribe(topic,</span> <span class="pre">callback)</span></code></span></dt><dd><p>Gets each value <code class="docutils literal notranslate"><span class="pre">flow()</span></code> publishes on the topic. It is what makes a topic demanded.</p>
+</dd>
+<dt>trigger<span class="classifier">made with <code class="docutils literal notranslate"><span class="pre">triggers=[...]</span></code> of a node</span></dt><dd><p>A topic that makes a node fire, without being passed to it.</p>
+</dd>
+<dt>recurrence<span class="classifier">made with <code class="docutils literal notranslate"><span class="pre">g.recurrence(...)</span></code></span></dt><dd><p>A loop node that feeds its output back as its input for a number of iterations.</p>
+</dd>
+<dt>relation<span class="classifier">made with <code class="docutils literal notranslate"><span class="pre">&#64;g.relation</span></code></span></dt><dd><p>A function of a key whose inputs are the results for other keys, such as a step and the step before.</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">g.node(name,</span> <span class="pre">inputs={param:</span> <span class="pre">topic},</span> <span class="pre">fn=...,</span> <span class="pre">out=...)</span></code> names everything. <code class="docutils literal notranslate"><span class="pre">&#64;g.compute</span></code> infers it: each parameter
 reads the topic of the same name, and the output topic is the function's name unless <code class="docutils literal notranslate"><span class="pre">out</span></code> or <code class="docutils literal notranslate"><span class="pre">outs</span></code> is given.</p>
 </section>
 <section id="two-ways-to-run">
 <h2>Two ways to run<a class="headerlink" href="#two-ways-to-run" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 24.0%" />
-<col style="width: 38.0%" />
-<col style="width: 38.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Aspect</p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code></p></th>
-<th class="head"><p><code class="docutils literal notranslate"><span class="pre">flow()</span></code></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>what runs</p></td>
-<td><p>The target and every node it needs, walked back from the target, each once.</p></td>
-<td><p>One round: each demanded source is pulled once; each node fires when its inputs are ready.</p></td>
-</tr>
-<tr class="row-odd"><td><p>inputs</p></td>
-<td><p>Keyword arguments of the call, for parameters no node produces.</p></td>
-<td><p>Values of sources, and values put on a topic with <code class="docutils literal notranslate"><span class="pre">inject</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p>result</p></td>
-<td><p>The target's return value.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when a source gave a value; values go to subscribers.</p></td>
-</tr>
-<tr class="row-odd"><td><p>cache</p></td>
-<td><p>By <code class="docutils literal notranslate"><span class="pre">policy</span></code> (default <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code>).</p></td>
-<td><p>Always <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p>subscribers, interceptors, resource policies, <code class="docutils literal notranslate"><span class="pre">fires</span></code> and <code class="docutils literal notranslate"><span class="pre">pulls</span></code></p></td>
-<td><p>Not used.</p></td>
-<td><p>Used.</p></td>
-</tr>
-<tr class="row-odd"><td><p>outputs of a node with several</p></td>
-<td><p>The whole return value on each output topic.</p></td>
-<td><p>Spread over the outputs (below).</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt>what runs</dt><dd><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code>: the target and every node it needs, walked back from the target, each once.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code>: one round: each demanded source is pulled once; each node fires when its inputs are ready.</p>
+</dd>
+<dt>inputs</dt><dd><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code>: keyword arguments of the call, for parameters no node produces.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code>: values of sources, and values put on a topic with <code class="docutils literal notranslate"><span class="pre">inject</span></code>.</p>
+</dd>
+<dt>result</dt><dd><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code>: the target's return value.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code>: <code class="docutils literal notranslate"><span class="pre">True</span></code> when a source gave a value; values go to subscribers.</p>
+</dd>
+<dt>cache</dt><dd><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code>: by <code class="docutils literal notranslate"><span class="pre">policy</span></code> (default <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code>: always <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code>.</p>
+</dd>
+<dt>subscribers, interceptors, resource policies, <code class="docutils literal notranslate"><span class="pre">fires</span></code> and <code class="docutils literal notranslate"><span class="pre">pulls</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code>: not used.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code>: used.</p>
+</dd>
+<dt>outputs of a node with several</dt><dd><p><code class="docutils literal notranslate"><span class="pre">demand(target,</span> <span class="pre">policy,</span> <span class="pre">**inputs)</span></code>: the whole return value on each output topic.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flow()</span></code>: spread over the outputs (below).</p>
+</dd>
+</dl>
 </section>
 <section id="demanded-topics">
 <h2>Demanded topics<a class="headerlink" href="#demanded-topics" title="Link to this heading">¶</a></h2>
@@ -482,12 +522,21 @@ or recurrence whose output is demanded. A source is pulled only when one of its 
 <section id="one-flow-round">
 <h2>One flow round<a class="headerlink" href="#one-flow-round" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart LR
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
   S[source: pull] --&gt;|value| T1[topic]
   I[inject] --&gt; T1
-  T1 --&gt; N{node: every input&lt;br&gt;fresh this round?&lt;br&gt;a trigger fired?}
+  T1 --&gt; N{&quot;node: inputs fresh,&lt;br&gt;trigger fired?&quot;}
   N -- yes --&gt; C{cache hit?}
-  C -- no --&gt; F[fn] --&gt; T2[output topics]
+  C -- no --&gt; F[fn]
+  F --&gt; T2[output topics]
   C -- yes --&gt; T2
   T2 --&gt; Sub[subscribers]
   T2 --&gt; N
@@ -502,60 +551,31 @@ value since it last fired. A node with only triggers fires on each trigger value
 <section id="outputs">
 <span id="demandflow-concepts-outputs"></span><h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">¶</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">flow()</span></code>, and for sources and recurrences, a return value is mapped onto the output topics:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Return value</p></th>
-<th class="head"><p>Published</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>tuple or list</p></td>
-<td><p>Item <code class="docutils literal notranslate"><span class="pre">i</span></code> on output <code class="docutils literal notranslate"><span class="pre">i</span></code>. A list <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">2]</span></code> on one output publishes <code class="docutils literal notranslate"><span class="pre">1</span></code>. Wrap it: <code class="docutils literal notranslate"><span class="pre">([1,</span> <span class="pre">2],)</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>dictionary</p></td>
-<td><p>Each output whose name is a key gets that value; the others get nothing.</p></td>
-</tr>
-<tr class="row-even"><td><p>anything else</p></td>
-<td><p>On the first output.</p></td>
-</tr>
-<tr class="row-odd"><td><p>any value, node without outputs</p></td>
-<td><p>Nothing; the node is a sink.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>tuple or list</dt><dd><p>Item <code class="docutils literal notranslate"><span class="pre">i</span></code> on output <code class="docutils literal notranslate"><span class="pre">i</span></code>. A list <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">2]</span></code> on one output publishes <code class="docutils literal notranslate"><span class="pre">1</span></code>. Wrap it: <code class="docutils literal notranslate"><span class="pre">([1,</span> <span class="pre">2],)</span></code>.</p>
+</dd>
+<dt>dictionary</dt><dd><p>Each output whose name is a key gets that value; the others get nothing.</p>
+</dd>
+<dt>anything else</dt><dd><p>On the first output.</p>
+</dd>
+<dt>any value, node without outputs</dt><dd><p>Nothing; the node is a sink.</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">demand()</span></code> does not map, so every output topic of a node holds the whole return value.</p>
 </section>
 <section id="cache-keys">
 <h2>Cache keys<a class="headerlink" href="#cache-keys" title="Link to this heading">¶</a></h2>
 <p>Each result is stored in a <code class="docutils literal notranslate"><span class="pre">MemoStore</span></code> under a key of 16 hex digits:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Function</p></th>
-<th class="head"><p>Key</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">content_hash(value)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">value.__content_hash__()</span></code> when defined; else SHA-256 of the value as JSON with sorted keys; else of
-<code class="docutils literal notranslate"><span class="pre">repr(value)</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">node_key(name,</span> <span class="pre">input_hashes)</span></code></p></td>
-<td><p>SHA-256 of the node name and each <code class="docutils literal notranslate"><span class="pre">input=hash</span></code>, sorted by input name.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">content_hash(value)</span></code></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">value.__content_hash__()</span></code> when defined</p></li>
+<li><p>else SHA-256 of the value as JSON with sorted keys</p></li>
+<li><p>else of <code class="docutils literal notranslate"><span class="pre">repr(value)</span></code>.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">node_key(name,</span> <span class="pre">input_hashes)</span></code></dt><dd><p>SHA-256 of the node name and each <code class="docutils literal notranslate"><span class="pre">input=hash</span></code>, sorted by input name.</p>
+</dd>
+</dl>
 <p>In <code class="docutils literal notranslate"><span class="pre">demand()</span></code>, an input from another node is hashed by that node's key, so a change anywhere upstream changes
 every key below it. An input given as a keyword argument is hashed by <code class="docutils literal notranslate"><span class="pre">content_hash</span></code>. In <code class="docutils literal notranslate"><span class="pre">flow()</span></code>, each input
 value is hashed by <code class="docutils literal notranslate"><span class="pre">content_hash</span></code>, unless the node has a <code class="docutils literal notranslate"><span class="pre">memo</span></code> function that returns the key.</p>
@@ -566,36 +586,19 @@ holds the memory address, so two equal objects get two keys and never share a re
 <section id="cache-policies">
 <h2>Cache policies<a class="headerlink" href="#cache-policies" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">demand(...,</span> <span class="pre">policy=CachePolicy(mode))</span></code> sets how the cache is used for every node of that demand.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Mode</p></th>
-<th class="head"><p>What it does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code></p></td>
-<td><p>Uses the cached result when there is one; computes on a miss. The default.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CHECK</span></code></p></td>
-<td><p>Recomputes every node, stores the new result, and logs <code class="docutils literal notranslate"><span class="pre">CHECK</span> <span class="pre">divergence</span> <span class="pre">on</span> <span class="pre">'&lt;node&gt;':</span> <span class="pre">cached=...</span>
-<span class="pre">fresh=...</span></code> at warning level when it differs from the cached one. Numbers differ when they are further
-apart than <code class="docutils literal notranslate"><span class="pre">tolerance</span></code>; a <code class="docutils literal notranslate"><span class="pre">comparator(cached,</span> <span class="pre">fresh)</span></code> returning <code class="docutils literal notranslate"><span class="pre">False</span></code> replaces the test.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FRESH</span></code></p></td>
-<td><p>Meant to recompute the target and keep upstream cache hits. Known issue: it recomputes every node, like
-<code class="docutils literal notranslate"><span class="pre">FORCE</span></code> (<a class="reference internal" href="../troubleshooting/#demandflow-issue-fresh"><span class="std std-ref">FRESH recomputes every node</span></a>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FORCE</span></code></p></td>
-<td><p>Recomputes every node and stores the results.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code></dt><dd><p>Uses the cached result when there is one; computes on a miss. The default.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">CHECK</span></code></dt><dd><p>Recomputes every node, stores the new result, and logs <code class="docutils literal notranslate"><span class="pre">CHECK</span> <span class="pre">divergence</span> <span class="pre">on</span> <span class="pre">'&lt;node&gt;':</span> <span class="pre">cached=...</span> <span class="pre">fresh=...</span></code> at
+warning level when it differs from the cached one. Numbers differ when they are further apart than <code class="docutils literal notranslate"><span class="pre">tolerance</span></code>; a
+<code class="docutils literal notranslate"><span class="pre">comparator(cached,</span> <span class="pre">fresh)</span></code> returning <code class="docutils literal notranslate"><span class="pre">False</span></code> replaces the test.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FRESH</span></code></dt><dd><p>Meant to recompute the target and keep upstream cache hits. Known issue: it recomputes every node, like <code class="docutils literal notranslate"><span class="pre">FORCE</span></code>
+(<a class="reference internal" href="../troubleshooting/#demandflow-issue-fresh"><span class="std std-ref">FRESH recomputes every node</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FORCE</span></code></dt><dd><p>Recomputes every node and stores the results.</p>
+</dd>
+</dl>
 <p>Any other mode string recomputes every node as well. <code class="docutils literal notranslate"><span class="pre">relation</span></code> resolution reuses a cached result only under
 <code class="docutils literal notranslate"><span class="pre">ACCEPT</span></code>.</p>
 </section>
@@ -603,39 +606,20 @@ apart than <code class="docutils literal notranslate"><span class="pre">toleranc
 <h2>Messaging part<a class="headerlink" href="#messaging-part" title="Link to this heading">¶</a></h2>
 <p>The classes outside <code class="docutils literal notranslate"><span class="pre">demandflow.demand</span></code> send Python objects between nodes over a zenoh session. Values are
 pickled.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Class</p></th>
-<th class="head"><p>Role</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Context</span></code></p></td>
-<td><p>Opens the zenoh session. <code class="docutils literal notranslate"><span class="pre">get_default_context()</span></code> makes one per process on first use.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Publisher</span></code>, <code class="docutils literal notranslate"><span class="pre">Subscriber</span></code></p></td>
-<td><p>Send and receive on a key such as <code class="docutils literal notranslate"><span class="pre">&quot;robot/pose&quot;</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ServiceServer</span></code>, <code class="docutils literal notranslate"><span class="pre">ServiceClient</span></code></p></td>
-<td><p>Request and reply, on the key <code class="docutils literal notranslate"><span class="pre">service/&lt;name&gt;</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ActionServer</span></code>, <code class="docutils literal notranslate"><span class="pre">ActionClient</span></code></p></td>
-<td><p>A long task with feedback, a result and cancel, on keys below <code class="docutils literal notranslate"><span class="pre">action/&lt;name&gt;/</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Node</span></code>, <code class="docutils literal notranslate"><span class="pre">LifecycleNode</span></code></p></td>
-<td><p>Own publishers, subscriptions, services, actions and timers; a lifecycle node adds states.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Timer</span></code>, executors</p></td>
-<td><p>A timer is fired by an executor that loops over the timers of its nodes.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">Context</span></code></dt><dd><p>Opens the zenoh session. <code class="docutils literal notranslate"><span class="pre">get_default_context()</span></code> makes one per process on first use.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Publisher</span></code>, <code class="docutils literal notranslate"><span class="pre">Subscriber</span></code></dt><dd><p>Send and receive on a key such as <code class="docutils literal notranslate"><span class="pre">&quot;robot/pose&quot;</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ServiceServer</span></code>, <code class="docutils literal notranslate"><span class="pre">ServiceClient</span></code></dt><dd><p>Request and reply, on the key <code class="docutils literal notranslate"><span class="pre">service/&lt;name&gt;</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ActionServer</span></code>, <code class="docutils literal notranslate"><span class="pre">ActionClient</span></code></dt><dd><p>A long task with feedback, a result and cancel, on keys below <code class="docutils literal notranslate"><span class="pre">action/&lt;name&gt;/</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Node</span></code>, <code class="docutils literal notranslate"><span class="pre">LifecycleNode</span></code></dt><dd><p>Own publishers, subscriptions, services, actions and timers; a lifecycle node adds states.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Timer</span></code>, executors</dt><dd><p>A timer is fired by an executor that loops over the timers of its nodes.</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">demandflow.Node</span></code> is the messaging node. The graph node is <code class="docutils literal notranslate"><span class="pre">demandflow.demand.Node</span></code>.</p>
 </section>
 </section>

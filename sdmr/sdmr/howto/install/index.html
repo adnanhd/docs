@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -201,7 +201,20 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/cat/">sdmr cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/check/">sdmr check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/glossary/">sdmr glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/just/">sdmr just</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">sdmr list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/log/">sdmr log</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/promote/">sdmr promote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/show/">sdmr show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/status/">sdmr status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/submit/">sdmr submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -236,23 +249,21 @@
         <article role="main" id="furo-main-content">
           <section id="install">
 <span id="sdmr-howto-install"></span><h1>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h1>
-<p>sdmr is one bash script and needs bash 4.3 or later, awk, sort and timeout, with schlenk, reconcile and tierctl on
-<code class="docutils literal notranslate"><span class="pre">PATH</span></code>. The repository is private; the steps run in a checkout of it.</p>
+<p>sdmr is a bash script and a file of commands. It needs bash 4.4 or later, awk and the GNU tools, with schlenk,
+reconcile and tierctl on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. The repository is private; the steps run in a checkout of it.</p>
 <ol class="arabic">
 <li><p>Install the checkout, as pass is installed:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>sdmr
 <span class="gp">$ </span>make<span class="w"> </span>install
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts the script in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>, the man page <code class="docutils literal notranslate"><span class="pre">sdmr(1)</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/share/man/man1</span></code> and
-the bash, fish and zsh completions in <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>. <code class="docutils literal notranslate"><span class="pre">PREFIX=DIR</span></code> installs below another folder.</p>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>, <code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code> and <code class="docutils literal notranslate"><span class="pre">config.toml</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/share/sdmr</span></code>,
+and the man pages and the bash, fish and zsh completions in <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>. <code class="docutils literal notranslate"><span class="pre">PREFIX=DIR</span></code> installs below
+another folder.</p>
 </li>
-<li><p>Check the install:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">tail_lines        20      default</span>
-<span class="go">schlenk_timeout   60      default</span>
-<span class="go">reconcile_timeout 300     default</span>
-<span class="go">tierctl_timeout   120     default</span>
+<li><p>Check the install. <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the line of a command without running it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>-n<span class="w"> </span>list<span class="w"> </span>config
+<span class="go">grep -H '^[a-z]' ~/.local/share/sdmr/config.toml</span>
 </pre></div>
 </div>
 </li>

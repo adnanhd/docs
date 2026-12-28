@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -215,7 +215,7 @@
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../commands/">Commands</a><input aria-label="Toggle navigation of Commands" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list/">Alert lists</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/list-places/">list places</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/list-outputs/">list outputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-sizes/">list sizes, export</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-hosts/">list hosts, sessions, config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scan/">scan</a></li>
@@ -230,7 +230,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/export/">duwatch export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">duwatch list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/notify/">duwatch notify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/scan/">duwatch scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/show/">duwatch show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -265,7 +273,7 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="duwatch-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial checks this machine, adds one host to scan, finds the largest folders on it, and sends the alerts to
+<p>This tutorial checks this host, adds one host to scan, finds the largest folders on it, and sends the alerts to
 the desktop. It assumes <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> has put the shipped settings in place and <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints a
 record for <code class="docutils literal notranslate"><span class="pre">host1</span></code>.</p>
 <section id="look-at-the-settings">
@@ -282,8 +290,8 @@ record for <code class="docutils literal notranslate"><span class="pre">host1</s
 (<a class="reference internal" href="../configuration/#duwatch-configuration"><span class="std std-ref">Configuration</span></a>). The shipped file names no kind of session, so here a drop-in <code class="docutils literal notranslate"><span class="pre">machine.d/agent.toml</span></code>
 sets the process name and the scratch folder of the sessions to watch.</p>
 </section>
-<section id="check-this-machine">
-<h2>2. Check this machine<a class="headerlink" href="#check-this-machine" title="Link to this heading">¶</a></h2>
+<section id="check-this-host">
+<h2>2. Check this host<a class="headerlink" href="#check-this-host" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>live<span class="w"> </span>dead<span class="w"> </span>io<span class="w"> </span>memory<span class="w"> </span>cpu
 <span class="go">live:host3:/tmp/agent-1000/-home-user-src-my-project/0f6e...:2       live session my-session (pid 7760) keeps 437 MiB in /tmp/agent-1000 (limit 200 MiB per session folder)</span>
 </pre></div>
@@ -317,7 +325,7 @@ the pass.</p>
 <span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>sizes<span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span>--human-readable<span class="w"> </span>/scratch/user/my-project
 </pre></div>
 </div>
-<p>Each record is <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">bytes</span> <span class="pre">files</span> <span class="pre">newest</span></code>, the totals of the directory and all below it, read from the last scan
+<p>Each record is <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">bytes</span> <span class="pre">files</span> <span class="pre">newest</span></code>, the totals of the folder and all below it, read from the last scan
 without a walk. To browse the scan in ncdu:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span>/scratch/user<span class="w"> </span>&gt;<span class="w"> </span>host1.json
 <span class="gp">$ </span>ncdu<span class="w"> </span>-f<span class="w"> </span>host1.json
@@ -326,9 +334,9 @@ without a walk. To browse the scan in ncdu:</p>
 </section>
 <section id="send-the-alerts-to-the-desktop">
 <h2>5. Send the alerts to the desktop<a class="headerlink" href="#send-the-alerts-to-the-desktop" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>usage<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify<span class="w"> </span>-n
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify<span class="w"> </span>-n
 <span class="go">fs:host1:/scratch/user:80    host1:/scratch/user is 84% full, 922.5 GiB free (limit 80%)</span>
-<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>usage<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify
+<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">-n</span></code> prints what would be sent. Without it, each alert is sent once, and again only after its id was absent for
@@ -397,7 +405,7 @@ without a walk. To browse the scan in ncdu:</p>
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
 <li><a class="reference internal" href="#look-at-the-settings">1. Look at the settings</a></li>
-<li><a class="reference internal" href="#check-this-machine">2. Check this machine</a></li>
+<li><a class="reference internal" href="#check-this-host">2. Check this host</a></li>
 <li><a class="reference internal" href="#add-a-host-to-scan">3. Add a host to scan</a></li>
 <li><a class="reference internal" href="#find-the-largest-folders">4. Find the largest folders</a></li>
 <li><a class="reference internal" href="#send-the-alerts-to-the-desktop">5. Send the alerts to the desktop</a></li>

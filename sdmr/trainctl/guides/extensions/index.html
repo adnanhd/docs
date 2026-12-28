@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -282,30 +282,23 @@ refers to them by name.</p>
     TF --&gt;|&quot;meta: freeze&quot;| MK[&quot;MetaKeyRegistry&lt;br/&gt;post_build&quot;]
     </pre><section id="optimizers">
 <h2>Optimizers<a class="headerlink" href="#optimizers" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper docutils container">
-<table class="docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LARS</span></code></p></td>
-<td><p>Layer-wise Adaptive Rate Scaling (You et al., 2017). Trust
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">LARS</span></code></dt><dd><p>Layer-wise Adaptive Rate Scaling (You et al., 2017). Trust
 ratio <code class="docutils literal notranslate"><span class="pre">||w||</span> <span class="pre">/</span> <span class="pre">||g</span> <span class="pre">+</span> <span class="pre">wd*w||</span></code> per param tensor, standard
 for large-batch supervised + self-supervised training
 (SimCLR, BYOL). Set <code class="docutils literal notranslate"><span class="pre">exclude_bias_n_bn=True</span></code> to skip
-bias / BatchNorm params (default).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LAMB</span></code></p></td>
-<td><p>Layer-wise Adaptive Moments for Batch training (You et
+bias / BatchNorm params (default).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">LAMB</span></code></dt><dd><p>Layer-wise Adaptive Moments for Batch training (You et
 al., 2019). LARS-style trust ratio applied to Adam-style
 first/second-moment updates. Standard for transformer
-pretraining at large batch (BERT, T5).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Lion</span></code></p></td>
-<td><p>EvoLved Sign Momentum (Chen et al., 2023). Symbolic
+pretraining at large batch (BERT, T5).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Lion</span></code></dt><dd><p>EvoLved Sign Momentum (Chen et al., 2023). Symbolic
 optimizer search; matches AdamW on many vision tasks with
-half the optimizer-state memory.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+half the optimizer-state memory.</p>
+</dd>
+</dl>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">TRAIN</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">optimizer</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LARS</span>
@@ -315,52 +308,37 @@ half the optimizer-state memory.</p></td>
 </section>
 <section id="losses">
 <h2>Losses<a class="headerlink" href="#losses" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper docutils container">
-<table class="docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FocalLoss</span></code></p></td>
-<td><p>Focal loss for imbalanced classification (Lin et al.,
-2017). <code class="docutils literal notranslate"><span class="pre">gamma=0</span></code> reduces to weighted cross-entropy.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DiceLoss</span></code></p></td>
-<td><p>Soft Dice for segmentation. Softmax over the class
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">FocalLoss</span></code></dt><dd><p>Focal loss for imbalanced classification (Lin et al.,
+2017). <code class="docutils literal notranslate"><span class="pre">gamma=0</span></code> reduces to weighted cross-entropy.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">DiceLoss</span></code></dt><dd><p>Soft Dice for segmentation. Softmax over the class
 dim, then averaged per-class Dice score. Reports
-<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">dice</span></code> so lower is better.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TverskyLoss</span></code></p></td>
-<td><p>Dice generalisation with separate FP / FN weights.
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">dice</span></code> so lower is better.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">TverskyLoss</span></code></dt><dd><p>Dice generalisation with separate FP / FN weights.
 <code class="docutils literal notranslate"><span class="pre">alpha=0.3,</span> <span class="pre">beta=0.7</span></code> biases toward recall (medical
-imaging default).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InfoNCE</span></code></p></td>
-<td><p>SimCLR-style contrastive NT-Xent loss. Expects an
+imaging default).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">InfoNCE</span></code></dt><dd><p>SimCLR-style contrastive NT-Xent loss. Expects an
 input batch of <code class="docutils literal notranslate"><span class="pre">(2N,</span> <span class="pre">D)</span></code> projected embeddings where
-rows <code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">N</span></code> are positive pairs.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+rows <code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">+</span> <span class="pre">N</span></code> are positive pairs.</p>
+</dd>
+</dl>
 </section>
 <section id="schedulers">
 <h2>Schedulers<a class="headerlink" href="#schedulers" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper docutils container">
-<table class="docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CosineWarmupLR</span></code></p></td>
-<td><p>Cosine annealing with linear warmup. Standard
-transformer / vision pretraining schedule.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LinearWarmupLR</span></code></p></td>
-<td><p>Linear warmup + linear decay to <code class="docutils literal notranslate"><span class="pre">min_lr</span></code>.
-Simpler than cosine; common for fine-tuning.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PolyLR</span></code></p></td>
-<td><p>Polynomial decay <code class="docutils literal notranslate"><span class="pre">base_lr</span> <span class="pre">*</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">t)^power</span></code>.
-Standard for semantic segmentation.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">CosineWarmupLR</span></code></dt><dd><p>Cosine annealing with linear warmup. Standard
+transformer / vision pretraining schedule.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">LinearWarmupLR</span></code></dt><dd><p>Linear warmup + linear decay to <code class="docutils literal notranslate"><span class="pre">min_lr</span></code>.
+Simpler than cosine; common for fine-tuning.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">PolyLR</span></code></dt><dd><p>Polynomial decay <code class="docutils literal notranslate"><span class="pre">base_lr</span> <span class="pre">*</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">t)^power</span></code>.
+Standard for semantic segmentation.</p>
+</dd>
+</dl>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">TRAIN</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">scheduler</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CosineWarmupLR</span>
@@ -373,39 +351,29 @@ Standard for semantic segmentation.</p></td>
 </section>
 <section id="hooks">
 <h2>Hooks<a class="headerlink" href="#hooks" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper docutils container">
-<table class="docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">EMAUpdate</span></code></p></td>
-<td><p>Teacher-student EMA. Expects two existing models in
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">EMAUpdate</span></code></dt><dd><p>Teacher-student EMA. Expects two existing models in
 <code class="docutils literal notranslate"><span class="pre">ctx.state[&quot;ema_source&quot;]</span></code> and <code class="docutils literal notranslate"><span class="pre">[ema_target]</span></code>.
-Used by BYOL, DINO, MoCo.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ShadowEMA</span></code></p></td>
-<td><p>Self-managed EMA. Deep-copies the live model on first
+Used by BYOL, DINO, MoCo.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ShadowEMA</span></code></dt><dd><p>Self-managed EMA. Deep-copies the live model on first
 batch into a shadow, EMA-updates it after every step.
 The shadow is published under
-<code class="docutils literal notranslate"><span class="pre">ctx.state[&quot;ema_shadow&quot;]</span></code> so eval / save can read it.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SWA</span></code></p></td>
-<td><p>Stochastic Weight Averaging (Izmailov et al., 2018).
+<code class="docutils literal notranslate"><span class="pre">ctx.state[&quot;ema_shadow&quot;]</span></code> so eval / save can read it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">SWA</span></code></dt><dd><p>Stochastic Weight Averaging (Izmailov et al., 2018).
 Unweighted mean over the live weights, sampled every
 <code class="docutils literal notranslate"><span class="pre">swa_period</span></code> steps after <code class="docutils literal notranslate"><span class="pre">swa_start</span></code>. Published
-under <code class="docutils literal notranslate"><span class="pre">ctx.state[&quot;swa_model&quot;]</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EarlyStopper</span></code></p></td>
-<td><p>Stop the run when <code class="docutils literal notranslate"><span class="pre">metric</span></code> stops improving for
-<code class="docutils literal notranslate"><span class="pre">patience</span></code> epochs; <code class="docutils literal notranslate"><span class="pre">mode</span></code> is <code class="docutils literal notranslate"><span class="pre">min</span></code> or <code class="docutils literal notranslate"><span class="pre">max</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GradientClipper</span></code></p></td>
-<td><p>Clip the gradient norm after backward, before the step.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BilevelStep</span></code></p></td>
-<td><p>JKO-style bilevel inner-loop wrapper.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+under <code class="docutils literal notranslate"><span class="pre">ctx.state[&quot;swa_model&quot;]</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">EarlyStopper</span></code></dt><dd><p>Stop the run when <code class="docutils literal notranslate"><span class="pre">metric</span></code> stops improving for
+<code class="docutils literal notranslate"><span class="pre">patience</span></code> epochs; <code class="docutils literal notranslate"><span class="pre">mode</span></code> is <code class="docutils literal notranslate"><span class="pre">min</span></code> or <code class="docutils literal notranslate"><span class="pre">max</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">GradientClipper</span></code></dt><dd><p>Clip the gradient norm after backward, before the step.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">BilevelStep</span></code></dt><dd><p>JKO-style bilevel inner-loop wrapper.</p>
+</dd>
+</dl>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">HOOKS</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ShadowEMA</span>
 <span class="w">    </span><span class="nt">data</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> decay</span><span class="p">:</span><span class="w"> </span><span class="nv">0.9999</span><span class="w"> </span><span class="p p-Indicator">}</span>

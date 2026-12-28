@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -196,12 +196,12 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart: audit a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-view-of-a-project/">Quickstart: one view of a project</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tasks</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../add-rows-of-a-commit/">Add the rows of a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../count-ended-runs/">Count the runs that have ended</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table-from-logs/">Make a table from the logs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-paper-numbers/">Check the numbers of a paper</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release-a-paper/">Release a paper</a></li>
 </ul>
@@ -256,73 +256,87 @@ result, the score of <code class="docutils literal notranslate"><span class="pre
 pages it links to say how to fix what it finds.</p>
 <p>The session folder is <code class="docutils literal notranslate"><span class="pre">~/sessions/my-project</span></code> and the project's checkout <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial/my-project</span></code>. The
 commands run as they are, after those of the first quickstart, under bash and fish.</p>
-<p>The project should hold two rules. Every run went through <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, and every reported result, such as a number
+<p>The audit goes from all sessions down to one number in this order:</p>
+<pre  class="mermaid">
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 50
+    messageMargin: 28
+    width: 110
+    wrapPadding: 5
+
+---
+sequenceDiagram
+  participant U as user
+  participant R as reconcile
+  participant S as schlenk
+  participant T as tierctl
+  U-&gt;&gt;R: faults of all&lt;br/&gt;sessions
+  U-&gt;&gt;R: runs and steps&lt;br/&gt;of one project
+  U-&gt;&gt;S: list rows, list outputs
+  S-&gt;&gt;T: list outputs,&lt;br/&gt;into pull
+  T--&gt;&gt;U: folder of the run, on this host
+  U-&gt;&gt;R: numbers of the&lt;br/&gt;session list
+  R-&gt;&gt;R: read their files
+  R--&gt;&gt;U: each number that&lt;br/&gt;differs
+  U-&gt;&gt;S: add row, run: the row again
+  S--&gt;&gt;U: both output folders
+    </pre><p>The project should hold two rules. Every run went through <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>, and every reported result, such as a number
 of a paper, is tied to a done schlenk row.</p>
 <section id="overview">
 <h2>1. Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
-<p>Start with the session folders and the machines (<a class="reference external" href="../../sdmr/reconcile/commands/list/#reconcile-cmd-list" title="(in reconcile)"><span>Session lists</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders
-<span class="go">/home/&lt;user&gt;/sessions/my-project</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>capacity
+<p>Start with the session folders:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ls<span class="w"> </span>-d<span class="w"> </span>~/sessions/*/
+<span class="go">/home/&lt;user&gt;/sessions/my-project/</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">folders</span></code> names the session folders. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">capacity</span></code> gives the CPUs and GPUs in use and free of each share the
-capacity settings name, and prints nothing when they name none, as on a fresh host.</p>
-<p>The jobs and failures records name a job, not its session, so ask each folder in turn and put its name first:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'reconcile list jobs {} | sed "s|^|{}\t|"'</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'reconcile list failures {} | sed "s|^|{}\t|"'</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>folders<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-n1<span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems
+<p>With the <code class="docutils literal notranslate"><span class="pre">session</span></code> domain set up (<a class="reference external" href="../../sdmr/reconcile/commands/list-session/#reconcile-cmd-list-session" title="(in reconcile)"><span>Session folders</span></a>), ask for the faults of every folder and for
+the jobs of the runs not ended:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>session<span class="w"> </span>~/sessions/*/
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>session.jobs<span class="w"> </span>~/sessions/*/
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">jobs</span></code> prints the jobs of the live runs, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">failures</span></code> the jobs that failed or will never start, and
-<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> every failed check of the session files as <code class="docutils literal notranslate"><span class="pre">path:line</span> <span class="pre">check</span> <span class="pre">detail</span></code>, the path naming the session.
-The example prints nothing, as its run is done and its files pass.</p>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">problems</span></code> asks the clusters and the git hosts, so a pass over every folder takes minutes. A line
-<code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">&lt;lock&gt;</span></code> on stderr means another writer holds that file; it waits and goes on.</p>
-<p>A line <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">answer</span> <span class="pre">in</span> <span class="pre">120</span> <span class="pre">s</span></code> names a source that did not answer. Its records are missing from the output and the exit
-status is 1. Run it again later for that source.</p>
-<p>What each check asks, and the setting behind it, is on <a class="reference external" href="../../sdmr/reconcile/configuration/checks/#reconcile-configuration-checks" title="(in reconcile)"><span>Check names</span></a>; how to fix a flagged line
-is on <a class="reference external" href="../../sdmr/reconcile/howto/use-rule/#reconcile-howto-use-rule" title="(in reconcile)"><span>Fix a problem line</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">conflicts</span></code> prints every failed check of the session files as <code class="docutils literal notranslate"><span class="pre">path:line</span> <span class="pre">check</span> <span class="pre">detail</span></code>, the path naming the
+session. The example prints nothing, as its run is done and its files pass.</p>
+<p>A source that asks another host can take minutes. A line <code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">&lt;lock&gt;</span></code> on stderr means another writer holds
+that file; reconcile waits and goes on.</p>
+<p>What each check asks, and the setting behind it, is on <a class="reference external" href="../../sdmr/reconcile/configuration/checks/#reconcile-configuration-checks" title="(in reconcile)"><span>Fault names</span></a>; how to fix a flagged line
+is on <a class="reference external" href="../../sdmr/reconcile/howto/use-rule/#reconcile-howto-use-rule" title="(in reconcile)"><span>Fix a fault line</span></a>.</p>
 </section>
 <section id="one-project">
 <h2>2. One project<a class="headerlink" href="#one-project" title="Link to this heading">¶</a></h2>
-<p>Then read one session: its runs, the runs it moved to the history file, its open steps and its plan
-(<a class="reference external" href="../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9
-<span class="go">n-10 host1:pid4211   COMPLETED       score 10</span>
-<span class="go">n-20 host1:pid4212   COMPLETED       score 20</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>--history<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2,8,9
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>steps<span class="w"> </span>~/sessions/my-project
-<span class="go">/home/&lt;user&gt;/sessions/my-project     1       host1</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>problems<span class="w"> </span>~/sessions/my-project
+<p>Then read one session (<a class="reference external" href="../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>): its runs, the ended runs in the history file and its open steps:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>session.runs<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>session.runs_history<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>session.steps<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
-<p>A runs record has 14 fields: run, job, step, host, start, expect, end, state, result, log, org, path, task and
-project. The <code class="docutils literal notranslate"><span class="pre">cut</span></code> keeps run, job, state and result. <code class="docutils literal notranslate"><span class="pre">plan.md</span></code> in the session folder holds the steps, results and
-losses those lists point to.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PLAN.md</span></code> in the session folder holds the steps, results and losses those records point to.</p>
 </section>
 <section id="location-of-the-data">
 <h2>3. Location of the data<a class="headerlink" href="#location-of-the-data" title="Link to this heading">¶</a></h2>
-<p>A session works in a folder, and its schlenk ledger is the <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> in that folder or in a folder below it,
-such as a submodule; no command prints the pair, so find the lock:</p>
+<p>A session works in a folder. Its schlenk ledger is the <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> in that folder or in a folder below it, such as
+a submodule. No command prints the pair, so find the lock:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>find<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">3</span><span class="w"> </span>-name<span class="w"> </span>Schlenk.lock<span class="w"> </span>-not<span class="w"> </span>-path<span class="w"> </span><span class="s1">'*/.git/*'</span>
 <span class="go">/tmp/sdmr-tutorial/my-project/Schlenk.lock</span>
 </pre></div>
 </div>
-<p>The output folder of each live run, and of each row (<a class="reference external" href="../../sdmr/schlenk/commands/list-rows/#schlenk-cmd-list-rows" title="(in schlenk)"><span>Row lists</span></a>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">places</span></code> prints nothing
-here, as no run is live:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>places<span class="w"> </span>~/sessions/my-project
-<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<p>The output folder of each row (<a class="reference external" href="../../sdmr/schlenk/commands/list-rows/#schlenk-cmd-list-rows" title="(in schlenk)"><span>Row lists</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID   n-10    done</span>
 <span class="go">ID   n-20    done</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs
-<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
-<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/outputs/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/outputs/my-lab/my-project/ID      ID</span>
 </pre></div>
 </div>
 <p>To read a row's files here, pull its folder (<a class="reference external" href="../../sdmr/tierctl/howto/pull-outputs/#tierctl-howto-pull-outputs" title="(in tierctl)"><span>Bring run outputs here to read</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>pull
-<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      scratch/my-lab/my-project/ID    -       -       on this host</span>
+<span class="go">/tmp/sdmr-tutorial/outputs/my-lab/my-project/ID      outputs/my-lab/my-project/ID    -       -       on this host</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">recordview</span></code> shows the rows of the project of the folder it starts in, and the tiers and copies of tierctl, as
@@ -330,70 +344,56 @@ tabs of one terminal (<a class="reference external" href="../../sdmr/recordview/
 </section>
 <section id="a-reported-result">
 <h2>4. A reported result<a class="headerlink" href="#a-reported-result" title="Link to this heading">¶</a></h2>
-<p>List the reported values, such as the numbers of a paper, with the run each came from, then check a repo's tied
-lines (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>~/sessions/my-project
+<p>List the reported values, such as the numbers of a paper, with the files each came from. The session keeps them in
+<code class="docutils literal notranslate"><span class="pre">.deliverables.tsv</span></code>, and the <code class="docutils literal notranslate"><span class="pre">deliverables</span></code> domain reads it (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>deliverables.lists<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>deliverables<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span>/tmp/sdmr-tutorial/my-project
-<span class="go">n/10 n-10    SHA1    10      SHA1    10      agrees</span>
-</pre></div>
-</div>
-<p>The second form is what reconcile checks: each line <code class="docutils literal notranslate"><span class="pre">id</span> <span class="pre">row</span> <span class="pre">commit</span> <span class="pre">score</span></code> of the repo's
-<code class="docutils literal notranslate"><span class="pre">.deliverables/deliverables.tsv</span></code> is recomputed from its row's log by the <code class="docutils literal notranslate"><span class="pre">read</span></code> command and <code class="docutils literal notranslate"><span class="pre">regex</span></code> of
-<code class="docutils literal notranslate"><span class="pre">.deliverables/&lt;experiment&gt;.toml</span></code>, and the record says whether the commit and the score agree or differ. A repo
-without that file has no value tied to a row yet; reconcile then answers with an error, and its values are tied
-only through the session's lines.</p>
-<p>To recompute one value by hand, take the row and the printed score of its line, then read the log of that row, the
-file its command wrote into the output folder. Compare its score with the printed one. Where the table states an
-aggregation, such as the mean and the standard deviation over the seeds, apply it to the scores of the seeds first:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1,2,4<span class="w"> </span>/tmp/sdmr-tutorial/my-project/.deliverables/deliverables.tsv
-<span class="go">n/10 n-10    10</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cat<span class="w"> </span><span class="o">{}</span>/result.txt
+<p>A line of the list names the row that made its number in its ninth field. To recompute one value by hand, take its
+files and its formula, and apply the formula to the scores in the files. Compare the score with the printed one:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cat<span class="w"> </span><span class="o">{}</span>/result.txt
 <span class="go">commit SHA1 score 10</span>
 </pre></div>
 </div>
-<p>A session's deliverable line does not record the column or the aggregation today; they come from the table's text. A
-source can be a summary file outside every row's output folder, such as a <code class="docutils literal notranslate"><span class="pre">scores.tsv</span></code> that collects the scores of
-several runs. The line then names neither the line and column of the file that hold the value nor the rows that wrote
-it, so the value cannot be recomputed from its line.</p>
-<p>Find the row whose command wrote the file, if any, from the commands <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code> prints; a summary that no
-row wrote breaks the rule that every number is tied to a done row, and the session has to make it the output of a row
-of its own.</p>
+<p>A source can be a summary file outside every row's output folder, such as a <code class="docutils literal notranslate"><span class="pre">scores.tsv</span></code> that collects the scores of
+several runs. Find the row whose command wrote the file, if any, from the commands <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code> prints; a
+summary that no row wrote breaks the rule that every number is tied to a done row, and the session has to make it the
+output of a row of its own.</p>
 <p>Numbers that left their tex line, and numbers of the tex that no line holds (<a class="reference internal" href="../check-paper-numbers/#sdmr-check-paper-numbers"><span class="std std-ref">Check the numbers of a paper</span></a> runs both
 on a small paper):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>stale<span class="w"> </span>~/tex/my-paper
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span><span class="p">|</span><span class="w"> </span>reconcile<span class="w"> </span>list<span class="w"> </span>missing<span class="w"> </span>~/tex/my-paper
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>deliverables.stale<span class="w"> </span>~/sessions/my-project
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>deliverables.missing<span class="w"> </span>~/sessions/my-project
 </pre></div>
 </div>
 </section>
 <section id="reproducibility">
 <h2>5. Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading">¶</a></h2>
-<p>A row that <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> ran has its pins mounted and a run record per attempt; a row that a job of its own ran is
-only recorded (<a class="reference external" href="../../sdmr/schlenk/howto/own-job/#schlenk-howto-own-job" title="(in schlenk)"><span>Run a row from a job script of its own</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>runs
+<p>A row that <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> ran has its pins mounted and a run record per attempt. A row that a job of its own ran is
+only recorded (<a class="reference external" href="../../sdmr/schlenk/howto/own-job/#schlenk-howto-own-job" title="(in schlenk)"><span>Run a row from a job script of its own</span></a>). List both kinds:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>attempts
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-project<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--outside
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code> prints one record per attempt of <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--outside</span></code> names the rows their own job
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">attempts</span></code> prints one record per attempt of <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--outside</span></code> names the rows their own job
 ran. It prints nothing here, as every row ran under <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code>.</p>
-<p>To check a done row, run it again at the same pins and compare the result files (<a class="reference external" href="../../sdmr/schlenk/howto/reproduce/#schlenk-howto-reproduce" title="(in schlenk)"><span>Reproduce a row</span></a>).
-A row's id is made of its pins, command and params, not its name, so the copy takes one more param that marks the
-repeat; <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the planned row first:</p>
+<p>To check a done row, run it again at the same pins and compare the result files (<a class="reference external" href="../../sdmr/schlenk/howto/reproduce/#schlenk-howto-reproduce" title="(in schlenk)"><span>Reproduce a row</span></a>). A
+row's id is made of its pins, command and params, so the copy takes one more param that marks the repeat. <code class="docutils literal notranslate"><span class="pre">-n</span></code>
+prints the planned row first:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>-n<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID   n-10-again      planned</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>n-10-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">repeat</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID   n-10-again      planned</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>n-10-again
-<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/outputs/my-lab/my-project/ID      ID</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="go">code /tmp/sdmr-tutorial/my-project/code</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span>n-10-again
-<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
-<span class="go">/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/outputs/my-lab/my-project/ID      ID</span>
+<span class="go">/tmp/sdmr-tutorial/outputs/my-lab/my-project/ID      ID</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cat<span class="w"> </span><span class="o">{}</span>/result.txt<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
 <span class="go">      2 commit SHA1 score 10</span>
 </pre></div>
@@ -476,5 +476,363 @@ the same row.</p>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script type="module">import mermaid from "../../_static/mermaid/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
     </body>
 </html>

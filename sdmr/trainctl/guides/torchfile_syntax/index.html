@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -362,7 +362,7 @@ parent. Supports chains: child <code class="docutils literal notranslate"><span 
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Paths are resolved relative to the current file's directory.</p></li>
+<li><p>Paths are resolved relative to the current file's folder.</p></li>
 <li><p>Circular <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chains are detected and raise <code class="docutils literal notranslate"><span class="pre">CircularFromError</span></code>.</p></li>
 <li><p>A file can have at most one <code class="docutils literal notranslate"><span class="pre">FROM</span></code> directive.</p></li>
 </ul>
@@ -402,7 +402,7 @@ REGISTER my_package.custom_models
 <h2>Sections<a class="headerlink" href="#sections" title="Link to this heading">¶</a></h2>
 <p>The recognized top-level sections are <code class="docutils literal notranslate"><span class="pre">MODEL</span></code>, <code class="docutils literal notranslate"><span class="pre">DATA</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN</span></code>,
 <code class="docutils literal notranslate"><span class="pre">EVAL</span></code>, <code class="docutils literal notranslate"><span class="pre">ENV</span></code>, <code class="docutils literal notranslate"><span class="pre">HANDLERS</span></code>, and <code class="docutils literal notranslate"><span class="pre">ORCHESTRA</span></code>.
-There is no <code class="docutils literal notranslate"><span class="pre">SLURM</span></code> section. Scheduling and hardware are machine concerns
+There is no <code class="docutils literal notranslate"><span class="pre">SLURM</span></code> section. Scheduling and hardware are host concerns
 that stay out of the experiment (see <a class="reference internal" href="#running-on-a-cluster">Running on a cluster</a>).</p>
 <section id="model">
 <h3>MODEL<a class="headerlink" href="#model" title="Link to this heading">¶</a></h3>
@@ -489,11 +489,11 @@ part of the run's identity. Every run draws the same samples at any
 worker count (<a class="reference internal" href="#worker-invariant-data"><span class="std std-ref">The data stream does not depend on the worker count</span></a>), so moving them changes
 how fast a run loads and never what it produces, and two boxes
 that fetch at different concurrencies share one cached layer.
-Unset, each takes the machine's <code class="docutils literal notranslate"><span class="pre">settings.dataloader_*</span></code>
+Unset, each takes the host's <code class="docutils literal notranslate"><span class="pre">settings.dataloader_*</span></code>
 value, and where that is unset too the host picks <code class="docutils literal notranslate"><span class="pre">pin_memory</span></code>
 from the device it has (see <a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>). A torchfile keys the
 same whichever the host chose. Writing one here PINS it for this
-block; a pin beats both the machine default and the probe. A pin the
+block; a pin beats both the host default and the probe. A pin the
 resolved concurrency cannot honour (<code class="docutils literal notranslate"><span class="pre">prefetch_factor</span></code> or
 <code class="docutils literal notranslate"><span class="pre">persistent_workers</span></code> with no workers) is an error naming both
 sides, never a silent drop.</p></li>
@@ -934,7 +934,7 @@ unknown name fails loud at book assembly.</p>
 <p>Hardware is deliberately absent. <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>, and the
 distributed topology are <em>where</em> an experiment runs, not part of it, so they
 live in <code class="docutils literal notranslate"><span class="pre">TrainctlSettings</span></code> and the launcher environment (see
-<a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>). The same torchfile then reproduces on any machine.</p>
+<a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>). The same torchfile then reproduces on any host.</p>
 <section id="the-data-stream-does-not-depend-on-the-worker-count">
 <span id="worker-invariant-data"></span><h4>The data stream does not depend on the worker count<a class="headerlink" href="#the-data-stream-does-not-depend-on-the-worker-count" title="Link to this heading">¶</a></h4>
 <p>torch seeds each dataloader worker once, from the loader's base seed
@@ -980,7 +980,7 @@ config, because the identity key hashes the effective <code class="docutils lite
 there would re-key an unseeded torchfile on every run.</p>
 <p>Because the stream no longer depends on either, <code class="docutils literal notranslate"><span class="pre">num_workers</span></code> and
 <code class="docutils literal notranslate"><span class="pre">persistent_workers</span></code> are excluded from every identity key and may be
-defaulted by the machine (<a class="reference internal" href="../hub_cache/"><span class="doc">Hub cache and layered storage</span></a>, <a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>). They
+defaulted by the host (<a class="reference internal" href="../hub_cache/"><span class="doc">Hub cache and layered storage</span></a>, <a class="reference internal" href="../deployment/"><span class="doc">Deployment: Docker, Apptainer, SLURM</span></a>). They
 were in the key until 0.45.0, and the measurement that let them out is
 the one described above.</p>
 <p>Values are resolved with this priority (highest wins):</p>

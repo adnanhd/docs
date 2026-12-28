@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -201,7 +201,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/start-tool/">Start a tool on the library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-command/">Add a command with its help</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/add-config-key/">Add a configuration key</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/add-config-key/">Add a config key</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/add-list-word/">Add a list filter word</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/lock-tree/">Lock a tree for a write and for a dry run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sizes/">Show sizes in IEC units</a></li>
@@ -210,8 +210,8 @@
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../messages/">Messages and version</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../directories/">Directories and sizes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../configuration/">Sources and configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../directories/">Folders and sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../configuration/">Sources and config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../help/">Help and arguments</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../records/">Records and filters</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Locks</a></li>
@@ -257,72 +257,36 @@
           <section id="locks">
 <span id="backuplib-api-locks"></span><h1>Locks<a class="headerlink" href="#locks" title="Link to this heading">¶</a></h1>
 <p>The locks are <code class="docutils literal notranslate"><span class="pre">flock</span></code> locks on open file descriptors; they last until the descriptor is closed or the run ends.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Signature</p></th>
-<th class="head"><p>Does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hold</span> <span class="pre">LOCK</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code></p></td>
-<td><p>Lock the file LOCK, made when missing, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hold_dir</span> <span class="pre">DIR</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code></p></td>
-<td><p>Lock the directory DIR itself, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wait_for</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code></p></td>
-<td><p>Lock <code class="docutils literal notranslate"><span class="pre">HELD</span></code>, saying <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code> first when another run holds it.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">FD</span></code></p></td>
-<td><p>Give back the lock on the descriptor FD.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hold_tree</span> <span class="pre">DIR</span> <span class="pre">[shared|read]</span></code></p></td>
-<td><p>Lock the directory tree DIR by its lock file, in <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">release_tree</span></code></p></td>
-<td><p>Give back the lock <code class="docutils literal notranslate"><span class="pre">hold_tree</span></code> took.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lock_file</span> <span class="pre">PATH</span></code></p></td>
-<td><p>Print the lock file in the state directory for PATH.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">hold</span> <span class="pre">LOCK</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code></dt><dd><p>Lock the file LOCK, made when missing, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hold_dir</span> <span class="pre">DIR</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code></dt><dd><p>Lock the folder DIR itself, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">wait_for</span> <span class="pre">WHAT</span> <span class="pre">[shared]</span></code></dt><dd><p>Lock <code class="docutils literal notranslate"><span class="pre">HELD</span></code>, saying <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code> first when another run holds it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">release</span> <span class="pre">FD</span></code></dt><dd><p>Give back the lock on the descriptor FD.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">hold_tree</span> <span class="pre">DIR</span> <span class="pre">[shared|read]</span></code></dt><dd><p>Lock the folder tree DIR by its lock file, in <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">release_tree</span></code></dt><dd><p>Give back the lock <code class="docutils literal notranslate"><span class="pre">hold_tree</span></code> took.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">lock_file</span> <span class="pre">PATH</span></code></dt><dd><p>Print the lock file in the state folder for PATH.</p>
+</dd>
+</dl>
 <section id="hold">
 <h2>hold<a class="headerlink" href="#hold" title="Link to this heading">¶</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>hold LOCK WHAT [shared]
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Argument</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LOCK</span></code></p></td>
-<td><p>The lock file. It and its directory are made, readable by their owner only, when missing.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WHAT</span></code></p></td>
-<td><p>What the lock stands for, named in the waiting message.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shared</span></code></p></td>
-<td><p>Lock with other readers; an existing file is then opened for reading only, so readers need no write
-permission. Without it, this run alone.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">LOCK</span></code></dt><dd><p>The lock file. It and its folder are made, readable by their owner only, when missing.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">WHAT</span></code></dt><dd><p>What the lock stands for, named in the waiting message.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shared</span></code></dt><dd><p>Lock with other readers; an existing file is then opened for reading only, so readers need no write
+permission. Without it, this run alone.</p>
+</dd>
+</dl>
 <ul class="simple">
 <li><p>Sets: <code class="docutils literal notranslate"><span class="pre">HELD</span></code>, the descriptor.</p></li>
 <li><p>Waits while another run holds the lock, after <code class="docutils literal notranslate"><span class="pre">PROG:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code> on stderr.</p></li>
@@ -342,7 +306,7 @@ permission. Without it, this run alone.</p></td>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Opens the directory DIR, which is not made, and locks it as <code class="docutils literal notranslate"><span class="pre">hold</span></code> does, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>.</p></li>
+<li><p>Opens the folder DIR, which is not made, and locks it as <code class="docutils literal notranslate"><span class="pre">hold</span></code> does, in <code class="docutils literal notranslate"><span class="pre">HELD</span></code>.</p></li>
 <li><p>Returns non-zero, saying nothing, when DIR cannot be opened.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>hold_dir<span class="w"> </span>/nonexistent<span class="w"> </span>x<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"status=</span><span class="nv">$?</span><span class="s2">"</span>
@@ -367,31 +331,15 @@ release FD
 release_tree
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Mode</p></th>
-<th class="head"><p>For</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>(none)</p></td>
-<td><p>A run that writes in DIR: this run alone.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shared</span></code></p></td>
-<td><p>A run that reads DIR and must not see it written: shared with other readers.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">read</span></code></p></td>
-<td><p>A run that writes nothing. It is shared, but only when the lock file exists, so that it makes none. <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code> is
-then empty.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>(none)</dt><dd><p>A run that writes in DIR: this run alone.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shared</span></code></dt><dd><p>A run that reads DIR and must not see it written: shared with other readers.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">read</span></code></dt><dd><p>A run that writes nothing. It is shared, but only when the lock file exists, so that it makes none. <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code> is
+then empty.</p>
+</dd>
+</dl>
 <ul class="simple">
 <li><p>Locks <code class="docutils literal notranslate"><span class="pre">lock_file</span></code> of the real path of DIR, made with <code class="docutils literal notranslate"><span class="pre">realpath</span> <span class="pre">-m</span></code>.</p></li>
 <li><p>Sets: <code class="docutils literal notranslate"><span class="pre">TREE_FD</span></code>.</p></li>
@@ -414,7 +362,7 @@ then empty.</p></td>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Prints <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;safe_name</span> <span class="pre">PATH&gt;.lock</span></code>, the lock for a PATH beside which no lock file may go, such as a
+<li><p>Prints <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/&lt;safe_name</span> <span class="pre">PATH&gt;.lock</span></code>, the lock for a PATH beside which no lock file may go, such as a
 source or a repository.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>lock_file<span class="w"> </span>~/my-project

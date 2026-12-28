@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="_static/manweb.css?v=1da0736a" />
     
     
 
@@ -199,7 +199,7 @@
 <li class="toctree-l2"><a class="reference internal" href="sdmr/add-rows-of-a-commit/">Add the rows of a new commit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sdmr/count-ended-runs/">Count the runs that have ended</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sdmr/table-from-logs/">Make a table from the logs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sdmr/promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sdmr/promote-demote-archive/">Promote, demote and archive runs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sdmr/check-paper-numbers/">Check the numbers of a paper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sdmr/release-a-paper/">Release a paper</a></li>
 <li class="toctree-l2"><a class="reference external" href="sdmr/schlenk/">schlenk</a></li>
@@ -228,7 +228,7 @@
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="pylibs/">pylibs</a><input aria-label="Toggle navigation of pylibs" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference external" href="pylibs/registry-pattern/">registry-pattern</a></li>
-<li class="toctree-l2"><a class="reference external" href="pylibs/observer-pattern/">observer-pattern</a></li>
+<li class="toctree-l2"><a class="reference external" href="pylibs/eventforge/">eventforge</a></li>
 <li class="toctree-l2"><a class="reference external" href="pylibs/demandflow/">demandflow</a></li>
 <li class="toctree-l2"><a class="reference external" href="pylibs/coercion/">coercion</a></li>
 <li class="toctree-l2"><a class="reference external" href="pylibs/callback/">callback</a></li>
@@ -290,103 +290,98 @@ next through a pipe:</p>
 </div>
 <p>The first line shows what promoting the output folder of row <code class="docutils literal notranslate"><span class="pre">3f9c2a7d1e04</span></code> would record. The second shows the
 runs that the row's events would make on the tracking server.</p>
-</section>
+<p>One run goes through five of the tools in this order:</p>
+<pre  class="mermaid">
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 50
+    messageMargin: 28
+    width: 110
+    wrapPadding: 5
+
+---
+sequenceDiagram
+  participant C as slurmctl
+  participant S as schlenk
+  participant T as tierctl
+  participant K as trackctl
+  participant A as archivectl
+  C-&gt;&gt;S: a job calls&lt;br/&gt;schlenk run ID
+  S-&gt;&gt;S: run the row, record it
+  S-&gt;&gt;T: list outputs,&lt;br/&gt;into promote
+  S-&gt;&gt;K: list events, into push
+  T-&gt;&gt;A: backup, into create
+  A-&gt;&gt;A: one encrypted&lt;br/&gt;Borg archive
+    </pre></section>
 <section id="tools">
 <h2>Tools<a class="headerlink" href="#tools" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 16.0%" />
-<col style="width: 34.0%" />
-<col style="width: 25.0%" />
-<col style="width: 25.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Tool</p></th>
-<th class="head"><p>What it does</p></th>
-<th class="head"><p>What it reads</p></th>
-<th class="head"><p>What it feeds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference external" href="sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a></p></td>
-<td><p>Records experiment rows, each a pinned revision of every store plus a command and its params, and runs them.</p></td>
-<td><p>Its lock file, which names the stores and pins a revision of each.</p></td>
-<td><p>Output folders to tierctl, run events to trackctl, rows to cratectl and reconcile.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a></p></td>
-<td><p>Keeps files in tiers across hosts and remotes, with a record of each copy and its sha256.</p></td>
-<td><p>A tree file of tiers, locations and layout; paths on stdin.</p></td>
-<td><p>Host records to reconcile, items to cratectl, archives to archivectl.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a></p></td>
-<td><p>Keeps the records of a session in agreement with each other and with the sources that hold the same facts, such as the cluster, the logs and a tex tree.</p></td>
-<td><p>The session's runs, bugs and plan files, Slurm, schlenk rows, tierctl hosts.</p></td>
-<td><p>Deliverables to cratectl; the edits it writes into the files that disagree.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="sdmr/trainctl/#trainctl-index" title="(in trainctl)"><span class="xref std std-ref">trainctl</span></a></p></td>
-<td><p>Builds a training pipeline from one Torchfile, runs it, and keeps each result as a layer of a hub.</p></td>
-<td><p>A Torchfile, and data paths as schlenk binds them.</p></td>
-<td><p>Its content-addressed hub of layers and runs.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="sdmr/trackctl/#trackctl-index" title="(in trackctl)"><span class="xref std std-ref">trackctl</span></a></p></td>
-<td><p>Makes the runs of OpenLineage events on an MLflow tracking server.</p></td>
-<td><p>Events on stdin, as <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">events</span></code> prints them.</p></td>
-<td><p>The MLflow server.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="sdmr/cratectl/#cratectl-index" title="(in cratectl)"><span class="xref std std-ref">cratectl</span></a></p></td>
-<td><p>Prints the provenance of runs as an RO-Crate.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code>, <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code>.</p></td>
-<td><p>One <code class="docutils literal notranslate"><span class="pre">ro-crate-metadata.json</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span class="xref std std-ref">duwatch</span></a></p></td>
-<td><p>Watches the disks of a set of hosts and the processes of sessions, and reports each condition over a limit.</p></td>
-<td><p>The disks, in budgeted walks kept in a cache; the processes.</p></td>
-<td><p>Alerts on the desktop; a host's last walk in the format of ncdu.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="sdmr/recordview/#recordview-index" title="(in recordview)"><span class="xref std std-ref">recordview</span></a></p></td>
-<td><p>A terminal view and a GTK window over the records a list verb prints.</p></td>
-<td><p>The records of the tools' list verbs.</p></td>
-<td><p>The tools' own commands, which each acting key runs.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="sdmr/recordkit/#recordkit-index" title="(in recordkit)"><span class="xref std std-ref">recordkit</span></a></p></td>
-<td><p>Shared Rust code for records, layered settings, folders, host records and locks.</p></td>
-<td><p>None; it is a library.</p></td>
-<td><p>tierctl, reconcile, duwatch and recordview.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a></p></td>
-<td><p>Keeps one encrypted Borg repository as one logical archive that several hosts store into.</p></td>
-<td><p>The objects <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">backup</span></code> stores through it.</p></td>
-<td><p>The Borg repository; <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">restore</span></code> reads it back.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a></p></td>
-<td><p>Keeps numbered snapshots of a directory on a local disk, unchanged files hard-linked.</p></td>
-<td><p>The directory, its configuration and its ignore file.</p></td>
-<td><p>The snapshots.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="backup/backuplib/#backuplib-index" title="(in backuplib)"><span class="xref std std-ref">backuplib</span></a></p></td>
-<td><p>The shell library of archivectl and snapshotctl.</p></td>
-<td><p>Their directories, configuration and ignore files.</p></td>
-<td><p>archivectl and snapshotctl.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="backup/drive-sync/#drive-sync-index" title="(in drive-sync)"><span class="xref std std-ref">drive-sync</span></a></p></td>
-<td><p>A daemon that keeps a local directory in two-way sync with an rclone remote.</p></td>
-<td><p>One profile per remote.</p></td>
-<td><p>The local directory and the remote.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference external" href="hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span class="xref std std-ref">slurmctl</span></a></p></td>
-<td><p>Submits Slurm jobs with their git commit, and lists and acts on jobs, nodes, accounts and logs.</p></td>
-<td><p>Slurm itself, so a job sent with sbatch shows like any other.</p></td>
-<td><p>Slurm jobs, such as <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">--</span> <span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">ID</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference external" href="hpc/slurm-dispatcher/#slurm-dispatcher-index" title="(in slurm-dispatcher)"><span class="xref std std-ref">slurm-dispatcher</span></a></p></td>
-<td><p>Submits an experiment grid as one Slurm job per cell, in chains, within the submit limit of the cluster.</p></td>
-<td><p>The grid.</p></td>
-<td><p>Slurm jobs.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt><a class="reference external" href="sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a></dt><dd><p>Records experiment rows, each a pinned revision of every store plus a command and its params, and runs them.</p>
+<p>Reads: its lock file, which names the stores and pins a revision of each.</p>
+<p>Feeds: output folders to tierctl, run events to trackctl, rows to cratectl and reconcile.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a></dt><dd><p>Keeps files in tiers across hosts and remotes, with a record of each copy and its sha256.</p>
+<p>Reads: a tree file of tiers, locations and layout; paths on stdin.</p>
+<p>Feeds: host records to reconcile, items to cratectl, archives to archivectl.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a></dt><dd><p>Keeps the records of a session in agreement with each other and with the sources that hold the same facts, such as
+the cluster, the logs and a tex tree.</p>
+<p>Reads: the session's runs, bugs and plan files, Slurm, schlenk rows, tierctl hosts.</p>
+<p>Feeds: deliverables to cratectl; the edits it writes into the files that disagree.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/trainctl/#trainctl-index" title="(in trainctl)"><span class="xref std std-ref">trainctl</span></a></dt><dd><p>Builds a training pipeline from one Torchfile, runs it, and keeps each result as a layer of a hub.</p>
+<p>Reads: a Torchfile, and data paths as schlenk binds them.</p>
+<p>Feeds: its content-addressed hub of layers and runs.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/trackctl/#trackctl-index" title="(in trackctl)"><span class="xref std std-ref">trackctl</span></a></dt><dd><p>Makes the runs of OpenLineage events on an MLflow tracking server.</p>
+<p>Reads: events on stdin, as <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">events</span></code> prints them.</p>
+<p>Feeds: the MLflow server.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/cratectl/#cratectl-index" title="(in cratectl)"><span class="xref std std-ref">cratectl</span></a></dt><dd><p>Prints the provenance of runs as an RO-Crate.</p>
+<p>Reads: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code>, <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code>.</p>
+<p>Feeds: one <code class="docutils literal notranslate"><span class="pre">ro-crate-metadata.json</span></code>.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span class="xref std std-ref">duwatch</span></a></dt><dd><p>Watches the disks of a set of hosts and the processes of sessions, and reports each condition over a limit.</p>
+<p>Reads: the disks, in budgeted walks kept in a cache; the processes.</p>
+<p>Feeds: alerts on the desktop; a host's last walk in the format of ncdu.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/recordview/#recordview-index" title="(in recordview)"><span class="xref std std-ref">recordview</span></a></dt><dd><p>A terminal view and a GTK window over the records a list verb prints.</p>
+<p>Reads: the records of the tools' list verbs.</p>
+<p>Feeds: the tools' own commands, which each acting key runs.</p>
+</dd>
+<dt><a class="reference external" href="sdmr/recordkit/#recordkit-index" title="(in recordkit)"><span class="xref std std-ref">recordkit</span></a></dt><dd><p>Shared Rust code for records, layered settings, folders, host records and locks.</p>
+<p>Reads: none; it is a library.</p>
+<p>Feeds: tierctl, reconcile, duwatch and recordview.</p>
+</dd>
+<dt><a class="reference external" href="backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a></dt><dd><p>Keeps one encrypted Borg repository as one logical archive that several hosts store into.</p>
+<p>Reads: the objects <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">backup</span></code> stores through it.</p>
+<p>Feeds: the Borg repository; <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">restore</span></code> reads it back.</p>
+</dd>
+<dt><a class="reference external" href="backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a></dt><dd><p>Keeps numbered snapshots of a directory on a local disk, unchanged files hard-linked.</p>
+<p>Reads: the directory, its configuration and its ignore file.</p>
+<p>Feeds: the snapshots.</p>
+</dd>
+<dt><a class="reference external" href="backup/backuplib/#backuplib-index" title="(in backuplib)"><span class="xref std std-ref">backuplib</span></a></dt><dd><p>The shell library of archivectl and snapshotctl.</p>
+<p>Reads: their directories, configuration and ignore files.</p>
+<p>Feeds: archivectl and snapshotctl.</p>
+</dd>
+<dt><a class="reference external" href="backup/drive-sync/#drive-sync-index" title="(in drive-sync)"><span class="xref std std-ref">drive-sync</span></a></dt><dd><p>A daemon that keeps a local directory in two-way sync with an rclone remote.</p>
+<p>Reads: one profile per remote.</p>
+<p>Feeds: the local directory and the remote.</p>
+</dd>
+<dt><a class="reference external" href="hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span class="xref std std-ref">slurmctl</span></a></dt><dd><p>Submits Slurm jobs with their git commit, and lists and acts on jobs, nodes, accounts and logs.</p>
+<p>Reads: Slurm itself, so a job sent with sbatch shows like any other.</p>
+<p>Feeds: Slurm jobs, such as <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">submit</span> <span class="pre">--</span> <span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">ID</span></code>.</p>
+</dd>
+<dt><a class="reference external" href="hpc/slurm-dispatcher/#slurm-dispatcher-index" title="(in slurm-dispatcher)"><span class="xref std std-ref">slurm-dispatcher</span></a></dt><dd><p>Submits an experiment grid as one Slurm job per cell, in chains, within the submit limit of the cluster.</p>
+<p>Reads: the grid.</p>
+<p>Feeds: Slurm jobs.</p>
+</dd>
+</dl>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -452,5 +447,363 @@ runs that the row's events would make on the tracking server.</p>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script type="module">import mermaid from "./_static/mermaid/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
     </body>
 </html>

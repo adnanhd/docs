@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -273,38 +273,45 @@ models, losses, metrics, datasets, and verifiers.</p>
 <section id="auto-registration">
 <h2>Auto-Registration<a class="headerlink" href="#auto-registration" title="Link to this heading">¶</a></h2>
 <p>When using <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">trainctl</span> <span class="pre">run</span></code>, all <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in the torchfile's
-directory (or <code class="docutils literal notranslate"><span class="pre">--wd</span></code>) are auto-registered, with no <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> needed:</p>
+folder (or <code class="docutils literal notranslate"><span class="pre">--wd</span></code>) are auto-registered, with no <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> needed:</p>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;auto_register_directory(wd)&quot;] --&gt; B[&quot;Scan wd/*.py&lt;br/&gt;(skip __*.py)&quot;]
-    B --&gt; C[&quot;For each .py file:&quot;]
-    C --&gt; D[&quot;Import module&quot;]
-    D --&gt; E[&quot;Scan classes&quot;]
-    E --&gt; F{Base class?}
-    F --&gt;|TrainingLoop| G[&quot;LoopRegistry&quot;]
-    F --&gt;|_Loss| H[&quot;LossRegistry&quot;]
-    F --&gt;|Dataset| I[&quot;DatasetRegistry&quot;]
-    F --&gt;|nn.Module| J[&quot;ModelRegistry&quot;]
-    F --&gt;|Optimizer| K[&quot;OptimizerRegistry&quot;]
-    E --&gt; L[&quot;Scan functions&quot;]
-    L --&gt; M{assert_* or verify_*?}
-    M --&gt;|Yes| N[&quot;Register as verifier&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
+---
+flowchart TD
+  A[&quot;auto_register_directory(wd)&quot;] --&gt; D[&quot;import each wd/\*.py,&lt;br&gt;skip \_\_\*.py&quot;]
+  D --&gt; E[scan classes]
+  D --&gt; L[scan functions]
+  E --&gt; F[&quot;register by base class:&lt;br&gt;TrainingLoop: Loop&lt;br&gt;_Loss: Loss&lt;br&gt;Dataset: Dataset&lt;br&gt;nn.Module: Model&lt;br&gt;Optimizer: Optimizer&quot;]
+  L --&gt; M{&quot;assert_\* or&lt;br&gt;verify_\*?&quot;}
+  M --&gt;|yes| N[register as verifier]
+  style A fill:#4a9eff,color:#fff
     </pre><p>The dispatch table checks base classes in priority order (<code class="docutils literal notranslate"><span class="pre">_Loss</span></code> is checked
 before <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> since losses are modules):</p>
 <pre  class="mermaid">
-        flowchart LR
-    A[&quot;Metric&quot;] --&gt; C[&quot;TrainingLoop&quot;] --&gt; D[&quot;_Loss&quot;] --&gt; E[&quot;Optimizer&quot;] --&gt; F[&quot;LRScheduler&quot;] --&gt; G[&quot;Dataset&quot;] --&gt; H[&quot;nn.Module&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style D fill:#f59e0b,color:#000
-    style H fill:#60a5fa,color:#fff
-    </pre><p>The <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive is still supported for imports from outside the working
-directory.</p>
+---
+flowchart TD
+  A[Metric] --&gt; C[TrainingLoop] --&gt; D[_Loss] --&gt; E[Optimizer] --&gt; F[LRScheduler] --&gt; G[Dataset] --&gt; H[nn.Module]
+  style D fill:#f59e0b,color:#000
+  style H fill:#60a5fa,color:#fff
+    </pre><p>The <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive is still supported for imports from outside the current
+folder.</p>
 </section>
 <section id="register-processing">
 <h2>REGISTER Processing<a class="headerlink" href="#register-processing" title="Link to this heading">¶</a></h2>
-<p>When the builder encounters a <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive, it does three things:</p>
+<p>The builder does three things for a <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive:</p>
 <ul class="simple">
 <li><p>It <strong>imports</strong> the specified Python module (file path or dotted module name).</p></li>
 <li><p>It <strong>scans</strong> the module for classes and functions defined in it (not re-imports).</p></li>
@@ -579,7 +586,7 @@ round-trip through the hub snapshot, and are simply never dispatched.</p>
 <section id="file-path-vs-module-path">
 <h2>File Path vs Module Path<a class="headerlink" href="#file-path-vs-module-path" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> accepts two forms:</p>
-<p><strong>File paths</strong> (relative to the Torchfile's directory):</p>
+<p><strong>File paths</strong> (relative to the Torchfile's folder):</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>REGISTER ./my_losses.py
 REGISTER ../plugins/custom_models.py
 REGISTER /absolute/path/to/module.py
@@ -590,7 +597,7 @@ REGISTER /absolute/path/to/module.py
 REGISTER my_package.models.experimental
 </pre></div>
 </div>
-<p>For dotted imports, the Torchfile's directory is added to <code class="docutils literal notranslate"><span class="pre">sys.path</span></code>.</p>
+<p>For dotted imports, the Torchfile's folder is added to <code class="docutils literal notranslate"><span class="pre">sys.path</span></code>.</p>
 </section>
 <section id="inheritance-with-register">
 <h2>Inheritance with REGISTER<a class="headerlink" href="#inheritance-with-register" title="Link to this heading">¶</a></h2>

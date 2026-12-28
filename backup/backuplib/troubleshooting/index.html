@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -201,7 +201,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/start-tool/">Start a tool on the library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-command/">Add a command with its help</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/add-config-key/">Add a configuration key</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/add-config-key/">Add a config key</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-list-word/">Add a list filter word</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/lock-tree/">Lock a tree for a write and for a dry run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/sizes/">Show sizes in IEC units</a></li>
@@ -210,8 +210,8 @@
 <ul class="current">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/messages/">Messages and version</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/directories/">Directories and sizes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/configuration/">Sources and configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/directories/">Folders and sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/configuration/">Sources and config</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/help/">Help and arguments</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/records/">Records and filters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/locks/">Locks</a></li>
@@ -257,144 +257,83 @@
           <section id="troubleshooting">
 <span id="backuplib-troubleshooting"></span><h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h1>
 <p>Every message of the library starts with <code class="docutils literal notranslate"><span class="pre">PROG:</span></code>, the tool's name, and goes to stderr. The status says the kind:
-1 for an error, 2 for a wrong invocation, 3 for a configuration error (<a class="reference internal" href="../concepts/#backuplib-concepts"><span class="std std-ref">Concepts</span></a>).</p>
+1 for an error, 2 for a wrong invocation, 3 for a config error (<a class="reference internal" href="../concepts/#backuplib-concepts"><span class="std std-ref">Concepts</span></a>).</p>
 <section id="configuration-status-3">
 <h2>Configuration (status 3)<a class="headerlink" href="#configuration-status-3" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 50.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Message</p></th>
-<th class="head"><p>Meaning and fix</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">unknown</span> <span class="pre">key</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">&lt;key&gt;?</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">check_keys</span></code>: FILE sets a variable the tool does not take. Spell it as suggested, or add it to
-<code class="docutils literal notranslate"><span class="pre">CONFIG_KEYS</span></code> (<a class="reference internal" href="../howto/add-config-key/#backuplib-howto-add-config-key"><span class="std std-ref">Add a configuration key</span></a>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">configuration</span> <span class="pre">file</span> <span class="pre">'FILE'</span> <span class="pre">not</span> <span class="pre">found.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">require_config</span></code> got a path that names no file.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FILE</span> <span class="pre">must</span> <span class="pre">set</span> <span class="pre">VAR.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">require_config</span></code>: VAR is missing or empty in the source's configuration.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">read</span> <span class="pre">FILE.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">config_fields</span></code>: the <code class="docutils literal notranslate"><span class="pre">python3</span></code> that reads FILE failed before it could say why; its own message stands just
-above. A file that could not be opened is named with the reason, as <code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">read</span> <span class="pre">FILE:</span> <span class="pre">Permission</span> <span class="pre">denied.</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;tool&gt;:</span> <span class="pre">a</span> <span class="pre">TOML</span> <span class="pre">file</span> <span class="pre">needs</span> <span class="pre">Python</span> <span class="pre">3.11</span> <span class="pre">or</span> <span class="pre">newer,</span> <span class="pre">and</span> <span class="pre">neither</span> <span class="pre">python3</span> <span class="pre">nor</span> <span class="pre">uv</span> <span class="pre">gives</span> <span class="pre">one</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">config_python</span></code>: no Python that reads TOML was found; the status is 3.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">write</span> <span class="pre">FILE.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">write_config</span></code>: the new content of FILE could not be written; FILE keeps its old content.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FILE:</span> <span class="pre">NAME</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">one</span> <span class="pre">value,</span> <span class="pre">not</span> <span class="pre">an</span> <span class="pre">array.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">set_config</span></code>: FILE gives NAME an array, and NAME takes one value.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">&lt;name&gt;</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">an</span> <span class="pre">array,</span> <span class="pre">as</span> <span class="pre">&lt;name&gt;</span> <span class="pre">=</span> <span class="pre">[&quot;...&quot;].</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">set_config</span></code>: FILE gives NAME one value, and NAME takes an array, also for a single entry.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FILE:</span> <span class="pre">HUMAN_READABLE</span> <span class="pre">cannot</span> <span class="pre">be</span> <span class="pre">'VALUE'</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">human_setting</span></code>: the key takes <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">unknown</span> <span class="pre">key</span> <span class="pre">&lt;name&gt;;</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">&lt;key&gt;?</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">check_keys</span></code>: FILE sets a variable the tool does not take. Spell it as suggested, or add it to
+<code class="docutils literal notranslate"><span class="pre">CONFIG_KEYS</span></code> (<a class="reference internal" href="../howto/add-config-key/#backuplib-howto-add-config-key"><span class="std std-ref">Add a config key</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">configuration</span> <span class="pre">file</span> <span class="pre">'FILE'</span> <span class="pre">not</span> <span class="pre">found.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">require_config</span></code> got a path that names no file.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FILE</span> <span class="pre">must</span> <span class="pre">set</span> <span class="pre">VAR.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">require_config</span></code>: VAR is missing or empty in the source's config.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">read</span> <span class="pre">FILE.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">config_fields</span></code>: the <code class="docutils literal notranslate"><span class="pre">python3</span></code> that reads FILE failed before it could say why; its own message stands just
+above. A file that could not be opened is named with the reason, as <code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">read</span> <span class="pre">FILE:</span> <span class="pre">Permission</span> <span class="pre">denied.</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;tool&gt;:</span> <span class="pre">a</span> <span class="pre">TOML</span> <span class="pre">file</span> <span class="pre">needs</span> <span class="pre">Python</span> <span class="pre">3.11</span> <span class="pre">or</span> <span class="pre">newer,</span> <span class="pre">and</span> <span class="pre">neither</span> <span class="pre">python3</span> <span class="pre">nor</span> <span class="pre">uv</span> <span class="pre">gives</span> <span class="pre">one</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">config_python</span></code>: no Python that reads TOML was found; the status is 3.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">write</span> <span class="pre">FILE.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">write_config</span></code>: the new content of FILE could not be written; FILE keeps its old content.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FILE:</span> <span class="pre">NAME</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">one</span> <span class="pre">value,</span> <span class="pre">not</span> <span class="pre">an</span> <span class="pre">array.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">set_config</span></code>: FILE gives NAME an array, and NAME takes one value.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">&lt;name&gt;</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">an</span> <span class="pre">array,</span> <span class="pre">as</span> <span class="pre">&lt;name&gt;</span> <span class="pre">=</span> <span class="pre">[&quot;...&quot;].</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">set_config</span></code>: FILE gives NAME one value, and NAME takes an array, also for a single entry.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FILE:</span> <span class="pre">HUMAN_READABLE</span> <span class="pre">cannot</span> <span class="pre">be</span> <span class="pre">'VALUE'</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">human_setting</span></code>: the key takes <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">dir&gt;/config:</span> <span class="pre">echo_programs</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">program</span> <span class="pre">'&lt;name&gt;'</span></code></dt><dd><p>Name only programs that <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> shows on the <code class="docutils literal notranslate"><span class="pre">echo_programs</span></code> line.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">dir&gt;/config:</span> <span class="pre">colors</span> <span class="pre">cannot</span> <span class="pre">be</span> <span class="pre">'&lt;value&gt;';</span> <span class="pre">it</span> <span class="pre">is</span> <span class="pre">command=NUMBER,</span> <span class="pre">as</span> <span class="pre">command=2</span></code></dt><dd><p>Give the key as <code class="docutils literal notranslate"><span class="pre">command=</span></code> and the numbers of an SGR sequence.</p>
+</dd>
+</dl>
 </section>
 <section id="invocation-status-2">
 <h2>Invocation (status 2)<a class="headerlink" href="#invocation-status-2" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 50.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Message</p></th>
-<th class="head"><p>Meaning and fix</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list:</span> <span class="pre">unknown</span> <span class="pre">argument</span> <span class="pre">'ARG';</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">...?</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">parse_select_options</span></code>: ARG is no filter and no word of <code class="docutils literal notranslate"><span class="pre">LIST_WORDS</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--older</span> <span class="pre">needs</span> <span class="pre">a</span> <span class="pre">number.</span></code> (and the other filters)</p></td>
-<td><p>The filter takes a whole number of days or records.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CMD</span> <span class="pre">takes</span> <span class="pre">no</span> <span class="pre">arguments:</span> <span class="pre">'ARG'</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">reject_options</span></code>: the command takes none.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CMD:</span> <span class="pre">unknown</span> <span class="pre">argument</span> <span class="pre">'ARG'</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">human_option</span></code>: the command takes <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> only.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">takes</span> <span class="pre">the</span> <span class="pre">ids</span> <span class="pre">as</span> <span class="pre">arguments</span> <span class="pre">or</span> <span class="pre">on</span> <span class="pre">standard</span> <span class="pre">input,</span> <span class="pre">not</span> <span class="pre">both.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">read_ids</span></code>: give the ids one way.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage:</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">delete</span> <span class="pre">[-n]</span> <span class="pre">&lt;id&gt;...,</span> <span class="pre">or</span> <span class="pre">the</span> <span class="pre">ids</span> <span class="pre">on</span> <span class="pre">standard</span> <span class="pre">input,</span> <span class="pre">as</span> <span class="pre">in:</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">list</span> <span class="pre">--older</span> <span class="pre">30</span> <span class="pre">|</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">delete</span> <span class="pre">-n</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">read_ids</span></code>: no ids were given and stdin is a terminal.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">list:</span> <span class="pre">unknown</span> <span class="pre">argument</span> <span class="pre">'ARG';</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">...?</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">parse_select_options</span></code>: ARG is no filter and no word of <code class="docutils literal notranslate"><span class="pre">LIST_WORDS</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--older</span> <span class="pre">needs</span> <span class="pre">a</span> <span class="pre">number.</span></code> (and the other filters)</dt><dd><p>The filter takes a whole number of days or records.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">CMD</span> <span class="pre">takes</span> <span class="pre">no</span> <span class="pre">arguments:</span> <span class="pre">'ARG'</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">reject_options</span></code>: the command takes none.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">CMD:</span> <span class="pre">unknown</span> <span class="pre">argument</span> <span class="pre">'ARG'</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">human_option</span></code>: the command takes <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> only.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">delete</span> <span class="pre">takes</span> <span class="pre">the</span> <span class="pre">ids</span> <span class="pre">as</span> <span class="pre">arguments</span> <span class="pre">or</span> <span class="pre">on</span> <span class="pre">standard</span> <span class="pre">input,</span> <span class="pre">not</span> <span class="pre">both.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">read_ids</span></code>: give the ids one way.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">usage:</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">delete</span> <span class="pre">[-n]</span> <span class="pre">&lt;id&gt;...,</span> <span class="pre">or</span> <span class="pre">the</span> <span class="pre">ids</span> <span class="pre">on</span> <span class="pre">standard</span> <span class="pre">input,</span> <span class="pre">as</span> <span class="pre">in:</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">&lt;list&gt;</span> <span class="pre">--older</span> <span class="pre">30</span> <span class="pre">|</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">delete</span> <span class="pre">-n</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">read_ids</span></code>: no ids were given and stdin is a terminal.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--color</span> <span class="pre">takes</span> <span class="pre">auto,</span> <span class="pre">always</span> <span class="pre">or</span> <span class="pre">never,</span> <span class="pre">not</span> <span class="pre">'&lt;value&gt;'</span></code></dt><dd><p>Fix the value of the option.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;verb&gt;</span> <span class="pre">takes</span> <span class="pre">a</span> <span class="pre">kind:</span> <span class="pre">&lt;kinds&gt;</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">take_kind</span></code>: the verb got no kind.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;verb&gt;:</span> <span class="pre">unknown</span> <span class="pre">kind</span> <span class="pre">'&lt;word&gt;';</span> <span class="pre">see</span> <span class="pre">&lt;prog&gt;</span> <span class="pre">&lt;verb&gt;</span> <span class="pre">--help</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">take_kind</span></code>: the word is no kind and no kind is close to it.</p>
+</dd>
+</dl>
 </section>
 <section id="errors-status-1">
 <h2>Errors (status 1)<a class="headerlink" href="#errors-status-1" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 50.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Message</p></th>
-<th class="head"><p>Meaning and fix</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">CONFIG</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">current</span> <span class="pre">directory</span> <span class="pre">or</span> <span class="pre">its</span> <span class="pre">parents.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: run the command in a source or below it, or with the tool's <code class="docutils literal notranslate"><span class="pre">-C</span> <span class="pre">DIR</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">lock</span> <span class="pre">DIR.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">hold_tree</span></code> could not make or open the lock file in the state directory. Check that directory's owner and
-mode.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DIR</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">copy</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">installed</span> <span class="pre">version.</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">print_version</span></code> of a copy made by hand. Install the tool with <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code>, which stamps the version.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tool_dir:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">kind</span> <span class="pre">'KIND'</span></code></p></td>
-<td><p>A call of <code class="docutils literal notranslate"><span class="pre">tool_dir</span></code> with a kind other than <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code> or <code class="docutils literal notranslate"><span class="pre">data</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">CONFIG</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">current</span> <span class="pre">folder</span> <span class="pre">or</span> <span class="pre">its</span> <span class="pre">parents.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: run the command in a source or below it, or with the tool's <code class="docutils literal notranslate"><span class="pre">-C</span> <span class="pre">DIR</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">lock</span> <span class="pre">DIR.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">hold_tree</span></code> could not make or open the lock file in the state folder. Check that folder's owner and
+mode.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">DIR</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">copy</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">installed</span> <span class="pre">version.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">print_version</span></code> of a copy made by hand. Install the tool with <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code>, which stamps the version.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tool_dir:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">kind</span> <span class="pre">'KIND'</span></code></dt><dd><p>A call of <code class="docutils literal notranslate"><span class="pre">tool_dir</span></code> with a kind other than <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code> or <code class="docutils literal notranslate"><span class="pre">data</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">&lt;config&gt;</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">current</span> <span class="pre">directory</span> <span class="pre">or</span> <span class="pre">its</span> <span class="pre">parents.</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">enter_repo</span></code>: no folder at or above the current one holds the settings file.</p>
+</dd>
+</dl>
 </section>
 <section id="other-lines">
 <h2>Other lines<a class="headerlink" href="#other-lines" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 50.0%" />
-<col style="width: 50.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Message</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code></p></td>
-<td><p>Another run holds the lock of WHAT; this one waits for it (<a class="reference internal" href="../api/locks/#backuplib-api-locks"><span class="std std-ref">Locks</span></a>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">creating</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">parent</span> <span class="pre">repository</span> <span class="pre">&lt;parent&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">create_in_parent</span></code> found a source above this one and runs <code class="docutils literal notranslate"><span class="pre">create</span></code> there.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">WHAT</span></code></dt><dd><p>Another run holds the lock of WHAT; this one waits for it (<a class="reference internal" href="../api/locks/#backuplib-api-locks"><span class="std std-ref">Locks</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">creating</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">parent</span> <span class="pre">repository</span> <span class="pre">&lt;parent&gt;</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">create_in_parent</span></code> found a source above this one and runs <code class="docutils literal notranslate"><span class="pre">create</span></code> there.</p>
+</dd>
+</dl>
 </section>
 </section>
 

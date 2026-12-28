@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -591,61 +591,86 @@ above, or below its path, so an unbound channel does no work. See
     data: { project: my-project, name: run-001 }
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 30.0%" />
-<col style="width: 40.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Type</p></th>
-<th class="head"><p>Server needs</p></th>
-<th class="head"><p>Notes</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">StreamHandler</span></code></p></td>
-<td><p>--</p></td>
-<td><p>Stdlib sink, rendered event line to stderr. A console sink: bound to
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">StreamHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>Stdlib sink, rendered event line to stderr. A console sink: bound to
 <code class="docutils literal notranslate"><span class="pre">run.status</span></code> or <code class="docutils literal notranslate"><span class="pre">run</span></code> it takes over the default <code class="docutils literal notranslate"><span class="pre">run.status</span></code>
 narration; bound elsewhere it adds its channel's lines and leaves the
-narration in place</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TqdmHandler</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tqdm</span></code></p></td>
-<td><p>Progress bar over run/epoch events. A console sink: bound to
+narration in place</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">TqdmHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">tqdm</span></code></p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>Progress bar over run/epoch events. A console sink: bound to
 <code class="docutils literal notranslate"><span class="pre">run.status</span></code> or <code class="docutils literal notranslate"><span class="pre">run</span></code> the bar owns the terminal and takes over the
-default narration</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CkptHandler</span></code></p></td>
-<td><p>--</p></td>
-<td><p>Stages model <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> on <code class="docutils literal notranslate"><span class="pre">run_end</span></code>, promoted to <code class="docutils literal notranslate"><span class="pre">path</span></code> only
-when the run completes; a failed run leaves nothing at <code class="docutils literal notranslate"><span class="pre">path</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">JsonlHandler</span></code></p></td>
-<td><p>--</p></td>
-<td><p>One JSON event per line to <code class="docutils literal notranslate"><span class="pre">path</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">JsonHandler</span></code></p></td>
-<td><p>--</p></td>
-<td><p>Last event as one pretty JSON object at <code class="docutils literal notranslate"><span class="pre">path</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TensorBoardHandler</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">torch.utils.tensorboard</span></code></p></td>
-<td><p>Scalars to <code class="docutils literal notranslate"><span class="pre">log_dir</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WandbHandler</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[wandb]</span></code></p></td>
-<td><p>Weights &amp; Biases</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MLflowHandler</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[mlflow]</span></code></p></td>
-<td><p>MLflow tracking</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+default narration</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">CkptHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>Stages model <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> on <code class="docutils literal notranslate"><span class="pre">run_end</span></code>, promoted to <code class="docutils literal notranslate"><span class="pre">path</span></code> only
+when the run completes; a failed run leaves nothing at <code class="docutils literal notranslate"><span class="pre">path</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">JsonlHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>One JSON event per line to <code class="docutils literal notranslate"><span class="pre">path</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">JsonHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>Last event as one pretty JSON object at <code class="docutils literal notranslate"><span class="pre">path</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">TensorBoardHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">torch.utils.tensorboard</span></code></p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>Scalars to <code class="docutils literal notranslate"><span class="pre">log_dir</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">WandbHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">[wandb]</span></code></p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weights &amp; Biases</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">MLflowHandler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Server needs<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">[mlflow]</span></code></p>
+</dd>
+<dt class="field-even">Notes<span class="colon">:</span></dt>
+<dd class="field-even"><p>MLflow tracking</p>
+</dd>
+</dl>
+</dd>
+</dl>
 </section>
 <section id="hooks">
 <h2>HOOKS<a class="headerlink" href="#hooks" title="Link to this heading">¶</a></h2>
@@ -660,41 +685,22 @@ not emit is refused when the experiment is built.</p>
     data: { patience: 5, metric: accuracy, mode: max }
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Type</p></th>
-<th class="head"><p>Purpose</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EarlyStopper</span></code></p></td>
-<td><p>Stop training when <code class="docutils literal notranslate"><span class="pre">metric</span></code> (default <code class="docutils literal notranslate"><span class="pre">train_loss</span></code>) has not improved
-for <code class="docutils literal notranslate"><span class="pre">patience</span></code> epochs; <code class="docutils literal notranslate"><span class="pre">mode</span></code> is <code class="docutils literal notranslate"><span class="pre">min</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">max</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GradientClipper</span></code></p></td>
-<td><p>Clip the gradient norm to <code class="docutils literal notranslate"><span class="pre">max_norm</span></code> after backward, before the
-optimizer step, and record it as <code class="docutils literal notranslate"><span class="pre">grad_norm</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EMAUpdate</span></code></p></td>
-<td><p>Maintain an exponential moving average of the weights</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ShadowEMA</span></code></p></td>
-<td><p>Shadow-parameter EMA variant</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SWA</span></code></p></td>
-<td><p>Stochastic weight averaging</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BilevelStep</span></code></p></td>
-<td><p>Bilevel optimization step for decision-focused / solver components</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">EarlyStopper</span></code></dt><dd><p>Stop training when <code class="docutils literal notranslate"><span class="pre">metric</span></code> (default <code class="docutils literal notranslate"><span class="pre">train_loss</span></code>) has not improved
+for <code class="docutils literal notranslate"><span class="pre">patience</span></code> epochs; <code class="docutils literal notranslate"><span class="pre">mode</span></code> is <code class="docutils literal notranslate"><span class="pre">min</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">max</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">GradientClipper</span></code></dt><dd><p>Clip the gradient norm to <code class="docutils literal notranslate"><span class="pre">max_norm</span></code> after backward, before the
+optimizer step, and record it as <code class="docutils literal notranslate"><span class="pre">grad_norm</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">EMAUpdate</span></code></dt><dd><p>Maintain an exponential moving average of the weights</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ShadowEMA</span></code></dt><dd><p>Shadow-parameter EMA variant</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">SWA</span></code></dt><dd><p>Stochastic weight averaging</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">BilevelStep</span></code></dt><dd><p>Bilevel optimization step for decision-focused / solver components</p>
+</dd>
+</dl>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>

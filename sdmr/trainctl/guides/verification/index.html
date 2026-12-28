@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -275,20 +275,25 @@ of components.</p>
 <section id="build-time-verification">
 <h2>Build-Time Verification<a class="headerlink" href="#build-time-verification" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;Build verifications&quot;] --&gt; B[&quot;Check dataset:&lt;br/&gt;num_samples&quot;]
-    B --&gt; C[&quot;Probe one batch&quot;]
-    C --&gt; D[&quot;Check data tensors:&lt;br/&gt;assert_shape, assert_dtype, assert_device&quot;]
-    D --&gt; D2[&quot;Check model inputs:&lt;br/&gt;asserts on call slots&quot;]
-    D2 --&gt; E[&quot;Run model forward&lt;br/&gt;(no_grad)&quot;]
-    E --&gt; F[&quot;Check model outputs:&lt;br/&gt;assert_shape, custom verifiers&quot;]
-    F --&gt; G{All passed?}
-    G --&gt;|No| H[&quot;Abort training&quot;]
-    G --&gt;|Yes| I[&quot;Proceed to training&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style H fill:#ef4444,color:#fff
-    style I fill:#22c55e,color:#fff
+---
+flowchart TD
+  A[build verifications] --&gt; B[&quot;check dataset num_samples,&lt;br&gt;probe one batch&quot;]
+  B --&gt; D[&quot;data tensors: shape,&lt;br&gt;dtype, device&quot;]
+  D --&gt; D2[&quot;asserts on model&lt;br&gt;call slots&quot;]
+  D2 --&gt; E[&quot;model forward (no_grad),&lt;br&gt;check outputs&quot;]
+  E --&gt; G{All passed?}
+  G --&gt;|No| H[abort training]
+  G --&gt;|Yes| I[proceed to training]
+  style A fill:#4a9eff,color:#fff
+  style H fill:#ef4444,color:#fff
+  style I fill:#22c55e,color:#fff
     </pre><p>Build-time checks run after all PyTorch objects are constructed but before the
 training loop starts. If any check fails, training is aborted immediately.</p>
 <section id="dataset-checks">
@@ -402,70 +407,81 @@ raises) the run fails with that error, and no declared assert is skipped.</p></l
 accept <code class="docutils literal notranslate"><span class="pre">meta</span></code> on all of them, but a block only means something where
 something reads it, and a gate written anywhere else is a silent no-op. A key
 is therefore checked against what its OWN section can act on:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 26.0%" />
-<col style="width: 30.0%" />
-<col style="width: 44.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Section</p></th>
-<th class="head"><p>What reads its <code class="docutils literal notranslate"><span class="pre">meta</span></code></p></th>
-<th class="head"><p>Rule</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MODEL</span></code></p></td>
-<td><p>build asserts + knobs (<code class="docutils literal notranslate"><span class="pre">freeze</span></code> / <code class="docutils literal notranslate"><span class="pre">load</span></code> / <code class="docutils literal notranslate"><span class="pre">save</span></code>)</p></td>
-<td><p>asserts and model knobs run; prose is allowed</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DATA</span></code>, <code class="docutils literal notranslate"><span class="pre">EVAL.data</span></code></p></td>
-<td><p>build asserts</p></td>
-<td><p>asserts run; prose is allowed; a knob raises (none is dispatched here)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRAIN.optimizer</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN.scheduler</span></code></p></td>
-<td><p>knobs (<code class="docutils literal notranslate"><span class="pre">load</span></code> / <code class="docutils literal notranslate"><span class="pre">save</span></code>)</p></td>
-<td><p>knobs fire; prose is allowed; an <code class="docutils literal notranslate"><span class="pre">assert_*</span></code> raises</p></td>
-</tr>
-<tr class="row-odd"><td><p>an <code class="docutils literal notranslate"><span class="pre">EVAL</span></code> metric</p></td>
-<td><p>post-training gates</p></td>
-<td><p>gates run; anything else raises, including prose</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATA.dataset</span></code>, <code class="docutils literal notranslate"><span class="pre">HANDLERS</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN.loss</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN.loop</span></code>,
-<code class="docutils literal notranslate"><span class="pre">HOOKS</span></code></p></td>
-<td><p>nothing</p></td>
-<td><p>a <code class="docutils literal notranslate"><span class="pre">meta</span></code> block there is rejected by the schema</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The last row is rejected at parse time, so <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">run</span> <span class="pre">-n</span></code> reports
-it without torch; the rest are checked at build time, before any training
-work, because deciding them needs the marker and knob registries. A key that
-is registered but unusable on its section (<code class="docutils literal notranslate"><span class="pre">assert_min</span></code> on an optimizer, a
-<code class="docutils literal notranslate"><span class="pre">freeze</span></code> on DATA) names what does read it, and a near miss of a registered
-name (<code class="docutils literal notranslate"><span class="pre">assert_minn</span></code>, <code class="docutils literal notranslate"><span class="pre">num_paramaters</span></code>) is reported as the
-probable misspelling it is.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">MODEL</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Reader of <code class="docutils literal notranslate"><span class="pre">meta</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p>build asserts + knobs (<code class="docutils literal notranslate"><span class="pre">freeze</span></code> / <code class="docutils literal notranslate"><span class="pre">load</span></code> / <code class="docutils literal notranslate"><span class="pre">save</span></code>)</p>
+</dd>
+<dt class="field-even">Rule<span class="colon">:</span></dt>
+<dd class="field-even"><p>asserts and model knobs run; prose is allowed</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">DATA</span></code>, <code class="docutils literal notranslate"><span class="pre">EVAL.data</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Reader of <code class="docutils literal notranslate"><span class="pre">meta</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p>build asserts</p>
+</dd>
+<dt class="field-even">Rule<span class="colon">:</span></dt>
+<dd class="field-even"><p>asserts run; prose is allowed; a knob raises (none is dispatched here)</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">TRAIN.optimizer</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN.scheduler</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Reader of <code class="docutils literal notranslate"><span class="pre">meta</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p>knobs (<code class="docutils literal notranslate"><span class="pre">load</span></code> / <code class="docutils literal notranslate"><span class="pre">save</span></code>)</p>
+</dd>
+<dt class="field-even">Rule<span class="colon">:</span></dt>
+<dd class="field-even"><p>knobs fire; prose is allowed; an <code class="docutils literal notranslate"><span class="pre">assert_*</span></code> raises</p>
+</dd>
+</dl>
+</dd>
+<dt>an <code class="docutils literal notranslate"><span class="pre">EVAL</span></code> metric</dt><dd><dl class="field-list simple">
+<dt class="field-odd">Reader of <code class="docutils literal notranslate"><span class="pre">meta</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p>post-training gates</p>
+</dd>
+<dt class="field-even">Rule<span class="colon">:</span></dt>
+<dd class="field-even"><p>gates run; anything else raises, including prose</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">DATA.dataset</span></code>, <code class="docutils literal notranslate"><span class="pre">HANDLERS</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN.loss</span></code>, <code class="docutils literal notranslate"><span class="pre">TRAIN.loop</span></code>, <code class="docutils literal notranslate"><span class="pre">HOOKS</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Reader of <code class="docutils literal notranslate"><span class="pre">meta</span></code><span class="colon">:</span></dt>
+<dd class="field-odd"><p>nothing</p>
+</dd>
+<dt class="field-even">Rule<span class="colon">:</span></dt>
+<dd class="field-even"><p>a <code class="docutils literal notranslate"><span class="pre">meta</span></code> block there is rejected by the schema</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p>The last entry is rejected at parse time, so <code class="docutils literal notranslate"><span class="pre">trainctl</span> <span class="pre">run</span> <span class="pre">-n</span></code> reports it without torch; the rest are checked at build
+time, before any training work, because deciding them needs the marker and knob registries. A key that is registered but
+unusable on its section (<code class="docutils literal notranslate"><span class="pre">assert_min</span></code> on an optimizer, a <code class="docutils literal notranslate"><span class="pre">freeze</span></code> on DATA) names what does read it, and a near miss
+of a registered name (<code class="docutils literal notranslate"><span class="pre">assert_minn</span></code>, <code class="docutils literal notranslate"><span class="pre">num_paramaters</span></code>) is reported as the probable misspelling it is.</p>
 </section>
 </section>
 <section id="post-training-verification">
 <h2>Post-Training Verification<a class="headerlink" href="#post-training-verification" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-    A[&quot;Post verifications&quot;] --&gt; B[&quot;For each metric:&quot;]
-    B --&gt; C[&quot;Get final computed value&quot;]
-    C --&gt; D{Standard verifier?}
-    D --&gt;|assert_min| E[&quot;actual &gt;= expected?&quot;]
-    D --&gt;|assert_max| F[&quot;actual &lt;= expected?&quot;]
-    D --&gt;|assert_range| G[&quot;lo &lt;= actual &lt;= hi?&quot;]
-    D --&gt;|No| H{Custom verifier?}
-    H --&gt;|Yes| I[&quot;verifier(actual, expected)&quot;]
-    H --&gt;|No| J[&quot;Skip&quot;]
-    E &amp; F &amp; G &amp; I --&gt; K[&quot;Record Verification result&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style A fill:#4a9eff,color:#fff
-    style K fill:#22c55e,color:#fff
+---
+flowchart TD
+  A[post verifications] --&gt; C[&quot;for each metric: take&lt;br&gt;the final computed value&quot;]
+  C --&gt; D{Standard verifier?}
+  D --&gt;|yes| E[&quot;assert_min, assert_max&lt;br&gt;or assert_range&quot;]
+  D --&gt;|no| H{Custom verifier?}
+  H --&gt;|yes| I[&quot;verifier(actual, expected)&quot;]
+  H --&gt;|no| J[skip]
+  E --&gt; K[record the result]
+  I --&gt; K
+  style A fill:#4a9eff,color:#fff
+  style K fill:#22c55e,color:#fff
     </pre><p>Post-training checks run after the final epoch completes. They validate metric
 values against thresholds:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>EVAL:
@@ -716,8 +732,8 @@ python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w">
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">&lt;ref&gt;</span></code> is the run dir name (the config hash), as <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code> prints it.
-Log dirs are machine-local and do not travel with a <code class="docutils literal notranslate"><span class="pre">hub://</span></code> pull, so
-inspect a failed run on the machine that produced it.</p>
+Log folders are host-local and do not travel with a <code class="docutils literal notranslate"><span class="pre">hub://</span></code> pull, so
+inspect a failed run on the host that produced it.</p>
 </section>
 <section id="complete-example">
 <h2>Complete Example<a class="headerlink" href="#complete-example" title="Link to this heading">¶</a></h2>

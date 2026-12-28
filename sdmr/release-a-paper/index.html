@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -196,12 +196,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../audit-a-project/">Quickstart: audit a project</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../one-view-of-a-project/">Quickstart: one view of a project</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tasks</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../add-rows-of-a-commit/">Add the rows of a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../count-ended-runs/">Count the runs that have ended</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table-from-logs/">Make a table from the logs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-paper-numbers/">Check the numbers of a paper</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Release a paper</a></li>
 </ul>
@@ -251,11 +251,39 @@
         <article role="main" id="furo-main-content">
           <section id="release-a-paper">
 <span id="sdmr-release-a-paper"></span><h1>Release a paper<a class="headerlink" href="#release-a-paper" title="Link to this heading">¶</a></h1>
-<p>The paper is accepted. Its rows go to the last tier, and its outputs into one image that a reader can open without your
-hosts. The commands go on from <a class="reference internal" href="../check-paper-numbers/#sdmr-check-paper-numbers"><span class="std std-ref">Check the numbers of a paper</span></a>, whose checks come first.</p>
-<ol class="arabic">
+<p>The paper is accepted. What a reader needs goes into one file, and its runs go into the archive. The commands go on from
+<a class="reference internal" href="../check-paper-numbers/#sdmr-check-paper-numbers"><span class="std std-ref">Check the numbers of a paper</span></a>, whose checks come first.</p>
+<p>The release file is made in this order:</p>
+<pre  class="mermaid">
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 50
+    messageMargin: 28
+    width: 110
+    wrapPadding: 5
+
+---
+sequenceDiagram
+  participant U as user
+  participant S as schlenk
+  participant C as cratectl
+  participant F as release&lt;br/&gt;folder
+  U-&gt;&gt;S: list rows, into&lt;br/&gt;add tag tab:scores
+  U-&gt;&gt;U: tierctl list owed: none
+  U-&gt;&gt;F: git bundle of the tagged commit
+  S-&gt;&gt;C: list rows --tag,&lt;br/&gt;into create
+  C-&gt;&gt;F: ro-crate-&lt;br/&gt;metadata.json
+  S-&gt;&gt;F: list outputs, the folders copied
+  U-&gt;&gt;F: SHA256SUMS of every file
+  F--&gt;&gt;U: paper-v1.tar.gz
+  U-&gt;&gt;U: tierctl archive&lt;br/&gt;my-lab/my-project
+    </pre><ol class="arabic">
 <li><p>Tag the rows behind the table (<a class="reference external" href="../../sdmr/schlenk/howto/tag-rows/#schlenk-howto-tag-rows" title="(in schlenk)"><span>Tag the rows behind a table</span></a>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">live</span></code> prints what the tags and the unfinished
-rows reach, rows and the revisions they pin among them, and the command counts them by kind:</p>
+rows reach, such as rows and the revisions they pin. The last command counts them by kind:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>tag<span class="w"> </span>tab:scores<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,2
 <span class="go">tab:scores        ID</span>
@@ -269,18 +297,8 @@ rows reach, rows and the revisions they pin among them, and the command counts t
 </pre></div>
 </div>
 </li>
-<li><p>Check that nothing the paper needs lies in scratch alone. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code> prints each number whose file is recorded in
-no tier above <code class="docutils literal notranslate"><span class="pre">scrap</span></code> or lacks a copy there. Promote those and make their copies, and it prints nothing:</p>
+<li><p>Check that each number of the paper comes from a promoted run. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code> prints the others, and nothing here:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed
-<span class="go">tab:scores/n-10   cell    test    11      paper.tex:3     /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt      -       -       -</span>
-<span class="go">tab:scores/n-20   cell    test    21      paper.tex:4     /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt      -       -       -</span>
-<span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null
-<span class="go">results/my-lab/my-project/ID/result.txt   -       -       record, at host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt</span>
-<span class="go">results/my-lab/my-project/ID/result.txt   -       -       record, at host1:/tmp/sdmr-tutorial/scratch/my-lab/my-project/ID/result.txt</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>push
-<span class="go">tierctl: results/my-lab/my-project/ID/result.txt: on host1:/tmp/sdmr-tutorial/results already</span>
-<span class="go">tierctl: results/my-lab/my-project/ID/result.txt: on host1:/tmp/sdmr-tutorial/results already</span>
-<span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed
 </pre></div>
 </div>
 <p>With the commit of each number in its seventh field, <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">unpushed</span></code> names those whose commit is on no
@@ -289,67 +307,50 @@ origin branch:</p>
 </pre></div>
 </div>
 </li>
-<li><p>Promote the rows to the archive tier, one tier per run. The output that is there already is named on stderr and
-stays:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--tag<span class="w"> </span>tab:scores<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{ print "results/my-lab/my-project/" $1 }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote
-<span class="go">results/my-lab/my-project/ID      -       -       label hot-archive on host1</span>
-<span class="go">results/my-lab/my-project/ID      -       -       label cold-archive on host1</span>
-<span class="go">results/my-lab/my-project/ID      -       -       label hot-archive on host1</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--tag<span class="w"> </span>tab:scores<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{ print "results/my-lab/my-project/" $1 }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote
-<span class="go">results/my-lab/my-project/ID      -       -       label cold-archive on host1</span>
-<span class="go">tierctl: results/my-lab/my-project/ID: in cold-archive, the top of the ladder</span>
-<span class="go">results/my-lab/my-project/ID      -       -       label cold-archive on host1</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>levels
-<span class="go">results/my-lab/my-project/ID      cold-archive    -       host1</span>
-<span class="go">results/my-lab/my-project/ID      cold-archive    -       host1</span>
-<span class="go">results/my-lab/my-project/ID      cold-archive    -       host1</span>
-<span class="go">scratch/my-lab/my-project/ID      scrap   TIME    host1</span>
-</pre></div>
-</div>
-</li>
 <li><p>Tag the commit of the code, and put it into a git bundle:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>tag<span class="w"> </span>paper-v1
-<span class="gp">$ </span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>bundle<span class="w"> </span>create<span class="w"> </span>-q<span class="w"> </span>/tmp/sdmr-tutorial/code.bundle<span class="w"> </span>paper-v1
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/release/outputs
+<span class="gp">$ </span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>tag<span class="w"> </span>paper-v1
+<span class="gp">$ </span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>bundle<span class="w"> </span>create<span class="w"> </span>-q<span class="w"> </span>/tmp/sdmr-tutorial/release/code.bundle<span class="w"> </span>paper-v1
 </pre></div>
 </div>
 </li>
 <li><p>Describe the runs as an RO-Crate (<a class="reference external" href="../../sdmr/cratectl/#cratectl-index" title="(in cratectl)"><span>cratectl</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--tag<span class="w"> </span>tab:scores<span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/ro-crate-metadata.json
-<span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>/tmp/sdmr-tutorial/ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--tag<span class="w"> </span>tab:scores<span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/release/ro-crate-metadata.json
+<span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>/tmp/sdmr-tutorial/release/ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">ID        n-10    done</span>
 <span class="go">ID        n-20    done</span>
 <span class="go">ID        n-10-again      done</span>
 </pre></div>
 </div>
 </li>
-<li><p>Say in the registry where the images of closed projects go, then pack the outputs with the code and the crate:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[bundle.closed]'</span><span class="w"> </span><span class="s1">'tiers = ["results"]'</span><span class="w"> </span><span class="s1">'[bundle.closed.tier.results]'</span><span class="w"> </span><span class="s1">'locations = [{ at = "host1:/tmp/sdmr-tutorial/archive/closed/results" }]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/tierctl/research.toml
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\t%s\n'</span><span class="w"> </span>code.bundle<span class="w"> </span>/tmp/sdmr-tutorial/code.bundle<span class="w"> </span>provenance/ro-crate-metadata.json<span class="w"> </span>/tmp/sdmr-tutorial/ro-crate-metadata.json<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/extras.tsv
-<span class="gp">$ </span>tierctl<span class="w"> </span>pack<span class="w"> </span>-n<span class="w"> </span>--tier<span class="w"> </span>results<span class="w"> </span>--add<span class="w"> </span>/tmp/sdmr-tutorial/extras.tsv<span class="w"> </span>--sums<span class="w"> </span>SHA256SUMS<span class="w"> </span>closed<span class="w"> </span>my-lab/my-project
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   pack sqfs to host1:/tmp/sdmr-tutorial/archive/closed/results/my-lab/my-project.sqfs</span>
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   add code.bundle from host1:/tmp/sdmr-tutorial/code.bundle</span>
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   add provenance/ro-crate-metadata.json from host1:/tmp/sdmr-tutorial/ro-crate-metadata.json</span>
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   add SHA256SUMS as the sha256 list</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>pack<span class="w"> </span>--tier<span class="w"> </span>results<span class="w"> </span>--add<span class="w"> </span>/tmp/sdmr-tutorial/extras.tsv<span class="w"> </span>--sums<span class="w"> </span>SHA256SUMS<span class="w"> </span>closed<span class="w"> </span>my-lab/my-project
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   pack sqfs to host1:/tmp/sdmr-tutorial/archive/closed/results/my-lab/my-project.sqfs</span>
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   add code.bundle from host1:/tmp/sdmr-tutorial/code.bundle</span>
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   add provenance/ro-crate-metadata.json from host1:/tmp/sdmr-tutorial/ro-crate-metadata.json</span>
-<span class="go">closed/my-lab/my-project  results/my-lab/my-project       host1   add SHA256SUMS as the sha256 list</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>bundles<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-4
-<span class="go">closed/my-lab/my-project  results host1:/tmp/sdmr-tutorial/archive/closed/results sqfs</span>
+<li><p>Copy the outputs beside them, list the sums of all files, and make one file of the folder. A reader checks it with
+<code class="docutils literal notranslate"><span class="pre">sha256sum</span> <span class="pre">-c</span> <span class="pre">SHA256SUMS</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--tag<span class="w"> </span>tab:scores<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span><span class="o">{}</span><span class="w"> </span>/tmp/sdmr-tutorial/release/outputs/
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/release
+<span class="gp">$ </span>find<span class="w"> </span>.<span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>!<span class="w"> </span>-name<span class="w"> </span>SHA256SUMS<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>sha256sum<span class="w"> </span>&gt;<span class="w"> </span>SHA256SUMS
+<span class="gp">$ </span>tar<span class="w"> </span>-czf<span class="w"> </span>/tmp/sdmr-tutorial/paper-v1.tar.gz<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>release
+<span class="gp">$ </span>tar<span class="w"> </span>-tzf<span class="w"> </span>/tmp/sdmr-tutorial/paper-v1.tar.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'/$'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d/<span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+<span class="go">      1 SHA256SUMS</span>
+<span class="go">      1 code.bundle</span>
+<span class="go">     30 outputs</span>
+<span class="go">      1 ro-crate-metadata.json</span>
 </pre></div>
 </div>
-<p><a class="reference external" href="../../sdmr/tierctl/howto/pack-for-reader/#tierctl-howto-pack-for-reader" title="(in tierctl)"><span>Pack a project for a reader without the machines</span></a> adds the container and the data.</p>
 </li>
-<li><p>Read a number out of the image, without unpacking it:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--tag<span class="w"> </span>tab:scores<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{ print "results/my-lab/my-project/" $1 "/result.txt" }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>tierctl<span class="w"> </span>cat<span class="w"> </span>closed/my-lab/my-project
-<span class="go">commit SHA1 score 21</span>
+<li><p>Archive the project. Its passive runs become cold and the others hot, and no file moves:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>archive<span class="w"> </span>-m<span class="w"> </span><span class="s1">'accepted'</span><span class="w"> </span>my-lab/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+<span class="go">      3 cold</span>
+<span class="go">      3 hot</span>
+</pre></div>
+</div>
+<p>The registry says which copies an archived run has, such as an image on a portable disk and one in a cloud account.
+<code class="docutils literal notranslate"><span class="pre">push</span></code> makes the images, and <code class="docutils literal notranslate"><span class="pre">free</span></code> takes the folders that they cover (<a class="reference external" href="../../sdmr/tierctl/howto/archive-project/#tierctl-howto-archive-project" title="(in tierctl)"><span>Archive a finished project</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>push
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>free
 </pre></div>
 </div>
 </li>
 </ol>
-<p>The bundle here lies on the disk of the outputs, so it protects from no disk failure. Give the kind a location on
-another host or disk, and only then drop the working copies (<a class="reference external" href="../../sdmr/tierctl/howto/pack-project/#tierctl-howto-pack-project" title="(in tierctl)"><span>Pack a project into cold storage</span></a>).</p>
 </section>
 
         </article>
@@ -401,5 +402,363 @@ another host or disk, and only then drop the working copies (<a class="reference
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script type="module">import mermaid from "../../_static/mermaid/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
     </body>
 </html>

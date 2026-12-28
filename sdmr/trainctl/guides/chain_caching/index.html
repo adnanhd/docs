@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -274,18 +274,25 @@ epoch's end state is stored under a content-addressed key.</p>
 epoch whose key matches, then trains from the first miss onward. Extending a
 run from 2 epochs to 4 replays epochs 0-1 from cache and trains only 2-3.</p>
 <pre  class="mermaid">
-        flowchart LR
-    B[&quot;base key&lt;br/&gt;training_invariant_key&quot;] --&gt; E0[&quot;epoch 0 key&quot;]
-    E0 --&gt; E1[&quot;epoch 1 key&quot;]
-    E1 --&gt; E2[&quot;epoch 2 key&quot;]
-    E2 --&gt; E3[&quot;epoch 3 key&quot;]
-    E0 -.-&gt;|hit| R0[&quot;restore&quot;]
-    E1 -.-&gt;|hit| R1[&quot;restore&quot;]
-    E2 -.-&gt;|miss| T2[&quot;train and cache&quot;]
-    E3 -.-&gt;|after a miss| T3[&quot;train and cache&quot;]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
 
-    style T2 fill:#f59e0b,color:#000
-    style T3 fill:#f59e0b,color:#000
+---
+flowchart TD
+  B[&quot;base key,&lt;br&gt;training_invariant_key&quot;] --&gt; E0[epoch 0 key]
+  E0 --&gt; E1[epoch 1 key]
+  E1 --&gt; E2[epoch 2 key]
+  E2 --&gt; E3[epoch 3 key]
+  E0 -.-&gt;|hit| R0[restore]
+  E1 -.-&gt;|hit| R1[restore]
+  E2 -.-&gt;|miss| T2[train and cache]
+  E3 -.-&gt;|after a miss| T3[train and cache]
+  style T2 fill:#f59e0b,color:#000
+  style T3 fill:#f59e0b,color:#000
     </pre><section id="chain-key">
 <h2>Chain Key<a class="headerlink" href="#chain-key" title="Link to this heading">¶</a></h2>
 <p>The chain key is a running hash built in two stages:</p>

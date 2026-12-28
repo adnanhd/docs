@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -261,36 +261,19 @@
 settings <code class="docutils literal notranslate"><span class="pre">io_class</span></code> and <code class="docutils literal notranslate"><span class="pre">nice</span></code>. The threads and programs the tool starts afterwards inherit both.</p>
 <section id="values">
 <h2>Values<a class="headerlink" href="#values" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">io_class</span></code></p></th>
-<th class="head"><p>Means</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">idle</span></code></p></td>
-<td><p>the idle class: IO only when no other process wants the disk</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">be</span></code></p></td>
-<td><p>best effort at level 4</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">be:0</span></code> to <code class="docutils literal notranslate"><span class="pre">be:7</span></code></p></td>
-<td><p>best effort at that level, 0 the highest</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
-<td><p>the class that follows the nice value</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">off</span></code></p></td>
-<td><p>the class the tool was started with</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>The values of <code class="docutils literal notranslate"><span class="pre">io_class</span></code>:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">idle</span></code></dt><dd><p>the idle class: IO only when no other process wants the disk</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">be</span></code></dt><dd><p>best effort at level 4</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">be:0</span></code> to <code class="docutils literal notranslate"><span class="pre">be:7</span></code></dt><dd><p>best effort at that level, 0 the highest</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">none</span></code></dt><dd><p>the class that follows the nice value</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">off</span></code></dt><dd><p>the class the tool was started with</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">nice</span></code> is an integer from -20 to 19, or <code class="docutils literal notranslate"><span class="pre">off</span></code> for the value the tool was started with.</p>
 </section>
 <section id="functions">
@@ -301,36 +284,19 @@ settings <code class="docutils literal notranslate"><span class="pre">io_class</
 <span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">shell</span><span class="p">(</span><span class="n">io_class</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">nice</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span>
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Function</p></th>
-<th class="head"><p>Does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check</span></code></p></td>
-<td><p>checks both values; an unknown value is a usage error naming the closest valid one</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">set</span></code></p></td>
-<td><p>sets both for the calling process; call it before starting threads. Linux only; elsewhere it only checks the
-values. A value the system refuses is a failure naming it.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ionice</span></code></p></td>
-<td><p>the options of ionice(1) that give a program <code class="docutils literal notranslate"><span class="pre">io_class</span></code>, for a program the tool starts on another host;
-none for <code class="docutils literal notranslate"><span class="pre">off</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shell</span></code></p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">renice</span></code> and <code class="docutils literal notranslate"><span class="pre">ionice</span></code> lines of a shell program that give it and what it starts both values; none for
-<code class="docutils literal notranslate"><span class="pre">off</span></code>. A value the host refuses, such as a nice value below its own, leaves the program as it was.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">check</span></code></dt><dd><p>checks both values; an unknown value is a usage error naming the closest valid one</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">set</span></code></dt><dd><p>sets both for the calling process; call it before starting threads. Linux only; elsewhere it only checks the
+values. A value the system refuses is a failure naming it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ionice</span></code></dt><dd><p>the options of ionice(1) that give a program <code class="docutils literal notranslate"><span class="pre">io_class</span></code>, for a program the tool starts on another host;
+none for <code class="docutils literal notranslate"><span class="pre">off</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shell</span></code></dt><dd><p>the <code class="docutils literal notranslate"><span class="pre">renice</span></code> and <code class="docutils literal notranslate"><span class="pre">ionice</span></code> lines of a shell program that give it and what it starts both values; none for
+<code class="docutils literal notranslate"><span class="pre">off</span></code>. A value the host refuses, such as a nice value below its own, leaves the program as it was.</p>
+</dd>
+</dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>

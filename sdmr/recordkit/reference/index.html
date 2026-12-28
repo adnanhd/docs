@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -312,7 +312,7 @@ fn main() -&gt; std::process::ExitCode {
 </div>
 <p>The tool's build.rs calls <code class="docutils literal notranslate"><span class="pre">recordkit::version::emit()</span></code>, and its clap command takes
 <code class="docutils literal notranslate"><span class="pre">#[command(version</span> <span class="pre">=</span> <span class="pre">recordkit::version!())]</span></code>, so <code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">-V</span></code> prints <code class="docutils literal notranslate"><span class="pre">mytool</span> <span class="pre">0.1.0</span> <span class="pre">(3f07833</span> <span class="pre">2026-12-05)</span></code>.</p>
-<p>What one tool prints, the next reads back field for field:</p>
+<p>One tool's output, read back by the next field for field:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>use recordkit::record::{format_record, read_records};
 
 println!("{}", format_record(&amp;[address.as_str(), "a\tb"]));      // address&lt;TAB&gt;a\tb: a field may hold any bytes
@@ -321,8 +321,8 @@ for fields in read_records(std::io::stdin().lock(), "stdin")? {  // each field a
     let address = String::from_utf8_lossy(&amp;fields[0]);
 }
 
-let hosts = recordkit::hosts::read(output.as_slice(), "tierctl list hosts")?;  // the host records
-let name = recordkit::hosts::canonical(&amp;hosts, "srv1");                        // an alias to its host name
+let hosts = recordkit::hosts::read_with(output.as_slice(), "tierctl list hosts", &amp;layers)?;  // the host records
+let name = recordkit::hosts::canonical(&amp;hosts, "srv1");                                      // the host of an alias
 </pre></div>
 </div>
 </section>
@@ -340,7 +340,7 @@ and the records of <code class="docutils literal notranslate"><span class="pre">
 <dt><code class="docutils literal notranslate"><span class="pre">dirs</span></code></dt><dd><p>A tool's config, data, state, cache and runtime folders, and where each came from</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">hosts</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Host</span></code>, the record <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints, its reader, <code class="docutils literal notranslate"><span class="pre">canonical</span></code> for an alias, and <code class="docutils literal notranslate"><span class="pre">Tiers</span></code>, the
-record's tiers from the settings</p>
+record's layers from the settings</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">hashes</span></code></dt><dd><p>A file's sha256 through a cache every tool and host shares, one disk at a time, and the same for a host over ssh</p>
 </dd>
@@ -375,7 +375,7 @@ a record the tool formatted as TSV itself.</p>
 <code class="docutils literal notranslate"><span class="pre">Records::finish</span></code> prints the table: two spaces between columns, the last one unpadded, each field whole and escaped.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Records::human_readable(bytes,</span> <span class="pre">setting,</span> <span class="pre">flag)</span></code> names the fields that hold byte counts: they print in IEC units, as
 <code class="docutils literal notranslate"><span class="pre">align::iec</span></code> and <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code> print them (94, 4.0K, 822G, 1.8T), in the table while the tool's <code class="docutils literal notranslate"><span class="pre">human_readable</span></code>
-setting is on, and in a pipe too with its <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> flag.
+setting is on, and in a pipe too with its <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> option.
 A field that is not a count, such as <code class="docutils literal notranslate"><span class="pre">-</span></code>, stays as it is.</p>
 </section>
 <section id="settings-and-folders">
@@ -393,7 +393,8 @@ nice "10"    ~/.config/mytool/mytool.toml
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Dirs::of(tool)</span></code> gives each folder from its variable, else the XDG one, else the default; the cache folder takes
 <code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code>, the base of every SDM&amp;R (scientific data management and reproducibility) tool's cache, between the two (<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints its origin as
-<code class="docutils literal notranslate"><span class="pre">sdmr</span></code>). TOOL is the name in upper case with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>, and a relative value is ignored, as the XDG spec says:</p>
+<code class="docutils literal notranslate"><span class="pre">sdmr</span></code>). TOOL is the name in upper case with <code class="docutils literal notranslate"><span class="pre">-</span></code> as <code class="docutils literal notranslate"><span class="pre">_</span></code>. A relative path in one of these variables is a usage
+error that names it; in an XDG variable, and in <code class="docutils literal notranslate"><span class="pre">SDMR_CACHE_HOME</span></code>, it is ignored, as the XDG specification says:</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">TOOL_CONFIG_DIR</span></code></dt><dd><p>The config folder; else <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/tool</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.config/tool</span></code></p>
 </dd>
@@ -410,23 +411,24 @@ nice "10"    ~/.config/mytool/mytool.toml
 </section>
 <section id="host-records">
 <h2>Host records<a class="headerlink" href="#host-records" title="Link to this heading">¶</a></h2>
-<p>A host record is <code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">aliases</span> <span class="pre">ssh</span> <span class="pre">kind</span> <span class="pre">TIER...</span> <span class="pre">purge</span></code>: a root field per tier, aliases joined by <code class="docutils literal notranslate"><span class="pre">,</span></code>, an unset
+<p>A host record is <code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">aliases</span> <span class="pre">ssh</span> <span class="pre">kind</span> <span class="pre">LAYER...</span> <span class="pre">purge</span></code>: a root field per layer, aliases joined by <code class="docutils literal notranslate"><span class="pre">,</span></code>, an unset
 value written <code class="docutils literal notranslate"><span class="pre">-</span></code>.
-The settings key <code class="docutils literal notranslate"><span class="pre">tiers</span></code> names the tiers in record order, in <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code> or a drop-in of the tool that prints or
+The settings key <code class="docutils literal notranslate"><span class="pre">layers</span></code> names the layers in record order, in <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code> or a drop-in of the tool that prints or
 reads the records, a later file replacing the list of an earlier one:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tiers = ["datasets", "results", "archive"]
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>layers = ["dataset", "outputs", "reports"]
 </pre></div>
 </div>
-<p>A tier name is made of letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, appears once and names no other field.
-recordkit names no tier: the tool that prints the records ships the list in its built-in defaults, so that
+<p>A layer name is made of letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>, appears once and names no other field.
+recordkit names no layer: the tool that prints the records ships the list in its built-in defaults, so that
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints it.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Tiers::from_config(&amp;config)</span></code> reads the key; an unset key is an error, and so is a bad value, naming the file that
-set it. <code class="docutils literal notranslate"><span class="pre">Tiers</span></code> is also the type of a <code class="docutils literal notranslate"><span class="pre">tiers</span></code> field in the tool's own settings.
-<code class="docutils literal notranslate"><span class="pre">tiers.fields()</span></code> gives the field names of a record, <code class="docutils literal notranslate"><span class="pre">tiers.roots(f)</span></code> the roots of a host, and
-<code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;tiers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records.</p>
-<p><code class="docutils literal notranslate"><span class="pre">host.root(&quot;results&quot;)</span></code> is the root of a tier, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a tier of the record.
-A tool that reads the records takes the tier names from the tool that prints them. <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads
-them as <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints them, a record per tier in record order, the name first.</p>
+set it. <code class="docutils literal notranslate"><span class="pre">Tiers</span></code> is also the type of a <code class="docutils literal notranslate"><span class="pre">layers</span></code> field in the tool's own settings.
+<code class="docutils literal notranslate"><span class="pre">layers.fields()</span></code> gives the field names of a record, <code class="docutils literal notranslate"><span class="pre">layers.roots(f)</span></code> the roots of a host, and
+<code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;layers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records.</p>
+<p><code class="docutils literal notranslate"><span class="pre">host.root(&quot;outputs&quot;)</span></code> is the root of a layer, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a layer of the record.
+A tool that reads the records takes the layer names from the tool that prints them. <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads
+a record per layer in record order, the name first. tierctl names its layers in the line <code class="docutils literal notranslate"><span class="pre">hosts.layers</span></code> of
+<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">config</span></code>.</p>
 </section>
 <section id="hashing">
 <h2>Hashing<a class="headerlink" href="#hashing" title="Link to this heading">¶</a></h2>
@@ -515,6 +517,10 @@ docs/man.lua and docs/template.html.
 A test fails when a committed page differs from what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> would write.
 recordkit is a library, so it has no binary and no completions.</p>
 </section>
+<section id="see-also">
+<h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
+<p>sdmr-glossary(7)</p>
+</section>
 </section>
 
         </article>
@@ -573,6 +579,7 @@ recordkit is a library, so it has no binary and no completions.</p>
 <li><a class="reference internal" href="#configuration">Configuration</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 <li><a class="reference internal" href="#development">Development</a></li>
+<li><a class="reference internal" href="#see-also">See also</a></li>
 </ul>
 </li>
 </ul>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -228,14 +228,32 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/used/">Used files, changes and proofs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/watch-rows/">Watch rows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/update-pins/">Update pins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/tag/">Tags and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/tag/">Tags</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/scripts/">Scripts</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/add/">schlenk add</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/free/">schlenk free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/init/">schlenk init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">schlenk list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/lock/">schlenk-lock(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/mount/">schlenk mount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/move/">schlenk move</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/pull/">schlenk pull</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/push/">schlenk push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/remove/">schlenk remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/rows/">schlenk-rows(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/run/">schlenk run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/unmount/">schlenk unmount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/update/">schlenk update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/watch/">schlenk watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -270,7 +288,7 @@
         <article role="main" id="furo-main-content">
           <section id="configuration">
 <span id="schlenk-configuration"></span><h1>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h1>
-<p>schlenk reads its settings from TOML files: the user's, the machine's, and the project's beside the lock. Most
+<p>schlenk reads its settings from TOML files: the user's, the host's, and the project's beside the lock. Most
 projects set only <code class="docutils literal notranslate"><span class="pre">runs.HOST</span></code>, the run root of each host they run on.</p>
 <section id="files-and-read-order">
 <h2>Files and read order<a class="headerlink" href="#files-and-read-order" title="Link to this heading">¶</a></h2>
@@ -298,7 +316,7 @@ projects set only <code class="docutils literal notranslate"><span class="pre">r
 </tr>
 <tr class="row-even"><td><p>3</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">*.toml</span></code> in the state folder, <code class="docutils literal notranslate"><span class="pre">$SCHLENK_HOME</span></code>, else <code class="docutils literal notranslate"><span class="pre">~/.local/share/schlenk</span></code></p></td>
-<td><p>what depends on the machine: <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">zone</span></code></p></td>
+<td><p>what depends on the host: <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">zone</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code> beside the lock</p></td>
@@ -313,208 +331,114 @@ projects set only <code class="docutils literal notranslate"><span class="pre">r
 </div>
 <p>A later file wins. Files of one folder are read in name order.</p>
 <ul class="simple">
-<li><p>A line is <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">value</span></code>, a <code class="docutils literal notranslate"><span class="pre">[table]</span></code> line prefixes the keys after it, and <code class="docutils literal notranslate"><span class="pre">#</span></code> starts a comment.</p></li>
-<li><p>A value is written in double quotes, single quotes or bare: <code class="docutils literal notranslate"><span class="pre">queue.cap</span> <span class="pre">=</span> <span class="pre">50</span></code>.</p></li>
+<li><p>The files are TOML 1.0. A <code class="docutils literal notranslate"><span class="pre">[table]</span></code> line prefixes the keys after it, and <code class="docutils literal notranslate"><span class="pre">#</span></code> starts a comment.</p></li>
+<li><p>A word stands in quotes, <code class="docutils literal notranslate"><span class="pre">zone</span> <span class="pre">=</span> <span class="pre">&quot;Europe/Berlin&quot;</span></code>. A number, <code class="docutils literal notranslate"><span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">false</span></code> stand without,
+<code class="docutils literal notranslate"><span class="pre">queue.cap</span> <span class="pre">=</span> <span class="pre">50</span></code>.</p></li>
 <li><p>An empty value turns its feature off, so <code class="docutils literal notranslate"><span class="pre">rows</span> <span class="pre">=</span> <span class="pre">&quot;&quot;</span></code> records no rows.</p></li>
-<li><p>An unknown key, a bad value and a line that is not <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">value</span></code> are errors, exit 2, naming the file and the
-closest valid key.</p></li>
+<li><p>An unknown key, a bad value and what TOML refuses are errors, exit 2, naming the file and the closest valid key.</p></li>
 </ul>
 </section>
 <section id="keys">
 <h2>Keys<a class="headerlink" href="#keys" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 22.0%" />
-<col style="width: 10.0%" />
-<col style="width: 20.0%" />
-<col style="width: 48.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Type</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rows</span></code></p></td>
-<td><p>path</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">.schlenk/rows</span></code></p></td>
-<td><p>The rows folder, relative to the lock. Empty: runs record no rows.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runs.HOST</span></code>, <code class="docutils literal notranslate"><span class="pre">runs</span></code></p></td>
-<td><p>path</p></td>
-<td><p>unset</p></td>
-<td><p>The run root on host <code class="docutils literal notranslate"><span class="pre">HOST</span></code>, else on any host; row <code class="docutils literal notranslate"><span class="pre">ID</span></code> writes to <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>. A relative one is beside
-the lock. A row run without one is refused.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">host</span></code></p></td>
-<td><p>word</p></td>
-<td><p>the host name without its domain</p></td>
-<td><p>The host a run records, and the name of this host's ledger file <code class="docutils literal notranslate"><span class="pre">HOST.tsv</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zone</span></code></p></td>
-<td><p>zone name</p></td>
-<td><p>unset, the local zone</p></td>
-<td><p>The time zone of the start and end times a run records, such as <code class="docutils literal notranslate"><span class="pre">Europe/Berlin</span></code>, so that the files of hosts in
-other zones compare. A name with no zone file is an error.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lock_top</span></code></p></td>
-<td><p>path</p></td>
-<td><p>unset</p></td>
-<td><p>The top folder of lock inheritance, such as <code class="docutils literal notranslate"><span class="pre">~/src</span></code>: a lock also has the slots of the locks in the folders
-above it up to this folder, the nearest definition winning; a relative one is beside the lock. The search for
-the lock goes past the git top up to this folder. Unset: a lock has its own slots only. A missing folder is an
-error naming the closest.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">events.namespace</span></code></p></td>
-<td><p>word</p></td>
-<td><p>unset</p></td>
-<td><p>The job namespace of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> and of the events a run writes, such as <code class="docutils literal notranslate"><span class="pre">my-lab/my-project</span></code>. Unset: the
-lock's folder below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> refuses without either, and a run writes no event.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">events.depth</span></code></p></td>
-<td><p>integer</p></td>
-<td><p>unset, all</p></td>
-<td><p>How many folders below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code> make the namespace, such as <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">PLACE/PROJECT</span></code> when the lock lies
-in a repository of the project.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">states.planned</span></code>, <code class="docutils literal notranslate"><span class="pre">states.queued</span></code>, <code class="docutils literal notranslate"><span class="pre">states.running</span></code>, <code class="docutils literal notranslate"><span class="pre">states.done</span></code>, <code class="docutils literal notranslate"><span class="pre">states.failed</span></code>,
-<code class="docutils literal notranslate"><span class="pre">states.dropped</span></code></p></td>
-<td><p>word</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">dropped</span></code></p></td>
-<td><p>The names of the six states a row record holds.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">human_readable</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> prints the bytes of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code>, <code class="docutils literal notranslate"><span class="pre">mounts</span></code> and <code class="docutils literal notranslate"><span class="pre">pins</span></code> in IEC units on a terminal, as <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code>
-does; <code class="docutils literal notranslate"><span class="pre">false</span></code> keeps bytes; <code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> prints the units in a pipe too.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check_tree</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code> makes <code class="docutils literal notranslate"><span class="pre">mount</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> compare the tree an image holds with the lock's <code class="docutils literal notranslate"><span class="pre">tree</span></code> column before the
-slot is used; <code class="docutils literal notranslate"><span class="pre">false</span></code> skips the comparison.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">record_env</span></code></p></td>
-<td><p>names</p></td>
-<td><p>unset</p></td>
-<td><p>A space-separated list of environment variable names whose values each run writes into the <code class="docutils literal notranslate"><span class="pre">environment</span></code> file
-of its output folder, such as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_THREADS</span> <span class="pre">CUDA_VISIBLE_DEVICES&quot;</span></code>; a variable that is not set is recorded
-as <code class="docutils literal notranslate"><span class="pre">-</span></code> and named on stderr. A name that is no variable name is an error.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">env.root</span></code></p></td>
-<td><p>absolute folder</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&lt;cache</span> <span class="pre">store&gt;/envs</span></code></p></td>
-<td><p>Where <code class="docutils literal notranslate"><span class="pre">run</span></code> builds the env of a <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> or <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in a folder it cannot
-write, such as a slot, one folder per key (<a class="reference internal" href="../commands/run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>). Put it on the filesystem of uv's cache, so
-uv can hardlink the packages; <code class="docutils literal notranslate"><span class="pre">~/</span></code> is expanded, and a relative folder is an error.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare.files</span></code></p></td>
-<td><p>globs</p></td>
-<td><p>unset</p></td>
-<td><p>The result files <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> compares, a space-separated list of globs relative to the output folder,
-<code class="docutils literal notranslate"><span class="pre">**</span></code> crossing folders, such as <code class="docutils literal notranslate"><span class="pre">&quot;scores.json</span> <span class="pre">out/*.npy&quot;</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">compare</span></code> says so and exits 2.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare.exclude</span></code></p></td>
-<td><p>globs</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">stdout</span> <span class="pre">stderr</span> <span class="pre">usage</span> <span class="pre">command</span> <span class="pre">environment</span> <span class="pre">Schlenk.lock</span></code></p></td>
-<td><p>The names <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> leaves out, which are the files a run writes itself.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.cap</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.cap.HOST</span></code></p></td>
-<td><p>integer</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">100</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many of our tasks running, or runners at once on a host without a scheduler.
-<code class="docutils literal notranslate"><span class="pre">queue.cap.HOST</span></code> is the value on host <code class="docutils literal notranslate"><span class="pre">HOST</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.gpus</span></code></p></td>
-<td><p>list</p></td>
-<td><p>unset</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> on a host without a scheduler: GPU numbers such as <code class="docutils literal notranslate"><span class="pre">&quot;0</span> <span class="pre">1&quot;</span></code>. Each row gets
-<code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> set to the one with the fewest running rows.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.batch</span></code></p></td>
-<td><p>integer</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many tasks sent at once.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pack</span></code></p></td>
-<td><p>integer</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: rows per task; <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">N</span></code> overrides it.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: count our pending tasks toward <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> too, for a host whose rule counts them.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code></p></td>
-<td><p>sbatch options</p></td>
-<td><p>unset</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the options of its array jobs, such as <code class="docutils literal notranslate"><span class="pre">&quot;-p</span> <span class="pre">gpu</span> <span class="pre">--gres=gpu:1</span> <span class="pre">--time=24:00:00&quot;</span></code>; never
-<code class="docutils literal notranslate"><span class="pre">--array</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code></p></td>
-<td><p>word</p></td>
-<td><p>unset</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the first field of the submit and the GrpJobs rows of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> to count
-with, when there are several; with <code class="docutils literal notranslate"><span class="pre">queue.pending</span></code> true, of the GrpSubmitJobs rows.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code></p></td>
-<td><p>word</p></td>
-<td><p>unset or empty, <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
-<td><p>The name ssh reaches host <code class="docutils literal notranslate"><span class="pre">HOST</span></code> by, for <code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">require</span></code></p></td>
-<td><p>names</p></td>
-<td><p>unset</p></td>
-<td><p>The slots, and <code class="docutils literal notranslate"><span class="pre">env</span></code>, that a new row must pin, such as <code class="docutils literal notranslate"><span class="pre">&quot;code</span> <span class="pre">env&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code> refuse a
-call that lacks one.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pins.commit</span></code></p></td>
-<td><p>names</p></td>
-<td><p>unset</p></td>
-<td><p>The slots whose pin in a new row must be a commit of a git store at a URL, such as <code class="docutils literal notranslate"><span class="pre">&quot;code&quot;</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pins.data</span></code></p></td>
-<td><p>integer</p></td>
-<td><p>unset</p></td>
-<td><p>The least number of data slots a new row names. Data slots are the slots other than <code class="docutils literal notranslate"><span class="pre">env</span></code> and those of
-<code class="docutils literal notranslate"><span class="pre">used.slots</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">used.slots</span></code></p></td>
-<td><p>names</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">code</span></code></p></td>
-<td><p>The code slots, whose read files a run records (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>). A name that is no slot is warned
-about by <code class="docutils literal notranslate"><span class="pre">run</span></code> and refused by <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">changes.tag</span></code></p></td>
-<td><p>word</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">reproduced</span></code></p></td>
-<td><p>The tag by which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> gives the verdict <code class="docutils literal notranslate"><span class="pre">reproduced</span></code> (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verify.since</span></code></p></td>
-<td><p>time</p></td>
-<td><p>unset</p></td>
-<td><p>From this time on, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code>, each run of a row leaves a proof of the code it read. Unset: none does.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verify.every</span></code></p></td>
-<td><p>seconds</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
-<td><p>The longest gap between two looks at the processes of a proven run. A whole number of 1 or more.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch.every</span></code></p></td>
-<td><p>seconds</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
-<td><p>How often <code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">rows</span></code> looks at the ledger (<a class="reference internal" href="../commands/watch-rows/#schlenk-cmd-watch-rows"><span class="std std-ref">Watch rows</span></a>). A whole number of 1 or more.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">rows</span></code><span class="classifier">path, default <code class="docutils literal notranslate"><span class="pre">.schlenk/rows</span></code></span></dt><dd><p>The rows folder, relative to the lock. Empty: runs record no rows.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">runs.HOST</span></code>, <code class="docutils literal notranslate"><span class="pre">runs</span></code><span class="classifier">path, default unset</span></dt><dd><p>The run root on host <code class="docutils literal notranslate"><span class="pre">HOST</span></code>, else on any host; row <code class="docutils literal notranslate"><span class="pre">ID</span></code> writes to <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>. A relative one is beside the
+lock. A row run without one is refused.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">host</span></code><span class="classifier">word, default the host name without its domain</span></dt><dd><p>The host a run records, and the name of this host's ledger file <code class="docutils literal notranslate"><span class="pre">HOST.tsv</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">zone</span></code><span class="classifier">zone name, default unset, the local zone</span></dt><dd><p>The time zone of the start and end times a run records, such as <code class="docutils literal notranslate"><span class="pre">Europe/Berlin</span></code>, so that the files of hosts in
+other zones compare. A name with no zone file is an error.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">lock_top</span></code><span class="classifier">path, default unset</span></dt><dd><p>The top folder of lock inheritance, such as <code class="docutils literal notranslate"><span class="pre">~/src</span></code>: a lock also has the slots of the locks in the folders above
+it up to this folder, the nearest definition winning; a relative one is beside the lock. The search for the lock
+goes past the git top up to this folder.</p>
+<p>Unset: a lock has its own slots only. A missing folder is an error naming the closest.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">events.namespace</span></code><span class="classifier">word, default unset</span></dt><dd><p>The job namespace of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> and of the events a run writes, such as <code class="docutils literal notranslate"><span class="pre">my-lab/my-project</span></code>. Unset: the
+lock's folder below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">events</span></code> refuses without either, and a run writes no event.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">events.depth</span></code><span class="classifier">integer, default unset, all</span></dt><dd><p>How many folders below <code class="docutils literal notranslate"><span class="pre">lock_top</span></code> make the namespace, such as <code class="docutils literal notranslate"><span class="pre">2</span></code> for <code class="docutils literal notranslate"><span class="pre">PLACE/PROJECT</span></code> when the lock lies in a
+repository of the project.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">states.planned</span></code>, <code class="docutils literal notranslate"><span class="pre">states.queued</span></code>, <code class="docutils literal notranslate"><span class="pre">states.running</span></code>, <code class="docutils literal notranslate"><span class="pre">states.done</span></code>, <code class="docutils literal notranslate"><span class="pre">states.failed</span></code>, <code class="docutils literal notranslate"><span class="pre">states.dropped</span></code><span class="classifier">word</span></dt><dd><p>The names of the six states a row record holds.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">dropped</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">human_readable</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, default <code class="docutils literal notranslate"><span class="pre">true</span></code></span></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">true</span></code> prints the bytes of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code>, <code class="docutils literal notranslate"><span class="pre">mounts</span></code> and <code class="docutils literal notranslate"><span class="pre">pins</span></code> in IEC units on a terminal, as <code class="docutils literal notranslate"><span class="pre">du</span> <span class="pre">-h</span></code>
+does</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">false</span></code> keeps bytes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--human-readable</span></code> prints the units in a pipe too.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">check_tree</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, default <code class="docutils literal notranslate"><span class="pre">true</span></code></span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">true</span></code> makes <code class="docutils literal notranslate"><span class="pre">mount</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> compare the tree an image holds with the lock's <code class="docutils literal notranslate"><span class="pre">tree</span></code> column before the slot
+is used; <code class="docutils literal notranslate"><span class="pre">false</span></code> skips the comparison.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">record_env</span></code><span class="classifier">names, default unset</span></dt><dd><p>A space-separated list of environment variable names whose values each run writes into the <code class="docutils literal notranslate"><span class="pre">environment</span></code> file of
+its output folder, such as <code class="docutils literal notranslate"><span class="pre">&quot;OMP_NUM_THREADS</span> <span class="pre">CUDA_VISIBLE_DEVICES&quot;</span></code>; a variable that is not set is recorded as
+<code class="docutils literal notranslate"><span class="pre">-</span></code> and named on stderr. A name that is no variable name is an error.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">env.root</span></code><span class="classifier">absolute folder, default <code class="docutils literal notranslate"><span class="pre">&lt;cache</span> <span class="pre">store&gt;/envs</span></code></span></dt><dd><p>Where <code class="docutils literal notranslate"><span class="pre">run</span></code> builds the env of a <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> or <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> in a folder it cannot
+write, such as a slot, one folder per key (<a class="reference internal" href="../commands/run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>). Put it on the filesystem of uv's cache, so uv
+can hardlink the packages; <code class="docutils literal notranslate"><span class="pre">~/</span></code> is expanded, and a relative folder is an error.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">compare.files</span></code><span class="classifier">globs, default unset</span></dt><dd><p>The result files <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> compares, a space-separated list of globs relative to the output folder, <code class="docutils literal notranslate"><span class="pre">**</span></code>
+crossing folders, such as <code class="docutils literal notranslate"><span class="pre">&quot;scores.json</span> <span class="pre">out/*.npy&quot;</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">compare</span></code> says so and exits 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">compare.exclude</span></code><span class="classifier">globs, default <code class="docutils literal notranslate"><span class="pre">stdout</span> <span class="pre">stderr</span> <span class="pre">usage</span> <span class="pre">command</span> <span class="pre">environment</span> <span class="pre">Schlenk.lock</span></code></span></dt><dd><p>The names <code class="docutils literal notranslate"><span class="pre">scripts/compare</span></code> leaves out, which are the files a run writes itself.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.cap</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.cap.HOST</span></code><span class="classifier">integer, default <code class="docutils literal notranslate"><span class="pre">100</span></code></span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many of our tasks running, or runners at once on a host without a scheduler. Such a
+host has no queue while the key is unset. <code class="docutils literal notranslate"><span class="pre">queue.cap.HOST</span></code> is the value on host <code class="docutils literal notranslate"><span class="pre">HOST</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.gpus</span></code><span class="classifier">list, default unset</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> on a host without a scheduler: GPU numbers such as <code class="docutils literal notranslate"><span class="pre">&quot;0</span> <span class="pre">1&quot;</span></code>. Each row gets
+<code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> set to the one with the fewest running rows.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.batch</span></code><span class="classifier">integer, default <code class="docutils literal notranslate"><span class="pre">20</span></code></span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: at most this many tasks sent at once.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.pack</span></code><span class="classifier">integer, default <code class="docutils literal notranslate"><span class="pre">1</span></code></span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: rows per task; <code class="docutils literal notranslate"><span class="pre">-p</span> <span class="pre">N</span></code> overrides it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.pending</span></code><span class="classifier"><code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, default <code class="docutils literal notranslate"><span class="pre">false</span></code></span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: count our pending tasks toward <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> too, for a host whose rule counts them.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.options</span></code><span class="classifier">sbatch options, default unset</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the options of its array jobs, such as <code class="docutils literal notranslate"><span class="pre">&quot;-p</span> <span class="pre">gpu</span> <span class="pre">--gres=gpu:1</span> <span class="pre">--time=24:00:00&quot;</span></code>; never
+<code class="docutils literal notranslate"><span class="pre">--array</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code><span class="classifier">word, default unset</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code>: the first field of the submit and the GrpJobs rows of <code class="docutils literal notranslate"><span class="pre">slurmctl</span> <span class="pre">list</span> <span class="pre">allocation</span></code> to count with,
+when there are several; with <code class="docutils literal notranslate"><span class="pre">queue.pending</span></code> true, of the GrpSubmitJobs rows.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code><span class="classifier">word, default unset or empty, <code class="docutils literal notranslate"><span class="pre">HOST</span></code></span></dt><dd><p>The name ssh reaches host <code class="docutils literal notranslate"><span class="pre">HOST</span></code> by, for <code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">proofs</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">require</span></code><span class="classifier">names, default unset</span></dt><dd><p>The slots, and <code class="docutils literal notranslate"><span class="pre">env</span></code>, that a new row must pin, such as <code class="docutils literal notranslate"><span class="pre">&quot;code</span> <span class="pre">env&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code> refuse a
+call that lacks one. In a lock with slots <code class="docutils literal notranslate"><span class="pre">code/NAME</span></code> in place of <code class="docutils literal notranslate"><span class="pre">code</span></code>, the word <code class="docutils literal notranslate"><span class="pre">code</span></code> asks for one of
+them, and for each that <code class="docutils literal notranslate"><span class="pre">CMD</span></code> names.</p>
+<p>What a script opens by itself is not looked at, and its run has only the slots of the row. The word <code class="docutils literal notranslate"><span class="pre">image</span></code> asks
+for an env that is an image in a container registry, a store of type <code class="docutils literal notranslate"><span class="pre">oci</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">refuse.paths</span></code><span class="classifier">absolute folders, default unset</span></dt><dd><p>Folders of one host, such as <code class="docutils literal notranslate"><span class="pre">&quot;/home</span> <span class="pre">/scratch&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code> refuse a call when a word of
+<code class="docutils literal notranslate"><span class="pre">CMD</span></code> or of a param is one of them or a path below one, also after <code class="docutils literal notranslate"><span class="pre">=</span></code> or <code class="docutils literal notranslate"><span class="pre">:</span></code> in the word. A path after a
+variable, a param or a slot is none, such as <code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS/data/x</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">pins.commit</span></code><span class="classifier">names, default unset</span></dt><dd><p>The slots whose pin in a new row must be a commit of a git store at a URL, such as <code class="docutils literal notranslate"><span class="pre">&quot;code&quot;</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">pins.data</span></code><span class="classifier">integer, default unset</span></dt><dd><p>The least number of data slots a new row names. Data slots are the slots other than <code class="docutils literal notranslate"><span class="pre">env</span></code> and those of
+<code class="docutils literal notranslate"><span class="pre">used.slots</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">used.slots</span></code><span class="classifier">names, default <code class="docutils literal notranslate"><span class="pre">code</span></code></span></dt><dd><p>The code slots, whose read files a run records (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>). A name that is no slot is warned about by
+<code class="docutils literal notranslate"><span class="pre">run</span></code> and refused by <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">changes.tag</span></code><span class="classifier">word, default <code class="docutils literal notranslate"><span class="pre">reproduced</span></code></span></dt><dd><p>The tag by which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">changes</span></code> gives the verdict <code class="docutils literal notranslate"><span class="pre">reproduced</span></code> (<a class="reference internal" href="../commands/used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">verify.since</span></code><span class="classifier">time, default unset</span></dt><dd><p>From this time on, such as <code class="docutils literal notranslate"><span class="pre">&quot;2026-12-18T14:00:00+03:00&quot;</span></code>, each attempt of a row leaves a proof of the code it
+read. Unset: none does.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">verify.every</span></code><span class="classifier">seconds, default <code class="docutils literal notranslate"><span class="pre">5</span></code></span></dt><dd><p>The longest gap between two looks at the processes of a proven run. A whole number of 1 or more.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">watch.every</span></code><span class="classifier">seconds, default <code class="docutils literal notranslate"><span class="pre">5</span></code></span></dt><dd><p>How often <code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">rows</span></code> looks at the ledger (<a class="reference internal" href="../commands/watch-rows/#schlenk-cmd-watch-rows"><span class="std std-ref">Watch rows</span></a>). A whole number of 1 or more.</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">queue.options</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.free</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.ours</span></code>, <code class="docutils literal notranslate"><span class="pre">queue.cap</span></code> and <code class="docutils literal notranslate"><span class="pre">queue.gpus</span></code> also take a <code class="docutils literal notranslate"><span class="pre">.HOST</span></code> form, such as
-<code class="docutils literal notranslate"><span class="pre">queue.cap.host1</span> <span class="pre">=</span> <span class="pre">50</span></code>. When set, even to empty, it is taken on that host instead of the plain key.</p>
+<code class="docutils literal notranslate"><span class="pre">queue.cap.host1</span> <span class="pre">=</span> <span class="pre">50</span></code>. When set, even to empty, it is taken on that host instead of the plain key. Beside the plain
+key in the same file it stands in quotes, <code class="docutils literal notranslate"><span class="pre">&quot;queue.cap.host1&quot;</span> <span class="pre">=</span> <span class="pre">50</span></code>, since a TOML key with a value takes no table.</p>
 <p>A project's settings:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="p">.</span><span class="n">host1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/scratch/user/runs/my-project"</span>
 <span class="n">runs</span><span class="p">.</span><span class="n">host2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/data/user/runs/my-project"</span>

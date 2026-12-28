@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -216,7 +216,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">trackctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/push/">trackctl push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -256,48 +261,26 @@ tracker, by key.</p>
 <section id="run-events">
 <h2>Run events<a class="headerlink" href="#run-events" title="Link to this heading">¶</a></h2>
 <p>A run event is an OpenLineage run event, one JSON object a line. trackctl reads these parts of it:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Used as</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eventType</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">START</span></code> opens the run; <code class="docutils literal notranslate"><span class="pre">COMPLETE</span></code>, <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> or <code class="docutils literal notranslate"><span class="pre">ABORT</span></code> ends it. <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> are read too.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">eventTime</span></code></p></td>
-<td><p>the start or end; an ISO 8601 time with its offset</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run.runId</span></code></p></td>
-<td><p>the run id, kept as the tag <code class="docutils literal notranslate"><span class="pre">openlineage.runId</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run.facets</span></code></p></td>
-<td><p>every scalar field, as <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code>, such as <code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">job.namespace</span></code></p></td>
-<td><p>the experiment</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">job.name</span></code></p></td>
-<td><p>the run name</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">job.facets.sourceCodeLocation</span></code></p></td>
-<td><p>the commit and repository of the code</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs</span></code></p></td>
-<td><p>the datasets the run read, each with its <code class="docutils literal notranslate"><span class="pre">datasetVersion</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outputs</span></code></p></td>
-<td><p>paths on a host: namespace the host, name the path; their files are sent</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">eventType</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">START</span></code> opens the run; <code class="docutils literal notranslate"><span class="pre">COMPLETE</span></code>, <code class="docutils literal notranslate"><span class="pre">FAIL</span></code> or <code class="docutils literal notranslate"><span class="pre">ABORT</span></code> ends it. <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> are read too.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">eventTime</span></code></dt><dd><p>the start or end; an ISO 8601 time with its offset</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">run.runId</span></code></dt><dd><p>the run id, kept as the tag <code class="docutils literal notranslate"><span class="pre">openlineage.runId</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">run.facets</span></code></dt><dd><p>every scalar field, as <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code>, such as <code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">job.namespace</span></code></dt><dd><p>the experiment</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">job.name</span></code></dt><dd><p>the run name</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">job.facets.sourceCodeLocation</span></code></dt><dd><p>the commit and repository of the code</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">inputs</span></code></dt><dd><p>the datasets the run read, each with its <code class="docutils literal notranslate"><span class="pre">datasetVersion</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">outputs</span></code></dt><dd><p>paths on a host: namespace the host, name the path; their files are sent</p>
+</dd>
+</dl>
 <p>A line that lacks one of <code class="docutils literal notranslate"><span class="pre">eventType</span></code>, <code class="docutils literal notranslate"><span class="pre">eventTime</span></code>, <code class="docutils literal notranslate"><span class="pre">run.runId</span></code>, <code class="docutils literal notranslate"><span class="pre">job.namespace</span></code> or <code class="docutils literal notranslate"><span class="pre">job.name</span></code> is refused,
 and the other lines are still sent. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">events</span></code> prints these events for schlenk rows
 (<a class="reference external" href="../../../sdmr/schlenk/commands/list-rows/#schlenk-cmd-list-rows" title="(in schlenk)"><span>Row lists</span></a>).</p>
@@ -315,69 +298,112 @@ and the other lines are still sent. <code class="docutils literal notranslate"><
 <section id="push-mapping">
 <h2>Push mapping<a class="headerlink" href="#push-mapping" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart LR
-  E[run events] --&gt; G[group by experiment and key]
-  G --&gt; F{run with this key&lt;br&gt;on the tracker?}
-  F -- no --&gt; C[create it at the START time]
-  F -- yes --&gt; U[update it]
-  C --&gt; T[tags, params, usage metrics]
-  U --&gt; T
-  T --&gt; I[dataset inputs]
-  I --&gt; A[files of the output folders]
-  A --&gt; X[end and status from COMPLETE, FAIL or ABORT]
-    </pre><div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 24.0%" />
-<col style="width: 38.0%" />
-<col style="width: 38.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Event part</p></th>
-<th class="head"><p>MLflow</p></th>
-<th class="head"><p>wandb</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>job namespace</p></td>
-<td><p>the experiment, created when missing</p></td>
-<td><p>the group of the run</p></td>
-</tr>
-<tr class="row-odd"><td><p>job name</p></td>
-<td><p>the run name</p></td>
-<td><p>the run name</p></td>
-</tr>
-<tr class="row-even"><td><p>START time</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">start_time</span></code>; a start the server holds is never changed</p></td>
-<td><p>config <code class="docutils literal notranslate"><span class="pre">trackctl.start</span></code>, never changed</p></td>
-</tr>
-<tr class="row-odd"><td><p>COMPLETE, FAIL or ABORT time</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">end_time</span></code>, and the status FINISHED, FAILED or KILLED</p></td>
-<td><p>config <code class="docutils literal notranslate"><span class="pre">trackctl.end</span></code> and <code class="docutils literal notranslate"><span class="pre">trackctl.status</span></code>; the run finished or failed</p></td>
-</tr>
-<tr class="row-even"><td><p>run id, run facets</p></td>
-<td><p>tags <code class="docutils literal notranslate"><span class="pre">openlineage.runId</span></code> and <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code></p></td>
-<td><p>config fields of the same names</p></td>
-</tr>
-<tr class="row-odd"><td><p>sourceCodeLocation</p></td>
-<td><p>tags <code class="docutils literal notranslate"><span class="pre">mlflow.source.git.commit</span></code> and <code class="docutils literal notranslate"><span class="pre">mlflow.source.git.repoURL</span></code></p></td>
-<td><p>config <code class="docutils literal notranslate"><span class="pre">sourceCodeLocation.version</span></code> and <code class="docutils literal notranslate"><span class="pre">sourceCodeLocation.repoUrl</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>inputs</p></td>
-<td><p>params named by the <code class="docutils literal notranslate"><span class="pre">param</span></code> setting, each with its revision; dataset inputs</p></td>
-<td><p>config fields named by the <code class="docutils literal notranslate"><span class="pre">param</span></code> setting</p></td>
-</tr>
-<tr class="row-odd"><td><p>output files</p></td>
-<td><p>artifacts of the run</p></td>
-<td><p>one artifact of the type <code class="docutils literal notranslate"><span class="pre">wandb.type</span></code>, named by the run id</p></td>
-</tr>
-<tr class="row-even"><td><p>last record of <code class="docutils literal notranslate"><span class="pre">usage</span></code></p></td>
-<td><p>metrics <code class="docutils literal notranslate"><span class="pre">usage.COLUMN</span></code> at the run's end</p></td>
-<td><p>summary fields <code class="docutils literal notranslate"><span class="pre">usage.COLUMN</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  E[run events] --&gt; G[&quot;group by experiment&lt;br&gt;and key&quot;]
+  G --&gt; F[&quot;create or update&lt;br&gt;the run of the key&quot;]
+  F --&gt; T[&quot;tags, params,&lt;br&gt;usage metrics&quot;]
+  T --&gt; I[&quot;dataset inputs, files&lt;br&gt;of the output folders&quot;]
+  I --&gt; X[&quot;end and status from&lt;br&gt;COMPLETE, FAIL or ABORT&quot;]
+    </pre><dl class="simple">
+<dt>job namespace</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the experiment, created when missing</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>the group of the run</p>
+</dd>
+</dl>
+</dd>
+<dt>job name</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the run name</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>the run name</p>
+</dd>
+</dl>
+</dd>
+<dt>START time</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">start_time</span></code>; a start the server holds is never changed</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">trackctl.start</span></code>, never changed</p>
+</dd>
+</dl>
+</dd>
+<dt>COMPLETE, FAIL or ABORT time</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">end_time</span></code>, and the status FINISHED, FAILED or KILLED</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">trackctl.end</span></code> and <code class="docutils literal notranslate"><span class="pre">trackctl.status</span></code>; the run finished or failed</p>
+</dd>
+</dl>
+</dd>
+<dt>run id, run facets</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tags <code class="docutils literal notranslate"><span class="pre">openlineage.runId</span></code> and <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code></p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config fields of the same names</p>
+</dd>
+</dl>
+</dd>
+<dt>sourceCodeLocation</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tags <code class="docutils literal notranslate"><span class="pre">mlflow.source.git.commit</span></code> and <code class="docutils literal notranslate"><span class="pre">mlflow.source.git.repoURL</span></code></p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">sourceCodeLocation.version</span></code> and <code class="docutils literal notranslate"><span class="pre">sourceCodeLocation.repoUrl</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt>output <code class="docutils literal notranslate"><span class="pre">datasetVersion</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tag <code class="docutils literal notranslate"><span class="pre">output.version</span></code>, from the first output that has one</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">output.version</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt>inputs</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>params named by the <code class="docutils literal notranslate"><span class="pre">param</span></code> setting, each with its revision; dataset inputs</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config fields named by the <code class="docutils literal notranslate"><span class="pre">param</span></code> setting</p>
+</dd>
+</dl>
+</dd>
+<dt>output files</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>artifacts of the run</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>one artifact of the type <code class="docutils literal notranslate"><span class="pre">wandb.type</span></code>, named by the run id</p>
+</dd>
+</dl>
+</dd>
+<dt>last record of <code class="docutils literal notranslate"><span class="pre">usage</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>metrics <code class="docutils literal notranslate"><span class="pre">usage.COLUMN</span></code> at the run's end</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>summary fields <code class="docutils literal notranslate"><span class="pre">usage.COLUMN</span></code></p>
+</dd>
+</dl>
+</dd>
+</dl>
 <ul class="simple">
 <li><p>A run that is not on the tracker yet needs a <code class="docutils literal notranslate"><span class="pre">START</span></code> event; without one it is refused.</p></li>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">START</span></code> event at another time than the tracker holds is named on stderr; the start stays as it was, the rest
@@ -393,61 +419,50 @@ the key.</p></li>
 <p>The diagram follows <code class="docutils literal notranslate"><span class="pre">push</span></code> from the run events to the runs on an MLflow server, with the files of an output host read
 over ssh. A wandb tracker takes the same steps through its own client, which the diagram leaves out.</p>
 <pre  class="mermaid">
-        sequenceDiagram
-  actor you
-  participant schlenk
-  participant trackctl
-  participant host1 as output host
-  participant tracker as MLflow server
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 40
+    messageMargin: 16
+    width: 110
+    wrapPadding: 5
 
-  you-&gt;&gt;schlenk: list events
-  schlenk--&gt;&gt;trackctl: run events on stdin
-  you-&gt;&gt;trackctl: push -n, then push
-  trackctl-&gt;&gt;trackctl: group the events by experiment and key
-  trackctl-&gt;&gt;host1: find the files that the files patterns name (over ssh)
-  host1--&gt;&gt;trackctl: names and sizes
-  Note over trackctl,host1: a file of the host setting is read in place
+---
+sequenceDiagram
+  participant U as you
+  participant S as schlenk
+  participant T as trackctl
+  participant H as output host
+  participant M as MLflow server
+  U-&gt;&gt;S: list events
+  S--&gt;&gt;T: run events
+  U-&gt;&gt;T: push
+  T-&gt;&gt;H: find the files
+  H--&gt;&gt;T: names, sizes
   alt push -n
-    trackctl--&gt;&gt;you: one record for each file it would send, no tracker reached
+    T--&gt;&gt;U: records only
   else
-    trackctl-&gt;&gt;host1: tar of the files, one ssh stream for each host
-    host1--&gt;&gt;trackctl: the files, into a spool folder
-    loop each run, by key
-      trackctl-&gt;&gt;tracker: GET experiments/get-by-name, or POST experiments/create
-      trackctl-&gt;&gt;tracker: POST runs/search
-      trackctl-&gt;&gt;tracker: POST runs/create, when the run is absent
-      trackctl-&gt;&gt;tracker: POST runs/log-batch
-      trackctl-&gt;&gt;tracker: POST runs/log-inputs
-      trackctl-&gt;&gt;tracker: PUT the output files as artifacts
-      trackctl-&gt;&gt;tracker: POST runs/update, on COMPLETE, FAIL or ABORT
-      trackctl--&gt;&gt;you: the run record
+    T-&gt;&gt;H: tar over ssh
+    H--&gt;&gt;T: the files
+    loop each run
+      T-&gt;&gt;M: experiment, run
+      T-&gt;&gt;M: metrics, files,&lt;br/&gt;end status
+      T--&gt;&gt;U: run record
     end
   end
     </pre></section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <p>An output dataset is a path on a host. Which files of it are sent:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Output</p></th>
-<th class="head"><p>Sent</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>a folder</p></td>
-<td><p>each file below it that a pattern of <code class="docutils literal notranslate"><span class="pre">files</span></code> names, under its path below the folder</p></td>
-</tr>
-<tr class="row-odd"><td><p>a file</p></td>
-<td><p>the file itself, under its path below another output folder of its host, else under its own name</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>a folder</dt><dd><p>each file below it that a pattern of <code class="docutils literal notranslate"><span class="pre">files</span></code> names, under its path below the folder</p>
+</dd>
+<dt>a file</dt><dd><p>the file itself, under its path below another output folder of its host, else under its own name</p>
+</dd>
+</dl>
 <ul class="simple">
 <li><p>A pattern is a path below the folder. <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">?</span></code> and <code class="docutils literal notranslate"><span class="pre">[]</span></code> match within one name, never across <code class="docutils literal notranslate"><span class="pre">/</span></code>, so
 <code class="docutils literal notranslate"><span class="pre">checkpoints/*.pt</span></code> names the <code class="docutils literal notranslate"><span class="pre">.pt</span></code> files of the folder <code class="docutils literal notranslate"><span class="pre">checkpoints</span></code>.</p></li>

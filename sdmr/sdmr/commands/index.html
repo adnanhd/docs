@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -201,7 +201,20 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/cat/">sdmr cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/check/">sdmr check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/glossary/">sdmr glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/just/">sdmr just</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">sdmr list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/log/">sdmr log</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/promote/">sdmr promote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/show/">sdmr show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/status/">sdmr status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/submit/">sdmr submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -229,17 +242,22 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="commands">
 <span id="sdmr-cmd-index"></span><h1>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h1>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sdmr status [DIR]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sdmr status
 sdmr log
-sdmr show ID [DIR]
-sdmr check [ARG...] CELL...
+sdmr show ID
+sdmr cat ID [FILE]
+sdmr check CELLS...
+sdmr submit HOST IDS... [-- OPTION...]
+sdmr promote [FOLDER]
+sdmr list owed [FOLDER]
+sdmr list quotas
 sdmr list config
 </pre></div>
 </div>
@@ -253,50 +271,90 @@ sdmr list config
 <thead>
 <tr class="row-odd"><th class="head"><p>Command</p></th>
 <th class="head"><p>Prints</p></th>
-<th class="head"><p>Fields</p></th>
+<th class="head"><p>Writes</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status</span></code></p></td>
-<td><p>one line per count</p></td>
-<td><p>key count command</p></td>
+<td><p>a key and a count a line</p></td>
+<td><p>nothing</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log</span></code></p></td>
-<td><p>the runs of the project's rows, newest first</p></td>
-<td><p>as <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">runs</span></code></p></td>
+<td><p>every attempt, newest first</p></td>
+<td><p>nothing</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
-<td><p>a row in parts</p></td>
-<td><p>part, then the part's fields</p></td>
+<td><p>one row and its output</p></td>
+<td><p>nothing</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check</span></code></p></td>
-<td><p>one record per cell</p></td>
-<td><p>id printed recomputed verdict detail</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cat</span></code></p></td>
+<td><p>a file of a row's output</p></td>
+<td><p>nothing</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p></td>
-<td><p>each setting</p></td>
-<td><p>key value origin</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check</span></code></p></td>
+<td><p>a record for each cell</p></td>
+<td><p>nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">submit</span></code></p></td>
+<td><p>the rows with their jobs</p></td>
+<td><p>rows and jobs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">promote</span></code></p></td>
+<td><p>the objects it moves</p></td>
+<td><p>tiers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code></p></td>
+<td><p>the runs a paper needs</p></td>
+<td><p>nothing</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">quotas</span></code></p></td>
+<td><p>use beside quota</p></td>
+<td><p>nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code></p></td>
+<td><p>each setting with its file</p></td>
+<td><p>nothing</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">DIR</span></code> is a session folder; without it, the one named after the current path. <code class="docutils literal notranslate"><span class="pre">show</span></code> prints the parts <code class="docutils literal notranslate"><span class="pre">row</span></code>,
-<code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">output</span></code>, <code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">stderr</span></code> and <code class="docutils literal notranslate"><span class="pre">deliverable</span></code>, the tails holding <code class="docutils literal notranslate"><span class="pre">tail_lines</span></code> lines each.</p>
-<p><code class="docutils literal notranslate"><span class="pre">check</span></code> passes its arguments to <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">check</span> <span class="pre">deliverable</span></code> as they are, options such as <code class="docutils literal notranslate"><span class="pre">--tex</span> <span class="pre">TEXDIR</span></code> among
-them. The session folder of the current folder goes before the cells unless the first argument after the options is a
-folder or a list.</p>
-<p>On a terminal the records print as aligned columns, and in a pipe as tab-separated records.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>status<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1
-<span class="go">rows-planned</span>
-<span class="go">rows-queued</span>
-<span class="go">rows-running</span>
-<span class="go">rows-failed</span>
-<span class="go">problems</span>
-<span class="go">failures</span>
-<span class="go">deliverables</span>
-<span class="go">owed</span>
+<p><code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the lines of a command and runs none. <code class="docutils literal notranslate"><span class="pre">sdmr</span> <span class="pre">COMMAND</span> <span class="pre">--help</span></code> prints its arguments, and <code class="docutils literal notranslate"><span class="pre">sdmr</span> <span class="pre">-V</span></code> the
+version and its commit.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--color=always</span></code>, <code class="docutils literal notranslate"><span class="pre">auto</span></code> or <code class="docutils literal notranslate"><span class="pre">never</span></code>, given before the command, colours the printed lines.</p>
+<section id="ids">
+<h2>Ids<a class="headerlink" href="#ids" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">show</span></code> and <code class="docutils literal notranslate"><span class="pre">cat</span></code> take the id or name of a row. Without one, or with <code class="docutils literal notranslate"><span class="pre">-</span></code>, they read ids from standard input, the
+first field of each line, and run once for each.</p>
+<p><code class="docutils literal notranslate"><span class="pre">submit</span></code> takes several ids, and options for <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> after <code class="docutils literal notranslate"><span class="pre">--</span></code>. <code class="docutils literal notranslate"><span class="pre">check</span></code> takes the ids of deliverables, a session folder before them when it is not that of the present
+folder.</p>
+</section>
+<section id="counts-of-status">
+<h2>Counts of status<a class="headerlink" href="#counts-of-status" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">rows-STATE</span></code>, <code class="docutils literal notranslate"><span class="pre">running-HOST</span></code></dt><dd><p>rows of each state, and the running rows of each host</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">pin-SLOT=REV</span></code>, <code class="docutils literal notranslate"><span class="pre">param-KEY=VALUE</span></code></dt><dd><p>rows of each revision of the code slots and of each param, the <code class="docutils literal notranslate"><span class="pre">count_lines</span></code> largest</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">objects-TIER</span></code></dt><dd><p>objects of the project in each tier of tierctl</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">failures</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverables</span></code>, <code class="docutils literal notranslate"><span class="pre">owed</span></code></dt><dd><p>conflicts of the runs with the scheduler, numbers of the paper, and runs they need that are not passive</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">problems</span></code>, <code class="docutils literal notranslate"><span class="pre">row-problems</span></code></dt><dd><p>conflicts of the session records and of the rows</p>
+</dd>
+</dl>
+<p>A count that is zero has no line, but for the last five.</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
+<p>The output of each line passes as the tool writes it. <code class="docutils literal notranslate"><span class="pre">show</span></code> prints the row, its attempts, its outputs, the last
+<code class="docutils literal notranslate"><span class="pre">tail_lines</span></code> lines of stdout and stderr, and the deliverables of the row.</p>
+<p><code class="docutils literal notranslate"><span class="pre">check</span></code> prints the id, the printed
+value, the computed one, the verdict and what differs.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>-n<span class="w"> </span>log
+<span class="go">schlenk list attempts | sort -k6,6r</span>
 </pre></div>
 </div>
+</section>
 </section>
 
         </article>
@@ -338,8 +396,29 @@ folder or a list.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Commands</a><ul>
+<li><a class="reference internal" href="#ids">Ids</a></li>
+<li><a class="reference internal" href="#counts-of-status">Counts of status</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

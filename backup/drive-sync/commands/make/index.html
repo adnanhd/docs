@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -217,7 +217,10 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -254,58 +257,35 @@
 <span id="drive-sync-cmd-make"></span><h1>make targets<a class="headerlink" href="#make-targets" title="Link to this heading">¶</a></h1>
 <p>The <code class="docutils literal notranslate"><span class="pre">Makefile</span></code> of the source tree installs the daemon, its unit, man pages and completions, and wraps the
 <code class="docutils literal notranslate"><span class="pre">systemctl</span></code> calls of one profile. Run the targets in the source tree.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 32.0%" />
-<col style="width: 68.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Target</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code></p></td>
-<td><p>Install the daemon, the unit, the man pages and the completions, then <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">daemon-reload</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span> <span class="pre">PROFILE=X</span></code></p></td>
-<td><p>Also copy <code class="docutils literal notranslate"><span class="pre">config-examples/X.conf</span></code> to <code class="docutils literal notranslate"><span class="pre">~/.config/drive-sync/X.conf</span></code>; an existing file is kept, a missing
-example is skipped with a message.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">uninstall</span></code></p></td>
-<td><p>Remove what <code class="docutils literal notranslate"><span class="pre">install</span></code> put in place and reload systemd; the profiles stay.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">enable</span> <span class="pre">PROFILE=X</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">enable</span> <span class="pre">--now</span> <span class="pre">drive-sync&#64;X.service</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">disable</span> <span class="pre">PROFILE=X</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">disable</span> <span class="pre">--now</span> <span class="pre">drive-sync&#64;X.service</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">status</span> <span class="pre">PROFILE=X</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">status</span> <span class="pre">drive-sync&#64;X.service</span> <span class="pre">--no-pager</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">reload</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">daemon-reload</span></code>; it does not reload a profile.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">print-installed</span></code></p></td>
-<td><p>Print every path <code class="docutils literal notranslate"><span class="pre">install</span></code> writes, for a dotfile manager.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code></p></td>
-<td><p>Write <code class="docutils literal notranslate"><span class="pre">man/</span></code> and <code class="docutils literal notranslate"><span class="pre">site/</span></code> from <code class="docutils literal notranslate"><span class="pre">docs/*.rst</span></code> and the script.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">test</span></code></p></td>
-<td><p>Run <code class="docutils literal notranslate"><span class="pre">tests/</span></code> with stub <code class="docutils literal notranslate"><span class="pre">rclone</span></code>, <code class="docutils literal notranslate"><span class="pre">systemctl</span></code> and <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> in a throwaway <code class="docutils literal notranslate"><span class="pre">HOME</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code></dt><dd><p>Install the daemon, the unit, the man pages and the completions, then <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">daemon-reload</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span> <span class="pre">PROFILE=X</span></code></dt><dd><p>Also copy <code class="docutils literal notranslate"><span class="pre">config-examples/X.conf</span></code> to <code class="docutils literal notranslate"><span class="pre">~/.config/drive-sync/X.conf</span></code>; an existing file is kept, a missing
+example is skipped with a message.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">uninstall</span></code></dt><dd><p>Remove what <code class="docutils literal notranslate"><span class="pre">install</span></code> put in place and reload systemd; the profiles stay.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">enable</span> <span class="pre">PROFILE=X</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">enable</span> <span class="pre">--now</span> <span class="pre">drive-sync&#64;X.service</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">disable</span> <span class="pre">PROFILE=X</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">disable</span> <span class="pre">--now</span> <span class="pre">drive-sync&#64;X.service</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">status</span> <span class="pre">PROFILE=X</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">status</span> <span class="pre">drive-sync&#64;X.service</span> <span class="pre">--no-pager</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">reload</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">daemon-reload</span></code>; it does not reload a profile.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">print-installed</span></code></dt><dd><p>Print every path <code class="docutils literal notranslate"><span class="pre">install</span></code> writes, for a dotfile manager.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code></dt><dd><p>Write <code class="docutils literal notranslate"><span class="pre">man/</span></code> and <code class="docutils literal notranslate"><span class="pre">site/</span></code> from <code class="docutils literal notranslate"><span class="pre">docs/*.rst</span></code> and the script.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">test</span></code></dt><dd><p>Run <code class="docutils literal notranslate"><span class="pre">tests/</span></code> with stub <code class="docutils literal notranslate"><span class="pre">rclone</span></code>, <code class="docutils literal notranslate"><span class="pre">systemctl</span></code> and <code class="docutils literal notranslate"><span class="pre">inotifywait</span></code> in a throwaway <code class="docutils literal notranslate"><span class="pre">HOME</span></code>.</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">enable</span></code>, <code class="docutils literal notranslate"><span class="pre">disable</span></code> and <code class="docutils literal notranslate"><span class="pre">status</span></code> without <code class="docutils literal notranslate"><span class="pre">PROFILE</span></code> print the usage and exit 2.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>print-installed<span class="w"> </span><span class="nv">PROFILE</span><span class="o">=</span>my-drive
 <span class="go">~/.local/libexec/drive-sync</span>
 <span class="go">~/.config/systemd/user/drive-sync@.service</span>
 <span class="go">~/.local/share/man/man1/drive-sync.1</span>
-<span class="go">~/.local/share/man/man5/drive-sync.conf.5</span>
+<span class="go">~/.local/share/man/man5/drive-sync.5</span>
 <span class="go">~/.local/share/bash-completion/completions/drive-sync</span>
 <span class="go">~/.local/share/zsh/site-functions/_drive-sync</span>
 <span class="go">~/.local/share/fish/vendor_completions.d/drive-sync.fish</span>
@@ -314,7 +294,7 @@ example is skipped with a message.</p></td>
 </div>
 <section id="completion">
 <h2>Completion<a class="headerlink" href="#completion" title="Link to this heading">¶</a></h2>
-<p>The completions offer the profiles, the names of <code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">directory&gt;/*.conf</span></code>, and <code class="docutils literal notranslate"><span class="pre">-h</span></code>, <code class="docutils literal notranslate"><span class="pre">--help</span></code>.</p>
+<p>The completions offer the profiles, the names of <code class="docutils literal notranslate"><span class="pre">&lt;config</span> <span class="pre">folder&gt;/*.conf</span></code>, and <code class="docutils literal notranslate"><span class="pre">-h</span></code>, <code class="docutils literal notranslate"><span class="pre">--help</span></code>.</p>
 <ul class="simple">
 <li><p>bash finds the completion under <code class="docutils literal notranslate"><span class="pre">~/.local/share/bash-completion/completions</span></code>.</p></li>
 <li><p>zsh needs <code class="docutils literal notranslate"><span class="pre">fpath=(~/.local/share/zsh/site-functions</span> <span class="pre">$fpath)</span></code> before <code class="docutils literal notranslate"><span class="pre">compinit</span></code>.</p></li>

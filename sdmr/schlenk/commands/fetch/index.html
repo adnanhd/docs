@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -228,14 +228,32 @@
 <li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/add/">schlenk add</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/free/">schlenk free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">schlenk init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">schlenk list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/lock/">schlenk-lock(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/mount/">schlenk mount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/move/">schlenk move</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/pull/">schlenk pull</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/push/">schlenk push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/remove/">schlenk remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/rows/">schlenk-rows(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/run/">schlenk run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/unmount/">schlenk unmount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">schlenk update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">schlenk watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -270,59 +288,46 @@
         <article role="main" id="furo-main-content">
           <section id="pins-and-images">
 <span id="schlenk-cmd-fetch"></span><h1>Pins and images<a class="headerlink" href="#pins-and-images" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">fetch</span></code> turns a revision into an image in a cache store and pins it in the lock; <code class="docutils literal notranslate"><span class="pre">push</span></code> makes a new revision from
-a writable slot; <code class="docutils literal notranslate"><span class="pre">evict</span></code> frees cached images. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">pins</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code> show the result.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pull</span></code> turns a revision into an image in a cache store and pins it in the lock; <code class="docutils literal notranslate"><span class="pre">push</span></code> makes a new revision from
+a writable slot; <code class="docutils literal notranslate"><span class="pre">free</span></code> deletes cached images. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">pins</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code> show the result.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk fetch SLOT... [-n]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>schlenk pull [-n] SLOT...
 schlenk push SLOT... [-n]
-schlenk evict REF... [-n]
+schlenk free REF... [-n]
 schlenk list pins [--stale] [--human-readable] [SLOT...]
 schlenk list images [--unused-for DAYS] [--human-readable]
 </pre></div>
 </div>
 </section>
-<section id="fetch">
-<h2>fetch<a class="headerlink" href="#fetch" title="Link to this heading">¶</a></h2>
+<section id="pull">
+<h2>pull<a class="headerlink" href="#pull" title="Link to this heading">¶</a></h2>
 <p>Puts the image of each slot's revision into a cache store and pins it.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Word</p></th>
-<th class="head"><p>Pins</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SLOT</span></code></p></td>
-<td><p>the pinned revision, else the newest</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SLOT&#64;REV</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">REV</span></code>; for a <code class="docutils literal notranslate"><span class="pre">tree</span></code> path, the revision the folder has now</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV]:SLOT[:ro|:rw]</span></code></p></td>
-<td><p>under a lock: slot <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> at that path, at <code class="docutils literal notranslate"><span class="pre">REV</span></code>; without <code class="docutils literal notranslate"><span class="pre">&#64;REV</span></code> a slot pinned at that path keeps its
-revision, and a new slot or one that pointed at another path takes the newest (<code class="docutils literal notranslate"><span class="pre">&#64;HEAD</span></code> moves a git pin to the
-newest commit); a slot no lock has gets a new line in the lock here</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV][:DIR][:ro|:rw]</span></code></p></td>
-<td><p>without a lock: the slot word, pinned in <code class="docutils literal notranslate"><span class="pre">$SCHLENK_HOME/slots.lock</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">SLOT</span></code></dt><dd><p>the pinned revision, else the newest</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">SLOT&#64;REV</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">REV</span></code>; for a <code class="docutils literal notranslate"><span class="pre">tree</span></code> path, the revision the folder has now</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV]:SLOT[:ro|:rw]</span></code></dt><dd><p>under a lock:</p>
+<ul class="simple">
+<li><p>slot <code class="docutils literal notranslate"><span class="pre">SLOT</span></code> at that path, at <code class="docutils literal notranslate"><span class="pre">REV</span></code></p></li>
+<li><p>without <code class="docutils literal notranslate"><span class="pre">&#64;REV</span></code> a slot pinned at that path keeps its revision, and a new slot or one that pointed at another path
+takes the newest (<code class="docutils literal notranslate"><span class="pre">&#64;HEAD</span></code> moves a git pin to the newest commit)</p></li>
+<li><p>a slot no lock has gets a new line in the lock here</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">STORE:PATH[&#64;REV][:DIR][:ro|:rw]</span></code></dt><dd><p>without a lock: the slot word, pinned in <code class="docutils literal notranslate"><span class="pre">$SCHLENK_HOME/slots.lock</span></code></p>
+</dd>
+</dl>
 <p>Without words, the slots are read on stdin, as slot names under a lock, else as <code class="docutils literal notranslate"><span class="pre">REF</span> <span class="pre">TAB</span> <span class="pre">DIR</span> <span class="pre">[TAB</span> <span class="pre">MODE]</span></code>.</p>
 <p>Output: <code class="docutils literal notranslate"><span class="pre">SLOT</span> <span class="pre">TAB</span> <span class="pre">IMAGE</span></code> per slot, the image's path in its cache store. <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints <code class="docutils literal notranslate"><span class="pre">SLOT</span> <span class="pre">TAB</span> <span class="pre">-</span></code> and
-<code class="docutils literal notranslate"><span class="pre">would</span> <span class="pre">fetch</span> <span class="pre">SLOT</span></code> on stderr.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>code
+<code class="docutils literal notranslate"><span class="pre">would</span> <span class="pre">pull</span> <span class="pre">SLOT</span></code> on stderr.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>code
 <span class="go">code ~/.cache/schlenk/scratch/code/src/my-app@3f2a9c0d5e7b1a4c8d6e2f0b9a7c5e3d1f8b6a4c.sqfs</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>src:my-app-v2@b7d41e9:code
+<span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>src:my-app-v2@b7d41e9:code
 <span class="go">code ~/.cache/schlenk/scratch/code/src/my-app-v2@b7d41e93c0a2f5d8e6b1c4a7f9d2e0b3c5a8f1d6.sqfs</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>-n<span class="w"> </span>fetch<span class="w"> </span>code
-<span class="go">would fetch code</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>-n<span class="w"> </span>pull<span class="w"> </span>code
+<span class="go">would pull code</span>
 <span class="go">code -</span>
 </pre></div>
 </div>
@@ -333,14 +338,18 @@ with the most free space.</p></li>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">tree</span></code> store over ssh is packed on its host, and only the image crosses the network. On a host with slurmctl
 the pack runs as a Slurm job (<code class="docutils literal notranslate"><span class="pre">$SCHLENK_SBATCH</span></code>); on a host without mksquashfs, <code class="docutils literal notranslate"><span class="pre">$SCHLENK_SIF</span></code> names a SIF
 that has it.</p></li>
+<li><p>An image of an <code class="docutils literal notranslate"><span class="pre">oci</span></code> store is pulled with <code class="docutils literal notranslate"><span class="pre">curl</span></code> and <code class="docutils literal notranslate"><span class="pre">perl</span></code> alone, so a host needs no container program for it.
+Of an index the first platform is taken, and each blob is checked by its sha256.</p></li>
+<li><p>A container registry that asks for a login gets a token from the place it names. <code class="docutils literal notranslate"><span class="pre">curl</span></code> asks for it with the login
+it finds in <code class="docutils literal notranslate"><span class="pre">~/.netrc</span></code>, and without one where the container registry refuses that login.</p></li>
 <li><p>When the slot's store is not registered here, the pinned image is taken from any local cache store, <code class="docutils literal notranslate"><span class="pre">ro</span></code> too,
 and refused when its sha256 is not the one the lock pins.</p></li>
 <li><p>A slot <code class="docutils literal notranslate"><span class="pre">BOX:STORE:PATH</span></code> keeps its image in <code class="docutils literal notranslate"><span class="pre">BOX</span></code>, a cache store at <code class="docutils literal notranslate"><span class="pre">ssh://HOST/DIR</span></code>, and mounts it over
-sshfs.</p></li>
+sshfs. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">pins</span></code> shows it as <code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code>.</p></li>
 </ul>
 <p>What it refuses:</p>
 <ul class="simple">
-<li><p>a revision whose bytes the cache store has no room for, counting what other running fetches hold;</p></li>
+<li><p>a revision whose bytes the cache store has no room for, counting what other running pulls hold;</p></li>
 <li><p>a <code class="docutils literal notranslate"><span class="pre">tree</span></code> folder whose mtime revision and content digest both differ from the pin (<a class="reference internal" href="../../howto/changed-tree/#schlenk-howto-changed-tree"><span class="std std-ref">Handle a dataset changed in place</span></a>);</p></li>
 <li><p>an image whose sha256 differs from the lock's.</p></li>
 </ul>
@@ -348,40 +357,27 @@ sshfs.</p></li>
 <section id="push">
 <h2>push<a class="headerlink" href="#push" title="Link to this heading">¶</a></h2>
 <p>Packs the tree of each <code class="docutils literal notranslate"><span class="pre">rw</span></code> slot and uploads it as a new revision, then pins it. Output: <code class="docutils literal notranslate"><span class="pre">SLOT</span> <span class="pre">TAB</span> <span class="pre">REVISION</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Store type</p></th>
-<th class="head"><p>New revision</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hf</span></code></p></td>
-<td><p>an upload to a private dataset repo, the tree replacing what it held</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">borg</span></code></p></td>
-<td><p>the source's next archive, made by archivectl</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oci</span></code></p></td>
-<td><p>the image pushed with oras and tagged <code class="docutils literal notranslate"><span class="pre">latest</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tree</span></code> on rclone</p></td>
-<td><p>the image, named by its sha256</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">git</span></code>, <code class="docutils literal notranslate"><span class="pre">hg</span></code>, <code class="docutils literal notranslate"><span class="pre">svn</span></code>, <code class="docutils literal notranslate"><span class="pre">tree</span></code></p></td>
-<td><p>refused: these paths change at their origin</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">hf</span></code></dt><dd><p>The new revision is an upload to a private dataset repo, the tree replacing what it held</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">borg</span></code></dt><dd><p>The new revision is the source's next archive, made by archivectl</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">oci</span></code></dt><dd><p>The new revision is the image pushed with oras and tagged <code class="docutils literal notranslate"><span class="pre">latest</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tree</span></code> on rclone</dt><dd><p>The new revision is the image, named by its sha256</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">git</span></code>, <code class="docutils literal notranslate"><span class="pre">hg</span></code>, <code class="docutils literal notranslate"><span class="pre">svn</span></code>, <code class="docutils literal notranslate"><span class="pre">tree</span></code></dt><dd><p>The new revision is refused: these paths change at their origin</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">run</span></code> pushes the <code class="docutils literal notranslate"><span class="pre">rw</span></code> slots itself when the command exits 0.</p>
+<p>A container registry gets the image as an OCI artifact, a squashfs named <code class="docutils literal notranslate"><span class="pre">image.sqfs</span></code> or a <code class="docutils literal notranslate"><span class="pre">.sif</span></code> in the form
+<code class="docutils literal notranslate"><span class="pre">apptainer</span> <span class="pre">push</span></code> gives it. So <code class="docutils literal notranslate"><span class="pre">oras</span> <span class="pre">pull</span></code> and <code class="docutils literal notranslate"><span class="pre">apptainer</span> <span class="pre">pull</span> <span class="pre">oras://</span></code> get the same file. oras sends it with its
+own login, that of <code class="docutils literal notranslate"><span class="pre">oras</span> <span class="pre">login</span> <span class="pre">REGISTRY</span></code> or <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">login</span></code>.</p>
+<p>The revision is the digest of the manifest. The manifest holds the path, the time and, for a folder in a git checkout,
+its remote and commit, with <code class="docutils literal notranslate"><span class="pre">-dirty</span></code> behind the commit when a tracked file has changed.</p>
 </section>
-<section id="evict">
-<h2>evict<a class="headerlink" href="#evict" title="Link to this heading">¶</a></h2>
+<section id="free">
+<h2>free<a class="headerlink" href="#free" title="Link to this heading">¶</a></h2>
 <p>Deletes cached images. It reads <code class="docutils literal notranslate"><span class="pre">REF</span></code> words, <code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV</span></code>, or the first field of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">images</span></code> records on
 stdin, and prints <code class="docutils literal notranslate"><span class="pre">REF</span> <span class="pre">TAB</span> <span class="pre">IMAGE</span></code> for each image it deletes. It refuses, on stderr:</p>
 <ul class="simple">
@@ -389,66 +385,34 @@ stdin, and prints <code class="docutils literal notranslate"><span class="pre">R
 <li><p><code class="docutils literal notranslate"><span class="pre">refused:</span> <span class="pre">REF:</span> <span class="pre">mounted</span> <span class="pre">at</span> <span class="pre">DIR</span></code>;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">refused:</span> <span class="pre">REF:</span> <span class="pre">origin</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">verify</span> <span class="pre">REV</span></code>, so an image the origin no longer holds is kept.</p></li>
 </ul>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>images<span class="w"> </span>--unused-for<span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>evict<span class="w"> </span>-n
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>images<span class="w"> </span>--unused-for<span class="w"> </span><span class="m">14</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>free<span class="w"> </span>-n
 </pre></div>
 </div>
 </section>
 <section id="list-pins">
 <h2>list pins<a class="headerlink" href="#list-pins" title="Link to this heading">¶</a></h2>
 <p>Prints the pin of each slot of the lock, inherited slots included, or of the slots named.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 8.0%" />
-<col style="width: 15.0%" />
-<col style="width: 77.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Name</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>1</p></td>
-<td><p>slot</p></td>
-<td><p>the slot name</p></td>
-</tr>
-<tr class="row-odd"><td><p>2</p></td>
-<td><p>path</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>3</p></td>
-<td><p>revision</p></td>
-<td><p>the pinned revision</p></td>
-</tr>
-<tr class="row-odd"><td><p>4</p></td>
-<td><p>sha256</p></td>
-<td><p>of the image file</p></td>
-</tr>
-<tr class="row-even"><td><p>5</p></td>
-<td><p>mode</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ro</span></code> or <code class="docutils literal notranslate"><span class="pre">rw</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>6</p></td>
-<td><p>bytes</p></td>
-<td><p>the image's size; IEC units on a terminal</p></td>
-</tr>
-<tr class="row-even"><td><p>7</p></td>
-<td><p>location</p></td>
-<td><p>where the store keeps the path: <code class="docutils literal notranslate"><span class="pre">DIR/PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">HOST:DIR/PATH</span></code>, a URL, <code class="docutils literal notranslate"><span class="pre">-</span></code> for a store not added here</p></td>
-</tr>
-<tr class="row-odd"><td><p>8</p></td>
-<td><p>lock</p></td>
-<td><p>the lock the slot comes from</p></td>
-</tr>
-<tr class="row-even"><td><p>9</p></td>
-<td><p>tree</p></td>
-<td><p>the tree digest, <code class="docutils literal notranslate"><span class="pre">-</span></code> for a lock line without one</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>slot<span class="classifier">field 1</span></dt><dd><p>the slot name</p>
+</dd>
+<dt>path<span class="classifier">field 2</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code></p>
+</dd>
+<dt>revision<span class="classifier">field 3</span></dt><dd><p>the pinned revision</p>
+</dd>
+<dt>sha256<span class="classifier">field 4</span></dt><dd><p>of the image file</p>
+</dd>
+<dt>mode<span class="classifier">field 5</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">ro</span></code> or <code class="docutils literal notranslate"><span class="pre">rw</span></code></p>
+</dd>
+<dt>bytes<span class="classifier">field 6</span></dt><dd><p>the image's size; IEC units on a terminal</p>
+</dd>
+<dt>location<span class="classifier">field 7</span></dt><dd><p>where the store keeps the path: <code class="docutils literal notranslate"><span class="pre">DIR/PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">HOST:DIR/PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">REMOTE:DIR/PATH&#64;REV.sqfs</span></code> on rclone,
+<code class="docutils literal notranslate"><span class="pre">REGISTRY/NAMESPACE/PATH</span></code> for <code class="docutils literal notranslate"><span class="pre">oci</span></code>, a URL, <code class="docutils literal notranslate"><span class="pre">-</span></code> for a store not added here</p>
+</dd>
+<dt>lock<span class="classifier">field 8</span></dt><dd><p>the lock the slot comes from</p>
+</dd>
+<dt>tree<span class="classifier">field 9</span></dt><dd><p>the tree digest, <code class="docutils literal notranslate"><span class="pre">-</span></code> for a lock line without one</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">--stale</span></code> keeps only the <code class="docutils literal notranslate"><span class="pre">tree</span></code> pins whose store no longer holds the pinned revision, and adds the revision the
 folder has now before the lock field.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span>--human-readable
@@ -460,43 +424,18 @@ folder has now before the lock field.</p>
 <section id="list-images">
 <h2>list images<a class="headerlink" href="#list-images" title="Link to this heading">¶</a></h2>
 <p>Prints the images <code class="docutils literal notranslate"><span class="pre">images.tsv</span></code> knows.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 8.0%" />
-<col style="width: 15.0%" />
-<col style="width: 77.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Name</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>1</p></td>
-<td><p>ref</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>2</p></td>
-<td><p>sha256</p></td>
-<td><p>of the image file</p></td>
-</tr>
-<tr class="row-even"><td><p>3</p></td>
-<td><p>file</p></td>
-<td><p>its path in a cache store, <code class="docutils literal notranslate"><span class="pre">missing</span></code> when no cache store here holds it</p></td>
-</tr>
-<tr class="row-odd"><td><p>4</p></td>
-<td><p>bytes</p></td>
-<td><p>its size; IEC units on a terminal</p></td>
-</tr>
-<tr class="row-even"><td><p>5</p></td>
-<td><p>last use</p></td>
-<td><p>the day a fetch, push, mount, unmount or bind last used it; <code class="docutils literal notranslate"><span class="pre">-</span></code> when none is recorded</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>ref<span class="classifier">field 1</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV</span></code></p>
+</dd>
+<dt>sha256<span class="classifier">field 2</span></dt><dd><p>of the image file</p>
+</dd>
+<dt>file<span class="classifier">field 3</span></dt><dd><p>its path in a cache store, <code class="docutils literal notranslate"><span class="pre">missing</span></code> when no cache store here holds it</p>
+</dd>
+<dt>bytes<span class="classifier">field 4</span></dt><dd><p>its size; IEC units on a terminal</p>
+</dd>
+<dt>last use<span class="classifier">field 5</span></dt><dd><p>the day a pull, push, mount, unmount or <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">binds</span></code> last used it; <code class="docutils literal notranslate"><span class="pre">-</span></code> when none is recorded</p>
+</dd>
+</dl>
 <p><code class="docutils literal notranslate"><span class="pre">--unused-for</span> <span class="pre">DAYS</span></code> keeps the cached images last used <code class="docutils literal notranslate"><span class="pre">DAYS</span></code> or more days ago, or never.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>images<span class="w"> </span>--human-readable
 <span class="go">src:my-app@3f2a9c0d...       4f92e1c8...     ~/.cache/schlenk/scratch/code/src/my-app@3f2a9c0d....sqfs       14M     2026-12-14</span>
@@ -506,8 +445,8 @@ folder has now before the lock field.</p>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">1</span></code> when a slot, store or image named matches none, or <code class="docutils literal notranslate"><span class="pre">evict</span></code> kept an image. <code class="docutils literal notranslate"><span class="pre">2</span></code> on any other error, such as a
-refused fetch.</p>
+<p><code class="docutils literal notranslate"><span class="pre">1</span></code> when a slot, store or image named matches none, or <code class="docutils literal notranslate"><span class="pre">free</span></code> kept an image. <code class="docutils literal notranslate"><span class="pre">2</span></code> on any other error, such as a
+refused pull.</p>
 </section>
 </section>
 
@@ -564,9 +503,9 @@ refused fetch.</p>
             <ul>
 <li><a class="reference internal" href="#">Pins and images</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
-<li><a class="reference internal" href="#fetch">fetch</a></li>
+<li><a class="reference internal" href="#pull">pull</a></li>
 <li><a class="reference internal" href="#push">push</a></li>
-<li><a class="reference internal" href="#evict">evict</a></li>
+<li><a class="reference internal" href="#free">free</a></li>
 <li><a class="reference internal" href="#list-pins">list pins</a></li>
 <li><a class="reference internal" href="#list-images">list images</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>

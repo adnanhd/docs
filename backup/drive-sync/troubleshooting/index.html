@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -217,7 +217,10 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -253,138 +256,73 @@
           <section id="troubleshooting">
 <span id="drive-sync-troubleshooting"></span><h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h1>
 <p>Before the daemon starts, errors go to stderr and start with <code class="docutils literal notranslate"><span class="pre">drive-sync:</span></code>. Once it runs, every message is a line
-of <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">directory&gt;/&lt;profile&gt;.log</span></code> and of the unit's journal, <code class="docutils literal notranslate"><span class="pre">[&lt;time&gt;]</span> <span class="pre">[&lt;profile&gt;]</span> <span class="pre">&lt;message&gt;</span></code>.</p>
+of <code class="docutils literal notranslate"><span class="pre">&lt;state</span> <span class="pre">folder&gt;/&lt;profile&gt;.log</span></code> and of the unit's journal, <code class="docutils literal notranslate"><span class="pre">[&lt;time&gt;]</span> <span class="pre">[&lt;profile&gt;]</span> <span class="pre">&lt;message&gt;</span></code>.</p>
 <section id="the-daemon-does-not-start">
 <h2>The daemon does not start<a class="headerlink" href="#the-daemon-does-not-start" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 10.0%" />
-<col style="width: 45.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Message</p></th>
-<th class="head"><p>Exit</p></th>
-<th class="head"><p>What to do</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drive-sync:</span> <span class="pre">no</span> <span class="pre">profile</span> <span class="pre">given</span></code></p></td>
-<td><p>2</p></td>
-<td><p>Name a profile: <code class="docutils literal notranslate"><span class="pre">drive-sync</span> <span class="pre">my-drive</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drive-sync:</span> <span class="pre">unknown</span> <span class="pre">option:</span> <span class="pre">&lt;arg&gt;</span></code></p></td>
-<td><p>2</p></td>
-<td><p>Only <code class="docutils literal notranslate"><span class="pre">-h</span></code> and <code class="docutils literal notranslate"><span class="pre">--help</span></code> are options.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LOCAL</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">set</span> <span class="pre">in</span> <span class="pre">&lt;file&gt;</span></code></p></td>
-<td><p>3</p></td>
-<td><p>Set <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> in the profile. When the line before it is <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">config</span> <span class="pre">at</span> <span class="pre">&lt;file&gt;;</span> <span class="pre">using</span> <span class="pre">defaults</span></code>, the profile
-file is missing, so check its name and the config directory.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">INTERVAL=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code></p></td>
-<td><p>3</p></td>
-<td><p>Write <code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> as a whole number of seconds, 1 or more.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEBOUNCE=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code></p></td>
-<td><p>3</p></td>
-<td><p>Write <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> as a whole number of seconds.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">REMOTE_POLL=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code></p></td>
-<td><p>3</p></td>
-<td><p>Write <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> as a whole number of seconds, or leave it empty.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WATCH=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">1,</span> <span class="pre">0</span> <span class="pre">or</span> <span class="pre">empty</span></code></p></td>
-<td><p>3</p></td>
-<td><p>Use <code class="docutils literal notranslate"><span class="pre">1</span></code> to watch, <code class="docutils literal notranslate"><span class="pre">0</span></code> or empty for no watch.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">drive-sync:</span> <span class="pre">no</span> <span class="pre">profile</span> <span class="pre">given</span></code><span class="classifier">exit 2</span></dt><dd><p>Name a profile: <code class="docutils literal notranslate"><span class="pre">drive-sync</span> <span class="pre">my-drive</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">drive-sync:</span> <span class="pre">unknown</span> <span class="pre">option:</span> <span class="pre">&lt;arg&gt;</span></code><span class="classifier">exit 2</span></dt><dd><p>Only <code class="docutils literal notranslate"><span class="pre">-h</span></code> and <code class="docutils literal notranslate"><span class="pre">--help</span></code> are options.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">LOCAL</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">set</span> <span class="pre">in</span> <span class="pre">&lt;file&gt;</span></code><span class="classifier">exit 3</span></dt><dd><p>Set <code class="docutils literal notranslate"><span class="pre">LOCAL</span></code> in the profile. When the line before it is <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">config</span> <span class="pre">at</span> <span class="pre">&lt;file&gt;;</span> <span class="pre">using</span> <span class="pre">defaults</span></code>, the profile
+file is missing, so check its name and the config folder.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">INTERVAL=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code><span class="classifier">exit 3</span></dt><dd><p>Write <code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> as a whole number of seconds, 1 or more.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">DEBOUNCE=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code><span class="classifier">exit 3</span></dt><dd><p>Write <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code> as a whole number of seconds.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">REMOTE_POLL=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">seconds</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code><span class="classifier">exit 3</span></dt><dd><p>Write <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> as a whole number of seconds, or leave it empty.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">WATCH=&lt;v&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">1,</span> <span class="pre">0</span> <span class="pre">or</span> <span class="pre">empty</span></code><span class="classifier">exit 3</span></dt><dd><p>Use <code class="docutils literal notranslate"><span class="pre">1</span></code> to watch, <code class="docutils literal notranslate"><span class="pre">0</span></code> or empty for no watch.</p>
+</dd>
+</dl>
 <p>The same checks run on <code class="docutils literal notranslate"><span class="pre">reload</span></code> and <code class="docutils literal notranslate"><span class="pre">SIGHUP</span></code>; a bad value then stops the running daemon with exit 3. systemd
 starts it again after 30 seconds, and it stops again until the profile is fixed.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">drive-sync:</span> <span class="pre">&lt;folder&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">copy</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">installed</span> <span class="pre">version.</span></code><span class="classifier">exit 1</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">version</span></code> found no version to print. Install drive-sync, or run it from its checkout.</p>
+</dd>
+</dl>
 </section>
 <section id="rounds">
 <h2>Rounds<a class="headerlink" href="#rounds" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Log line</p></th>
-<th class="head"><p>Meaning and fix</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code></p></td>
-<td><p>rclone bisync exited with N. Read the end of <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;-bisync.log</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">bisync</span></code>, <code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">pull</span></code>, <code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">push</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsjson</span> <span class="pre">REMOTE</span> <span class="pre">--max-depth</span> <span class="pre">1</span></code> failed: no network, an expired token or a wrong <code class="docutils literal notranslate"><span class="pre">REMOTE</span></code>. Check with
-<code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsd</span> <span class="pre">&lt;remote&gt;</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">skipped:</span> <span class="pre">no</span> <span class="pre">copy</span> <span class="pre">of</span> <span class="pre">&lt;filter&gt;</span> <span class="pre">in</span> <span class="pre">&lt;state</span> <span class="pre">directory&gt;/filters</span></code></p></td>
-<td><p>The filter file could not be copied into the state directory. Check that the directory is writable.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code>, <code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code></p></td>
-<td><p>rclone copy failed; read <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;-pull.log</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;-push.log</span></code>. <code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">done</span></code>
-follows either way.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">remote</span> <span class="pre">check</span> <span class="pre">failed</span> <span class="pre">(see</span> <span class="pre">&lt;profile&gt;-poll.log)</span></code></p></td>
-<td><p>A <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> check failed. It is logged once until a check succeeds; no round runs for it.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code></dt><dd><p>rclone bisync exited with N. Read the end of <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;-bisync.log</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">bisync</span></code>, <code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">pull</span></code>, <code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">push</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsjson</span> <span class="pre">REMOTE</span> <span class="pre">--max-depth</span> <span class="pre">1</span></code> failed: no network, an expired token or a wrong <code class="docutils literal notranslate"><span class="pre">REMOTE</span></code>. Check with
+<code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsd</span> <span class="pre">&lt;remote&gt;</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">skipped:</span> <span class="pre">no</span> <span class="pre">copy</span> <span class="pre">of</span> <span class="pre">&lt;filter&gt;</span> <span class="pre">in</span> <span class="pre">&lt;state</span> <span class="pre">folder&gt;/filters</span></code></dt><dd><p>The filter file could not be copied into the state folder. Check that the folder is writable.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code>, <code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code></dt><dd><p>rclone copy failed; read <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;-pull.log</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;profile&gt;-push.log</span></code>. <code class="docutils literal notranslate"><span class="pre">pull</span> <span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">done</span></code>
+follows either way.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">remote</span> <span class="pre">check</span> <span class="pre">failed</span> <span class="pre">(see</span> <span class="pre">&lt;profile&gt;-poll.log)</span></code></dt><dd><p>A <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> check failed. It is logged once until a check succeeds; no round runs for it.</p>
+</dd>
+</dl>
 </section>
 <section id="watch-and-fifo">
 <h2>Watch and FIFO<a class="headerlink" href="#watch-and-fifo" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Log line</p></th>
-<th class="head"><p>Meaning and fix</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">control</span> <span class="pre">fifo</span> <span class="pre">unavailable;</span> <span class="pre">signals</span> <span class="pre">only</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">mkfifo</span></code> failed in <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR</span></code>. Signals work; FIFO commands and the watch do not. Check that the
-directory exists and is writable.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">off:</span> <span class="pre">it</span> <span class="pre">needs</span> <span class="pre">the</span> <span class="pre">control</span> <span class="pre">fifo</span></code></p></td>
-<td><p>Follows from the line above.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">off:</span> <span class="pre">inotifywait</span> <span class="pre">(inotify-tools)</span> <span class="pre">not</span> <span class="pre">found</span></code></p></td>
-<td><p>Install inotify-tools and reload.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">off:</span> <span class="pre">N</span> <span class="pre">directories</span> <span class="pre">exceed</span> <span class="pre">fs.inotify.max_user_watches=M</span></code></p></td>
-<td><p>Raise <code class="docutils literal notranslate"><span class="pre">fs.inotify.max_user_watches</span></code> and reload.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">watch:</span> <span class="pre">&lt;text&gt;</span></code></p></td>
-<td><p>A message of inotifywait, such as <code class="docutils literal notranslate"><span class="pre">Watches</span> <span class="pre">established.</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">stopped</span></code></p></td>
-<td><p>inotifywait ended; it is started again on reload.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">command:</span> <span class="pre">&lt;line&gt;</span></code></p></td>
-<td><p>A FIFO line that is no command; it is ignored.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bad</span> <span class="pre">interval:</span> <span class="pre">&lt;value&gt;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">every</span></code> got no positive number; <code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> is unchanged.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">changed:</span> <span class="pre">&lt;t&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">an</span> <span class="pre">epoch</span> <span class="pre">time</span></code></p></td>
-<td><p>A <code class="docutils literal notranslate"><span class="pre">changed</span></code> line whose time is not a number; it is ignored.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">control</span> <span class="pre">fifo</span> <span class="pre">unavailable;</span> <span class="pre">signals</span> <span class="pre">only</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">mkfifo</span></code> failed in <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR</span></code>. Signals work; FIFO commands and the watch do not. Check that the
+folder exists and is writable.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">off:</span> <span class="pre">it</span> <span class="pre">needs</span> <span class="pre">the</span> <span class="pre">control</span> <span class="pre">fifo</span></code></dt><dd><p>Follows from the line above.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">off:</span> <span class="pre">inotifywait</span> <span class="pre">(inotify-tools)</span> <span class="pre">not</span> <span class="pre">found</span></code></dt><dd><p>Install inotify-tools and reload.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">off:</span> <span class="pre">N</span> <span class="pre">folders</span> <span class="pre">exceed</span> <span class="pre">fs.inotify.max_user_watches=M</span></code></dt><dd><p>Raise <code class="docutils literal notranslate"><span class="pre">fs.inotify.max_user_watches</span></code> and reload.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">watch:</span> <span class="pre">&lt;text&gt;</span></code></dt><dd><p>A message of inotifywait, such as <code class="docutils literal notranslate"><span class="pre">Watches</span> <span class="pre">established.</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">watch</span> <span class="pre">stopped</span></code></dt><dd><p>inotifywait ended; it is started again on reload.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">command:</span> <span class="pre">&lt;line&gt;</span></code></dt><dd><p>A FIFO line that is no command; it is ignored.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">bad</span> <span class="pre">interval:</span> <span class="pre">&lt;value&gt;</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">every</span></code> got no positive number; <code class="docutils literal notranslate"><span class="pre">INTERVAL</span></code> is unchanged.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">changed:</span> <span class="pre">&lt;t&gt;</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">an</span> <span class="pre">epoch</span> <span class="pre">time</span></code></dt><dd><p>A <code class="docutils literal notranslate"><span class="pre">changed</span></code> line whose time is not a number; it is ignored.</p>
+</dd>
+</dl>
 </section>
 <section id="a-write-to-the-fifo-hangs">
 <h2>A write to the FIFO hangs<a class="headerlink" href="#a-write-to-the-fifo-hangs" title="Link to this heading">¶</a></h2>

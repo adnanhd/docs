@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -223,7 +223,19 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/check/">snapshotctl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/create/">snapshotctl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/delete/">snapshotctl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/diff/">snapshotctl diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/init/">snapshotctl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">snapshotctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/restore/">snapshotctl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/status/">snapshotctl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/watch/">snapshotctl watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -258,14 +270,14 @@
         <article role="main" id="furo-main-content">
           <section id="concepts">
 <span id="snapshotctl-concepts"></span><h1>Concepts<a class="headerlink" href="#concepts" title="Link to this heading">¶</a></h1>
-<p>snapshotctl works on a source, the directory it backs up, and a storage folder that holds the source's snapshots.
+<p>snapshotctl works on a source, the folder it backs up, and a storage folder that holds the source's snapshots.
 This page explains how the two are laid out and how a snapshot is made, numbered and removed.</p>
 <section id="sources">
 <h2>Sources<a class="headerlink" href="#sources" title="Link to this heading">¶</a></h2>
-<p>A source is a directory with a <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> file (<a class="reference internal" href="../configuration/#snapshotctl-configuration"><span class="std std-ref">Configuration</span></a>).</p>
+<p>A source is a folder with a <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> file (<a class="reference internal" href="../configuration/#snapshotctl-configuration"><span class="std std-ref">Configuration</span></a>).</p>
 <ul class="simple">
-<li><p>Every command but <code class="docutils literal notranslate"><span class="pre">init</span></code> uses the nearest <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> in the current directory or a parent, and runs in the
-directory that holds it. <code class="docutils literal notranslate"><span class="pre">-C</span> <span class="pre">DIR</span></code> starts the search in <code class="docutils literal notranslate"><span class="pre">DIR</span></code>.</p></li>
+<li><p>Every command but <code class="docutils literal notranslate"><span class="pre">init</span></code> uses the nearest <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> in the current folder or a parent, and runs in the
+folder that holds it. <code class="docutils literal notranslate"><span class="pre">-C</span> <span class="pre">DIR</span></code> starts the search in <code class="docutils literal notranslate"><span class="pre">DIR</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SOURCE_DIR</span></code> in the file names what is copied, relative to the file. <code class="docutils literal notranslate"><span class="pre">init</span></code> sets it to <code class="docutils literal notranslate"><span class="pre">./</span></code>, the folder
 itself.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SOURCE_DIR</span></code> may name another folder. A config folder such as <code class="docutils literal notranslate"><span class="pre">~/.config/snapshotctl/notes</span></code> can then hold the
@@ -278,48 +290,28 @@ itself.</p></li>
 <p><code class="docutils literal notranslate"><span class="pre">BACKUP_DIR</span></code> names the storage folder. <code class="docutils literal notranslate"><span class="pre">init</span></code> sets it to <code class="docutils literal notranslate"><span class="pre">$RSYNC_BACKUP_ROOT/&lt;name&gt;</span></code>, where <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> is the
 source's path with its first <code class="docutils literal notranslate"><span class="pre">/</span></code> left out and the others written <code class="docutils literal notranslate"><span class="pre">__</span></code>: <code class="docutils literal notranslate"><span class="pre">/home/&lt;user&gt;/notes</span></code> is kept
 in <code class="docutils literal notranslate"><span class="pre">home__&lt;user&gt;__notes</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Path in <code class="docutils literal notranslate"><span class="pre">BACKUP_DIR</span></code></p></th>
-<th class="head"><p>Holds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data/N_YYYY-MM-DD_HHMMSS/</span></code></p></td>
-<td><p>Snapshot N, a full copy of the source</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">data/latest</span></code></p></td>
-<td><p>A symbolic link to the newest snapshot</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data/.partial-NAME/</span></code>, <code class="docutils literal notranslate"><span class="pre">data/.deleting-NAME/</span></code></p></td>
-<td><p>A snapshot being made or being removed; <code class="docutils literal notranslate"><span class="pre">check</span></code> reports one left by an interrupted run</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sequence</span></code></p></td>
-<td><p>The last number given</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">comments/NAME</span></code></p></td>
-<td><p>The <code class="docutils literal notranslate"><span class="pre">-m</span></code> text of snapshot NAME</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">expires/NAME</span></code></p></td>
-<td><p>The <code class="docutils literal notranslate"><span class="pre">--expires</span></code> date of snapshot NAME, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">excludes/NAME</span></code></p></td>
-<td><p>The ignore patterns <code class="docutils literal notranslate"><span class="pre">create</span></code> used for snapshot NAME, for <code class="docutils literal notranslate"><span class="pre">restore</span> <span class="pre">--delete</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">data/N_YYYY-MM-DD_HHMMSS/</span></code></dt><dd><p>Snapshot N, a full copy of the source</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">data/latest</span></code></dt><dd><p>A symbolic link to the newest snapshot</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">data/.partial-NAME/</span></code>, <code class="docutils literal notranslate"><span class="pre">data/.deleting-NAME/</span></code></dt><dd><p>A snapshot being made or being removed; <code class="docutils literal notranslate"><span class="pre">check</span></code> reports one left by an interrupted run</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">sequence</span></code></dt><dd><p>The last number given</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">comments/NAME</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">-m</span></code> text of snapshot NAME</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">expires/NAME</span></code></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">--expires</span></code> date of snapshot NAME, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">excludes/NAME</span></code></dt><dd><p>The ignore patterns <code class="docutils literal notranslate"><span class="pre">create</span></code> used for snapshot NAME, for <code class="docutils literal notranslate"><span class="pre">restore</span> <span class="pre">--delete</span></code></p>
+</dd>
+</dl>
 </section>
 <section id="snapshot-ids">
 <h2>Snapshot ids<a class="headerlink" href="#snapshot-ids" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>A snapshot's id is its number: 1, 2, 3 and so on. A number is never given out again, also after a delete.</p></li>
-<li><p>A command also takes the directory name, <code class="docutils literal notranslate"><span class="pre">3_2026-12-18_090000</span></code>, as the id.</p></li>
+<li><p>A command also takes the folder name, <code class="docutils literal notranslate"><span class="pre">3_2026-12-18_090000</span></code>, as the id.</p></li>
 <li><p>The date in the name is the time <code class="docutils literal notranslate"><span class="pre">create</span></code> started.</p></li>
 <li><p>An id that names no snapshot is named on stderr with the nearest one: <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">such</span> <span class="pre">snapshot:</span> <span class="pre">4;</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">3?</span></code>.</p></li>
 </ul>
@@ -328,52 +320,42 @@ in <code class="docutils literal notranslate"><span class="pre">home__&lt;user&g
 <h2>Hard links and sizes<a class="headerlink" href="#hard-links-and-sizes" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">create</span></code> runs rsync with <code class="docutils literal notranslate"><span class="pre">--link-dest</span></code> pointing at <code class="docutils literal notranslate"><span class="pre">data/latest</span></code>. A file whose size and modification time
 match the newest snapshot becomes a hard link to it; any other file is copied. <code class="docutils literal notranslate"><span class="pre">--force-full</span></code> copies every file.</p>
-<p>So each snapshot is a complete tree, and deleting one never damages another. <code class="docutils literal notranslate"><span class="pre">list</span></code> shows three sizes per
+<p>So each snapshot is a complete tree, and deleting one never damages another. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code> shows three sizes per
 snapshot:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>size</p></td>
-<td><p>The bytes of all its files, a hard-linked file counted in full</p></td>
-</tr>
-<tr class="row-odd"><td><p>files</p></td>
-<td><p>The number of regular files</p></td>
-</tr>
-<tr class="row-even"><td><p>freed</p></td>
-<td><p>The bytes of the files no other snapshot shares: what deleting it frees</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>size</dt><dd><p>The bytes of all its files, a hard-linked file counted in full</p>
+</dd>
+<dt>files</dt><dd><p>The number of regular files</p>
+</dd>
+<dt>freed</dt><dd><p>The bytes of the files no other snapshot shares: what deleting it frees</p>
+</dd>
+</dl>
 </section>
 <section id="snapshot-creation">
 <h2>Snapshot creation<a class="headerlink" href="#snapshot-creation" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
-        flowchart TD
-  A[create] --&gt; B[lock sequence, take the next number]
-  B --&gt; C[make data/.partial-NAME]
-  C --&gt; D[rsync the source into it,&lt;br&gt;hard links to data/latest]
-  D -- rsync status 0, 23 or 24 --&gt; E[write comment, expiry, excludes]
-  E --&gt; F[rename it to data/NAME]
-  F --&gt; G[point data/latest at it]
-  G --&gt; H[print its record]
-  D -- other status --&gt; X[remove the copy, keep no snapshot]
-  H --&gt; P[create in the parent source, if any]
+        ---
+config:
+  flowchart:
+    nodeSpacing: 15
+    padding: 8
+    rankSpacing: 25
+
+---
+flowchart TD
+  A[&quot;create: lock sequence,&lt;br&gt;take the next number&quot;] --&gt; C[&quot;make data/.partial-NAME&quot;]
+  C --&gt; D[&quot;rsync the source into it,&lt;br&gt;hard links to data/latest&quot;]
+  D -- status 0, 23 or 24 --&gt; E[&quot;write comment,&lt;br&gt;expiry, excludes&quot;]
+  E --&gt; F[&quot;rename to data/NAME,&lt;br&gt;point data/latest at it&quot;]
+  F --&gt; H[print its record]
+  D -- other status --&gt; X[&quot;remove the copy,&lt;br&gt;keep no snapshot&quot;]
+  H --&gt; P[&quot;create in the parent&lt;br&gt;source, if any&quot;]
   X --&gt; P
     </pre><ul class="simple">
 <li><p>rsync status 23 (files it could not read) and 24 (files that vanished) keep the snapshot without those files.
 rsync names them, and the status of <code class="docutils literal notranslate"><span class="pre">create</span></code> is 0.</p></li>
-<li><p>The copy stays hidden until rsync is done, so <code class="docutils literal notranslate"><span class="pre">list</span></code> never shows a half-made snapshot.</p></li>
-<li><p>When a directory above the source holds a <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> too, <code class="docutils literal notranslate"><span class="pre">create</span></code> then snapshots that source with the
+<li><p>The copy stays hidden until rsync is done, so <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code> never shows a half-made snapshot.</p></li>
+<li><p>When a folder above the source holds a <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> too, <code class="docutils literal notranslate"><span class="pre">create</span></code> then snapshots that source with the
 same options. Its record goes to stderr.</p></li>
 </ul>
 </section>
@@ -381,67 +363,56 @@ same options. Its record goes to stderr.</p></li>
 <h2>Sequence: creating a snapshot<a class="headerlink" href="#sequence-creating-a-snapshot" title="Link to this heading">¶</a></h2>
 <p>The diagram follows one <code class="docutils literal notranslate"><span class="pre">create</span></code>, from the lock on the source to the record, and the two ways it ends.</p>
 <pre  class="mermaid">
-        sequenceDiagram
-  actor you
-  participant snapshotctl
-  participant source as source folder
-  participant rsync
-  participant data as snapshot folder data/
+        ---
+config:
+  sequence:
+    actorMargin: 14
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 40
+    messageMargin: 16
+    width: 110
+    wrapPadding: 5
 
-  you-&gt;&gt;snapshotctl: create -m TEXT --expires WHEN
-  snapshotctl-&gt;&gt;source: hold it under a shared lock
-  snapshotctl-&gt;&gt;data: lock sequence, take the next number
-  snapshotctl-&gt;&gt;data: make data/.partial-NAME
-  snapshotctl-&gt;&gt;rsync: --archive --link-dest=data/latest SOURCE/ data/.partial-NAME
-  rsync-&gt;&gt;source: read the files
-  rsync-&gt;&gt;data: copy the changed files, hard-link the rest
-  rsync--&gt;&gt;snapshotctl: status
+---
+sequenceDiagram
+  participant U as you
+  participant S as snapshotctl
+  participant F as source folder
+  participant R as rsync
+  participant D as data/
+  U-&gt;&gt;S: create -m TEXT
+  S-&gt;&gt;F: shared lock
+  S-&gt;&gt;D: lock sequence,&lt;br/&gt;.partial-NAME
+  S-&gt;&gt;R: --link-dest=latest
+  R-&gt;&gt;D: copy or link&lt;br/&gt;the files
+  R--&gt;&gt;S: status
   alt status 0, 23 or 24
-    snapshotctl-&gt;&gt;data: write comment, expiry and excludes
-    snapshotctl-&gt;&gt;data: rename to data/NAME, point data/latest at it
-    snapshotctl--&gt;&gt;you: created snapshot N, with its record
+    S-&gt;&gt;D: comment, rename,&lt;br/&gt;latest
+    S--&gt;&gt;U: its record
   else other status
-    snapshotctl-&gt;&gt;data: remove the partial copy
-    snapshotctl--&gt;&gt;you: failed (rsync status N), so none is kept
+    S-&gt;&gt;D: remove the copy
+    S--&gt;&gt;U: failed
   end
-  opt a folder above the source holds a .snapshotctl
-    snapshotctl-&gt;&gt;snapshotctl: create with the same options, its record to stderr
-  end
+  Note over S,D: then in a parent source, if any
     </pre></section>
 <section id="choosing-what-to-delete">
 <h2>Choosing what to delete<a class="headerlink" href="#choosing-what-to-delete" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">delete</span></code> removes the snapshots whose numbers it reads. <code class="docutils literal notranslate"><span class="pre">list</span></code> picks them:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Filter</p></th>
-<th class="head"><p>Selects</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--expired</span></code></p></td>
-<td><p>The snapshots whose <code class="docutils literal notranslate"><span class="pre">--expires</span></code> date has passed. One made without <code class="docutils literal notranslate"><span class="pre">--expires</span></code> never expires.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--surplus</span></code></p></td>
-<td><p>All but the newest <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> of the source; none with <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> unset.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--older</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">--newer</span> <span class="pre">N</span></code></p></td>
-<td><p>Snapshots older or newer than N days.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--first</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">--last</span> <span class="pre">N</span></code></p></td>
-<td><p>Then only the oldest or newest N.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--except-last</span> <span class="pre">N</span></code></p></td>
-<td><p>Then all but the newest N.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The filters apply in the order of the table. <code class="docutils literal notranslate"><span class="pre">delete</span></code> renames a snapshot to <code class="docutils literal notranslate"><span class="pre">data/.deleting-NAME</span></code>, moves
+<p><code class="docutils literal notranslate"><span class="pre">delete</span></code> removes the snapshots whose numbers it reads. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code> picks them:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--expired</span></code></dt><dd><p>The snapshots whose <code class="docutils literal notranslate"><span class="pre">--expires</span></code> date has passed. One made without <code class="docutils literal notranslate"><span class="pre">--expires</span></code> never expires.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--surplus</span></code></dt><dd><p>All but the newest <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> of the source; none with <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> unset. A snapshot before the end of its
+<code class="docutils literal notranslate"><span class="pre">--expires</span></code> date is neither named nor counted.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--older</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">--newer</span> <span class="pre">N</span></code></dt><dd><p>Snapshots older or newer than N days.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--first</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">--last</span> <span class="pre">N</span></code></dt><dd><p>Then only the oldest or newest N.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--except-last</span> <span class="pre">N</span></code></dt><dd><p>Then all but the newest N.</p>
+</dd>
+</dl>
+<p>The filters apply in the order of the list. <code class="docutils literal notranslate"><span class="pre">delete</span></code> renames a snapshot to <code class="docutils literal notranslate"><span class="pre">data/.deleting-NAME</span></code>, moves
 <code class="docutils literal notranslate"><span class="pre">data/latest</span></code> on, then removes the tree and its comment, expiry and excludes.</p>
 </section>
 <section id="ignored-paths">
@@ -457,7 +428,7 @@ gives the rules.</p>
 <code class="docutils literal notranslate"><span class="pre">snapshotctl:</span> <span class="pre">waiting</span> <span class="pre">for</span> <span class="pre">PATH</span></code> on stderr.</p>
 <ul class="simple">
 <li><p>Creates take their numbers one at a time, under the lock of <code class="docutils literal notranslate"><span class="pre">sequence</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span></code> and <code class="docutils literal notranslate"><span class="pre">check</span></code> read the snapshots under the shared lock of <code class="docutils literal notranslate"><span class="pre">sequence</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span></code> and <code class="docutils literal notranslate"><span class="pre">check</span></code> read the snapshots under the shared lock of <code class="docutils literal notranslate"><span class="pre">sequence</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">restore</span></code> and <code class="docutils literal notranslate"><span class="pre">diff</span></code> hold the snapshots they read, so no <code class="docutils literal notranslate"><span class="pre">delete</span></code> removes them meanwhile.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">restore</span></code> writes its target alone; <code class="docutils literal notranslate"><span class="pre">create</span></code> and <code class="docutils literal notranslate"><span class="pre">diff</span></code> wait for it before they read the source.</p></li>
 </ul>

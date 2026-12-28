@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -228,14 +228,32 @@
 <li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../update-pins/">Update pins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/add/">schlenk add</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/free/">schlenk free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">schlenk init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">schlenk list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/lock/">schlenk-lock(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/mount/">schlenk mount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/move/">schlenk move</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/pull/">schlenk pull</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/push/">schlenk push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/remove/">schlenk remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/rows/">schlenk-rows(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/run/">schlenk run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/unmount/">schlenk unmount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">schlenk update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">schlenk watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -290,6 +308,7 @@ schlenk move rows [NAME|ID...] [-n]
 (<a class="reference internal" href="../run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>).</p>
 <p>Where the <code class="docutils literal notranslate"><span class="pre">owner_ask.py</span></code> hook of research-hooks is set, an <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> or <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">rows</span></code> by an agent asks the owner
 first. With <code class="docutils literal notranslate"><span class="pre">-n</span></code> nothing is asked.</p>
+<p>An agent gives all records in one call, so that one question covers them. A refusal is final.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">SLOT...</span></code> are slot names of the lock; without them, every slot of the lock. The pins are the lock's revisions,
 and <code class="docutils literal notranslate"><span class="pre">env=SHA256</span></code> when the lock's env line names a file.</p></li>
@@ -297,8 +316,12 @@ and <code class="docutils literal notranslate"><span class="pre">env=SHA256</spa
 <code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">SLOT=STORE:PATH&#64;REV</span></code> takes a revision of another path. Each slot takes one <code class="docutils literal notranslate"><span class="pre">--pin</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">KEY=VALUE</span></code> sets a param. <code class="docutils literal notranslate"><span class="pre">KEY</span></code> starts with a letter or <code class="docutils literal notranslate"><span class="pre">_</span></code> and goes on with letters, digits, <code class="docutils literal notranslate"><span class="pre">_</span></code>,
 <code class="docutils literal notranslate"><span class="pre">.</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>. A value may not hold a comma, and a key may not repeat.</p></li>
+<li><p>A pin of a <code class="docutils literal notranslate"><span class="pre">tree</span></code> path can be the code digest of the folder, <code class="docutils literal notranslate"><span class="pre">--pin</span> <span class="pre">code=data:my-code&#64;code1:sha256:HEX</span></code>. The
+folder must have that digest now. <code class="docutils literal notranslate"><span class="pre">run</span></code> takes the folder while it keeps the digest, also when its times or modes
+changed.</p></li>
 <li><p>The id hashes the pins, command and params. A call the ledger has already adds nothing. Under another name it exits
-1, naming that row.</p></li>
+1, naming that row. An older row, whose name was hashed too, keeps its id, and a call of its name at its pins, the
+env pin left aside, is that row.</p></li>
 </ul>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>rate-0.01<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.01<span class="w"> </span>--param<span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>code<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'python "$SCHLENK_SLOTS/code/run.py" --rate {rate} --seed {seed} --out "$SCHLENK_OUT"'</span>
@@ -309,7 +332,8 @@ and <code class="docutils literal notranslate"><span class="pre">env=SHA256</spa
 <ul class="simple">
 <li><p>a record's pins are kept, and a pin <code class="docutils literal notranslate"><span class="pre">-</span></code> takes the lock's revision;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--name</span></code> gives every new row that name, and <code class="docutils literal notranslate"><span class="pre">--param</span></code> sets or changes a param;</p></li>
-<li><p>a record whose call the ledger has under another name is named on stderr and adds nothing.</p></li>
+<li><p>a record whose call the ledger has under another name is named on stderr and adds nothing, exit 1, with <code class="docutils literal notranslate"><span class="pre">-n</span></code> too;</p></li>
+<li><p>when records are refused, such as one with a slot that the lock lacks, each is named with its reason and none is added.</p></li>
 </ul>
 <p>This makes a reproduction one step:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>rate-0.01<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>rate-0.01-again<span class="w"> </span>--param<span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">2</span>
@@ -322,81 +346,37 @@ and <code class="docutils literal notranslate"><span class="pre">env=SHA256</spa
 <h2>update rows<a class="headerlink" href="#update-rows" title="Link to this heading">¶</a></h2>
 <p>With <code class="docutils literal notranslate"><span class="pre">state=</span></code>, moves the chosen rows, or the rows whose ids are on stdin, to <code class="docutils literal notranslate"><span class="pre">STATE</span></code>. The new record keeps every
 other field of the row's latest record, so a dropped row keeps its output folder.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 25.0%" />
-<col style="width: 45.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>From</p></th>
-<th class="head"><p>To</p></th>
-<th class="head"><p>When</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">queued</span></code>, with <code class="docutils literal notranslate"><span class="pre">job=JOB</span></code></p></td>
-<td><p>right after the caller submits the job</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">running</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">failed</span></code></p></td>
-<td><p>the row's job died</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dropped</span></code></p></td>
-<td><p>the row is given up</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dropped</span></code></p></td>
-<td><p>the state it was dropped from</p></td>
-<td><p>a drop is undone</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code>, with <code class="docutils literal notranslate"><span class="pre">end=TIME</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">done</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code></p></td>
-<td><p>a job of the row's own ended (below)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">queued</span></code>, with a new <code class="docutils literal notranslate"><span class="pre">job=JOB</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">queued</span></code></p></td>
-<td><p>a job of the row's own restarted</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code> to <code class="docutils literal notranslate"><span class="pre">queued</span></code>, with <code class="docutils literal notranslate"><span class="pre">job=JOB</span></code></dt><dd><p>right after the caller submits the job</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">running</span></code> to <code class="docutils literal notranslate"><span class="pre">failed</span></code></dt><dd><p>the row's job died</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">planned</span></code>, <code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code> to <code class="docutils literal notranslate"><span class="pre">dropped</span></code></dt><dd><p>the row is given up</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">dropped</span></code> to the state it was dropped from</dt><dd><p>a drop is undone</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code>, with <code class="docutils literal notranslate"><span class="pre">end=TIME</span></code> to <code class="docutils literal notranslate"><span class="pre">done</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code></dt><dd><p>a job of the row's own ended (below)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">queued</span></code>, with a new <code class="docutils literal notranslate"><span class="pre">job=JOB</span></code> to <code class="docutils literal notranslate"><span class="pre">queued</span></code></dt><dd><p>a job of the row's own restarted</p>
+</dd>
+</dl>
 <p>Every other move is refused, named on stderr, and the other rows still move. A done row is never queued again; <code class="docutils literal notranslate"><span class="pre">run</span>
-<span class="pre">--force</span></code> reruns it.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Word</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">state=STATE</span></code></p></td>
-<td><p>the target state</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">job=JOB</span></code></p></td>
-<td><p>with <code class="docutils literal notranslate"><span class="pre">state=queued</span></code>: the job, <code class="docutils literal notranslate"><span class="pre">HOST:ID</span></code>; a row with no host takes <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output=HOST:</span></code></p></td>
-<td><p>with <code class="docutils literal notranslate"><span class="pre">job=</span></code>: a job of the row's own runs it outside <code class="docutils literal notranslate"><span class="pre">run</span></code> and writes into <code class="docutils literal notranslate"><span class="pre">ID</span></code> in the run root
-<code class="docutils literal notranslate"><span class="pre">runs.HOST</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output=HOST:/PATH</span></code></p></td>
-<td><p>the same, writing into <code class="docutils literal notranslate"><span class="pre">PATH</span></code> on <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">end=TIME</span></code>, <code class="docutils literal notranslate"><span class="pre">start=TIME</span></code></p></td>
-<td><p>with <code class="docutils literal notranslate"><span class="pre">state=done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>: the end of the row's own job, and its start while the row is still
-queued; <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<span class="pre">--force</span></code> reruns it. A row that runs or ran here from another ledger is not queued for a job of this host
+(<a class="reference internal" href="../run/#schlenk-cmd-run"><span class="std std-ref">run</span></a>).</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">state=STATE</span></code></dt><dd><p>the target state</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">job=JOB</span></code></dt><dd><p>with <code class="docutils literal notranslate"><span class="pre">state=queued</span></code>: the job, <code class="docutils literal notranslate"><span class="pre">HOST:ID</span></code>; a row with no host takes <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">output=HOST:</span></code></dt><dd><p>with <code class="docutils literal notranslate"><span class="pre">job=</span></code>: a job of its own runs it outside <code class="docutils literal notranslate"><span class="pre">run</span></code> and writes into <code class="docutils literal notranslate"><span class="pre">ID</span></code> in the run root <code class="docutils literal notranslate"><span class="pre">runs.HOST</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">output=HOST:/PATH</span></code></dt><dd><p>the same, writing into <code class="docutils literal notranslate"><span class="pre">PATH</span></code> on <code class="docutils literal notranslate"><span class="pre">HOST</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">end=TIME</span></code>, <code class="docutils literal notranslate"><span class="pre">start=TIME</span></code></dt><dd><p>with <code class="docutils literal notranslate"><span class="pre">state=done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>: the end of the row's own job, and its start while the row is still queued;
+<code class="docutils literal notranslate"><span class="pre">2026-12-18T21:02:00+03:00</span></code>, as <code class="docutils literal notranslate"><span class="pre">date</span> <span class="pre">-Iseconds</span></code> prints it, or with a blank for the <code class="docutils literal notranslate"><span class="pre">T</span></code>, as
+<code class="docutils literal notranslate"><span class="pre">date</span> <span class="pre">--rfc-3339=seconds</span></code> does</p>
+</dd>
+</dl>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>rate-0.01<span class="w"> </span><span class="nv">state</span><span class="o">=</span>queued<span class="w"> </span><span class="nv">job</span><span class="o">=</span>host1:123456
 <span class="go">3c81f0a9d2e4 rate-0.01       queued  code    code=3f2a9c0d...        host1   host1:123456    -       -       -       sh -c python\\ ...      rate=0.01,seed=1</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows<span class="w"> </span>-n<span class="w"> </span><span class="nv">state</span><span class="o">=</span>dropped
@@ -409,15 +389,18 @@ it to fold in the records of output folders pulled from another host:</p>
 </div>
 <p>A folded record must be one a run writes: <code class="docutils literal notranslate"><span class="pre">running</span></code> without an end, or <code class="docutils literal notranslate"><span class="pre">done</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code> with one, each with
 its host, start and an absolute output folder, and an id that matches its pins, command and params.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">queued</span></code> record with its job is taken too, as <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> prints it on the host of the job. When the row has
+gone on since, it stays as it is and is named, exit 1.</p>
 </section>
 <section id="move-rows">
 <h2>move rows<a class="headerlink" href="#move-rows" title="Link to this heading">¶</a></h2>
-<p>Plans the chosen rows again at the pins the lock has now, and drops the old ones. Use it after <code class="docutils literal notranslate"><span class="pre">fetch</span></code> moved a slot
+<p>Plans the chosen rows again at the pins the lock has now, and drops the old ones. Use it after <code class="docutils literal notranslate"><span class="pre">pull</span></code> moved a slot
 to a new commit (<a class="reference internal" href="../../howto/new-commit/#schlenk-howto-new-commit"><span class="std std-ref">Move experiments to a new commit</span></a>).</p>
 <ul class="simple">
 <li><p>A row that is not dropped and whose pins differ from the lock's is added <code class="docutils literal notranslate"><span class="pre">planned</span></code> at the lock's pins, then
 dropped. Its tags move to the new row.</p></li>
-<li><p>A row at the lock's pins is left alone, so a second <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">rows</span></code> changes nothing.</p></li>
+<li><p>A row at the lock's pins is left alone, so a second <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">rows</span></code> changes nothing. A row without an env pin is at
+them when its slots are.</p></li>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">queued</span></code> or <code class="docutils literal notranslate"><span class="pre">running</span></code> row is refused and stays as it is; move it once it has ended.</p></li>
 <li><p>A row that at the lock's pins is a dropped row, such as the row it came from, is refused, named with the
 <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">rows</span></code> call that undoes that drop.</p></li>
@@ -425,7 +408,7 @@ dropped. Its tags move to the new row.</p></li>
 name or pins differ from its row's is refused.</p></li>
 </ul>
 <p>It prints the rows it adds.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>fetch<span class="w"> </span>code@b7d41e9
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>code@b7d41e9
 <span class="go">code ~/.cache/schlenk/scratch/code/src/my-app@b7d41e93c0a2f5d8e6b1c4a7f9d2e0b3c5a8f1d6.sqfs</span>
 <span class="gp">$ </span>schlenk<span class="w"> </span>move<span class="w"> </span>rows<span class="w"> </span>-n<span class="w"> </span><span class="s1">'rate-*'</span>
 <span class="go">9e5c2a7d14b0 rate-0.01       planned code    code=b7d41e93...        -       -       -       -       -       sh -c python\\ ...      rate=0.01,seed=1</span>
@@ -436,7 +419,7 @@ name or pins differ from its row's is refused.</p></li>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">1</span></code> when a row was refused or a word matched no row; the other rows still act. <code class="docutils literal notranslate"><span class="pre">2</span></code> on a usage error: a misspelt
-<code class="docutils literal notranslate"><span class="pre">KEY=</span></code>, state or time, a bad param, or a record of the wrong width.</p>
+<code class="docutils literal notranslate"><span class="pre">KEY=</span></code>, state or time, a bad param, a record of the wrong width, or one that <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> refuses.</p>
 </section>
 </section>
 

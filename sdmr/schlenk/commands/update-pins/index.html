@@ -3,14 +3,14 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Tags and reports" href="../tag/"><link rel="prev" title="Watch rows" href="../watch-rows/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Tags" href="../tag/"><link rel="prev" title="Watch rows" href="../watch-rows/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Update pins - schlenk</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -228,14 +228,32 @@
 <li class="toctree-l2"><a class="reference internal" href="../used/">Used files, changes and proofs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../watch-rows/">Watch rows</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Update pins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tag/">Tags</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../scripts/">Scripts</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/add/">schlenk add</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/free/">schlenk free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">schlenk init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">schlenk list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/lock/">schlenk-lock(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/mount/">schlenk mount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/move/">schlenk move</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/pull/">schlenk pull</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/push/">schlenk push</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/remove/">schlenk remove</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/rows/">schlenk-rows(5)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/run/">schlenk run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/unmount/">schlenk unmount</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">schlenk update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">schlenk watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -271,7 +289,7 @@
           <section id="update-pins">
 <span id="schlenk-cmd-update-pins"></span><h1>Update pins<a class="headerlink" href="#update-pins" title="Link to this heading">¶</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">pins.tsv</span></code>, beside the rows folder, keeps every pin a lock held, so that a row pinned to an older revision is still
-found. <code class="docutils literal notranslate"><span class="pre">fetch</span></code> and <code class="docutils literal notranslate"><span class="pre">push</span></code> append the pin they write. <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">pins</span></code> adds the pins that are missing, such as those
+found. <code class="docutils literal notranslate"><span class="pre">pull</span></code> and <code class="docutils literal notranslate"><span class="pre">push</span></code> append the pin they write. <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">pins</span></code> adds the pins that are missing, such as those
 a lock held before the project had the file.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
@@ -286,37 +304,19 @@ commit in a local git repository.</p>
 <section id="records">
 <h2>Records<a class="headerlink" href="#records" title="Link to this heading">¶</a></h2>
 <p>Each appended record is printed, fields separated by tabs.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>path</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>revision</p></td>
-<td><p>the pinned revision</p></td>
-</tr>
-<tr class="row-even"><td><p>sha256</p></td>
-<td><p>the sha256 of the image, <code class="docutils literal notranslate"><span class="pre">-</span></code> when unknown</p></td>
-</tr>
-<tr class="row-odd"><td><p>bytes</p></td>
-<td><p>the size of the image, <code class="docutils literal notranslate"><span class="pre">-</span></code> when unknown</p></td>
-</tr>
-<tr class="row-even"><td><p>tree</p></td>
-<td><p>the tree digest, <code class="docutils literal notranslate"><span class="pre">-</span></code> when unknown</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>In <code class="docutils literal notranslate"><span class="pre">pins.tsv</span></code> a record may have a sixth field, the code digest, which <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">used</span></code> add
+<dl class="simple">
+<dt>path</dt><dd><p><code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code></p>
+</dd>
+<dt>revision</dt><dd><p>the pinned revision</p>
+</dd>
+<dt>sha256</dt><dd><p>the sha256 of the image, <code class="docutils literal notranslate"><span class="pre">-</span></code> when unknown</p>
+</dd>
+<dt>bytes</dt><dd><p>the size of the image, <code class="docutils literal notranslate"><span class="pre">-</span></code> when unknown</p>
+</dd>
+<dt>tree</dt><dd><p>the tree digest, <code class="docutils literal notranslate"><span class="pre">-</span></code> when unknown</p>
+</dd>
+</dl>
+<p>In <code class="docutils literal notranslate"><span class="pre">pins.tsv</span></code> a record may have a sixth field, the code digest, which <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">inputs</span></code> add
 (<a class="reference internal" href="../used/#schlenk-cmd-used"><span class="std std-ref">Used files, changes and proofs</span></a>).</p>
 </section>
 <section id="examples">
@@ -346,7 +346,7 @@ commit in a local git repository.</p>
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Tags and reports</div>
+                <div class="title">Tags</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

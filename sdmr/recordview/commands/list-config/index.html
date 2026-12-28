@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -225,7 +225,16 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/gui/">recordview gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">recordview list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/repos/">recordview repos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/schlenk/">recordview schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/tierctl/">recordview tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/tui/">recordview tui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -272,30 +281,14 @@ recordview-gui [-C DIR] list config
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
 <p>One record a line: <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">value</span> <span class="pre">origin</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 80.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
-<td><p>the dotted key, such as <code class="docutils literal notranslate"><span class="pre">output.pager</span></code>; then <code class="docutils literal notranslate"><span class="pre">dir.config</span></code> and <code class="docutils literal notranslate"><span class="pre">dir.state</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">value</span></code></p></td>
-<td><p>the value as TOML; for a folder, its path</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">origin</span></code></p></td>
-<td><p>the file that set the key, or <code class="docutils literal notranslate"><span class="pre">default</span></code>; for a folder, <code class="docutils literal notranslate"><span class="pre">env</span></code>, <code class="docutils literal notranslate"><span class="pre">xdg</span></code> or <code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">key</span></code></dt><dd><p>the dotted key, such as <code class="docutils literal notranslate"><span class="pre">output.pager</span></code>; then <code class="docutils literal notranslate"><span class="pre">dir.config</span></code> and <code class="docutils literal notranslate"><span class="pre">dir.state</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">value</span></code></dt><dd><p>the value as TOML; for a folder, its path</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">origin</span></code></dt><dd><p>the file that set the key, or <code class="docutils literal notranslate"><span class="pre">default</span></code>; for a folder, <code class="docutils literal notranslate"><span class="pre">env</span></code>, <code class="docutils literal notranslate"><span class="pre">xdg</span></code> or <code class="docutils literal notranslate"><span class="pre">default</span></code></p>
+</dd>
+</dl>
 <p>Each field is escaped as tierctl escapes one. On a terminal the records are aligned under a header line; in a pipe
 they are TSV.</p>
 </section>
@@ -303,7 +296,6 @@ they are TSV.</p>
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>recordview<span class="w"> </span>list<span class="w"> </span>config
 <span class="go">key            value                                 origin</span>
-<span class="go">demote.expire  "15d"                                 default</span>
 <span class="go">open.default   "repos"                               default</span>
 <span class="go">output.files   ["stdout", "stderr"]                  default</span>
 <span class="go">output.pager   "less"                                default</span>
@@ -315,7 +307,6 @@ they are TSV.</p>
 </div>
 <p>With a <code class="docutils literal notranslate"><span class="pre">recordview.toml</span></code> and a drop-in, in a pipe:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>recordview<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>cat
-<span class="go">demote.expire        "30d"   /home/&lt;user&gt;/.config/recordview/recordview.toml</span>
 <span class="go">open.default "repos" default</span>
 <span class="go">output.files ["stdout", "stderr"]    default</span>
 <span class="go">output.pager "less -R"       /home/&lt;user&gt;/.config/recordview/recordview.d/10-pager.toml</span>
@@ -328,7 +319,7 @@ they are TSV.</p>
 </div>
 <p>A bad setting stops <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> with exit 2 (<a class="reference internal" href="../../troubleshooting/#recordview-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>):</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>recordview<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">recordview: /home/&lt;user&gt;/.config/recordview/recordview.toml: no key demote.expir, the closest is demote.expire</span>
+<span class="go">recordview: /home/&lt;user&gt;/.config/recordview/recordview.toml: no key output.pagr, the closest is output.pager</span>
 </pre></div>
 </div>
 </section>

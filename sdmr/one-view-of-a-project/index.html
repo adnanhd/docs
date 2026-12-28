@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -196,12 +196,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../audit-a-project/">Quickstart: audit a project</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Quickstart: one view of a project</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
+<p class="caption" role="heading"><span class="caption-text">Tasks</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../add-rows-of-a-commit/">Add the rows of a new commit</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../count-ended-runs/">Count the runs that have ended</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../table-from-logs/">Make a table from the logs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive outputs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../promote-demote-archive/">Promote, demote and archive runs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-paper-numbers/">Check the numbers of a paper</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release-a-paper/">Release a paper</a></li>
 </ul>
@@ -251,93 +251,88 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart-one-view-of-a-project">
 <span id="sdmr-one-view-of-a-project"></span><h1>Quickstart: one view of a project<a class="headerlink" href="#quickstart-one-view-of-a-project" title="Link to this heading">¶</a></h1>
-<p>This quickstart reads the project of <a class="reference internal" href="../start-a-project/#sdmr-start-a-project"><span class="std std-ref">Quickstart: start a project</span></a> through <code class="docutils literal notranslate"><span class="pre">sdmr</span></code>, which calls schlenk, reconcile and
-tierctl and prints what they print, counted or put side by side. It writes nothing; the last step writes a paper and
-its list of cells by hand, for <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> to check.</p>
-<p>The commands run as they are, after those of <a class="reference internal" href="../audit-a-project/#sdmr-audit-a-project"><span class="std std-ref">Quickstart: audit a project</span></a>, under bash and fish. On a terminal <code class="docutils literal notranslate"><span class="pre">sdmr</span></code>
-aligns its columns, colours them and pipes them into a pager; <code class="docutils literal notranslate"><span class="pre">--color=never</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-pager</span></code>, given before the
-command, turn that off. In a pipe, as on this page, it prints tab-separated records.</p>
+<p>This quickstart reads the project of <a class="reference internal" href="../start-a-project/#sdmr-start-a-project"><span class="std std-ref">Quickstart: start a project</span></a> through <code class="docutils literal notranslate"><span class="pre">sdmr</span></code>. Each command of <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> is a line
+that is printed in grey and then run. The lines stand in <code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code>, and they call schlenk, reconcile and tierctl.</p>
+<p>The commands run as they are, after those of <a class="reference internal" href="../audit-a-project/#sdmr-audit-a-project"><span class="std std-ref">Quickstart: audit a project</span></a>, under bash and fish.</p>
 <section id="status">
 <h2>1. Status<a class="headerlink" href="#status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">sdmr</span></code> works on the project of the current folder. Its session folder is the one named after the current path in
-reconcile's folder of session folders, unless a command is given one. The example's session folder has another name,
-so the commands take it as an argument:</p>
+<p><code class="docutils literal notranslate"><span class="pre">sdmr</span></code> works on the project of the current folder. Its session folder is the folder below reconcile's folder of
+session folders that is named after the project's path, or after a folder above it. A link gives the example's session
+that name:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
-<span class="gp">$ </span>sdmr<span class="w"> </span>status<span class="w"> </span>~/sessions/my-project<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^runs-'</span>
-<span class="go">rows-planned 0       schlenk list rows --state planned</span>
-<span class="go">rows-queued  0       schlenk list rows --state queued</span>
-<span class="go">rows-running 0       schlenk list rows --state running</span>
-<span class="go">rows-failed  0       schlenk list rows --state failed</span>
-<span class="go">rows-done    3       schlenk list rows --state done</span>
-<span class="go">rows-pin-code=SHA1   3       schlenk list rows --pin code=SHA1</span>
-<span class="go">rows-param-n=10      2       schlenk list rows --param n=10</span>
-<span class="go">rows-param-n=20      1       schlenk list rows --param n=20</span>
-<span class="go">rows-param-repeat=2  1       schlenk list rows --param repeat=2</span>
-<span class="go">cpus 0/-     schlenk list rows --state running</span>
-<span class="go">problems     0       reconcile list problems /home/&lt;user&gt;/sessions/my-project</span>
-<span class="go">failures     0       reconcile list failures /home/&lt;user&gt;/sessions/my-project</span>
-<span class="go">deliverables -       reconcile list deliverables /home/&lt;user&gt;/sessions/my-project</span>
-<span class="go">owed -       reconcile list deliverables /home/&lt;user&gt;/sessions/my-project | tierctl list owed</span>
+<span class="gp">$ </span>ln<span class="w"> </span>-s<span class="w"> </span>my-project<span class="w"> </span>~/sessions/<span class="k">$(</span><span class="nb">pwd</span><span class="w"> </span>-P<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s2">"s/[^A-Za-z0-9]/-/g"</span><span class="k">)</span>
+<span class="gp">$ </span>sdmr<span class="w"> </span>status<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null
+<span class="go">rows-done    3</span>
+<span class="go">pin-code=SHA1        3</span>
+<span class="go">param-n=10   2</span>
+<span class="go">param-repeat=2       1</span>
+<span class="go">param-n=20   1</span>
+<span class="go">objects-passive      1</span>
+<span class="go">failures     0</span>
 </pre></div>
 </div>
-<p>Each line holds a count and the command that counts it, and that command prints as many lines.</p>
-<p>The rows are counted by state, by code revision and by param. <code class="docutils literal notranslate"><span class="pre">cpus</span></code> is the number of CPUs the running rows hold,
-then the target of the session, <code class="docutils literal notranslate"><span class="pre">-</span></code> when it has none. The <code class="docutils literal notranslate"><span class="pre">grep</span></code> leaves out the counts of the outputs in each
-tier.</p>
-<p>The last two lines print <code class="docutils literal notranslate"><span class="pre">-</span></code>, as a fresh host has no deliverables domain file. <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> names each call it
-makes, and each one that failed, on stderr, which the command leaves out, and exits 1.</p>
+<p>The rows are counted by state, by code revision and by param, <code class="docutils literal notranslate"><span class="pre">objects-passive</span></code> counts the project's objects in
+that tier of tierctl, and <code class="docutils literal notranslate"><span class="pre">failures</span></code> counts the runs that disagree with the
+scheduler. The lines <code class="docutils literal notranslate"><span class="pre">deliverables</span></code>, <code class="docutils literal notranslate"><span class="pre">owed</span></code>, <code class="docutils literal notranslate"><span class="pre">problems</span></code> and <code class="docutils literal notranslate"><span class="pre">row-problems</span></code> follow once reconcile has these
+domains; a fresh host has none, so <code class="docutils literal notranslate"><span class="pre">status</span></code> ends there. The grey lines go to stderr, which <code class="docutils literal notranslate"><span class="pre">2&gt;</span> <span class="pre">/dev/null</span></code> leaves
+out.</p>
 </section>
 <section id="runs-and-one-row">
 <h2>2. Runs and one row<a class="headerlink" href="#runs-and-one-row" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>log
-<span class="go">sdmr: run reconcile list config</span>
-<span class="go">sdmr: run schlenk -C /tmp/sdmr-tutorial/my-project list runs</span>
+<span class="go">schlenk list attempts | sort -k6,6r</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>sdmr<span class="w"> </span>show<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null
-<span class="go">row  ID      n-10    done    code    code=SHA1       host1   -       TIME    TIME    /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID python3 code/run.py --n \\{n\\} n=10</span>
-<span class="go">run  UUID    ID      host1   -       done    TIME    TIME</span>
-<span class="go">output       /tmp/sdmr-tutorial/scratch/my-lab/my-project/ID ID</span>
+<span class="gp">$ </span>sdmr<span class="w"> </span>cat<span class="w"> </span>n-10<span class="w"> </span>result.txt
+<span class="go">cat /tmp/sdmr-tutorial/outputs/my-lab/my-project/ID/result.txt</span>
+<span class="go">commit SHA1 score 10</span>
 </pre></div>
 </div>
-<p>The lines <code class="docutils literal notranslate"><span class="pre">sdmr:</span> <span class="pre">run</span></code> are the calls <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> makes. They go to stderr, and the commands below leave them out with
-<code class="docutils literal notranslate"><span class="pre">2&gt;</span> <span class="pre">/dev/null</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">log</span></code> prints the runs, the newest first. <code class="docutils literal notranslate"><span class="pre">show</span></code> prints a row in parts, which are its record, its runs, its output
-folder, the last lines of its stdout and stderr, and the deliverables of its job. The row printed nothing and ran under
-no job of its own, so it has no tails and no deliverables.</p>
+<p><code class="docutils literal notranslate"><span class="pre">log</span></code> prints every attempt of the project's rows, the newest first. <code class="docutils literal notranslate"><span class="pre">cat</span></code> prints a file of a row's output. With
+<code class="docutils literal notranslate"><span class="pre">-n</span></code> a command prints its lines and runs none:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>-n<span class="w"> </span>log
+<span class="go">schlenk list attempts | sort -k6,6r</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">sdmr</span> <span class="pre">show</span> <span class="pre">n-10</span></code> prints the row, its attempts, its outputs, the end of its stdout and stderr and its deliverables
+(<a class="reference external" href="../../sdmr/sdmr/commands/#sdmr-cmd-index" title="(in sdmr)"><span>Commands</span></a>).</p>
 </section>
 <section id="a-paper-s-cells">
 <h2>3. A paper's cells<a class="headerlink" href="#a-paper-s-cells" title="Link to this heading">¶</a></h2>
 <p>A session's <code class="docutils literal notranslate"><span class="pre">.deliverables.tsv</span></code> ties each number of a paper to its files, and its tenth field says how the number is
-computed from them (<a class="reference external" href="../../sdmr/reconcile/commands/check/#reconcile-cmd-check" title="(in reconcile)"><span>Checks of paper cells</span></a>). Here a table prints the scores of <code class="docutils literal notranslate"><span class="pre">n-10</span></code> and <code class="docutils literal notranslate"><span class="pre">n-20</span></code>, and the
+computed from them (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>). Here a paper prints the scores of <code class="docutils literal notranslate"><span class="pre">n-10</span></code> and <code class="docutils literal notranslate"><span class="pre">n-20</span></code>, and the
 second one is wrong:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/my-paper
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'\begin{table}'</span><span class="w"> </span><span class="s1">'\caption{The score of each n, over one seed.}'</span><span class="w"> </span><span class="s1">'n-10 &amp; $10$'</span><span class="w"> </span><span class="s1">'n-20 &amp; $21$'</span><span class="w"> </span><span class="s1">'\end{table}'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/my-paper/paper.tex
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print "tab:scores/n-10", "cell", "test", "10", "paper.tex:3", $1 "/result.txt", "-", "-", "-", "mean(col(a, /score ([0-9]+)/))" }'</span><span class="w"> </span>&gt;<span class="w"> </span>~/sessions/my-project/.deliverables.tsv
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print "tab:scores/n-20", "cell", "test", "21", "paper.tex:4", $1 "/result.txt", "-", "-", "-", "mean(col(a, /score ([0-9]+)/))" }'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/sessions/my-project/.deliverables.tsv
-<span class="gp">$ </span>sdmr<span class="w"> </span>check<span class="w"> </span>--tex<span class="w"> </span>/tmp/sdmr-tutorial/my-paper<span class="w"> </span>~/sessions/my-project<span class="w"> </span>tab:scores/n-10<span class="w"> </span>tab:scores/n-20<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'n-10 &amp; $10$'</span><span class="w"> </span><span class="s1">'n-20 &amp; $21$'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/my-paper/paper.tex
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print "tab:scores/n-10", "cell", "test", "10", "paper.tex:1", $1 "/result.txt", "-", "-", "-", "mean(col(a, /score ([0-9]+)/))" }'</span><span class="w"> </span>&gt;<span class="w"> </span>~/sessions/my-project/.deliverables.tsv
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span>-v<span class="w"> </span><span class="nv">OFS</span><span class="o">=</span><span class="s1">'\t'</span><span class="w"> </span><span class="s1">'{ print "tab:scores/n-20", "cell", "test", "21", "paper.tex:2", $1 "/result.txt", "-", "-", "-", "mean(col(a, /score ([0-9]+)/))" }'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/sessions/my-project/.deliverables.tsv
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">check</span></code> computes each cell again from its files. It needs reconcile's <code class="docutils literal notranslate"><span class="pre">deliverables</span></code> domain and
+<code class="docutils literal notranslate"><span class="pre">my-project</span> <span class="pre">=</span> <span class="pre">&quot;/tmp/sdmr-tutorial/my-paper&quot;</span></code> under <code class="docutils literal notranslate"><span class="pre">[deliverables.tex]</span></code> (<a class="reference external" href="../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>check<span class="w"> </span>~/sessions/my-project<span class="w"> </span>tab:scores/n-10<span class="w"> </span>tab:scores/n-20<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null
 <span class="go">tab:scores/n-10      10      10.0    same</span>
 <span class="go">tab:scores/n-20      21      20.0    differ  value differs</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">check</span></code> hands its arguments to <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">check</span> <span class="pre">deliverable</span></code>, which recomputes each cell from its files and compares
-it with the number its tex line prints. Each record holds the id, the printed value, the recomputed one, the verdict
-and what differs. <code class="docutils literal notranslate"><span class="pre">--tex</span></code> names the folder where the list's tex paths are found.</p>
+<p>Each line holds the id, the printed value, the computed one, the verdict and what differs.</p>
 </section>
 <section id="settings-and-spelling">
 <h2>4. Settings and spelling<a class="headerlink" href="#settings-and-spelling" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>timeout
-<span class="go">schlenk_timeout      60      default</span>
-<span class="go">reconcile_timeout    300     default</span>
-<span class="go">tierctl_timeout      120     default</span>
-<span class="go">status_timeout       5       default</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d:<span class="w"> </span>-f2-
+<span class="go">tail_lines = 20</span>
+<span class="go">code_slot = "code"</span>
+<span class="go">count_lines = 10</span>
+<span class="go">ledgers = ""</span>
+<span class="go">submit_folder = "~/{path}"</span>
+<span class="go">submit_queue = ""</span>
 <span class="gp">$ </span>sdmr<span class="w"> </span>stauts
 <span class="go">sdmr: no command stauts; the closest is status</span>
 </pre></div>
 </div>
-<p>Each setting line holds a key, its value and where the value comes from. <code class="docutils literal notranslate"><span class="pre">~/.config/sdmr/config.toml</span></code> sets them, one
-<code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">number</span></code> or <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">=</span> <span class="pre">&quot;text&quot;</span></code> line each, and is read line by line, never run. A misspelt command or key names the closest one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints the lines of the shipped <code class="docutils literal notranslate"><span class="pre">config.toml</span></code> and then those of <code class="docutils literal notranslate"><span class="pre">~/.config/sdmr/config.toml</span></code>, each
+after its file name, which the command cuts off. A misspelt command or key names the closest one.</p>
 </section>
 </section>
 

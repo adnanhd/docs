@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">The remote submission model</a></li>
@@ -268,14 +268,14 @@
         <article role="main" id="furo-main-content">
           <section id="the-remote-submission-model">
 <span id="trainctl-remote-model"></span><h1>The remote submission model<a class="headerlink" href="#the-remote-submission-model" title="Link to this heading">¶</a></h1>
-<p>A remote submission describes the experiment on your machine, builds and runs
+<p>A remote submission describes the experiment on your host, builds and runs
 it on the server, and returns metrics over RPC. <a class="reference internal" href="../remote_submission/"><span class="doc">Submitting to a Remote Server (no source access needed)</span></a> is
 the walkthrough that uses this model.</p>
 <section id="the-flow">
 <h2>The flow<a class="headerlink" href="#the-flow" title="Link to this heading">¶</a></h2>
 <p>You describe the experiment; the server builds and runs it; you poll for
 status and pull results. Nothing about the model, dataset, or training loop
-executes on your machine.</p>
+executes on your host.</p>
 <pre  class="mermaid">
         sequenceDiagram
     participant M as your machine
@@ -310,12 +310,12 @@ Local Python files do <strong>not</strong> travel (next section).</p>
 <section id="data-that-travels-and-data-that-stays">
 <h2>Data that travels and data that stays<a class="headerlink" href="#data-that-travels-and-data-that-stays" title="Link to this heading">¶</a></h2>
 <p><strong>FROM chains travel.</strong> When you submit, the client calls
-<code class="docutils literal notranslate"><span class="pre">resolve_torchfile()</span></code> on your machine and flattens the entire <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chain
+<code class="docutils literal notranslate"><span class="pre">resolve_torchfile()</span></code> on your host and flattens the entire <code class="docutils literal notranslate"><span class="pre">FROM</span></code> chain
 into <strong>one</strong> config dict, and that dict is what gets shipped. The server does
 not need, and never sees, your parent Torchfiles on disk.</p>
 <p><strong>Local Python does NOT travel.</strong> Only the resolved config dict crosses the
 wire. A component you defined in a local <code class="docutils literal notranslate"><span class="pre">.py</span></code> file (auto-registered, or via
-a <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive) exists only on your machine, and its <strong>name</strong> ends
+a <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive) exists only on your host, and its <strong>name</strong> ends
 up in the shipped config while its <strong>code</strong> does not.</p>
 <p>So a code-less remote submitter must build experiments from one of:</p>
 <ul class="simple">
@@ -337,7 +337,7 @@ built-ins.</p>
 <p>The experiment runs on the server, so its outputs live there. The
 content-addressed hub layers and all checkpoints are written under the
 server's checkpoint root <strong>on the server</strong>, and none of them lands on your
-machine.</p>
+host.</p>
 <p>That root is the <code class="docutils literal notranslate"><span class="pre">ckpt_root</span></code> setting. It defaults to <code class="docutils literal notranslate"><span class="pre">~/.local/share/trainctl/hub</span></code>,
 and an admin may override it via <code class="docutils literal notranslate"><span class="pre">TRAINCTL_CKPT_ROOT</span></code> or the
 settings TOML. Ask your admin where that is if you need the files.</p>

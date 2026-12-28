@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -201,7 +201,20 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/cat/">sdmr cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/check/">sdmr check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/glossary/">sdmr glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/just/">sdmr just</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">sdmr list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/log/">sdmr log</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/promote/">sdmr promote</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/show/">sdmr show</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/status/">sdmr status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/submit/">sdmr submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -236,75 +249,70 @@
         <article role="main" id="furo-main-content">
           <section id="concepts">
 <span id="sdmr-concepts"></span><h1>Concepts<a class="headerlink" href="#concepts" title="Link to this heading">¶</a></h1>
-<p>sdmr holds no records of its own. Each command runs the commands of the tools that keep the records and prints their
-output, counted, sorted or side by side, so what it prints can always be had from those tools directly.</p>
-<section id="the-project-and-its-session-folder">
-<h2>The project and its session folder<a class="headerlink" href="#the-project-and-its-session-folder" title="Link to this heading">¶</a></h2>
-<p>The project is the current folder, where schlenk finds its <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>. Its session folder holds the run table,
-the plan and the deliverable list that reconcile reads. sdmr takes the folder named after the current path in the
-folder of reconcile's <code class="docutils literal notranslate"><span class="pre">files.projects</span></code> setting, with a dash for each character but a letter or digit. A command given
-a session folder uses that one.</p>
-<pre  class="mermaid">
-        flowchart LR
-  C[current folder] --&gt; S[schlenk: rows and runs]
-  C --&gt; F[session folder]
-  F --&gt; R[reconcile: problems, failures, deliverables, check]
-  R --&gt; T[tierctl: deliverables only a lower tier holds]
-  S --&gt; O[sdmr prints them]
-  R --&gt; O
-  T --&gt; O
-    </pre><p>A command runs the tools it needs and prints what they print:</p>
-<pre  class="mermaid">
-        sequenceDiagram
-  actor you
-  participant sdmr
-  participant schlenk
-  participant reconcile
-  participant tierctl
-
-  you-&gt;&gt;sdmr: status
-  sdmr-&gt;&gt;reconcile: list config, for files.projects
-  par side by side
-    sdmr-&gt;&gt;schlenk: list rows --state STATE
-    sdmr-&gt;&gt;reconcile: list problems, failures and deliverables of DIR
-    sdmr-&gt;&gt;tierctl: list owed, with the deliverables on stdin
-  end
-  sdmr--&gt;&gt;you: key, count and command of each line
-    </pre></section>
-<section id="counts-and-their-commands">
-<h2>Counts and their commands<a class="headerlink" href="#counts-and-their-commands" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">status</span></code> prints each count with the command that counts it. The command, run in the same folder, prints as many
-lines as the count, so a count that looks wrong is read in full by running its command. The calls run side by side,
-each under the timeout of its tool, and a call that fails prints <code class="docutils literal notranslate"><span class="pre">-</span></code> as its count.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Command</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rows-planned</span></code>, <code class="docutils literal notranslate"><span class="pre">rows-queued</span></code>, <code class="docutils literal notranslate"><span class="pre">rows-running</span></code>, <code class="docutils literal notranslate"><span class="pre">rows-failed</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--state</span> <span class="pre">STATE</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">problems</span></code>, <code class="docutils literal notranslate"><span class="pre">failures</span></code>, <code class="docutils literal notranslate"><span class="pre">deliverables</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">problems</span> <span class="pre">DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">failures</span> <span class="pre">DIR</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">deliverables</span> <span class="pre">DIR</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">owed</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span> <span class="pre">DIR</span> <span class="pre">|</span> <span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">owed</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>sdmr holds no records of its own. It reads its commands from a file, and each command runs the tools that keep the
+records, so what it prints can always be had from those tools directly.</p>
+<section id="recipes-and-lines">
+<h2>Recipes and lines<a class="headerlink" href="#recipes-and-lines" title="Link to this heading">¶</a></h2>
+<p>Each command is a recipe of <code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code>, a few lines of shell below a comment. For each line sdmr puts the values
+into it, prints it in grey on standard error and gives the same string to <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">-o</span> <span class="pre">pipefail</span> <span class="pre">-c</span></code>.</p>
+<p>The next line
+follows when this one has succeeded. A line that fails stops the command with its exit status.</p>
+<p>A printed line is whole, so a copy of it run in bash or fish in the same folder gives the same output. With <code class="docutils literal notranslate"><span class="pre">-n</span></code> the lines
+are printed and none is run.</p>
 </section>
-<section id="a-paper-s-cells">
-<h2>A paper's cells<a class="headerlink" href="#a-paper-s-cells" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">check</span></code> hands its arguments to <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">check</span> <span class="pre">deliverable</span></code>, adding the session folder when none is given. The
-tenth field of a deliverable line says how its number is computed from its files (<a class="reference external" href="../../../sdmr/reconcile/commands/check/#reconcile-cmd-check" title="(in reconcile)"><span>Checks of paper cells</span></a>).</p>
+<section id="looked-up-values">
+<h2>Looked-up values<a class="headerlink" href="#looked-up-values" title="Link to this heading">¶</a></h2>
+<p>Some values have no line of their own. sdmr looks them up first, and the result stands in the printed line.</p>
+<pre  class="mermaid">
+        flowchart TB
+  L[look-ups: ledger, session folder,&lt;br/&gt;host, output path, settings] --&gt; M[the whole line]
+  R[recipe in sdmr.just] --&gt; M
+  M --&gt; P[printed in grey]
+  M --&gt; B[run by bash]
+    </pre><p>The ledger is that of the <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> here or above. Where there is none, <code class="docutils literal notranslate"><span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">log</span></code> and <code class="docutils literal notranslate"><span class="pre">submit</span></code>
+take the one folder below here that holds a lock. <code class="docutils literal notranslate"><span class="pre">show</span></code> and <code class="docutils literal notranslate"><span class="pre">cat</span></code> work in any folder once the setting
+<code class="docutils literal notranslate"><span class="pre">ledgers</span></code> names the ledgers.</p>
+</section>
+<section id="the-session-folder">
+<h2>The session folder<a class="headerlink" href="#the-session-folder" title="Link to this heading">¶</a></h2>
+<p>The session folder holds the records of reconcile. It lies below reconcile's <code class="docutils literal notranslate"><span class="pre">files.projects</span></code> and is named after the
+path of the project, with a dash for each character but a letter or digit. sdmr takes that of the present folder, or
+of the nearest folder above it that has one.</p>
+</section>
+<section id="commands-that-write">
+<h2>Commands that write<a class="headerlink" href="#commands-that-write" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">submit</span></code> and <code class="docutils literal notranslate"><span class="pre">promote</span></code> change records; the other commands only read. <code class="docutils literal notranslate"><span class="pre">submit</span></code> runs three lines: it adds the
+planned rows to the ledger of the host, starts them there with <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> of schlenk and marks them queued in
+the ledger here.</p>
+<pre  class="mermaid">
+        ---
+config:
+  sequence:
+    actorMargin: 24
+    diagramMarginX: 8
+    diagramMarginY: 4
+    height: 50
+    messageMargin: 28
+    width: 110
+    wrapPadding: 5
+
+---
+sequenceDiagram
+  participant M as sdmr
+  participant L as schlenk here
+  participant H as host over ssh
+  M-&gt;&gt;L: list planned rows
+  M-&gt;&gt;H: schlenk add row
+  M-&gt;&gt;H: scripts/queue
+  H--&gt;&gt;M: rows with their jobs
+  M-&gt;&gt;L: update rows
+    </pre><p><code class="docutils literal notranslate"><span class="pre">promote</span></code> reads the numbers of the paper from reconcile, asks <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">owed</span></code> for the runs behind them that
+are not passive yet and gives them to <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">promote</span></code>.</p>
+</section>
+<section id="another-tool-from-the-same-program">
+<h2>Another tool from the same program<a class="headerlink" href="#another-tool-from-the-same-program" title="Link to this heading">¶</a></h2>
+<p>The program knows no command of its own. Called by another name it reads the file of that name, so a set of shell
+pipes becomes a tool with one text file and a link. <strong>sdmr-just</strong>(7) has the syntax of the file.</p>
 </section>
 </section>
 
@@ -360,9 +368,11 @@ tenth field of a deliverable line says how its number is computed from its files
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Concepts</a><ul>
-<li><a class="reference internal" href="#the-project-and-its-session-folder">The project and its session folder</a></li>
-<li><a class="reference internal" href="#counts-and-their-commands">Counts and their commands</a></li>
-<li><a class="reference internal" href="#a-paper-s-cells">A paper's cells</a></li>
+<li><a class="reference internal" href="#recipes-and-lines">Recipes and lines</a></li>
+<li><a class="reference internal" href="#looked-up-values">Looked-up values</a></li>
+<li><a class="reference internal" href="#the-session-folder">The session folder</a></li>
+<li><a class="reference internal" href="#commands-that-write">Commands that write</a></li>
+<li><a class="reference internal" href="#another-tool-from-the-same-program">Another tool from the same program</a></li>
 </ul>
 </li>
 </ul>

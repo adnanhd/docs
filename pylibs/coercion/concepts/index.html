@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -250,147 +250,68 @@
 of schema value does with the record's value.</p>
 <section id="schema-values">
 <h2>Schema values<a class="headerlink" href="#schema-values" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 24.0%" />
-<col style="width: 28.0%" />
-<col style="width: 48.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Schema value</p></th>
-<th class="head"><p>Record value</p></th>
-<th class="head"><p>Result</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>a type <code class="docutils literal notranslate"><span class="pre">T</span></code>, such as <code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
-<td><p>any value</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">T(value)</span></code>. Any callable of one argument works the same way, such as <code class="docutils literal notranslate"><span class="pre">Decimal</span></code> or
-<code class="docutils literal notranslate"><span class="pre">date.fromisoformat</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p>a dictionary</p></td>
-<td><p>a dictionary</p></td>
-<td><p>The dictionary, coerced to the nested schema.</p></td>
-</tr>
-<tr class="row-even"><td><p>a dictionary</p></td>
-<td><p>a string</p></td>
-<td><p>The string read as JSON, then coerced to the nested schema.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[S]</span></code>, a list of one schema</p></td>
-<td><p>a list</p></td>
-<td><p>A list of each element coerced to <code class="docutils literal notranslate"><span class="pre">S</span></code>. Only the first item of the schema list is used.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[S]</span></code></p></td>
-<td><p>a string</p></td>
-<td><p>The string read as JSON, then as a list.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{S}</span></code>, a set of one schema</p></td>
-<td><p>a set</p></td>
-<td><p>A set of each element coerced to <code class="docutils literal notranslate"><span class="pre">S</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">(S,)</span></code>, a tuple of one schema</p></td>
-<td><p>a tuple</p></td>
-<td><p>A tuple of each element coerced to <code class="docutils literal notranslate"><span class="pre">S</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<p>Each entry has the schema value first and the record value after it:</p>
+<dl class="simple">
+<dt>a type <code class="docutils literal notranslate"><span class="pre">T</span></code>, such as <code class="docutils literal notranslate"><span class="pre">int</span></code><span class="classifier">any value</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">T(value)</span></code>. Any callable of one argument works the same way, such as <code class="docutils literal notranslate"><span class="pre">Decimal</span></code> or <code class="docutils literal notranslate"><span class="pre">date.fromisoformat</span></code>.</p>
+</dd>
+<dt>a dictionary<span class="classifier">a dictionary</span></dt><dd><p>The dictionary, coerced to the nested schema.</p>
+</dd>
+<dt>a dictionary<span class="classifier">a string</span></dt><dd><p>The string read as JSON, then coerced to the nested schema.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">[S]</span></code>, a list of one schema<span class="classifier">a list</span></dt><dd><p>A list of each element coerced to <code class="docutils literal notranslate"><span class="pre">S</span></code>. Only the first item of the schema list is used.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">[S]</span></code><span class="classifier">a string</span></dt><dd><p>The string read as JSON, then as a list.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{S}</span></code>, a set of one schema<span class="classifier">a set</span></dt><dd><p>A set of each element coerced to <code class="docutils literal notranslate"><span class="pre">S</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">(S,)</span></code>, a tuple of one schema<span class="classifier">a tuple</span></dt><dd><p>A tuple of each element coerced to <code class="docutils literal notranslate"><span class="pre">S</span></code>.</p>
+</dd>
+</dl>
 <p>A container in the schema needs the same kind of container in the record. A tuple where the schema has a list, or a
 string that is no valid JSON, raises <code class="docutils literal notranslate"><span class="pre">TypeError:</span> <span class="pre">&lt;key&gt;:</span> <span class="pre">'list'</span> <span class="pre">object</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">callable</span></code>
 (<a class="reference internal" href="../troubleshooting/#coercion-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>).</p>
 </section>
 <section id="keys">
 <h2>Keys<a class="headerlink" href="#keys" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Case</p></th>
-<th class="head"><p>Result</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>key in the record only</p></td>
-<td><p>Dropped, at every level, also inside the dictionaries of a list.</p></td>
-</tr>
-<tr class="row-odd"><td><p>key in the schema only</p></td>
-<td><p>Its default (below).</p></td>
-</tr>
-<tr class="row-even"><td><p>key in both</p></td>
-<td><p>The value, converted as the table above says.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt>key in the record only</dt><dd><p>Dropped, at every level, also inside the dictionaries of a list.</p>
+</dd>
+<dt>key in the schema only</dt><dd><p>Its default (below).</p>
+</dd>
+<dt>key in both</dt><dd><p>The value, converted as the list above says.</p>
+</dd>
+</dl>
 <p>The schema and the record are not changed; <code class="docutils literal notranslate"><span class="pre">coerce</span></code> works on copies.</p>
 </section>
 <section id="defaults">
 <h2>Defaults<a class="headerlink" href="#defaults" title="Link to this heading">¶</a></h2>
 <p>A key the record lacks gets the default of its schema value.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Schema value</p></th>
-<th class="head"><p>Default</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code>, unless the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> argument maps the type to another value.</p></td>
-</tr>
-<tr class="row-odd"><td><p>any other type or callable, such as <code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
-<td><p>The value <code class="docutils literal notranslate"><span class="pre">defaults</span></code> maps it to. Without one, <code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">&lt;key&gt;:</span> <span class="pre">type</span> <span class="pre">object</span> <span class="pre">'bool'</span> <span class="pre">has</span> <span class="pre">no</span>
-<span class="pre">attribute</span> <span class="pre">'keys'</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p>a dictionary</p></td>
-<td><p>A dictionary of the defaults of its keys.</p></td>
-</tr>
-<tr class="row-odd"><td><p>a list, set or tuple</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">None</span></code>, unless the <code class="docutils literal notranslate"><span class="pre">defaults</span></code> argument maps the type to another value.</p>
+</dd>
+<dt>any other type or callable, such as <code class="docutils literal notranslate"><span class="pre">bool</span></code></dt><dd><p>The value <code class="docutils literal notranslate"><span class="pre">defaults</span></code> maps it to. Without one,
+<code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">&lt;key&gt;:</span> <span class="pre">type</span> <span class="pre">object</span> <span class="pre">'bool'</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'keys'</span></code>.</p>
+</dd>
+<dt>a dictionary</dt><dd><p>A dictionary of the defaults of its keys.</p>
+</dd>
+<dt>a list, set or tuple</dt><dd><p><code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p>
+</dd>
+</dl>
 <p>The built-in table is <code class="docutils literal notranslate"><span class="pre">coercion.coercion.DEFAULTS</span></code>. The <code class="docutils literal notranslate"><span class="pre">defaults</span></code> argument is merged over it for one call.</p>
 </section>
 <section id="conversion-is-a-call">
 <h2>Conversion is a call<a class="headerlink" href="#conversion-is-a-call" title="Link to this heading">¶</a></h2>
 <p>A value is converted by calling the schema's type on it, so Python's own rules apply:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Call</p></th>
-<th class="head"><p>Result</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int(&quot;10&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">float(&quot;0.01&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">str(7)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">10</span></code>, <code class="docutils literal notranslate"><span class="pre">0.01</span></code>, <code class="docutils literal notranslate"><span class="pre">'7'</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int(2.7)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">2</span></code>: the fraction is cut off.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool(&quot;False&quot;)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code>: every non-empty string is true.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int(None)</span></code>, <code class="docutils literal notranslate"><span class="pre">int(&quot;1.5&quot;)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">int(&quot;10&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">float(&quot;0.01&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">str(7)</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">10</span></code>, <code class="docutils literal notranslate"><span class="pre">0.01</span></code>, <code class="docutils literal notranslate"><span class="pre">'7'</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">int(2.7)</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">2</span></code>: the fraction is cut off.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">bool(&quot;False&quot;)</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code>: every non-empty string is true.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">int(None)</span></code>, <code class="docutils literal notranslate"><span class="pre">int(&quot;1.5&quot;)</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd>
+</dl>
 </section>
 <section id="errors">
 <h2>Errors<a class="headerlink" href="#errors" title="Link to this heading">¶</a></h2>

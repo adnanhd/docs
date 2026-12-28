@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -225,7 +225,16 @@
 <li class="toctree-l1"><a class="reference internal" href="../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/gui/">recordview gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/list/">recordview list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/repos/">recordview repos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/schlenk/">recordview schlenk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/tierctl/">recordview tierctl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/tui/">recordview tui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -271,7 +280,15 @@ logic of its own and runs its tool's verbs.</p>
 <p>A step-by-step example is <a class="reference internal" href="../howto/build-a-view/#recordview-howto-build-a-view"><span class="std std-ref">Build a view for your own tool</span></a>.</p>
 <p>The types of the crate and what each holds:</p>
 <pre  class="mermaid">
-        classDiagram
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Tui {
     &lt;&lt;trait&gt;&gt;
     +load()
@@ -289,78 +306,93 @@ logic of its own and runs its tool's verbs.</p>
     +cancel(verb)
     +open_pane(argv, dir)
   }
+  Tui --&gt; View : derefs to
+  View --&gt; Node : holds
+  Tui --&gt; Verbs : uses
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Verbs {
     +new(group, noun, dir, list) Verbs
     +push(verb)
     +keep(key, path)
     +complete(key, words)
+    +offer(key, words)
     +note(key, plan)
     +press(view, key, ids) bool
     +answer(view, code) Option
     +run(view, go, tag) Option
     +done(view, v, out, err)
   }
+  Verbs --&gt; Verb : holds
+  Verb --&gt; Binding : shown as
+    </pre><pre  class="mermaid">
+        ---
+config:
+  class:
+    hideEmptyMembersBox: true
+    nodeSpacing: 30
+    rankSpacing: 40
+
+---
+classDiagram
   class Tabs {
     +new(tabs, shown) Tabs
   }
-  Tui --&gt; View : derefs to
-  View --&gt; Node : holds
-  Tui --&gt; Verbs : uses
-  Verbs --&gt; Verb : holds
-  Verb --&gt; Binding : shown as
   Tabs --&gt; Tab : holds
   Tab --&gt; Page : lists
     </pre><section id="modules">
 <h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">¶</a></h2>
 <p>The types and functions below are exported at the crate root, such as <code class="docutils literal notranslate"><span class="pre">recordview::View</span></code>. The shared keys stay in
 the public module <code class="docutils literal notranslate"><span class="pre">recordview::binding</span></code>, such as <code class="docutils literal notranslate"><span class="pre">recordview::binding::MOVE</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Module</p></th>
-<th class="head"><p>What it gives</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">view</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">View</span></code>, the state every TUI shares; <code class="docutils literal notranslate"><span class="pre">Node</span></code>, a record or a folder between records; <code class="docutils literal notranslate"><span class="pre">tree</span></code>, the nodes of
-<code class="docutils literal notranslate"><span class="pre">/</span></code>-separated paths; the <code class="docutils literal notranslate"><span class="pre">Tui</span></code> trait; <code class="docutils literal notranslate"><span class="pre">draw</span></code>, <code class="docutils literal notranslate"><span class="pre">draw_in</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">run_with</span></code>, the frame and the
-event loop; <code class="docutils literal notranslate"><span class="pre">Screen</span></code>, a view whatever its work type</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">binding</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Binding</span></code>, a key with its word on the key bar and its sentence in the legend; the keys every page shares:
-<code class="docutils literal notranslate"><span class="pre">MOVE</span></code>, <code class="docutils literal notranslate"><span class="pre">FOLD</span></code>, <code class="docutils literal notranslate"><span class="pre">JUMP</span></code>, <code class="docutils literal notranslate"><span class="pre">MARK</span></code>, <code class="docutils literal notranslate"><span class="pre">FILTER</span></code>, <code class="docutils literal notranslate"><span class="pre">RELOAD</span></code>, <code class="docutils literal notranslate"><span class="pre">LEGEND</span></code>, <code class="docutils literal notranslate"><span class="pre">SCROLL</span></code>, <code class="docutils literal notranslate"><span class="pre">TREE_SHELL</span></code>,
-<code class="docutils literal notranslate"><span class="pre">QUIT</span></code>, and <code class="docutils literal notranslate"><span class="pre">BAR</span></code> between groups; <code class="docutils literal notranslate"><span class="pre">bar</span></code> and <code class="docutils literal notranslate"><span class="pre">explained</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">face</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Face</span></code>, what a GUI reads of a view to draw it, and the cursor move it makes</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tabs</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Tabs</span></code>, <code class="docutils literal notranslate"><span class="pre">Tab</span></code> and <code class="docutils literal notranslate"><span class="pre">Page</span></code>: the views of several tools in one terminal</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verbs</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Verbs</span></code>, <code class="docutils literal notranslate"><span class="pre">Verb</span></code>, <code class="docutils literal notranslate"><span class="pre">Call</span></code>, <code class="docutils literal notranslate"><span class="pre">Pipe</span></code>, <code class="docutils literal notranslate"><span class="pre">Plan</span></code>, <code class="docutils literal notranslate"><span class="pre">Step</span></code>, <code class="docutils literal notranslate"><span class="pre">Go</span></code>: writing verbs as data; <code class="docutils literal notranslate"><span class="pre">run_pipe</span></code>;
-<code class="docutils literal notranslate"><span class="pre">settings</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">job</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Job::start</span></code> runs a command in the background with records on its stdin; <code class="docutils literal notranslate"><span class="pre">output</span></code> runs one at once;
-<code class="docutils literal notranslate"><span class="pre">lines</span></code> joins ids into stdin</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shell</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Shell</span></code>, <code class="docutils literal notranslate"><span class="pre">$SHELL</span></code> on a terminal of its own, drawn in a pane under the tree; <code class="docutils literal notranslate"><span class="pre">screen_lines</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">text</span></code></p></td>
-<td><p>key help, the legend, aligned records, cut cells (<code class="docutils literal notranslate"><span class="pre">cell</span></code>), prompt editing (<code class="docutils literal notranslate"><span class="pre">edit</span></code>), folder completion
-(<code class="docutils literal notranslate"><span class="pre">complete_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">dir_matches</span></code>, <code class="docutils literal notranslate"><span class="pre">expand_tilde</span></code>); <code class="docutils literal notranslate"><span class="pre">os</span></code> and <code class="docutils literal notranslate"><span class="pre">shown</span></code>, a record field as the bytes it
-stands for and as the text the tree shows</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">view</span></code></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">View</span></code>, the state every TUI shares</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Node</span></code>, a record or a folder between records</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tree</span></code>, the nodes of <code class="docutils literal notranslate"><span class="pre">/</span></code>-separated paths</p></li>
+<li><p>the <code class="docutils literal notranslate"><span class="pre">Tui</span></code> trait</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">draw</span></code>, <code class="docutils literal notranslate"><span class="pre">draw_in</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">run_with</span></code>, the frame and the event loop</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Screen</span></code>, a view whatever its work type</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">binding</span></code></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Binding</span></code>, a key with its word on the key bar and its sentence in the legend</p></li>
+<li><p>the keys every page shares: <code class="docutils literal notranslate"><span class="pre">MOVE</span></code>, <code class="docutils literal notranslate"><span class="pre">FOLD</span></code>, <code class="docutils literal notranslate"><span class="pre">JUMP</span></code>, <code class="docutils literal notranslate"><span class="pre">MARK</span></code>, <code class="docutils literal notranslate"><span class="pre">FILTER</span></code>, <code class="docutils literal notranslate"><span class="pre">RELOAD</span></code>, <code class="docutils literal notranslate"><span class="pre">LEGEND</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SCROLL</span></code>, <code class="docutils literal notranslate"><span class="pre">TREE_SHELL</span></code>, <code class="docutils literal notranslate"><span class="pre">QUIT</span></code>, and <code class="docutils literal notranslate"><span class="pre">BAR</span></code> between groups</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bar</span></code> and <code class="docutils literal notranslate"><span class="pre">explained</span></code></p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">face</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Face</span></code>, what a GUI reads of a view to draw it, and the cursor move it makes</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tabs</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Tabs</span></code>, <code class="docutils literal notranslate"><span class="pre">Tab</span></code> and <code class="docutils literal notranslate"><span class="pre">Page</span></code>: the views of several tools in one terminal</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">verbs</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Verbs</span></code>, <code class="docutils literal notranslate"><span class="pre">Verb</span></code>, <code class="docutils literal notranslate"><span class="pre">Call</span></code>, <code class="docutils literal notranslate"><span class="pre">Pipe</span></code>, <code class="docutils literal notranslate"><span class="pre">Plan</span></code>, <code class="docutils literal notranslate"><span class="pre">Step</span></code>, <code class="docutils literal notranslate"><span class="pre">Go</span></code>:</p>
+<ul class="simple">
+<li><p>writing verbs as data</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">run_pipe</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">settings</span></code></p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">job</span></code></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Job::start</span></code> runs a command in the background with records on its stdin</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output</span></code> runs one at once</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lines</span></code> joins ids into stdin</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shell</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Shell</span></code>, <code class="docutils literal notranslate"><span class="pre">$SHELL</span></code> on a terminal of its own, drawn in a pane under the tree; <code class="docutils literal notranslate"><span class="pre">screen_lines</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">text</span></code></dt><dd><p>key help, the legend, aligned records, cut cells (<code class="docutils literal notranslate"><span class="pre">cell</span></code>), prompt editing (<code class="docutils literal notranslate"><span class="pre">edit</span></code>), folder completion
+(<code class="docutils literal notranslate"><span class="pre">complete_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">dir_matches</span></code>, <code class="docutils literal notranslate"><span class="pre">expand_tilde</span></code>); <code class="docutils literal notranslate"><span class="pre">os</span></code> and <code class="docutils literal notranslate"><span class="pre">shown</span></code>, a record field as the bytes it stands
+for and as the text the tree shows</p>
+</dd>
+</dl>
 </section>
 <section id="the-tui-trait">
 <h2>The Tui trait<a class="headerlink" href="#the-tui-trait" title="Link to this heading">¶</a></h2>
@@ -369,121 +401,65 @@ stands for and as the text the tree shows</p></td>
 </pre></div>
 </div>
 <p>Methods a view must give:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Method</p></th>
-<th class="head"><p>Called</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">load(&amp;mut</span> <span class="pre">self)</span></code></p></td>
-<td><p>at start and on <code class="docutils literal notranslate"><span class="pre">r</span></code>: list every record again in the background</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">finished(&amp;mut</span> <span class="pre">self,</span> <span class="pre">work:</span> <span class="pre">Self::Work,</span> <span class="pre">out:</span> <span class="pre">String,</span> <span class="pre">err:</span> <span class="pre">String)</span></code></p></td>
-<td><p>when a background job ended, with what it printed</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">columns(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">(usize,</span> <span class="pre">String)</span></code></p></td>
-<td><p>for the width of the columns right of the names, and their header</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">cells(&amp;self,</span> <span class="pre">n:</span> <span class="pre">usize)</span> <span class="pre">-&gt;</span> <span class="pre">Vec&lt;Span&lt;'static&gt;&gt;</span></code></p></td>
-<td><p>for the columns of node <code class="docutils literal notranslate"><span class="pre">n</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">title(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">String</span></code></p></td>
-<td><p>for the title under the tree</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">load(&amp;mut</span> <span class="pre">self)</span></code></dt><dd><p>at start and on <code class="docutils literal notranslate"><span class="pre">r</span></code>: list every record again in the background</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">finished(&amp;mut</span> <span class="pre">self,</span> <span class="pre">work:</span> <span class="pre">Self::Work,</span> <span class="pre">out:</span> <span class="pre">String,</span> <span class="pre">err:</span> <span class="pre">String)</span></code></dt><dd><p>when a background job ended, with what it printed</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">columns(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">(usize,</span> <span class="pre">String)</span></code></dt><dd><p>for the width of the columns right of the names, and their header</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">cells(&amp;self,</span> <span class="pre">n:</span> <span class="pre">usize)</span> <span class="pre">-&gt;</span> <span class="pre">Vec&lt;Span&lt;'static&gt;&gt;</span></code></dt><dd><p>for the columns of node <code class="docutils literal notranslate"><span class="pre">n</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">title(&amp;self)</span> <span class="pre">-&gt;</span> <span class="pre">String</span></code></dt><dd><p>for the title under the tree</p>
+</dd>
+</dl>
 <p>Methods with a default:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 35.0%" />
-<col style="width: 65.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Method</p></th>
-<th class="head"><p>Default</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bindings</span></code></p></td>
-<td><p>none; the key bar is <code class="docutils literal notranslate"><span class="pre">KEYS</span></code> and the legend shows the styles only</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">asking</span></code>, <code class="docutils literal notranslate"><span class="pre">answer</span></code></p></td>
-<td><p>no prompt; <code class="docutils literal notranslate"><span class="pre">asking</span></code> gives the bottom line while a prompt reads keys, <code class="docutils literal notranslate"><span class="pre">answer</span></code> takes a key for it</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verb</span></code></p></td>
-<td><p>nothing; a key the view does not take</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">interesting</span></code></p></td>
-<td><p>every node; what <code class="docutils literal notranslate"><span class="pre">c</span></code> keeps</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">has_children</span></code>, <code class="docutils literal notranslate"><span class="pre">markers</span></code>, <code class="docutils literal notranslate"><span class="pre">name_style</span></code></p></td>
-<td><p>children present; no markers; bold when marked</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fold</span></code>, <code class="docutils literal notranslate"><span class="pre">toggle_mark</span></code>, <code class="docutils literal notranslate"><span class="pre">sort_tree</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">h</span></code>/<code class="docutils literal notranslate"><span class="pre">l</span></code>, space, <code class="docutils literal notranslate"><span class="pre">s</span></code> as described in <a class="reference internal" href="../keys/#recordview-keys-index"><span class="std std-ref">Keys</span></a></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">jump_to_error</span></code></p></td>
-<td><p>nothing; Enter in the errors pane</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shell_dir</span></code></p></td>
-<td><p>the current folder; where <code class="docutils literal notranslate"><span class="pre">o</span></code> opens a shell, <code class="docutils literal notranslate"><span class="pre">None</span></code> for none</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shell_closed</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">load</span></code>, once the shell has exited</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quit</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code>: quit now</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">bindings</span></code></dt><dd><p>none; the key bar is <code class="docutils literal notranslate"><span class="pre">KEYS</span></code> and the legend shows the styles only</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">asking</span></code>, <code class="docutils literal notranslate"><span class="pre">answer</span></code></dt><dd><p>no prompt; <code class="docutils literal notranslate"><span class="pre">asking</span></code> gives the bottom line while a prompt reads keys, <code class="docutils literal notranslate"><span class="pre">answer</span></code> takes a key for it</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">verb</span></code></dt><dd><p>nothing; a key the view does not take</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">interesting</span></code></dt><dd><p>every node; what <code class="docutils literal notranslate"><span class="pre">c</span></code> keeps</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">has_children</span></code>, <code class="docutils literal notranslate"><span class="pre">markers</span></code>, <code class="docutils literal notranslate"><span class="pre">name_style</span></code></dt><dd><ul class="simple">
+<li><p>children present</p></li>
+<li><p>no markers</p></li>
+<li><p>bold when marked</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fold</span></code>, <code class="docutils literal notranslate"><span class="pre">toggle_mark</span></code>, <code class="docutils literal notranslate"><span class="pre">sort_tree</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">h</span></code>/<code class="docutils literal notranslate"><span class="pre">l</span></code>, space, <code class="docutils literal notranslate"><span class="pre">s</span></code> as described in <a class="reference internal" href="../keys/#recordview-keys-index"><span class="std std-ref">Keys</span></a></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">jump_to_error</span></code></dt><dd><p>nothing; Enter in the errors pane</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shell_dir</span></code></dt><dd><p>the current folder; where <code class="docutils literal notranslate"><span class="pre">o</span></code> opens a shell, <code class="docutils literal notranslate"><span class="pre">None</span></code> for none</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shell_closed</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">load</span></code>, once the shell has exited</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">quit</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">true</span></code>: quit now</p>
+</dd>
+</dl>
 <p>Constants: <code class="docutils literal notranslate"><span class="pre">KEYS</span></code> (the key help without <code class="docutils literal notranslate"><span class="pre">bindings</span></code>), <code class="docutils literal notranslate"><span class="pre">LEGEND</span></code> (what each style means) and <code class="docutils literal notranslate"><span class="pre">PREVIEW</span></code> (the
 title of the <code class="docutils literal notranslate"><span class="pre">-n</span></code> pane, <code class="docutils literal notranslate"><span class="pre">&quot;</span> <span class="pre">-n</span> <span class="pre">&quot;</span></code> by default).</p>
 </section>
 <section id="view">
 <h2>View<a class="headerlink" href="#view" title="Link to this heading">¶</a></h2>
 <p>The fields a view reads and sets most:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Holds</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">children</span></code>, <code class="docutils literal notranslate"><span class="pre">roots</span></code></p></td>
-<td><p>the tree; set them with <code class="docutils literal notranslate"><span class="pre">set_nodes</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">marked</span></code></p></td>
-<td><p>the paths of the marked nodes</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">interesting_only</span></code>, <code class="docutils literal notranslate"><span class="pre">sort</span></code></p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">/</span></code> text, whether <code class="docutils literal notranslate"><span class="pre">c</span></code> is on, and the sort (0 path, 1 size, 2 date)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">message</span></code>, <code class="docutils literal notranslate"><span class="pre">errors</span></code>, <code class="docutils literal notranslate"><span class="pre">preview</span></code></p></td>
-<td><p>the bottom line, the error lines, and the records of the <code class="docutils literal notranslate"><span class="pre">-n</span></code> run a y/n asks about</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">jobs</span></code></p></td>
-<td><p>the background jobs, each tagged with a <code class="docutils literal notranslate"><span class="pre">W</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shell</span></code>, <code class="docutils literal notranslate"><span class="pre">shell_focus</span></code>, <code class="docutils literal notranslate"><span class="pre">shell_program</span></code></p></td>
-<td><p>the shell pane, whether it has the keys, and its program (<code class="docutils literal notranslate"><span class="pre">$SHELL</span></code>, else <code class="docutils literal notranslate"><span class="pre">sh</span></code>)</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">children</span></code>, <code class="docutils literal notranslate"><span class="pre">roots</span></code></dt><dd><p>the tree; set them with <code class="docutils literal notranslate"><span class="pre">set_nodes</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">marked</span></code></dt><dd><p>the paths of the marked nodes</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">interesting_only</span></code>, <code class="docutils literal notranslate"><span class="pre">sort</span></code></dt><dd><p>the <code class="docutils literal notranslate"><span class="pre">/</span></code> text, whether <code class="docutils literal notranslate"><span class="pre">c</span></code> is on, and the sort (0 path, 1 size, 2 date)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">message</span></code>, <code class="docutils literal notranslate"><span class="pre">errors</span></code>, <code class="docutils literal notranslate"><span class="pre">preview</span></code></dt><dd><p>the bottom line, the error lines, and the records of the <code class="docutils literal notranslate"><span class="pre">-n</span></code> run a y/n asks about</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">jobs</span></code></dt><dd><p>the background jobs, each tagged with a <code class="docutils literal notranslate"><span class="pre">W</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">shell</span></code>, <code class="docutils literal notranslate"><span class="pre">shell_focus</span></code>, <code class="docutils literal notranslate"><span class="pre">shell_program</span></code></dt><dd><p>the shell pane, whether it has the keys, and its program (<code class="docutils literal notranslate"><span class="pre">$SHELL</span></code>, else <code class="docutils literal notranslate"><span class="pre">sh</span></code>)</p>
+</dd>
+</dl>
 <p>Methods: <code class="docutils literal notranslate"><span class="pre">set_nodes</span></code>, <code class="docutils literal notranslate"><span class="pre">node_at</span></code>, <code class="docutils literal notranslate"><span class="pre">shown_path</span></code>, <code class="docutils literal notranslate"><span class="pre">sort_tree</span></code>, <code class="docutils literal notranslate"><span class="pre">cancel</span></code> (ends a prompt, saying
 <code class="docutils literal notranslate"><span class="pre">VERB</span> <span class="pre">cancelled</span></code>) and <code class="docutils literal notranslate"><span class="pre">open_pane</span></code> (runs a command or the shell in the pane).</p>
 </section>
@@ -508,42 +484,25 @@ then runs it.</p>
 </div>
 <p>A <code class="docutils literal notranslate"><span class="pre">Plan</span></code> gets the chosen ids, the prompt's answer and whether this is the <code class="docutils literal notranslate"><span class="pre">-n</span></code> run, and returns the commands, each
 reading the stdout of the one before, or why the call cannot run.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 40.0%" />
-<col style="width: 60.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Method</p></th>
-<th class="head"><p>Does</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Verbs::new(group,</span> <span class="pre">noun,</span> <span class="pre">dir,</span> <span class="pre">list)</span></code></p></td>
-<td><p>the verbs, their key bar group, the noun the bottom line counts, the folder they run in</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">push(verb)</span></code></p></td>
-<td><p>adds a verb after the others</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keep(key,</span> <span class="pre">path)</span></code></p></td>
-<td><p>also writes each answer to <code class="docutils literal notranslate"><span class="pre">path</span></code>, which opens the prompt after a restart</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">complete(key,</span> <span class="pre">words)</span></code></p></td>
-<td><p>Tab completes the last word of the prompt from the words <code class="docutils literal notranslate"><span class="pre">words</span></code> gives</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">note(key,</span> <span class="pre">plan)</span></code></p></td>
-<td><p>the y/n also shows what the commands of <code class="docutils literal notranslate"><span class="pre">plan</span></code> print, such as the free slots of a host</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bindings</span></code>, <code class="docutils literal notranslate"><span class="pre">keys</span></code></p></td>
-<td><p>the verbs as bindings and as key bar text</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">press</span></code>, <code class="docutils literal notranslate"><span class="pre">answer</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code></p></td>
-<td><p>the steps a view calls on a key, an answer, a <code class="docutils literal notranslate"><span class="pre">y</span></code> and a job's end</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">Verbs::new(group,</span> <span class="pre">noun,</span> <span class="pre">dir,</span> <span class="pre">list)</span></code></dt><dd><p>the verbs, their key bar group, the noun the bottom line counts, the folder they run in</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">push(verb)</span></code></dt><dd><p>adds a verb after the others</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">keep(key,</span> <span class="pre">path)</span></code></dt><dd><p>also writes each answer to <code class="docutils literal notranslate"><span class="pre">path</span></code>, which opens the prompt after a restart</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">complete(key,</span> <span class="pre">words)</span></code></dt><dd><p>Tab completes the last word of the prompt from the words <code class="docutils literal notranslate"><span class="pre">words</span></code> gives</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">offer(key,</span> <span class="pre">words)</span></code></dt><dd><p>the prompt shows the words <code class="docutils literal notranslate"><span class="pre">words</span></code> gives as the key is pressed, Tab completes them, and it opens empty; without
+any the verb asks nothing, and an error stops it</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">note(key,</span> <span class="pre">plan)</span></code></dt><dd><p>the y/n also shows what the commands of <code class="docutils literal notranslate"><span class="pre">plan</span></code> print, such as the free slots of a host</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">bindings</span></code>, <code class="docutils literal notranslate"><span class="pre">keys</span></code></dt><dd><p>the verbs as bindings and as key bar text</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">press</span></code>, <code class="docutils literal notranslate"><span class="pre">answer</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">done</span></code></dt><dd><p>the steps a view calls on a key, an answer, a <code class="docutils literal notranslate"><span class="pre">y</span></code> and a job's end</p>
+</dd>
+</dl>
 <p>Stderr lines that start with the name of a program of the pipe, or with <code class="docutils literal notranslate"><span class="pre">refused:</span></code>, go to the errors. A <code class="docutils literal notranslate"><span class="pre">-n</span></code> run
 that prints records and fails for others (exit 1) still asks y/n, its errors counted after the question.
 <code class="docutils literal notranslate"><span class="pre">Call::settings</span></code> holds what the view read from its tool's <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code>, each field escaped as the tool printed

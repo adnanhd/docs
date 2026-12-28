@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -223,7 +223,19 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/check/">snapshotctl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/create/">snapshotctl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/delete/">snapshotctl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/diff/">snapshotctl diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">snapshotctl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">snapshotctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/restore/">snapshotctl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/status/">snapshotctl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">snapshotctl watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -258,53 +270,34 @@
         <article role="main" id="furo-main-content">
           <section id="list">
 <span id="snapshotctl-cmd-list"></span><h1>list<a class="headerlink" href="#list" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">list</span></code> prints one record per snapshot, oldest first. Use it to see the snapshots, and to pick the ones <code class="docutils literal notranslate"><span class="pre">delete</span></code>
-removes. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">--cached</span></code> prints numbers and dates fast, from the cache; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints the settings.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span></code> prints one record per snapshot, oldest first. Use it to see the snapshots, and to pick the ones <code class="docutils literal notranslate"><span class="pre">delete</span></code>
+removes. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span> <span class="pre">--cached</span></code> prints numbers and dates fast, from the cache; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">config</span></code> prints the settings.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>snapshotctl list [--human-readable] [--expired] [--surplus] [--older N] [--newer N]
-                 [--first N] [--last N] [--except-last N]
-snapshotctl list --cached
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>snapshotctl list snapshots [--human-readable] [--expired] [--surplus] [--older N]
+                           [--newer N] [--first N] [--last N] [--except-last N]
+snapshotctl list snapshots --cached
 snapshotctl list config
 </pre></div>
 </div>
 </section>
 <section id="record">
 <h2>Record<a class="headerlink" href="#record" title="Link to this heading">¶</a></h2>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 15.0%" />
-<col style="width: 85.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Content</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>number</p></td>
-<td><p>The snapshot's id</p></td>
-</tr>
-<tr class="row-odd"><td><p>date</p></td>
-<td><p>When <code class="docutils literal notranslate"><span class="pre">create</span></code> started, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>size</p></td>
-<td><p>The bytes of its files, a hard-linked file counted in full</p></td>
-</tr>
-<tr class="row-odd"><td><p>files</p></td>
-<td><p>The number of regular files</p></td>
-</tr>
-<tr class="row-even"><td><p>freed</p></td>
-<td><p>The bytes of its files no other snapshot shares: what deleting it frees</p></td>
-</tr>
-<tr class="row-odd"><td><p>comment</p></td>
-<td><p>The <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">-m</span></code> text; empty without one</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list
+<dl class="simple">
+<dt>number</dt><dd><p>The snapshot's id</p>
+</dd>
+<dt>date</dt><dd><p>When <code class="docutils literal notranslate"><span class="pre">create</span></code> started, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS</span></code></p>
+</dd>
+<dt>size</dt><dd><p>The bytes of its files, a hard-linked file counted in full</p>
+</dd>
+<dt>files</dt><dd><p>The number of regular files</p>
+</dd>
+<dt>freed</dt><dd><p>The bytes of its files no other snapshot shares: what deleting it frees</p>
+</dd>
+<dt>comment</dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">-m</span></code> text; empty without one</p>
+</dd>
+</dl>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots
 <span class="go">1    2026-12-01 10:00:00     249     3       14      before the upgrade</span>
 <span class="go">2    2026-12-10 15:00:00     269     4       0</span>
 <span class="go">3    2026-12-18 09:00:00     279     4       27      weekly</span>
@@ -315,78 +308,57 @@ snapshotctl list config
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <p>The options select in this order: <code class="docutils literal notranslate"><span class="pre">--expired</span></code>, <code class="docutils literal notranslate"><span class="pre">--surplus</span></code>, <code class="docutils literal notranslate"><span class="pre">--older</span></code> and <code class="docutils literal notranslate"><span class="pre">--newer</span></code>, then <code class="docutils literal notranslate"><span class="pre">--first</span></code> and
 <code class="docutils literal notranslate"><span class="pre">--last</span></code>, then <code class="docutils literal notranslate"><span class="pre">--except-last</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 25.0%" />
-<col style="width: 75.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Selects</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--expired</span></code></p></td>
-<td><p>Only the snapshots whose <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--expires</span></code> date has passed.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--surplus</span></code></p></td>
-<td><p>All but the newest <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> of <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code>; none with <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> unset.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--older</span> <span class="pre">N</span></code></p></td>
-<td><p>Only the snapshots older than N days.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--newer</span> <span class="pre">N</span></code></p></td>
-<td><p>Only the snapshots newer than N days.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--first</span> <span class="pre">N</span></code></p></td>
-<td><p>Then only the oldest N.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--last</span> <span class="pre">N</span></code></p></td>
-<td><p>Then only the newest N.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--except-last</span> <span class="pre">N</span></code></p></td>
-<td><p>Then all but the newest N.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--human-readable</span></code></p></td>
-<td><p>Size and freed in IEC units, as <code class="docutils literal notranslate"><span class="pre">822G</span></code>, in a pipe too.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--cached</span></code></p></td>
-<td><p>Only number and date, from the cache, reading no snapshot. It takes no other option.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">--expired</span></code></dt><dd><p>Only the snapshots whose <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--expires</span></code> date has passed.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--surplus</span></code></dt><dd><p>All but the newest <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> of <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code>; none with <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> unset. A snapshot whose <code class="docutils literal notranslate"><span class="pre">--expires</span></code> date
+has not passed is neither named nor counted.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--older</span> <span class="pre">N</span></code></dt><dd><p>Only the snapshots older than N days.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--newer</span> <span class="pre">N</span></code></dt><dd><p>Only the snapshots newer than N days.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--first</span> <span class="pre">N</span></code></dt><dd><p>Then only the oldest N.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--last</span> <span class="pre">N</span></code></dt><dd><p>Then only the newest N.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--except-last</span> <span class="pre">N</span></code></dt><dd><p>Then all but the newest N.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--human-readable</span></code></dt><dd><p>Size and freed in IEC units, as <code class="docutils literal notranslate"><span class="pre">822G</span></code>, in a pipe too.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--cached</span></code></dt><dd><p>Only number and date, from the cache, reading no snapshot. It takes no other option.</p>
+</dd>
+</dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
 <p>The snapshot made with <code class="docutils literal notranslate"><span class="pre">--expires</span> <span class="pre">2026-12-15</span></code>, on 2026-12-19:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--expired
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--expired
 <span class="go">2    2026-12-10 15:00:00     269     4       0</span>
 </pre></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">KEEP=2</span></code> in <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code>, the snapshots past the newest two:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--surplus
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--surplus
 <span class="go">1    2026-12-01 10:00:00     249     3       14      before the upgrade</span>
 </pre></div>
 </div>
 <p>All but the newest, and only the newest:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--except-last<span class="w"> </span><span class="m">1</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--except-last<span class="w"> </span><span class="m">1</span>
 <span class="go">1    2026-12-01 10:00:00     249     3       14      before the upgrade</span>
 <span class="go">2    2026-12-10 15:00:00     269     4       0</span>
-<span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--last<span class="w"> </span><span class="m">1</span>
+<span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--last<span class="w"> </span><span class="m">1</span>
 <span class="go">3    2026-12-18 09:00:00     279     4       27      weekly</span>
 </pre></div>
 </div>
-<p>Pipe a selection into <code class="docutils literal notranslate"><span class="pre">delete</span></code>: <code class="docutils literal notranslate"><span class="pre">snapshotctl</span> <span class="pre">list</span> <span class="pre">--expired</span> <span class="pre">|</span> <span class="pre">snapshotctl</span> <span class="pre">delete</span> <span class="pre">-n</span></code>
+<p>Pipe a selection into <code class="docutils literal notranslate"><span class="pre">delete</span></code>: <code class="docutils literal notranslate"><span class="pre">snapshotctl</span> <span class="pre">list</span> <span class="pre">snapshots</span> <span class="pre">--expired</span> <span class="pre">|</span> <span class="pre">snapshotctl</span> <span class="pre">delete</span> <span class="pre">-n</span></code>
 (<a class="reference internal" href="../delete/#snapshotctl-cmd-delete"><span class="std std-ref">delete</span></a>).</p>
 </section>
-<section id="list-cached">
-<h2>list --cached<a class="headerlink" href="#list-cached" title="Link to this heading">¶</a></h2>
+<section id="list-snapshots-cached">
+<h2>list snapshots --cached<a class="headerlink" href="#list-snapshots-cached" title="Link to this heading">¶</a></h2>
 <p>Every command that reads the snapshots, but a dry run, writes the number and date of each to
-<code class="docutils literal notranslate"><span class="pre">&lt;cache</span> <span class="pre">dir&gt;/&lt;storage</span> <span class="pre">name&gt;.tsv</span></code> (<a class="reference internal" href="../../environment/#snapshotctl-environment"><span class="std std-ref">Environment</span></a>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">--cached</span></code> prints that file and reads no snapshot; the shell completions
+<code class="docutils literal notranslate"><span class="pre">&lt;cache</span> <span class="pre">dir&gt;/&lt;storage</span> <span class="pre">name&gt;.tsv</span></code> (<a class="reference internal" href="../../environment/#snapshotctl-environment"><span class="std std-ref">Environment</span></a>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">snapshots</span> <span class="pre">--cached</span></code> prints that file and reads no snapshot; the shell completions
 offer its numbers.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--cached
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--cached
 <span class="go">1    2026-12-01 10:00:00</span>
 <span class="go">2    2026-12-10 15:00:00</span>
 <span class="go">3    2026-12-18 09:00:00</span>
@@ -407,39 +379,23 @@ offer its numbers.</p>
 <span class="go">HOLD_LOCK            unset</span>
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 30.0%" />
-<col style="width: 70.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Records</p></th>
-<th class="head"><p>Origins</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">config</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">cache</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">env</span></code>, <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> (cache only), <code class="docutils literal notranslate"><span class="pre">xdg</span></code> or <code class="docutils literal notranslate"><span class="pre">default</span></code> (<a class="reference internal" href="../../environment/#snapshotctl-environment"><span class="std std-ref">Environment</span></a>)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">config</span></code> when the file <code class="docutils literal notranslate"><span class="pre">config</span></code> sets it, else <code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KEEP</span></code>, <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code>, <code class="docutils literal notranslate"><span class="pre">HOLD_LOCK</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">source</span></code> when <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> sets it, else <code class="docutils literal notranslate"><span class="pre">unset</span></code>; printed only in a source</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">config</span></code>, <code class="docutils literal notranslate"><span class="pre">data</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">cache</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">env</span></code>, <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> (cache only), <code class="docutils literal notranslate"><span class="pre">xdg</span></code> or <code class="docutils literal notranslate"><span class="pre">default</span></code> (<a class="reference internal" href="../../environment/#snapshotctl-environment"><span class="std std-ref">Environment</span></a>)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">HUMAN_READABLE</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">config</span></code> when the file <code class="docutils literal notranslate"><span class="pre">config</span></code> sets it, else <code class="docutils literal notranslate"><span class="pre">default</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">KEEP</span></code>, <code class="docutils literal notranslate"><span class="pre">DEBOUNCE</span></code>, <code class="docutils literal notranslate"><span class="pre">HOLD_LOCK</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">source</span></code> when <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> sets it, else <code class="docutils literal notranslate"><span class="pre">unset</span></code>; printed only in a source</p>
+</dd>
+</dl>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">0</span></code> on success, also when nothing is selected. <code class="docutils literal notranslate"><span class="pre">2</span></code> for an unknown option, which is named with the nearest
 spelling, or a filter without a number. <code class="docutils literal notranslate"><span class="pre">3</span></code> when <code class="docutils literal notranslate"><span class="pre">--surplus</span></code> finds <code class="docutils literal notranslate"><span class="pre">KEEP</span></code> other than a whole number from 1, or
 a key of <code class="docutils literal notranslate"><span class="pre">.snapshotctl</span></code> or <code class="docutils literal notranslate"><span class="pre">config</span></code> is wrong.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--olde<span class="w"> </span><span class="m">3</span>
-<span class="go">snapshotctl: list: unknown argument '--olde'; did you mean --older?</span>
-<span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>--surplus
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--olde<span class="w"> </span><span class="m">3</span>
+<span class="go">snapshotctl: list snapshots: unknown argument '--olde'; did you mean --older?</span>
+<span class="gp">$ </span>snapshotctl<span class="w"> </span>list<span class="w"> </span>snapshots<span class="w"> </span>--surplus
 <span class="go">snapshotctl: ~/notes/.snapshotctl: KEEP cannot be 'two'.</span>
 </pre></div>
 </div>
@@ -502,7 +458,7 @@ a key of <code class="docutils literal notranslate"><span class="pre">.snapshotc
 <li><a class="reference internal" href="#record">Record</a></li>
 <li><a class="reference internal" href="#options">Options</a></li>
 <li><a class="reference internal" href="#examples">Examples</a></li>
-<li><a class="reference internal" href="#list-cached">list --cached</a></li>
+<li><a class="reference internal" href="#list-snapshots-cached">list snapshots --cached</a></li>
 <li><a class="reference internal" href="#list-config">list config</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>

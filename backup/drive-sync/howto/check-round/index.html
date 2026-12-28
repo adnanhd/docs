@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -217,7 +217,10 @@
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -266,62 +269,29 @@ refused.</p>
 </div>
 </li>
 <li><p>Read rclone's log of the same time:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>File in <code class="docutils literal notranslate"><span class="pre">~/.local/state/drive-sync</span></code></p></th>
-<th class="head"><p>Written by</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">my-drive-bisync.log</span></code></p></td>
-<td><p>each round</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">my-drive-pull.log</span></code>, <code class="docutils literal notranslate"><span class="pre">my-drive-push.log</span></code></p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">pull</span></code> and <code class="docutils literal notranslate"><span class="pre">push</span></code> commands</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">my-drive-poll.log</span></code></p></td>
-<td><p>the remote checks of <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">my-drive-bisync.log</span></code></dt><dd><p>each round</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">my-drive-pull.log</span></code>, <code class="docutils literal notranslate"><span class="pre">my-drive-push.log</span></code></dt><dd><p>the <code class="docutils literal notranslate"><span class="pre">pull</span></code> and <code class="docutils literal notranslate"><span class="pre">push</span></code> commands</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">my-drive-poll.log</span></code></dt><dd><p>the remote checks of <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code></p>
+</dd>
+</dl>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'ERROR|NOTICE'</span><span class="w"> </span>~/.local/state/drive-sync/my-drive-bisync.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail
 </pre></div>
 </div>
 </li>
 <li><p>Act on what the lines say:</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 45.0%" />
-<col style="width: 55.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Daemon log</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">done</span></code></p></td>
-<td><p>The round ended with exit 0.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code></p></td>
-<td><p>rclone failed; the reason is at the end of <code class="docutils literal notranslate"><span class="pre">my-drive-bisync.log</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">bisync</span></code></p></td>
-<td><p>The remote did not answer <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsjson</span></code>; the next round tries again.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">remote</span> <span class="pre">check</span> <span class="pre">failed</span> <span class="pre">(see</span> <span class="pre">my-drive-poll.log)</span></code></p></td>
-<td><p>A <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> check failed; logged once until a check works.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">done</span></code></dt><dd><p>The round ended with exit 0.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">bisync</span> <span class="pre">failed</span> <span class="pre">(exit</span> <span class="pre">N)</span></code></dt><dd><p>rclone failed; the reason is at the end of <code class="docutils literal notranslate"><span class="pre">my-drive-bisync.log</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">offline,</span> <span class="pre">skipping</span> <span class="pre">bisync</span></code></dt><dd><p>The remote did not answer <code class="docutils literal notranslate"><span class="pre">rclone</span> <span class="pre">lsjson</span></code>; the next round tries again.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">remote</span> <span class="pre">check</span> <span class="pre">failed</span> <span class="pre">(see</span> <span class="pre">my-drive-poll.log)</span></code></dt><dd><p>A <code class="docutils literal notranslate"><span class="pre">REMOTE_POLL</span></code> check failed; logged once until a check works.</p>
+</dd>
+</dl>
 </li>
 </ol>
 <p>The rclone logs are appended to and never rotated by drive-sync.</p>

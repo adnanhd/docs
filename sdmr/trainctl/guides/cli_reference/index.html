@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -220,7 +220,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#writing-a-custom-sink">Writing a custom sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#event-taxonomy">Event taxonomy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#ad-hoc-scoped-profiling-ctx-profile-label">Ad-hoc scoped profiling: <code class="docutils literal notranslate"><span class="pre">ctx.profile(label)</span></code></a></li>
-<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-directory">The run log directory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../telemetry/#the-run-log-folder">The run log folder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../telemetry/#reproducibility-record">Reproducibility record</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../fabric/">Fabric Executor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote_model/">The remote submission model</a></li>
@@ -288,8 +288,8 @@ The CLI is available via <code class="docutils literal notranslate"><span class=
 <li><p><code class="docutils literal notranslate"><span class="pre">-n</span></code> / <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>: Check the config and print <code class="docutils literal notranslate"><span class="pre">cached</span></code> or <code class="docutils literal notranslate"><span class="pre">uncached</span></code>
 (<code class="docutils literal notranslate"><span class="pre">failed</span></code> when a check fails); nothing is built and nothing is written.
 See <a class="reference internal" href="#checks">Checks</a> below.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--wd</span> <span class="pre">DIR</span></code>: Working directory for auto-registering <code class="docutils literal notranslate"><span class="pre">.py</span></code> files.
-Defaults to the torchfile's parent directory.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--wd</span> <span class="pre">DIR</span></code>: Current folder for auto-registering <code class="docutils literal notranslate"><span class="pre">.py</span></code> files.
+Defaults to the torchfile's parent folder.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--json</span></code>: Print the record as one JSON object, with the run's <code class="docutils literal notranslate"><span class="pre">result</span></code>
 (status, epochs, verifications, provenance) in it.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-v</span></code> / <code class="docutils literal notranslate"><span class="pre">--verbose</span></code>: Enable debug logging.</p></li>
@@ -298,7 +298,7 @@ is YAML, so <code class="docutils literal notranslate"><span class="pre">--set</
 indexes a list element, so <code class="docutils literal notranslate"><span class="pre">--set</span> <span class="pre">EVAL.metrics.0.meta.assert_min=0.1</span></code> relaxes
 the gate on the first metric and <code class="docutils literal notranslate"><span class="pre">-1</span></code> addresses the last. Indices reach
 existing elements only: a dot-path never appends to a list, and an index that
-finds no list (or runs past the end) fails with the flag, the full path, and
+finds no list (or runs past the end) fails with the option, the full path, and
 what was actually there. See <a class="reference internal" href="../torchfile_syntax/"><span class="doc">Torchfile Syntax Reference</span></a> for the full rules.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--overlay</span> <span class="pre">FILE</span></code>: Layer a torchfile fragment on top of the config
 (repeatable). Same layering as <code class="docutils literal notranslate"><span class="pre">FROM</span></code>, applied after the file resolves.</p></li>
@@ -354,7 +354,7 @@ itself (<code class="docutils literal notranslate"><span class="pre">StreamHandl
 <code class="docutils literal notranslate"><span class="pre">run.status</span></code> records reach it, on <code class="docutils literal notranslate"><span class="pre">run.status</span></code> or on the <code class="docutils literal notranslate"><span class="pre">run</span></code> root
 they propagate to.</p>
 <p><code class="docutils literal notranslate"><span class="pre">-v</span></code> and <code class="docutils literal notranslate"><span class="pre">--progress</span></code> are exactly that, and take the console over.
-Nothing else does. Every flag that writes a file or pushes to a tracker
+Nothing else does. Every option that writes a file or pushes to a tracker
 (<code class="docutils literal notranslate"><span class="pre">--journal</span></code>, <code class="docutils literal notranslate"><span class="pre">--record</span></code>, <code class="docutils literal notranslate"><span class="pre">--progress-report</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--tensorboard</span></code>, ...) leaves stdout exactly as it was, so a run keeps
 narrating when you ask it to also keep a log.</p>
@@ -367,7 +367,7 @@ quiet, raise the channel level with <code class="docutils literal notranslate"><
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><code class="docutils literal notranslate"><span class="pre">run</span></code> is a plain, single-process runner that builds the torchfile and
-runs it in this process. It carries no scheduler or launcher flags. The
+runs it in this process. It carries no scheduler or launcher options. The
 torchfile is a portable spec, and <em>where</em> it runs (which GPUs, one node or
 many, inside a container) is decided by the environment you launch it in.</p>
 <p>Distributed (DDP) runs are started by <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> / <code class="docutils literal notranslate"><span class="pre">srun</span></code>, which spawn
@@ -398,12 +398,12 @@ chain), model weights are restored automatically before training.</p>
 </section>
 <section id="auto-registration">
 <h3>Auto-Registration<a class="headerlink" href="#auto-registration" title="Link to this heading">¶</a></h3>
-<p>All <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in the working directory (<code class="docutils literal notranslate"><span class="pre">--wd</span></code>) are automatically imported
+<p>All <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in the current folder (<code class="docutils literal notranslate"><span class="pre">--wd</span></code>) are automatically imported
 and scanned. Classes that extend <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>, <code class="docutils literal notranslate"><span class="pre">_Loss</span></code>, <code class="docutils literal notranslate"><span class="pre">Hook</span></code>, <code class="docutils literal notranslate"><span class="pre">Dataset</span></code>,
 etc. are registered into the appropriate registry. No <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive is
-needed for files in the working directory.</p>
+needed for files in the current folder.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> directive is still supported for importing modules from outside
-the working directory.</p>
+the current folder.</p>
 </section>
 <section id="checks">
 <h3>Checks<a class="headerlink" href="#checks" title="Link to this heading">¶</a></h3>
@@ -638,7 +638,29 @@ python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w">
 python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w"> </span>completion<span class="w"> </span>bash<span class="p">|</span>zsh<span class="p">|</span>fish
 </pre></div>
 </div>
-<p>The kinds of <code class="docutils literal notranslate"><span class="pre">list</span></code> and the fields that follow the id and the kind:</p>
+<p>The kinds of <code class="docutils literal notranslate"><span class="pre">list</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>trainctl list layers [NAME] [AXIS=VALUE ...] [--cols C1,C2]
+trainctl list chain PATH
+trainctl list tags [NAME ...]
+trainctl list stale
+trainctl list runs
+trainctl list orphans
+trainctl list checkpoints
+trainctl list model ID
+trainctl list data ID
+trainctl list epochs ID
+trainctl list scores ID
+trainctl list checks ID
+trainctl list lineage ID
+trainctl list recipe ID
+trainctl list meta ID
+trainctl list config [KEY ...]
+trainctl list registry [NAME]
+trainctl list problems
+trainctl list env
+</pre></div>
+</div>
+<p>The fields that follow the id and the kind:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">layers</span> <span class="pre">[NAME]</span> <span class="pre">[AXIS=VALUE</span> <span class="pre">...]</span> <span class="pre">[--cols</span> <span class="pre">C1,C2]</span></code>: <code class="docutils literal notranslate"><span class="pre">name</span></code>, then one
 cell per <code class="docutils literal notranslate"><span class="pre">--cols</span></code> column (an axis such as <code class="docutils literal notranslate"><span class="pre">lr</span></code> or <code class="docutils literal notranslate"><span class="pre">seed</span></code>, a config key
@@ -653,9 +675,9 @@ oldest first.</p></li>
 ones.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">stale</span></code>: <code class="docutils literal notranslate"><span class="pre">hash</span></code>; tags whose payload is gone.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code>: <code class="docutils literal notranslate"><span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">timestamp</span></code>, <code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">layer</span></code>,
-<code class="docutils literal notranslate"><span class="pre">error</span></code>; run log directories, newest first (<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span> <span class="pre">|</span> <span class="pre">awk</span> <span class="pre">-F'\t'</span>
+<code class="docutils literal notranslate"><span class="pre">error</span></code>; run log folders, newest first (<code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span> <span class="pre">|</span> <span class="pre">awk</span> <span class="pre">-F'\t'</span>
 <span class="pre">'$3</span> <span class="pre">==</span> <span class="pre">&quot;failed&quot;'</span></code> keeps the failed ones). It creates nothing, so a fresh
-machine prints nothing.</p></li>
+host prints nothing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">orphans</span></code>: <code class="docutils literal notranslate"><span class="pre">what</span></code> (<code class="docutils literal notranslate"><span class="pre">payload</span></code>, <code class="docutils literal notranslate"><span class="pre">sidecar</span></code>, <code class="docutils literal notranslate"><span class="pre">staging</span></code>),
 <code class="docutils literal notranslate"><span class="pre">age_s</span></code>; files an interrupted save or fetch left in the hub.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">checkpoints</span></code>: <code class="docutils literal notranslate"><span class="pre">bytes</span></code>; chain and mid-run epoch checkpoints beside
@@ -666,13 +688,13 @@ the layers.</p></li>
 A list-valued field (<code class="docutils literal notranslate"><span class="pre">outs</span></code>) is a JSON array under <code class="docutils literal notranslate"><span class="pre">--json</span></code> and comma-joined
 in the tab-separated record.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">epochs</span> <span class="pre">ID</span></code>: <code class="docutils literal notranslate"><span class="pre">epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">value</span></code>; one record per epoch and
-per loss, learning rate or metric, from the machine-local run log. The log
+per loss, learning rate or metric, from the host-local run log. The log
 does not travel with a layer, so on a layer made elsewhere this fails loud.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">scores</span> <span class="pre">ID</span></code>: <code class="docutils literal notranslate"><span class="pre">value</span></code>, <code class="docutils literal notranslate"><span class="pre">direction</span></code> (<code class="docutils literal notranslate"><span class="pre">min</span></code> or <code class="docutils literal notranslate"><span class="pre">max</span></code>, read from
 the eval gates; <code class="docutils literal notranslate"><span class="pre">NA</span></code> when a metric has no gate).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">checks</span> <span class="pre">ID</span></code>: <code class="docutils literal notranslate"><span class="pre">state</span></code> (<code class="docutils literal notranslate"><span class="pre">ok</span></code>, <code class="docutils literal notranslate"><span class="pre">fail</span></code>), <code class="docutils literal notranslate"><span class="pre">expected</span></code>, <code class="docutils literal notranslate"><span class="pre">actual</span></code>,
 <code class="docutils literal notranslate"><span class="pre">phase</span></code>; the verification verdicts of a layer, or of one run when ID is a
-run directory name from <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code>. See <a class="reference internal" href="../verification/"><span class="doc">Verification System</span></a>.</p></li>
+output folder name from <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code>. See <a class="reference internal" href="../verification/"><span class="doc">Verification System</span></a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">lineage</span> <span class="pre">ID</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">recipe</span> <span class="pre">ID</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">meta</span> <span class="pre">ID</span></code>: the <code class="docutils literal notranslate"><span class="pre">FROM</span></code>
 chain keyed by <code class="docutils literal notranslate"><span class="pre">config_hash</span></code> with <code class="docutils literal notranslate"><span class="pre">parent</span></code>, <code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code> and the
 final metrics; the torchfile that made the layer, one record per line; the
@@ -759,7 +781,7 @@ python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w">
 ssh<span class="w"> </span>gpu-box<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w"> </span>list<span class="w"> </span>epochs<span class="w"> </span>resnet18.mnist
 </pre></div>
 </div>
-<p>No verb moves a layer to another machine. A layer is two files of the hub
+<p>No verb moves a layer to another host. A layer is two files of the hub
 (<code class="docutils literal notranslate"><span class="pre">HASH.pt</span></code> and <code class="docutils literal notranslate"><span class="pre">HASH.json</span></code>), and the tool that keeps data in tiers copies
 them. A torchfile can still name a remote parent, <code class="docutils literal notranslate"><span class="pre">FROM</span> <span class="pre">hub+ssh://host/name</span></code>;
 see <a class="reference internal" href="../hub_uri/"><span class="doc">hub:// URIs: named layers and remote parents</span></a>.</p>
@@ -793,7 +815,7 @@ python<span class="w"> </span>-m<span class="w"> </span>trainctl<span class="w">
 <h2>Shell completion<a class="headerlink" href="#shell-completion" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">completion</span> <span class="pre">&lt;shell&gt;</span></code> prints a completion script for <code class="docutils literal notranslate"><span class="pre">bash</span></code>, <code class="docutils literal notranslate"><span class="pre">zsh</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">fish</span></code>. It is generated by introspecting the CLI parser, so it always covers
-the current verbs and flags. Install it once:</p>
+the current verbs and options. Install it once:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># fish</span>
 trainctl<span class="w"> </span>completion<span class="w"> </span>fish<span class="w"> </span>&gt;<span class="w"> </span>~/.config/fish/completions/trainctl.fish
 
@@ -812,7 +834,7 @@ through to the shell's filename completion.</p>
 </section>
 <section id="remote-server-optional">
 <h2>Remote Server (optional)<a class="headerlink" href="#remote-server-optional" title="Link to this heading">¶</a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">trainctl[server]</span></code> the server runs on the GPU machine.
+<p>With <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">trainctl[server]</span></code> the server runs on the GPU host.
 The <code class="docutils literal notranslate"><span class="pre">torchestrator-client</span></code> command of the <code class="docutils literal notranslate"><span class="pre">torchestrator-public-client</span></code>
 package talks to it:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Start the server on a GPU machine</span>

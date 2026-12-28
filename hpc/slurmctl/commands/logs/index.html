@@ -6,11 +6,11 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="list config" href="../list-config/"><link rel="prev" title="Cluster lists" href="../list-cluster/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>list logs, cat, pack logs - slurmctl</title>
+        <title>list logs, cat - slurmctl</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -208,7 +208,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/cancel-jobs/">Cancel jobs or tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/resubmit-failed/">Submit failed tasks again</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-usage/">Find jobs that waste their allocation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/pack-logs/">Fold old logs into images</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/pack-logs/">Wait for jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/change-a-setting/">Change a setting</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -218,14 +218,24 @@
 <li class="toctree-l2"><a class="reference internal" href="../cancel/">cancel, resubmit, update</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-jobs/">Job lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-cluster/">Cluster lists</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">list logs, cat, pack logs</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">list logs, cat</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list-config/">list config</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/cancel/">slurmctl cancel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/cat/">slurmctl cat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">slurmctl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/resubmit/">slurmctl resubmit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/submit/">slurmctl submit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">slurmctl update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/watch/">slurmctl watch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -258,47 +268,36 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="list-logs-cat-pack-logs">
-<span id="slurmctl-cmd-logs"></span><h1>list logs, cat, pack logs<a class="headerlink" href="#list-logs-cat-pack-logs" title="Link to this heading">¶</a></h1>
-<p>Find the out and err files of jobs, print them, and fold old ones into squashfs images. All three find a job's logs
-where Slurm says they are, also in a project folder. Only <code class="docutils literal notranslate"><span class="pre">pack</span> <span class="pre">logs</span></code> writes: through a packer job, the images and
-day folders of <code class="docutils literal notranslate"><span class="pre">logs.dir</span></code>.</p>
+          <section id="list-logs-cat">
+<span id="slurmctl-cmd-logs"></span><h1>list logs, cat<a class="headerlink" href="#list-logs-cat" title="Link to this heading">¶</a></h1>
+<p>Find the out and err files of jobs and print them. Both find a job's logs where Slurm says they are, also in a project
+folder, and write nothing.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>slurmctl list logs [--all] [--since DATE] [--plain] [ID...]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>slurmctl list logs [--all] [--since DATE] [ID...]
 slurmctl cat [-f] ID...
-slurmctl pack logs [-n] [--period PERIOD] [ID...]
 </pre></div>
 </div>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 20.0%" />
-<col style="width: 50.0%" />
-<col style="width: 30.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Command</p></th>
-<th class="head"><p>Use it to</p></th>
-<th class="head"><p>Ids</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">logs</span></code></p></td>
-<td><p>list the log files of jobs, plain or packed</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">JOB</span></code>, <code class="docutils literal notranslate"><span class="pre">JOB_TASK</span></code>, <code class="docutils literal notranslate"><span class="pre">JOB_TASK.err</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cat</span></code></p></td>
-<td><p>print logs, or follow a running job's log with <code class="docutils literal notranslate"><span class="pre">-f</span></code></p></td>
-<td><p>the same, and a file of the day folders such as <code class="docutils literal notranslate"><span class="pre">JOB.gpu.tsv</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pack</span> <span class="pre">logs</span></code></p></td>
-<td><p>fold the day-folder logs of ended jobs into a weekly or monthly image</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">JOB</span></code>, or the records of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">logs</span></code> on stdin</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">logs</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Use it to<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list the log files of jobs</p>
+</dd>
+<dt class="field-even">Ids<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">JOB</span></code>, <code class="docutils literal notranslate"><span class="pre">JOB_TASK</span></code>, <code class="docutils literal notranslate"><span class="pre">JOB_TASK.err</span></code></p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">cat</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Use it to<span class="colon">:</span></dt>
+<dd class="field-odd"><p>print logs, or follow a running job's log with <code class="docutils literal notranslate"><span class="pre">-f</span></code></p>
+</dd>
+<dt class="field-even">Ids<span class="colon">:</span></dt>
+<dd class="field-even"><p>the same, and a file of the day folders such as <code class="docutils literal notranslate"><span class="pre">JOB.gpu.tsv</span></code></p>
+</dd>
+</dl>
+</dd>
+</dl>
 </section>
 <section id="log-files">
 <h2>Log files<a class="headerlink" href="#log-files" title="Link to this heading">¶</a></h2>
@@ -314,56 +313,32 @@ file name with another one matches what Slurm wrote in its place.</p></li>
 </section>
 <section id="list-logs">
 <h2>list logs<a class="headerlink" href="#list-logs" title="Link to this heading">¶</a></h2>
-<p>Fields: id (<code class="docutils literal notranslate"><span class="pre">JOB.out</span></code>, <code class="docutils literal notranslate"><span class="pre">JOB_TASK.err</span></code>), kind (<code class="docutils literal notranslate"><span class="pre">plain</span></code> or <code class="docutils literal notranslate"><span class="pre">packed</span></code>), size in bytes, modified, path. The path
-of a packed log is <code class="docutils literal notranslate"><span class="pre">IMAGE:ENTRY</span></code>. A file that the out and err share is listed once, as the out.</p>
+<p>Fields: id (<code class="docutils literal notranslate"><span class="pre">JOB.out</span></code>, <code class="docutils literal notranslate"><span class="pre">JOB_TASK.err</span></code>), size in bytes, modified, path. A file that the out and err share is listed
+once, as the out.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span>1201_1
-<span class="go">1201_1.err   plain   67      2026-12-19 10:05        ~/.local/state/slurmctl/logs/2026-12-19/1201_1.err</span>
-<span class="go">1201_1.out   plain   7       2026-12-19 10:05        ~/.local/state/slurmctl/logs/2026-12-19/1201_1.out</span>
+<span class="go">1201_1.err   67      2026-12-19 10:05        ~/.local/state/slurmctl/logs/2026-12-19/1201_1.err</span>
+<span class="go">1201_1.out   7       2026-12-19 10:05        ~/.local/state/slurmctl/logs/2026-12-19/1201_1.out</span>
 </pre></div>
 </div>
 <ul class="simple">
 <li><p>Without ids, the logs of the started tasks of the jobs <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">jobs</span></code> selects with <code class="docutils literal notranslate"><span class="pre">--all</span></code> and <code class="docutils literal notranslate"><span class="pre">--since</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--plain</span></code> leaves out packed logs; it is the input <code class="docutils literal notranslate"><span class="pre">pack</span> <span class="pre">logs</span></code> wants.</p></li>
-<li><p>An id without logs is named on stderr, exit 1; one whose logs <code class="docutils literal notranslate"><span class="pre">--plain</span></code> leaves out is not.</p></li>
+<li><p>An id without logs is named on stderr, exit 1.</p></li>
 </ul>
 </section>
 <section id="cat">
 <h2>cat<a class="headerlink" href="#cat" title="Link to this heading">¶</a></h2>
-<p>Prints the logs of each id, plain files as they are and packed ones extracted with <code class="docutils literal notranslate"><span class="pre">unsquashfs</span></code> into a temporary
-folder. With several files, each starts with <code class="docutils literal notranslate"><span class="pre">==&gt;</span> <span class="pre">PATH</span> <span class="pre">&lt;==</span></code> on stderr.</p>
+<p>Prints the logs of each id. With several files, each starts with <code class="docutils literal notranslate"><span class="pre">==&gt;</span> <span class="pre">PATH</span> <span class="pre">&lt;==</span></code> on stderr.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>cat<span class="w"> </span>1201_1.err
 <span class="go">Traceback (most recent call last):</span>
 <span class="go">ValueError: rate must be positive</span>
 <span class="gp">$ </span>slurmctl<span class="w"> </span>cat<span class="w"> </span>-f<span class="w"> </span>1201_2.out
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">-f</span></code> runs <code class="docutils literal notranslate"><span class="pre">tail</span> <span class="pre">-F</span></code> on the plain logs of a running job; a packed log is an error, since its job has ended.</p>
-</section>
-<section id="pack-logs">
-<h2>pack logs<a class="headerlink" href="#pack-logs" title="Link to this heading">¶</a></h2>
-<p>Folds the files of the day folders named for the given jobs, their logs and GPU samples, into one image per month,
-<code class="docutils literal notranslate"><span class="pre">logs.dir/YYYY-MM.sqfs</span></code>, or per ISO week, <code class="docutils literal notranslate"><span class="pre">logs.dir/YYYY-WNN.sqfs</span></code>, then removes the files it packed.</p>
-<ul class="simple">
-<li><p>Outside a Slurm job it submits a packer job named <code class="docutils literal notranslate"><span class="pre">pack.name</span></code> with <code class="docutils literal notranslate"><span class="pre">--dependency=singleton</span></code>, so one packer at a
-time writes the images and none runs on a login node. Inside a Slurm job (<code class="docutils literal notranslate"><span class="pre">SLURM_JOB_ID</span></code> set), as in that packer
-job, it packs at once.</p></li>
-<li><p>A job still in the queue keeps its files. A log outside the day folders stays where it is.</p></li>
-<li><p>Each file goes into the image of its day folder as <code class="docutils literal notranslate"><span class="pre">DAY/NAME</span></code>, or <code class="docutils literal notranslate"><span class="pre">DAY_N/NAME</span></code> when that day is packed once more.</p></li>
-<li><p>An emptied day folder is removed, unless it is today or a queued job was submitted that day or logs into it.</p></li>
-<li><p>Then the oldest whole images go beyond <code class="docutils literal notranslate"><span class="pre">logs.keep_months</span></code> months or <code class="docutils literal notranslate"><span class="pre">logs.keep_logs</span></code> logs; the newest stays.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">--period</span> <span class="pre">week</span></code> or <code class="docutils literal notranslate"><span class="pre">month</span></code> overrides <code class="docutils literal notranslate"><span class="pre">pack.period</span></code>.</p></li>
-</ul>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>slurmctl<span class="w"> </span>pack<span class="w"> </span>logs<span class="w"> </span>-n
-<span class="gp">$ </span>slurmctl<span class="w"> </span>list<span class="w"> </span>logs<span class="w"> </span>--plain<span class="w"> </span><span class="p">|</span><span class="w"> </span>slurmctl<span class="w"> </span>pack<span class="w"> </span>logs<span class="w"> </span>--period<span class="w"> </span>week
-</pre></div>
-</div>
-<p>With <code class="docutils literal notranslate"><span class="pre">-n</span></code> it prints the <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> command of the packer job and submits nothing. The packer job prints each packed
-file and its image, <code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">TAB</span> <span class="pre">IMAGE</span></code>, then <code class="docutils literal notranslate"><span class="pre">slurmctl:</span> <span class="pre">packed</span> <span class="pre">N</span> <span class="pre">logs</span></code> on stderr, into its own log.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-f</span></code> runs <code class="docutils literal notranslate"><span class="pre">tail</span> <span class="pre">-F</span></code> on the files.</p>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">0</span></code> on success. <code class="docutils literal notranslate"><span class="pre">1</span></code> when an id has no logs, a file cannot be read or extracted, or packing failed; a failed
-packing step removes nothing. <code class="docutils literal notranslate"><span class="pre">2</span></code> for a period other than <code class="docutils literal notranslate"><span class="pre">week</span></code> or <code class="docutils literal notranslate"><span class="pre">month</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">0</span></code> on success. <code class="docutils literal notranslate"><span class="pre">1</span></code> when an id has no logs or a file cannot be read. <code class="docutils literal notranslate"><span class="pre">2</span></code> for a wrong option or argument.</p>
 </section>
 </section>
 
@@ -418,12 +393,11 @@ packing step removes nothing. <code class="docutils literal notranslate"><span c
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">list logs, cat, pack logs</a><ul>
+<li><a class="reference internal" href="#">list logs, cat</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#log-files">Log files</a></li>
 <li><a class="reference internal" href="#list-logs">list logs</a></li>
 <li><a class="reference internal" href="#cat">cat</a></li>
-<li><a class="reference internal" href="#pack-logs">pack logs</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>
 </li>

@@ -3,14 +3,14 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="status, index, check" href="../status/"><link rel="prev" title="release" href="../release/">
+<link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="status, index, check" href="../status/"><link rel="prev" title="free" href="../free/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>delete, prune - archivectl</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=4d43165a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
     
     
 
@@ -213,19 +213,36 @@
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Commands</a><input aria-label="Toggle navigation of Commands" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../init/">init, include, exclude</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../store/">store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../store/">create</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../list/">list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../restore/">restore</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../release/">release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../free/">free</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">delete, prune</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../status/">status, index, check</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../key/">export-key, change-passphrase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../key/">export key, update passphrase</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../configuration/">Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/">Troubleshooting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../reference/">Reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference/">Reference</a><input aria-label="Toggle navigation of Reference" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/check/">archivectl check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/create/">archivectl create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/delete/">archivectl delete</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/exclude/">archivectl exclude</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/export/">archivectl export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/free/">archivectl free</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/include/">archivectl include</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/index-command/">archivectl index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/init/">archivectl init</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/list/">archivectl list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/prune/">archivectl prune</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/restore/">archivectl restore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/status/">archivectl status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/update/">archivectl update</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/settings/">Settings file</a></li>
+</ul>
+</li>
 </ul>
 
 </div></div>
@@ -264,7 +281,7 @@
 space in the repository: run <code class="docutils literal notranslate"><span class="pre">borg</span> <span class="pre">compact</span></code> on it afterwards.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>A file this host released (<a class="reference internal" href="../release/#archivectl-cmd-release"><span class="std std-ref">release</span></a>) lives on only in the archives. Deleting the last archive
+<p>A file this host freed (<a class="reference internal" href="../free/#archivectl-cmd-free"><span class="std std-ref">free</span></a>) lives on only in the archives. Deleting the last archive
 that holds it loses it.</p>
 </div>
 <section id="synopsis">
@@ -278,24 +295,10 @@ archivectl prune [-n] [--keep-within &lt;i&gt;]
 <h2>delete<a class="headerlink" href="#delete" title="Link to this heading">¶</a></h2>
 <p>Deletes the archives given by number or name, or else those whose ids begin the lines on stdin, as
 <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">archives</span></code> prints them. Ids as arguments and on stdin together are refused.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-n</span></code>, <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code></p></td>
-<td><p>Report what would be deleted and delete nothing.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">-n</span></code>, <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code></dt><dd><p>Report what would be deleted and delete nothing.</p>
+</dd>
+</dl>
 <ul class="simple">
 <li><p>An id that names no archive is said with the nearest number or name, the others are deleted, and the status is
 <code class="docutils literal notranslate"><span class="pre">1</span></code>: <code class="docutils literal notranslate"><span class="pre">archivectl:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">archive:</span> <span class="pre">&lt;id&gt;;</span> <span class="pre">did</span> <span class="pre">you</span> <span class="pre">mean</span> <span class="pre">&lt;nearest&gt;?</span></code>.</p></li>
@@ -312,28 +315,13 @@ archivectl prune [-n] [--keep-within &lt;i&gt;]
 <section id="prune">
 <h2>prune<a class="headerlink" href="#prune" title="Link to this heading">¶</a></h2>
 <p>Deletes the archives older than an interval, with <code class="docutils literal notranslate"><span class="pre">borg</span> <span class="pre">prune</span> <span class="pre">--keep-within</span></code>.</p>
-<div class="table-wrapper colwidths-given docutils container">
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 28.0%" />
-<col style="width: 72.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Effect</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-n</span></code>, <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code></p></td>
-<td><p>List what borg would prune and delete nothing.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--keep-within</span> <span class="pre">&lt;i&gt;</span></code></p></td>
-<td><p>A borg interval: a number and one of <code class="docutils literal notranslate"><span class="pre">H</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">M</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, as <code class="docutils literal notranslate"><span class="pre">30d</span></code>. Else
-<code class="docutils literal notranslate"><span class="pre">KEEP_WITHIN</span></code> of <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, else <code class="docutils literal notranslate"><span class="pre">10y</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">-n</span></code>, <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code></dt><dd><p>List what borg would prune and delete nothing.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--keep-within</span> <span class="pre">&lt;i&gt;</span></code></dt><dd><p>A borg interval: a number and one of <code class="docutils literal notranslate"><span class="pre">H</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">M</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, as <code class="docutils literal notranslate"><span class="pre">30d</span></code>. Else
+<code class="docutils literal notranslate"><span class="pre">KEEP_WITHIN</span></code> of <code class="docutils literal notranslate"><span class="pre">.archivectl</span></code>, else <code class="docutils literal notranslate"><span class="pre">10y</span></code>.</p>
+</dd>
+</dl>
 <p>It says <code class="docutils literal notranslate"><span class="pre">archivectl:</span> <span class="pre">keep-within</span> <span class="pre">&lt;i&gt;</span></code> on stderr, then borg lists each archive it keeps or prunes.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>archivectl<span class="w"> </span>prune<span class="w"> </span>-n<span class="w"> </span>--keep-within<span class="w"> </span>6m
 </pre></div>
@@ -366,14 +354,14 @@ does not take.</p></li>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../release/">
+          <a class="prev-page" href="../free/">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">release</div>
+                <div class="title">free</div>
                 
               </div>
             </a>
