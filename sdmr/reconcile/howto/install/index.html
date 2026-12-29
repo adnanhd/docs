@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -267,41 +267,45 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="install">
 <span id="reconcile-howto-install"></span><h1>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h1>
-<p>The build needs the <code class="docutils literal notranslate"><span class="pre">recordkit</span></code> and <code class="docutils literal notranslate"><span class="pre">recordview</span></code> crates beside the repository. The repository is private; the
-steps run in a checkout of it.</p>
-<ol class="arabic">
-<li><p>Build and install it:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>reconcile
-<span class="gp">$ </span>make<span class="w"> </span>build
-<span class="gp">$ </span>make<span class="w"> </span>install
+<p>The build needs the <code class="docutils literal notranslate"><span class="pre">recordkit</span></code> and <code class="docutils literal notranslate"><span class="pre">recordview</span></code> crates beside the repository. The repository is private, as the two
+crates are, and the clones need a GitHub key that may read all three. The commands are for Debian 13 on x86-64.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>gcc<span class="w"> </span>python3<span class="w"> </span>rustup
+<span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-musl
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordview.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/reconcile.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>reconcile<span class="w"> </span>build
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>reconcile<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>-V
+<span class="go">reconcile 0.1.0 (ad96e43 2026-12-28)</span>
+</pre></div>
+</div>
+<p>The parenthesis holds the commit from which the binary was built, and its date.</p>
+<p>Another Linux needs git, make, a C compiler, Python 3 and a stable Rust with the target <code class="docutils literal notranslate"><span class="pre">x86_64-unknown-linux-musl</span></code>.
+The commands from <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span></code> on are the same.</p>
+<section id="installed-files">
+<h2>Installed files<a class="headerlink" href="#installed-files" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span></code>, <code class="docutils literal notranslate"><span class="pre">reconcile-tui</span></code>, and the adapters <code class="docutils literal notranslate"><span class="pre">reconcile-table</span></code> and <code class="docutils literal notranslate"><span class="pre">reconcile-org</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>;</p></li>
-<li><p>the man page and the shell completions;</p></li>
+<li><p>the man pages and the completions of bash, fish and zsh;</p></li>
 <li><p>the shipped settings as <code class="docutils literal notranslate"><span class="pre">~/.config/reconcile/defaults/checks.toml</span></code>.</p></li>
 </ul>
-<p>It refuses a binary built from another commit than the checkout. Run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">build</span></code> again then.</p>
-</li>
-<li><p>Check it:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial
-<span class="gp">$ </span>reconcile<span class="w"> </span>-V<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/version.txt
-<span class="gp">$ </span>cut<span class="w"> </span>-d<span class="w"> </span><span class="s1">' '</span><span class="w"> </span>-f<span class="w"> </span><span class="m">1</span>,2<span class="w"> </span>/tmp/sdmr-tutorial/version.txt
-<span class="go">reconcile 0.1.0</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">-V</span></code> goes on with a parenthesis that holds the commit the binary was built from and its date, as
-<code class="docutils literal notranslate"><span class="pre">(8d40326</span> <span class="pre">2026-12-20)</span></code>.</p>
-</li>
-</ol>
+<p>It refuses a binary built from another commit than the checkout. Run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">reconcile</span> <span class="pre">build</span></code> again then.</p>
+<p>reconcile compares nothing before it has a domain file. <a class="reference internal" href="../../quickstart/#reconcile-quickstart"><span class="std std-ref">Quickstart</span></a> writes a first one.</p>
+</section>
 </section>
 
         </article>
@@ -343,8 +347,27 @@ steps run in a checkout of it.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Install</a><ul>
+<li><a class="reference internal" href="#installed-files">Installed files</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

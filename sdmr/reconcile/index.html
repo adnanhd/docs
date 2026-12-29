@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -267,7 +267,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -294,9 +294,115 @@ and writes the trusted value into the others.</p>
 </ul>
 </dd>
 </dl>
-<p>Related tools in SDM&amp;R (scientific data management and reproducibility):
-<a class="reference external" href="../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span>schlenk</span></a> records the rows that a domain can compare with the runs table,
-<a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a> prints the host records reconcile reads, and <a class="reference external" href="../../sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span>duwatch</span></a> watches the output folders.</p>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>The commands are for Debian 13 on x86-64. The repositories are private, so the clones need a GitHub key that may read
+them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>gcc<span class="w"> </span>python3<span class="w"> </span>rustup
+<span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-musl
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordview.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/reconcile.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>reconcile<span class="w"> </span>build
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>reconcile<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>-V
+<span class="go">reconcile 0.1.0 (ad96e43 2026-12-28)</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="howto/install/#reconcile-howto-install"><span class="std std-ref">The install page</span></a> names what another system needs and what <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> writes.</p>
+</section>
+<section id="first-settings">
+<h2>First settings<a class="headerlink" href="#first-settings" title="Link to this heading">¶</a></h2>
+<p>Without a domain file reconcile has nothing to compare, and its lists are empty. This page writes a small one, for two
+files that hold the states of the same runs.</p>
+<p>The example lies in a folder of its own:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">queue.txt</span></code> stands for the answer of a job queue, and <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> is a table in your notes. Write each file of this
+page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/queue.txt</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>n-10 COMPLETED
+n-20 RUNNING
+n-30 PENDING
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/runs.md</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>| run | state |
+|---|---|
+| n-10 | RUNNING |
+| n-20 | RUNNING |
+</pre></div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">checks.toml</span></code> holds your settings. reconcile asks <a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a> for the names of your hosts, and this
+line leaves that out:</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">~/.config/reconcile/checks.toml</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">hosts_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+</pre></div>
+</div>
+</div>
+<p>A domain file names the sources and the one that is right. This one is the domain <code class="docutils literal notranslate"><span class="pre">runs</span></code>:</p>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">~/.config/reconcile/runs.toml</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[command]</span>
+<span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"reconcile-table"</span>
+
+<span class="k">[source.queue]</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/queue.txt"</span>
+<span class="n">read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
+<span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"state"</span><span class="p">]</span>
+<span class="n">options</span><span class="p">.</span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'^(?P&lt;run&gt;\S+) (?P&lt;state&gt;\S+)$'</span>
+
+<span class="k">[source.notes]</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/runs.md"</span>
+<span class="n">read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
+<span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"state"</span><span class="p">]</span>
+<span class="n">options</span><span class="p">.</span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'^\| (?P&lt;run&gt;n-\d+) \| (?P&lt;state&gt;\S+) \|$'</span>
+
+<span class="k">[map.runs]</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"run"</span>
+<span class="n">sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"queue"</span><span class="p">,</span><span class="w"> </span><span class="s2">"notes"</span><span class="p">]</span>
+<span class="n">truth</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"queue"</span><span class="p">]</span>
+<span class="n">require</span><span class="p">.</span><span class="n">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"queue"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">[command]</span></code> names the program that finds the records in a text. <code class="docutils literal notranslate"><span class="pre">reconcile-table</span></code> came with the install.</p></li>
+<li><p>Each <code class="docutils literal notranslate"><span class="pre">[source.NAME]</span></code> is a file and the pattern of one line in it. The names in the pattern are its fields.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[map.runs]</span></code> joins the lines of both files by <code class="docutils literal notranslate"><span class="pre">run</span></code>. <code class="docutils literal notranslate"><span class="pre">truth</span></code> says that the queue is right about the state, and
+<code class="docutils literal notranslate"><span class="pre">require</span></code> that every run of the queue has to stand in the notes.</p></li>
+</ul>
+</section>
+<section id="first-conflicts">
+<h2>First conflicts<a class="headerlink" href="#first-conflicts" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">conflicts</span></code> prints a line for each run on which the two files differ:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts
+<span class="go">key   field   values</span>
+<span class="go">n-10  state   queue=COMPLETED  notes=RUNNING</span>
+<span class="go">n-30  record  queue=present    notes=missing</span>
+</pre></div>
+</div>
+<p>The queue says that <code class="docutils literal notranslate"><span class="pre">n-10</span></code> has ended, and the notes still call it running. <code class="docutils literal notranslate"><span class="pre">n-30</span></code> stands in the queue alone. Both
+files are as they were, since a list writes nothing.</p>
+<p>The commands of this page on an empty Debian 13, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/reconcile.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="from-a-conflict-to-a-commit">
+<h2>From a conflict to a commit<a class="headerlink" href="#from-a-conflict-to-a-commit" title="Link to this heading">¶</a></h2>
 <p>One conflict is found, settled and committed in this order:</p>
 <pre  class="mermaid">
         ---
@@ -313,43 +419,46 @@ config:
 ---
 sequenceDiagram
   autonumber
+  participant D as runs.toml
   participant U as user
   participant R as reconcile
   participant S as files and&lt;br/&gt;programs
   participant G as git
+  U-&gt;&gt;D: the sources, and&lt;br/&gt;the trusted one
   U-&gt;&gt;R: list conflicts
   R-&gt;&gt;S: read each source
   S--&gt;&gt;R: records
-  R-&gt;&gt;R: compare the fields of each key
   R--&gt;&gt;U: key, field, value&lt;br/&gt;in each source
-  U-&gt;&gt;R: the lines, into apply
+  U-&gt;&gt;R: apply
   R-&gt;&gt;S: read all again, twice
-  R-&gt;&gt;S: write the trusted value
-  R-&gt;&gt;R: keep the edit in journal.jsonl
+  R-&gt;&gt;S: the trusted value
   R--&gt;&gt;U: old and new value
   U-&gt;&gt;R: commit
   R-&gt;&gt;G: one commit for&lt;br/&gt;each kind of edit
     </pre><ol class="arabic simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">conflicts</span></code> asks where the sources of a domain disagree.</p></li>
-<li><p>Each source of the domain is read.</p></li>
-<li><p>The sources return their records.</p></li>
-<li><p>The records with one key are compared, field by field.</p></li>
+<li><p>You write the domain file. It names the sources and the one that is trusted.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">conflicts</span></code> asks where the sources disagree.</p></li>
+<li><p>reconcile reads the domain file, then each file and program that it names.</p></li>
+<li><p>They return their records, and those with one key are compared, field by field.</p></li>
 <li><p>Each difference is printed with its key, its field and the value in each source.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">apply</span> <span class="pre">DOMAIN</span> <span class="pre">-</span></code> takes such lines on stdin.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">apply</span></code> reads all sources twice, a few seconds apart, and writes nothing when they differ.</p></li>
-<li><p>The value of the trusted source is written into the other file, under a lock.</p></li>
-<li><p>The edit gets a line in <code class="docutils literal notranslate"><span class="pre">journal.jsonl</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">apply</span></code> asks for the trusted value in all of them.</p></li>
+<li><p>The sources are read twice. Nothing is written when the two answers differ.</p></li>
+<li><p>The trusted value is written into the other file, under a lock.</p></li>
 <li><p>The old and the new value are printed.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">commit</span></code> asks for the edits to be committed in git.</p></li>
 <li><p>Edits of different kinds go into separate commits.</p></li>
 </ol>
-<p>The same as a session:</p>
-<div id="cast" style="margin:1rem 0"></div>
-<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
-<script src="_static/player/asciinema-player.min.js"></script>
-<script>AsciinemaPlayer.create("_static/casts/reconcile.cast", document.getElementById("cast"),
-  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#reconcile-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#reconcile-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
-<a class="reference internal" href="concepts/#reconcile-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
+</section>
+<section id="next-pages">
+<h2>Next pages<a class="headerlink" href="#next-pages" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="quickstart/#reconcile-quickstart"><span class="std std-ref">Quickstart</span></a> lets reconcile correct these notes and commits the edit.</p></li>
+<li><p><a class="reference internal" href="concepts/#reconcile-concepts"><span class="std std-ref">Concepts</span></a> explains domains, records and the order of the settings.</p></li>
+<li><p><a class="reference internal" href="howto/add-source/#reconcile-howto-add-source"><span class="std std-ref">Add a domain, source or map</span></a> adds a file or a program of yours.</p></li>
+</ul>
+<p>Related tools in SDM&amp;R (scientific data management and reproducibility):
+<a class="reference external" href="../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span>schlenk</span></a> records the rows that a domain can compare with the runs table,
+<a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a> prints the host records reconcile reads, and <a class="reference external" href="../../sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span>duwatch</span></a> watches the output folders.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
@@ -363,7 +472,10 @@ sequenceDiagram
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/install/#installed-files">Installed files</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/use-rule/">Fix a fault line</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="howto/use-rule/#if-the-rule-is-wrong-for-your-files">If the rule is wrong for your files</a></li>
@@ -456,6 +568,7 @@ sequenceDiagram
 </ul>
 </div>
 </section>
+</section>
 
         </article>
       </div>
@@ -486,8 +599,33 @@ sequenceDiagram
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">reconcile</a><ul>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#first-settings">First settings</a></li>
+<li><a class="reference internal" href="#first-conflicts">First conflicts</a></li>
+<li><a class="reference internal" href="#from-a-conflict-to-a-commit">From a conflict to a commit</a></li>
+<li><a class="reference internal" href="#next-pages">Next pages</a><ul>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

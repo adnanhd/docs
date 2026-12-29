@@ -274,102 +274,198 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="reconcile-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial compares a table of notes with the answer of a queue, and finds where they disagree. It runs as it is on
-a fresh host, top to bottom, with reconcile installed. Its files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code> and one file goes to
+<p>This tutorial starts on an empty Debian 13 and ends with a commit. reconcile compares a table in your notes with the
+answer of a job queue, corrects the table and records the edit in git. The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code> and
 <code class="docutils literal notranslate"><span class="pre">~/.config/reconcile</span></code>.</p>
+<section id="install-reconcile">
+<h2>1. Install reconcile<a class="headerlink" href="#install-reconcile" title="Link to this heading">¶</a></h2>
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">-V</span></code> prints a version. The repositories are private, so the clones need a GitHub key
+that may read them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>gcc<span class="w"> </span>python3<span class="w"> </span>rustup
+<span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-musl
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordview.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/reconcile.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>reconcile<span class="w"> </span>build
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>reconcile<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>-V
+<span class="go">reconcile 0.1.0 (ad96e43 2026-12-28)</span>
+</pre></div>
+</div>
+</section>
 <section id="write-the-two-files">
-<h2>1. Write the two files<a class="headerlink" href="#write-the-two-files" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">runs.md</span></code> is the table of the notes, and <code class="docutils literal notranslate"><span class="pre">queue.txt</span></code> stands for the answer of a queue:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>~/.config/reconcile
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'| run | state |'</span><span class="w"> </span><span class="s1">'|---|---|'</span><span class="w"> </span><span class="s1">'| n-10 | RUNNING |'</span><span class="w"> </span><span class="s1">'| n-20 | RUNNING |'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/runs.md
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'n-10 COMPLETED'</span><span class="w"> </span><span class="s1">'n-20 RUNNING'</span><span class="w"> </span><span class="s1">'n-30 PENDING'</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/queue.txt
+<h2>2. Write the two files<a class="headerlink" href="#write-the-two-files" title="Link to this heading">¶</a></h2>
+<p>The example lies in a folder of its own:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial
 </pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">queue.txt</span></code> stands for the answer of a job queue, and <code class="docutils literal notranslate"><span class="pre">runs.md</span></code> is a table in your notes. Write each file of this
+page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/queue.txt</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>n-10 COMPLETED
+n-20 RUNNING
+n-30 PENDING
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/runs.md</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>| run | state |
+|---|---|
+| n-10 | RUNNING |
+| n-20 | RUNNING |
+</pre></div>
+</div>
 </div>
 </section>
-<section id="write-the-domain">
-<h2>2. Write the domain<a class="headerlink" href="#write-the-domain" title="Link to this heading">¶</a></h2>
-<p>A domain is one file, <code class="docutils literal notranslate"><span class="pre">~/.config/reconcile/runs.toml</span></code>. It names two sources and the map that joins their records by
-the run:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cat<span class="w"> </span>&gt;<span class="w"> </span>~/.config/reconcile/runs.toml<span class="w"> </span>&lt;&lt;<span class="s1">'END'</span>
-<span class="go">types = ["update"]</span>
-
-<span class="go">[command]</span>
-<span class="go">table = "reconcile-table"</span>
-
-<span class="go">[source.queue]</span>
-<span class="go">files = "/tmp/sdmr-tutorial/queue.txt"</span>
-<span class="go">read = "table"</span>
-<span class="go">fields = ["run", "state"]</span>
-<span class="go">options.row = '^(?P&lt;run&gt;\S+) (?P&lt;state&gt;[A-Z]+)$'</span>
-
-<span class="go">[source.notes]</span>
-<span class="go">files = "/tmp/sdmr-tutorial/runs.md"</span>
-<span class="go">read = "table"</span>
-<span class="go">fields = ["run", "state"]</span>
-<span class="go">options.row = '^\| (?P&lt;run&gt;[^|]+?) \| (?P&lt;state&gt;[^|]+?) \|$'</span>
-<span class="go">options.ignore = '^\| run \||^\|[-| ]*$'</span>
-<span class="go">options.write = { state = "{state}" }</span>
-<span class="go">write = "table"</span>
-<span class="go">writes = ["state"]</span>
-
-<span class="go">[map.runs]</span>
-<span class="go">key = "run"</span>
-<span class="go">sources = ["queue", "notes"]</span>
-<span class="go">truth = { state = ["queue"] }</span>
-<span class="go">require = { notes = ["queue"] }</span>
-
-<span class="go">[map.runs.change.state]</span>
-<span class="go">message = ["update(runs): mark run{s} {state}"]</span>
-<span class="go">END</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>domains
-<span class="go">runs types=["update"]        command.table="reconcile-table"</span>
+<section id="write-the-settings">
+<h2>3. Write the settings<a class="headerlink" href="#write-the-settings" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">checks.toml</span></code> holds your settings. reconcile asks <a class="reference external" href="../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a> for the names of your hosts, and this
+line leaves that out:</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">~/.config/reconcile/checks.toml</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">hosts_command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">truth</span></code> says that the queue is right about the state. <code class="docutils literal notranslate"><span class="pre">require</span></code> says that every run of the queue has to stand in
-the notes.</p>
-</section>
-<section id="read-the-sources">
-<h2>3. Read the sources<a class="headerlink" href="#read-the-sources" title="Link to this heading">¶</a></h2>
-<p>Each record is its file and line, its source and its fields:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>runs
-<span class="go">/tmp/sdmr-tutorial/queue.txt:1       queue   run=n-10        state=COMPLETED</span>
-<span class="go">/tmp/sdmr-tutorial/queue.txt:2       queue   run=n-20        state=RUNNING</span>
-<span class="go">/tmp/sdmr-tutorial/queue.txt:3       queue   run=n-30        state=PENDING</span>
-<span class="go">/tmp/sdmr-tutorial/runs.md:3 notes   run=n-10        state=RUNNING</span>
-<span class="go">/tmp/sdmr-tutorial/runs.md:4 notes   run=n-20        state=RUNNING</span>
+</div>
+<p>A domain file names the sources and the one that is right. This one is the domain <code class="docutils literal notranslate"><span class="pre">runs</span></code>:</p>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">~/.config/reconcile/runs.toml</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">types</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update"</span><span class="p">]</span>
+
+<span class="k">[command]</span>
+<span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"reconcile-table"</span>
+
+<span class="k">[source.queue]</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/queue.txt"</span>
+<span class="n">read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
+<span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"state"</span><span class="p">]</span>
+<span class="n">options</span><span class="p">.</span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'^(?P&lt;run&gt;\S+) (?P&lt;state&gt;\S+)$'</span>
+
+<span class="k">[source.notes]</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/runs.md"</span>
+<span class="n">read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
+<span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"state"</span><span class="p">]</span>
+<span class="n">options</span><span class="p">.</span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'^\| (?P&lt;run&gt;n-\d+) \| (?P&lt;state&gt;\S+) \|$'</span>
+<span class="n">write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"table"</span>
+<span class="n">writes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span>
+<span class="n">options</span><span class="p">.</span><span class="n">write</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{state}"</span>
+
+<span class="k">[map.runs]</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"run"</span>
+<span class="n">sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"queue"</span><span class="p">,</span><span class="w"> </span><span class="s2">"notes"</span><span class="p">]</span>
+<span class="n">truth</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"queue"</span><span class="p">]</span>
+<span class="n">require</span><span class="p">.</span><span class="n">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"queue"</span><span class="p">]</span>
+
+<span class="k">[map.runs.change.state]</span>
+<span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"update(runs): mark {run} {state}"</span><span class="p">]</span>
 </pre></div>
 </div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">types</span></code> lists the words with which a commit message may begin.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[command]</span></code> names the program that finds the records in a text. <code class="docutils literal notranslate"><span class="pre">reconcile-table</span></code> came with the install.</p></li>
+<li><p>Each <code class="docutils literal notranslate"><span class="pre">[source.NAME]</span></code> is a file and the pattern of one line in it. The names in the pattern are its fields.</p></li>
+<li><p>The three lines on <code class="docutils literal notranslate"><span class="pre">write</span></code> let reconcile change the state in the notes. The queue has none, so it is only read.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[map.runs]</span></code> joins the lines of both files by <code class="docutils literal notranslate"><span class="pre">run</span></code>. <code class="docutils literal notranslate"><span class="pre">truth</span></code> says that the queue is right about the state, and
+<code class="docutils literal notranslate"><span class="pre">require</span></code> that every run of the queue has to stand in the notes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[map.runs.change.state]</span></code> holds the message of the commit.</p></li>
+</ul>
 </section>
 <section id="find-the-conflicts">
 <h2>4. Find the conflicts<a class="headerlink" href="#find-the-conflicts" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts<span class="w"> </span>runs
-<span class="go">n-10 state   queue=COMPLETED notes=RUNNING</span>
-<span class="go">n-30 record  queue=present   notes=missing</span>
+<p>Each record is its file and line, its source and its fields:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records
+<span class="go">path:line                       source  fields</span>
+<span class="go">/tmp/sdmr-tutorial/queue.txt:1  queue   run=n-10  state=COMPLETED</span>
+<span class="go">/tmp/sdmr-tutorial/queue.txt:2  queue   run=n-20  state=RUNNING</span>
+<span class="go">/tmp/sdmr-tutorial/queue.txt:3  queue   run=n-30  state=PENDING</span>
+<span class="go">/tmp/sdmr-tutorial/runs.md:3    notes   run=n-10  state=RUNNING</span>
+<span class="go">/tmp/sdmr-tutorial/runs.md:4    notes   run=n-20  state=RUNNING</span>
 </pre></div>
 </div>
-<p>The first line is a field on which the two differ. The second is a run that the notes lack.</p>
+<p>The conflicts are the runs on which the two sources differ:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts
+<span class="go">key   field   values</span>
+<span class="go">n-10  state   queue=COMPLETED  notes=RUNNING</span>
+<span class="go">n-30  record  queue=present    notes=missing</span>
+</pre></div>
+</div>
+<p>The queue says that <code class="docutils literal notranslate"><span class="pre">n-10</span></code> has ended, and the notes still call it running. <code class="docutils literal notranslate"><span class="pre">n-30</span></code> stands in the queue alone.</p>
 </section>
-<section id="settle-them">
-<h2>5. Settle them<a class="headerlink" href="#settle-them" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">apply</span> <span class="pre">-n</span></code> prints what it would write and writes nothing:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>apply<span class="w"> </span>-n<span class="w"> </span>runs
-<span class="go">/tmp/sdmr-tutorial/runs.md:3 state   n-10    state   RUNNING COMPLETED</span>
+<section id="put-the-notes-into-git">
+<h2>5. Put the notes into git<a class="headerlink" href="#put-the-notes-into-git" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">commit</span></code> needs a repository that holds the table as it was before the edit. The two <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">config</span></code> lines are for a
+host where git does not know your name yet:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial
+<span class="gp">$ </span>git<span class="w"> </span>init<span class="w"> </span>-q
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>user.name<span class="w"> </span>alice
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>user.email<span class="w"> </span>alice@example.org
+<span class="gp">$ </span>git<span class="w"> </span>add<span class="w"> </span>runs.md
+<span class="gp">$ </span>git<span class="w"> </span>commit<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s1">'runs: add the table'</span>
 </pre></div>
 </div>
-<p>Without <code class="docutils literal notranslate"><span class="pre">-n</span></code> it writes the value into <code class="docutils literal notranslate"><span class="pre">runs.md</span></code>. <code class="docutils literal notranslate"><span class="pre">commit</span></code> then records the line in git, if the file lies in a
-repository:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>apply<span class="w"> </span>runs
+</section>
+<section id="correct-the-notes">
+<h2>6. Correct the notes<a class="headerlink" href="#correct-the-notes" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">apply</span> <span class="pre">-n</span></code> prints the place, the old and the new value, and writes nothing. <code class="docutils literal notranslate"><span class="pre">apply</span></code> writes them:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>apply<span class="w"> </span>-n
 <span class="go">/tmp/sdmr-tutorial/runs.md:3 state   n-10    state   RUNNING COMPLETED</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>commit<span class="w"> </span>-n
+<span class="gp">$ </span>reconcile<span class="w"> </span>apply
+<span class="go">/tmp/sdmr-tutorial/runs.md:3 state   n-10    state   RUNNING COMPLETED</span>
+<span class="gp">$ </span>grep<span class="w"> </span>n-10<span class="w"> </span>runs.md
+<span class="go">| n-10 | COMPLETED |</span>
 </pre></div>
 </div>
-<p>The run <code class="docutils literal notranslate"><span class="pre">n-30</span></code> stays in the list, since no line of the domain says how to add it.</p>
+</section>
+<section id="commit-the-edit">
+<h2>7. Commit the edit<a class="headerlink" href="#commit-the-edit" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">commit</span> <span class="pre">-n</span></code> prints the repository, the message and the file, and <code class="docutils literal notranslate"><span class="pre">commit</span></code> makes the commit:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>commit<span class="w"> </span>-n
+<span class="go">/tmp/sdmr-tutorial   new     update(runs): mark n-10 completed       runs.md</span>
+<span class="gp">$ </span>reconcile<span class="w"> </span>commit
+<span class="go">7fcc4d73d2a11ec0abb162b85061eff57827cfbc     update(runs): mark n-10 completed</span>
+<span class="gp">$ </span>git<span class="w"> </span>--no-pager<span class="w"> </span>log<span class="w"> </span>--oneline
+<span class="go">7fcc4d7 (HEAD -&gt; master) update(runs): mark n-10 completed</span>
+<span class="go">07a20a1 runs: add the table</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">n-30</span></code> is left, since the domain does not say how to add a line. Add it yourself, and the list is empty:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts
+<span class="go">key   field   values</span>
+<span class="go">n-30  record  queue=present  notes=missing</span>
+<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'| n-30 | PENDING |'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>runs.md
+<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>conflicts
+</pre></div>
+</div>
+<p>After a change reconcile waits until the file has stood still for two seconds, and says so on stderr.</p>
+<p>Steps 2 to 7 in one terminal, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="../_static/player/asciinema-player.css">
+<script src="../_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("../_static/casts/reconcile-quickstart.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="remove-the-example">
+<h2>8. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
+<p>The examples on the pages of the commands use these files too. Remove them afterwards, since the next start of the host
+empties <code class="docutils literal notranslate"><span class="pre">/tmp</span></code> and leaves the domain <code class="docutils literal notranslate"><span class="pre">runs</span></code> without its files:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span>
+<span class="gp">$ </span>rm<span class="w"> </span>-rf<span class="w"> </span>/tmp/sdmr-tutorial
+<span class="gp">$ </span>rm<span class="w"> </span>~/.config/reconcile/runs.toml
+</pre></div>
+</div>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="../concepts/#reconcile-concepts"><span class="std std-ref">Concepts</span></a> explains domains, maps and the session folder.</p></li>
-<li><p><a class="reference internal" href="../#reconcile-index"><span class="std std-ref">reconcile</span></a> lists the how-tos, one page per task.</p></li>
+<li><p><a class="reference internal" href="../howto/add-source/#reconcile-howto-add-source"><span class="std std-ref">Add a domain, source or map</span></a> adds a file or a program of yours.</p></li>
 <li><p><a class="reference internal" href="../commands/#reconcile-cmd-index"><span class="std std-ref">Commands</span></a> describes every command.</p></li>
 </ul>
 </section>
@@ -427,11 +523,14 @@ repository:</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#write-the-two-files">1. Write the two files</a></li>
-<li><a class="reference internal" href="#write-the-domain">2. Write the domain</a></li>
-<li><a class="reference internal" href="#read-the-sources">3. Read the sources</a></li>
+<li><a class="reference internal" href="#install-reconcile">1. Install reconcile</a></li>
+<li><a class="reference internal" href="#write-the-two-files">2. Write the two files</a></li>
+<li><a class="reference internal" href="#write-the-settings">3. Write the settings</a></li>
 <li><a class="reference internal" href="#find-the-conflicts">4. Find the conflicts</a></li>
-<li><a class="reference internal" href="#settle-them">5. Settle them</a></li>
+<li><a class="reference internal" href="#put-the-notes-into-git">5. Put the notes into git</a></li>
+<li><a class="reference internal" href="#correct-the-notes">6. Correct the notes</a></li>
+<li><a class="reference internal" href="#commit-the-edit">7. Commit the edit</a></li>
+<li><a class="reference internal" href="#remove-the-example">8. Remove the example</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>
