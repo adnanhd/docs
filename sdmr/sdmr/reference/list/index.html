@@ -249,7 +249,7 @@
         <article role="main" id="furo-main-content">
           <section id="sdmr-list">
 <span id="sdmr-list-reference"></span><h1>sdmr list<a class="headerlink" href="#sdmr-list" title="Link to this heading">¶</a></h1>
-<p class="lead">Read the runs to keep, the quotas or the settings</p>
+<p class="lead">Read runs, quotas or the settings</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
@@ -260,13 +260,42 @@
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>list prints records and changes nothing. sdmr has three kinds: <strong>owed</strong> for the runs that the paper needs and that are not
-kept yet, <strong>quotas</strong> for the hosts and folders that projects share, and <strong>config</strong> for its settings.</p>
+<p>list prints records and changes nothing. sdmr has five kinds: <strong>runs</strong> for the runs that have a param, <strong>unreported</strong> for
+those that no sprint holds, <strong>owed</strong> for those that the paper needs and that are not kept yet, <strong>quotas</strong> for the hosts and
+folders that projects share, and <strong>config</strong> for its settings.</p>
 </section>
 <section id="kinds">
 <h2>Kinds<a class="headerlink" href="#kinds" title="Link to this heading">¶</a></h2>
 <section id="run-commands">
 <h3>Run Commands<a class="headerlink" href="#run-commands" title="Link to this heading">¶</a></h3>
+<div class="kind docutils container">
+<div class="line-block">
+<div class="line"><strong>runs</strong> PARAM</div>
+</div>
+<blockquote>
+<div><p>Runs that have a param, older ones through a filter of the project.</p>
+<p>Fields: id, name, state, slots, pins, host, job, start, end, output, command, params</p>
+<p>These are the rows that <strong>schlenk list rows --param</strong> prints. A row that was recorded before its project had the param
+lacks it, and with it the row would get another id. For such rows a project can have a program, tables/KEY.py by the
+setting <strong>param_filter</strong>, see <strong>sdmr</strong>(5).</p>
+<p>Where there is one, a second command line gives it the rows without the param and prints those that it gives the value.
+The first line is then left out while no row has the param.</p>
+</div></blockquote>
+</div>
+<div class="kind docutils container">
+<div class="line-block">
+<div class="line"><strong>unreported</strong> SINCE [UNTIL]</div>
+</div>
+<blockquote>
+<div><p>Finished runs that stand in no sprint of the project.</p>
+<p>Fields: id, name, state, slots, pins, host, job, start, end, output, command, params</p>
+<p>These are the done rows that ended in these days. A sprint is a weekly report that <strong>tierctl add report</strong> tied to its
+runs, such as reports/LAB/PROJECT/26w52/net-26w52-sprint.pdf. The setting <strong>sprint_pattern</strong> tells it from other
+reports.</p>
+<p>A run is left out when one sprint of the project holds it, of whichever week. When tierctl cannot read the reports, the
+command fails and prints no run.</p>
+</div></blockquote>
+</div>
 <div class="kind docutils container">
 <div class="line-block">
 <div class="line"><strong>owed</strong> [FOLDER]</div>
@@ -339,6 +368,12 @@ key counts.</p>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">PARAM</span></code></dt><dd><p>KEY=VALUE, such as method=adam (runs)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">SINCE</span></code></dt><dd><p>Only those that ended then or later: a day or a time as date(1) reads it, such as 2026-12-21, yesterday or &quot;7 days ago&quot; (unreported)</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">UNTIL</span></code></dt><dd><p>The last day, which counts whole; else there is no end (unreported)</p>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">FOLDER</span></code></dt><dd><p>The project, or its session folder; else the present folder (owed)</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-n,</span> <span class="pre">--dry-run</span></code></dt><dd><p>Print the command lines, and run none</p>
@@ -347,6 +382,14 @@ key counts.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
+<p>Count the runs of a method by their state:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sdmr list runs method=adam | cut -f3 | sort | uniq -c
+</pre></div>
+</div>
+<p>Show the runs of a week that no sprint holds:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sdmr list unreported 2026-12-21 2026-12-27
+</pre></div>
+</div>
 <p>Show the quotas that need action:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sdmr list quotas | grep -v 'state=ok$'
 </pre></div>

@@ -469,6 +469,64 @@ key. <code class="docutils literal notranslate"><span class="pre">KEY</span></co
 <p>A tag is an alias of rows, such as <code class="docutils literal notranslate"><span class="pre">tab:main/rate</span></code> for the rows behind one cell of a table. <code class="docutils literal notranslate"><span class="pre">move</span> <span class="pre">rows</span></code> moves the
 tags of a row it drops to the row that replaces it. Tags are kept beside the ledger, in <code class="docutils literal notranslate"><span class="pre">.schlenk/tags/HOST.tsv</span></code>.</p>
 </section>
+<section id="places-of-a-run-s-facts">
+<h2>Places of a run's facts<a class="headerlink" href="#places-of-a-run-s-facts" title="Link to this heading">¶</a></h2>
+<p>Each fact on a run has one place. What ran is its content, the pins, the command and the params, which make the id and
+stay as they are. What the run is used for stands in its name, its tags and the list of numbers of a paper, and may
+change later.</p>
+<div class="table-wrapper docutils container" id="id1">
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Places and their relation to a run</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Place</p></th>
+<th class="head"><p>Content</p></th>
+<th class="head"><p>Relation</p></th>
+<th class="head"><p>In the id</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pin</p></td>
+<td><p>code, data, environment</p></td>
+<td><p>one of each for a run</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>command</p></td>
+<td><p>program and its options</p></td>
+<td><p>one for a run</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-even"><td><p>param</p></td>
+<td><p>method, loss, dataset, seed</p></td>
+<td><p>one value of each for a run</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>name</p></td>
+<td><p>short title of the experiment</p></td>
+<td><p>one for all its repeats</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>tag</p></td>
+<td><p>table, figure or report that uses the run</p></td>
+<td><p>many to many</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p>list of numbers</p></td>
+<td><p>each number of a paper with its source</p></td>
+<td><p>many to many</p></td>
+<td><p>no</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A value that varies between the rows of one name is a param, and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span> <span class="pre">--param</span> <span class="pre">method=adamw</span></code> finds the rows
+that have it. The name repeats none of them; <code class="docutils literal notranslate"><span class="pre">rate-sweep</span></code> is the title of all its rows.</p>
+<p>A project makes a param obligatory with <code class="docutils literal notranslate"><span class="pre">require</span> <span class="pre">=</span> <span class="pre">&quot;code</span> <span class="pre">params/method</span> <span class="pre">params/seed&quot;</span></code> in its <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code>.
+The commands <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> and <code class="docutils literal notranslate"><span class="pre">run</span></code> then refuse a call without it. A row that has no method, such as a figure over many
+runs, says <code class="docutils literal notranslate"><span class="pre">method=-</span></code>.</p>
+<p>A tag names a use, such as <code class="docutils literal notranslate"><span class="pre">tab:main/rate</span></code> or <code class="docutils literal notranslate"><span class="pre">report:week-51</span></code>, and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">live</span></code> counts each row with a tag as in
+use, so that its code, data and environment stay in the cache. The list of numbers is no file of schlenk; <code class="docutils literal notranslate"><span class="pre">reconcile</span></code>
+reads it and holds each number against the row that it came from.</p>
+</section>
 <section id="sequence-a-row-run-on-a-cluster">
 <h2>Sequence: a row run on a cluster<a class="headerlink" href="#sequence-a-row-run-on-a-cluster" title="Link to this heading">¶</a></h2>
 <p>The diagram follows one planned row through <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> on the cluster host, its run in an array task, and the
@@ -636,6 +694,7 @@ records is still read</p>
 <li><a class="reference internal" href="#row-states">Row states</a></li>
 <li><a class="reference internal" href="#runs">Runs</a></li>
 <li><a class="reference internal" href="#tags">Tags</a></li>
+<li><a class="reference internal" href="#places-of-a-run-s-facts">Places of a run's facts</a></li>
 <li><a class="reference internal" href="#sequence-a-row-run-on-a-cluster">Sequence: a row run on a cluster</a></li>
 <li><a class="reference internal" href="#digests">Digests</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>
