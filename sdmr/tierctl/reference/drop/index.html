@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -310,7 +310,7 @@
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
-<div class="line"><strong>tierctl drop</strong> [-n] [-m TEXT] [OBJECT...]</div>
+<div class="line"><strong>tierctl drop</strong> [-n] [--certificates] [--foreign] [-m TEXT] [OBJECT...]</div>
 </div>
 </div>
 </section>
@@ -323,12 +323,20 @@ names for the trash, such as <code class="docutils literal notranslate"><span cl
 <p>Until then <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">demote</span></code> takes the object out of the trash. The files of a layer
 that <code class="docutils literal notranslate"><span class="pre">[placement.trash]</span></code> names stay.</p>
 <p>An object in the archive is refused. A passive one is refused too, unless <code class="docutils literal notranslate"><span class="pre">drop</span></code> in <code class="docutils literal notranslate"><span class="pre">[states]</span></code> names passive.</p>
+<p>A certificate, the zip beside a PDF, is not deleted while another PDF of any registry rests on it. The week that holds it
+is refused, and the PDF is named. <code class="docutils literal notranslate"><span class="pre">--certificates</span></code> drops it too, and <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">reports</span></code> then says <code class="docutils literal notranslate"><span class="pre">missing</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--foreign</span></code> drops what the PDFs of a week rest on in other registries, each by the drop of its own registry. What
+another PDF rests on stays and is named.</p>
 <p>A library registry refuses the command, since its papers stand in the collections that promote and demote change.</p>
 </section>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">OBJECT</span></code></dt><dd><p>An id, an address, a path or a whole LAB/PROJECT</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--certificates</span></code></dt><dd><p>Drop also a certificate that another report rests on</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--foreign</span></code></dt><dd><p>Drop also what its reports rest on in other registries</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-m,</span> <span class="pre">--message</span> <span class="pre">TEXT</span></code></dt><dd><p>Reason for the change, kept beside the tier</p>
 </dd>
@@ -339,7 +347,7 @@ that <code class="docutils literal notranslate"><span class="pre">[placement.tra
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt>address</dt><dd><p>Name of the object, <code class="docutils literal notranslate"><span class="pre">LAYER/LAB/PROJECT/ID</span></code></p>
+<dt>address</dt><dd><p>Name of the object, <code class="docutils literal notranslate"><span class="pre">LAYER/LAB/PROJECT/ID</span></code> or <code class="docutils literal notranslate"><span class="pre">REGISTRY/ID</span></code></p>
 </dd>
 <dt>tier</dt><dd><p>Side on which it stands now, such as <code class="docutils literal notranslate"><span class="pre">passive</span></code></p>
 </dd>

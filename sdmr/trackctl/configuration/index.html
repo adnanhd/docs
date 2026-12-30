@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-wandb/">Send the runs to wandb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/use-tensorboard/">Send the runs to TensorBoard</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-runs/">Check what the tracker holds</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -260,7 +261,8 @@
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>~/.config/trackctl/
-  defaults/schlenk.toml   shipped: the key, param, files and usage of schlenk's events
+  defaults/schlenk.toml   shipped: the fields and the files of schlenk's events
+  defaults/mlflow.toml    shipped: the names of system metrics in MLflow
   defaults/wandb.toml     shipped: the artifact type of the wandb tracker
   config.toml             your settings; any other *.toml here is read too
 </pre></div>
@@ -275,8 +277,25 @@
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># defaults/schlenk.toml</span>
 <span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"schlenk.row_id"</span>
 <span class="n">param</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"schlenk.slot"</span>
+<span class="n">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"schlenk.params"</span>
 <span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stderr"</span><span class="p">,</span><span class="w"> </span><span class="s2">"usage"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Schlenk.lock"</span><span class="p">]</span>
+<span class="n">image</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">".sqfs"</span>
+<span class="n">logs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'(.*)/(?:outputs|scratch)/(.+)'</span><span class="p">,</span><span class="w"> </span><span class="s1">'\1/logs/\2.tar.xz'</span><span class="p">]</span>
 <span class="n">usage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"usage"</span>
+<span class="n">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"profile.jsonl"</span>
+<span class="n">console</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stderr"</span><span class="p">]</span>
+
+<span class="c1"># defaults/mlflow.toml</span>
+<span class="k">[mlflow]</span>
+<span class="s2">"system.cpu"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/cpu_utilization_percentage"</span>
+<span class="s2">"system.memory_percent"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/system_memory_usage_percentage"</span>
+<span class="s2">"system.proc.memory.rssMB"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/process_memory_usage_megabytes * 1.048576"</span>
+<span class="s2">"system.gpu.{N}.gpu"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/gpu_{N}_utilization_percentage"</span>
+<span class="s2">"system.gpu.{N}.memoryAllocated"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/gpu_{N}_memory_usage_percentage"</span>
+<span class="s2">"system.gpu.{N}.memoryAllocatedBytes"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/gpu_{N}_memory_usage_megabytes * 1e-6"</span>
+<span class="s2">"system.gpu.{N}.powerWatts"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/gpu_{N}_power_usage_watts"</span>
+<span class="s2">"system.gpu.{N}.powerPercent"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/gpu_{N}_power_usage_percentage"</span>
+<span class="s2">"system.gpu.{N}.temp"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"system/gpu_{N}_temperature_celsius"</span>
 
 <span class="c1"># defaults/wandb.toml</span>
 <span class="n">wandb</span><span class="p">.</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"output"</span>
@@ -294,7 +313,7 @@
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code></p>
 </dd>
 <dt class="field-odd">Effect<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The tracker <code class="docutils literal notranslate"><span class="pre">push</span></code> sends to and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code> reads: <code class="docutils literal notranslate"><span class="pre">mlflow</span></code> or <code class="docutils literal notranslate"><span class="pre">wandb</span></code>.</p>
+<dd class="field-odd"><p>The tracker <code class="docutils literal notranslate"><span class="pre">push</span></code> sends to and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code> reads: <code class="docutils literal notranslate"><span class="pre">mlflow</span></code>, <code class="docutils literal notranslate"><span class="pre">wandb</span></code> or <code class="docutils literal notranslate"><span class="pre">tensorboard</span></code>.</p>
 </dd>
 </dl>
 </dd>
@@ -346,6 +365,44 @@
 </dd>
 </dl>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">wandb.lines</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>integer</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">100000</span></code></p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The lines of <code class="docutils literal notranslate"><span class="pre">console</span></code> that a wandb run gets, in equal shares for its files and the last ones of each. wandb
+stores no more than this default.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tensorboard.folder</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>string</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>empty</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The folder that <code class="docutils literal notranslate"><span class="pre">tensorboard</span> <span class="pre">--logdir</span></code> reads. It has to be there. A run is the folder <code class="docutils literal notranslate"><span class="pre">EXPERIMENT/KEY</span></code> in
+it. Unset, the tensorboard tracker refuses.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tensorboard.lines</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>integer</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">1000</span></code></p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The last lines of each file of <code class="docutils literal notranslate"><span class="pre">console</span></code> that a run gets in TensorBoard.</p>
+</dd>
+</dl>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">host</span></code></dt><dd><dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>string</p>
@@ -394,6 +451,19 @@
 </dd>
 </dl>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">params</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>string</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>empty; <code class="docutils literal notranslate"><span class="pre">schlenk.params</span></code> shipped</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The run facet field <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code> that holds the params of a run by name. wandb gets them as config fields and
+TensorBoard as hyperparameters.</p>
+</dd>
+</dl>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">files</span></code></dt><dd><dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>array of strings</p>
@@ -403,7 +473,33 @@
 </dd>
 <dt class="field-odd">Effect<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The patterns of the files of an output folder that are sent, such as <code class="docutils literal notranslate"><span class="pre">[&quot;stdout&quot;,</span> <span class="pre">&quot;checkpoints/*.pt&quot;]</span></code>. Empty:
-no file is sent, no host is read.</p>
+no file is sent. With <code class="docutils literal notranslate"><span class="pre">profile</span></code> and <code class="docutils literal notranslate"><span class="pre">console</span></code> empty too, no host is read.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">image</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>string</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>empty; <code class="docutils literal notranslate"><span class="pre">.sqfs</span></code> shipped</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The ending of the squashfs image that an output folder may have become. The files of a folder that is gone are
+read out of it.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">logs</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array of two strings</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>empty; the pattern above shipped</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A regular expression for the path of an output folder and the path of its log archive, a tar file, with <code class="docutils literal notranslate"><span class="pre">\1</span></code>
+for the first group. The files in it are sent as if they lay in the folder.</p>
 </dd>
 </dl>
 </dd>
@@ -417,6 +513,44 @@ no file is sent, no host is read.</p>
 <dt class="field-odd">Effect<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The name of the sent file whose last record, after a header line starting with <code class="docutils literal notranslate"><span class="pre">#</span></code>, gives the metrics. The
 record's first field, its id, is left out.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">profile</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>string</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>empty; <code class="docutils literal notranslate"><span class="pre">profile.jsonl</span></code> shipped</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The file of an output folder whose lines are samples of the CPU, the memory and the GPUs. MLflow gets them as
+system metrics, wandb in its System section, TensorBoard as scalars of the group <code class="docutils literal notranslate"><span class="pre">system</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">console</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array of strings</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>empty; <code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">stderr</span></code> shipped</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The files of an output folder whose lines wandb and TensorBoard show once the run has ended.</p>
+</dd>
+</dl>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">mlflow.READING</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>string</p>
+</dd>
+<dt class="field-even">Built-in default<span class="colon">:</span></dt>
+<dd class="field-even"><p>unset; nine names shipped</p>
+</dd>
+<dt class="field-odd">Effect<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The name in MLflow of a reading of <code class="docutils literal notranslate"><span class="pre">profile</span></code>, as <code class="docutils literal notranslate"><span class="pre">NAME</span></code>, or <code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">*</span> <span class="pre">FACTOR</span></code> where the units differ. A
+reading without a name is not sent to MLflow.</p>
 </dd>
 </dl>
 </dd>
@@ -481,8 +615,9 @@ record's first field, its id, is left out.</p>
 </dl>
 </dd>
 </dl>
-<p>A <code class="docutils literal notranslate"><span class="pre">files</span></code> pattern is a path below an output folder, and no part may be empty, <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">..</span></code>. A dotted key can be
-written as a table:</p>
+<p>A pattern of <code class="docutils literal notranslate"><span class="pre">files</span></code> and <code class="docutils literal notranslate"><span class="pre">console</span></code>, and the name in <code class="docutils literal notranslate"><span class="pre">profile</span></code>, is a path below an output folder. No part of it may be
+empty, <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">..</span></code>. In <code class="docutils literal notranslate"><span class="pre">mlflow.READING</span></code>, <code class="docutils literal notranslate"><span class="pre">{N}</span></code> stands for the number of a GPU.</p>
+<p>A dotted key can be written as a table:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[ssh]</span>
 <span class="n">host2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"host2.example.org"</span>
 </pre></div>

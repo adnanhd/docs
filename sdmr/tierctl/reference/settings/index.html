@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -305,11 +305,11 @@
         <article role="main" id="furo-main-content">
           <section id="settings-file">
 <span id="part-tierctl-5"></span><h1>Settings file<a class="headerlink" href="#settings-file" title="Link to this heading">¶</a></h1>
-<p class="lead">Settings of tierctl(1): volumes, hosts and registries</p>
+<p class="lead">Settings of tierctl(1): volumes, hosts, stores and registries</p>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>tierctl reads three files: hosts.toml with the volumes and hosts, NAME.toml with the rules of the registry NAME, and
-machine.toml with the name of this host. A file holds only the keys whose value is not the default.</p>
+<p>tierctl reads three files: hosts.toml with the volumes, hosts and stores, NAME.toml with the rules of the registry NAME,
+and machine.toml with the name of this host. A file holds only the keys whose value is not the default.</p>
 <p>The files <code class="docutils literal notranslate"><span class="pre">*.toml</span></code> in hosts.d, NAME.d and machine.d are laid over them in the order of their names. A table is
 merged key by key, and any other value is replaced.</p>
 <p>A misspelt key or value ends every command with exit status 2 and the closest spelling. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">config</span></code> prints
@@ -548,6 +548,78 @@ host with this key has tierctl, and lets others in through <code class="docutils
 neither reaches the other goes through the host that asked for it.</p>
 <p><code class="docutils literal notranslate"><span class="pre">link_targets</span></code> lets a link that leads nowhere pass only where the path does not exist here either.</p>
 </section>
+<section id="hosts-toml-store-name">
+<h3>hosts.toml, [store.NAME]<a class="headerlink" href="#hosts-toml-store-name" title="Link to this heading">¶</a></h3>
+<p>A store of the versions of objects, which <code class="docutils literal notranslate"><span class="pre">versions</span></code> of a layer names. Any program can keep it, by lines of shell.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">at</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Path of the store on this host</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">put</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Lines that make a version and print its name</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get</span></code></p></td>
+<td><p>none</p></td>
+<td><p>Lines that write a version into a folder</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In place of each word in double braces tierctl puts its value, quoted for a shell. It prints the line and runs that very
+line with bash.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">{{at}}</span></code></dt><dd><p>The path of the store</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{root}}</span></code></dt><dd><p>Folder of the layer on this host, in <code class="docutils literal notranslate"><span class="pre">put</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{item}}</span></code></dt><dd><p>Path of the object below it, in <code class="docutils literal notranslate"><span class="pre">get</span></code> also of a file or folder in the object</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{here}}</span></code></dt><dd><p>The object from its own folder, where a <code class="docutils literal notranslate"><span class="pre">put</span></code> with this word runs: <code class="docutils literal notranslate"><span class="pre">.</span></code>, or the name of a file</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{name}}</span></code></dt><dd><p>The path of the object with a dot for each slash</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{time}}</span></code></dt><dd><p>Time of the version, as 2026-11-30T14:05:09, in <code class="docutils literal notranslate"><span class="pre">put</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{message}}</span></code></dt><dd><p>Message of the version, in <code class="docutils literal notranslate"><span class="pre">put</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{id}}</span></code></dt><dd><p>Name that <code class="docutils literal notranslate"><span class="pre">put</span></code> printed for the version, in <code class="docutils literal notranslate"><span class="pre">get</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{{to}}</span></code></dt><dd><p>Folder below which <code class="docutils literal notranslate"><span class="pre">get</span></code> writes <code class="docutils literal notranslate"><span class="pre">{{item}}</span></code></p>
+</dd>
+</dl>
+<p>The name is the first field of the last line that <code class="docutils literal notranslate"><span class="pre">put</span></code> prints. <code class="docutils literal notranslate"><span class="pre">AT.tsv</span></code> beside the store has a line for each
+version, written once <code class="docutils literal notranslate"><span class="pre">get</span></code> gave each file back as it was.</p>
+<p>The store itself is made once by hand, this one by <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">init</span> <span class="pre">--bare</span> <span class="pre">/srv/versions/git</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[store.git]
+at = "/srv/versions/git"
+put = '''
+git --git-dir={{at}} --work-tree={{root}} --literal-pathspecs \
+  add -A -f -- {{here}} &amp;&amp;
+git --git-dir={{at}} --work-tree={{root}} --literal-pathspecs \
+  commit -q --allow-empty -m {{message}} -- {{here}} &amp;&amp;
+git --git-dir={{at}} rev-parse HEAD'''
+get = '''
+git --literal-pathspecs -C {{at}} archive {{id}} {{item}} |
+tar -xf - -C {{to}}'''
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">--allow-empty</span></code> git makes a version also of files that it has already, as after a run that ended before it wrote
+the line in <code class="docutils literal notranslate"><span class="pre">AT.tsv</span></code>.</p>
+<p>A store without <code class="docutils literal notranslate"><span class="pre">get</span></code> takes all the other stores at once, as a backup of <code class="docutils literal notranslate"><span class="pre">/srv/versions</span></code> does. Its <code class="docutils literal notranslate"><span class="pre">put</span></code> has only
+<code class="docutils literal notranslate"><span class="pre">{{at}}</span></code> and <code class="docutils literal notranslate"><span class="pre">{{message}}</span></code>, may ask for a passphrase on the terminal, and is not read back.</p>
+<p>A version is compared by the names and contents of its files alone, since git keeps no empty folder and no mode but 644
+and 755. Of a link it has the target, never the files behind it.</p>
+</section>
 <section id="name-toml-states">
 <h3>NAME.toml, [states]<a class="headerlink" href="#name-toml-states" title="Link to this heading">¶</a></h3>
 <p>The keywords that an object can have, by the side that they belong to. A registry without this table has tiers and no
@@ -716,11 +788,23 @@ names in <code class="docutils literal notranslate"><span class="pre">layers</sp
 <td><p>false</p></td>
 <td><p>Files may lie beside these folders</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">expire</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zip</span></code></p></td>
+<td><p>none</p></td>
+<td><p>Zip beside a document, and what goes into it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">versions</span></code></p></td>
+<td><p>none</p></td>
+<td><p>Stores of the versions of its objects</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">part</span></code></p></td>
+<td><p>none</p></td>
+<td><p>Name of a file in the message of a version</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">expire</span></code></p></td>
 <td><p>none</p></td>
 <td><p>Age at which <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span></code> names an object without a tier</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">item_depth,</span> <span class="pre">lab_pattern,</span> <span class="pre">project_pattern,</span> <span class="pre">tag_pattern,</span> <span class="pre">misplaced_depth</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">item_depth,</span> <span class="pre">lab_pattern,</span> <span class="pre">project_pattern,</span> <span class="pre">tag_pattern,</span> <span class="pre">misplaced_depth</span></code></p></td>
 <td><p>as above</p></td>
 <td><p>The keys of the registry, for this layer</p></td>
 </tr>
@@ -732,6 +816,49 @@ names in <code class="docutils literal notranslate"><span class="pre">layers</sp
 those that no other layer names.</p>
 <p>A pattern of <code class="docutils literal notranslate"><span class="pre">kinds</span></code> fits a whole name, as <code class="docutils literal notranslate"><span class="pre">[0-9][0-9]w[0-5][0-9]</span></code> fits the week <code class="docutils literal notranslate"><span class="pre">26w42</span></code>. <code class="docutils literal notranslate"><span class="pre">*</span></code> stands for any
 characters and <code class="docutils literal notranslate"><span class="pre">?</span></code> for one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">zip</span></code> is a list of tables. <code class="docutils literal notranslate"><span class="pre">document</span></code> is a regular expression for the path of a document below its item, and <code class="docutils literal notranslate"><span class="pre">parts</span></code>
+lists the files and folders that go into the zip beside it. <code class="docutils literal notranslate"><span class="pre">{NAME}</span></code> is what the group <code class="docutils literal notranslate"><span class="pre">(?&lt;NAME&gt;...)</span></code> takes.</p>
+<p>Of the
+tables that fit a document the first one whose parts are all there holds:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[[layer.reports.zip]]
+document = '-method-(?&lt;slug&gt;.+)\.pdf$'
+parts = ["src/{slug}", "tex/{slug}", "tex/common.tex"]
+remove_parts = true
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span></code> makes the zips of an item that comes from outside of the layers, <code class="docutils literal notranslate"><span class="pre">week.zip</span></code> beside <code class="docutils literal notranslate"><span class="pre">week.pdf</span></code>, and
+its parts do not go beside it as open files. The program zip packs them as they are, and the zip is dated as the newest
+of them.</p>
+<p>One that holds the same files stays, and <code class="docutils literal notranslate"><span class="pre">unzip</span></code> in the folder of the item gives them back. A zip in the folder
+goes as it is where the parts are not. A document that has neither is named, and so is a folder <code class="docutils literal notranslate"><span class="pre">src/SLUG</span></code> that is in
+no zip, which stays out.</p>
+<p>An item that stands in its layer gets the zips that it lacks, from the parts that lie open in its folder. A zip that
+stands there is made again by the item from outside alone. Open parts at the place of an item stay there and are named.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">remove_parts</span></code> they stand in the zip alone, and none is sent. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span></code> takes their folders away once every
+document of the item has its zip, here and at the remote: there first, into the trash of the remote, then here. What sync
+leaves out goes with them, and so does a file that the remote has alone or in another version.</p>
+<p>Any other file here has to
+be in a zip with the same sha256; one that is not is named, and all stay. So <code class="docutils literal notranslate"><span class="pre">src</span></code> with <code class="docutils literal notranslate"><span class="pre">week.tex</span></code> and <code class="docutils literal notranslate"><span class="pre">week.aux</span></code> goes
+once <code class="docutils literal notranslate"><span class="pre">week.zip</span></code> holds <code class="docutils literal notranslate"><span class="pre">week.tex</span></code>, and stays while a <code class="docutils literal notranslate"><span class="pre">notes.txt</span></code> lies in it that is in no zip. With <code class="docutils literal notranslate"><span class="pre">versions</span></code> it
+goes too, since the version before has it.</p>
+<p>An item from outside that brings the parts of a document replaces its open
+ones, whatever they hold.</p>
+<p>The zip is the certificate of its document, which rests on it by its name. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span> <span class="pre">report</span></code> ties other reports to
+the zip or to a file in it, by the address <code class="docutils literal notranslate"><span class="pre">LAYER/LAB/PROJECT/ITEM/week.zip/src/proof.mm</span></code>, with the sum of that file.
+<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">reports</span></code> compares it with the file at its place, and the certificate of the document itself with the
+time of the tie.</p>
+<p>An object of another registry is tied as <code class="docutils literal notranslate"><span class="pre">REGISTRY/ID</span></code>, with its sum in the records of that registry,
+and a paper of a library with the md5 of its stored file. Without a PREFIX the list asks no other registry.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">reports</span></code>, <code class="docutils literal notranslate"><span class="pre">demote</span></code> and <code class="docutils literal notranslate"><span class="pre">drop</span></code> read the ties of every registry that has a file in the config folder. One that
+cannot be read is named, and <code class="docutils literal notranslate"><span class="pre">drop</span></code> refuses then. An object counts as demoted when demote named it after the tie, a
+paper of a library when the log says so.</p>
+<p><code class="docutils literal notranslate"><span class="pre">versions</span></code> has <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span></code> keep each state of an object. The first store takes each object by itself, so it has
+<code class="docutils literal notranslate"><span class="pre">get</span></code>. Every later one takes the others whole, by <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">backup</span></code>, and has none.</p>
+<p>What lies above <code class="docutils literal notranslate"><span class="pre">item_depth</span></code> is
+in no object. A file there has versions of its own, and so has a <code class="docutils literal notranslate"><span class="pre">.git</span></code> folder, whole.</p>
+<p><code class="docutils literal notranslate"><span class="pre">part</span></code> is a regular expression for the path of a file below its object, with the group <code class="docutils literal notranslate"><span class="pre">(?&lt;part&gt;...)</span></code>. By
+<code class="docutils literal notranslate"><span class="pre">'^(?:.*-)?(?&lt;part&gt;[^/.]+)'</span></code> a change of <code class="docutils literal notranslate"><span class="pre">demo-26w53-deck.pdf</span></code> is <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">deck</span></code> in a message. Without the key the
+first name of the path stands there.</p>
 <p><code class="docutils literal notranslate"><span class="pre">expire</span></code> is for a folder that empties itself, such as one of downloads. It counts from the last change of an object
 that no command has marked.</p>
 <p><code class="docutils literal notranslate"><span class="pre">locations</span></code> is a list of <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">at</span> <span class="pre">=</span> <span class="pre">&quot;PLACE&quot;,</span> <span class="pre">form</span> <span class="pre">=</span> <span class="pre">&quot;FORM&quot;,</span> <span class="pre">recipient</span> <span class="pre">=</span> <span class="pre">&quot;KEY&quot;</span> <span class="pre">}</span></code>. <code class="docutils literal notranslate"><span class="pre">recipient</span></code> is the gpg key of an
@@ -759,6 +886,32 @@ encrypted form. A place is one of these:</p>
 </dd>
 </dl>
 <p>The programs git, oras, hf and wandb do the transfers to a service, each with its own login. Nothing is deleted there.</p>
+</section>
+<section id="name-toml-message-refused">
+<h3>NAME.toml, [message_refused]<a class="headerlink" href="#name-toml-message-refused" title="Link to this heading">¶</a></h3>
+<p>The texts that <code class="docutils literal notranslate"><span class="pre">-m</span></code> and <code class="docutils literal notranslate"><span class="pre">--description</span></code> of <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span></code> do not take, as rules with names of your own.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RULE</span> <span class="pre">=</span> <span class="pre">&quot;PATTERN&quot;</span></code></p></td>
+<td><p>none</p></td>
+<td><p>Regular expression that no text may match</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The error names the rule and what it found. So these two keep a text short and without counts:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[message_refused]
+over_72_characters = '^.{73}'
+count = '\b[0-9]+ (files|lines|pages)\b'
+</pre></div>
+</div>
 </section>
 <section id="name-toml-remote">
 <h3>NAME.toml, [[remote]]<a class="headerlink" href="#name-toml-remote" title="Link to this heading">¶</a></h3>
@@ -912,48 +1065,41 @@ While the file of a host cannot be read, nothing is freed.</p>
 <td><p>bisync</p></td>
 <td><p>Direction of <strong>sync</strong>: bisync, copy or sync</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_flags</span></code></p></td>
-<td><p>below</p></td>
-<td><p>Options of rclone for <strong>sync</strong></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_filters</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_filters</span></code></p></td>
 <td><p>none</p></td>
 <td><p>File with the filters of <strong>sync</strong> and <strong>watch</strong></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_timeout</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_timeout</span></code></p></td>
 <td><p>300</p></td>
 <td><p>Seconds without data after which rclone gives up</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_contimeout</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rclone_contimeout</span></code></p></td>
 <td><p>60</p></td>
 <td><p>Seconds that rclone waits for a connection</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_sizes</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare_sizes</span></code></p></td>
 <td><p>true</p></td>
 <td><p>A copy of another size counts as missing</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sizes_command</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sizes_command</span></code></p></td>
 <td><p>none</p></td>
 <td><p>Command that prints the sizes of folders</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rows_command</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rows_command</span></code></p></td>
 <td><p>none</p></td>
 <td><p>Command that prints the runs of <code class="docutils literal notranslate"><span class="pre">{project}</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">progress_every</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">progress_every</span></code></p></td>
 <td><p>30</p></td>
-<td><p>Seconds between two messages on a running copy</p></td>
+<td><p>Seconds between two lines of <code class="docutils literal notranslate"><span class="pre">-v</span></code> on a running copy</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">record_every</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">record_every</span></code></p></td>
 <td><p>60</p></td>
 <td><p>Seconds between two writes of the records</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">rclone_flags</span></code> is by default: --max-delete 50, --conflict-resolve newer, --conflict-suffix old,new, --recover,
---resilient, --create-empty-src-dirs, --transfers 8, --checkers 16, --drive-skip-shortcuts, --drive-skip-gdocs and
---links.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sizes_command</span></code> prints a line for each folder: path, bytes, files and the time of the newest one, apart by tabs. The
 time is in seconds since 1970 or in RFC 3339.</p>
 <p><code class="docutils literal notranslate"><span class="pre">rows_command</span></code> prints a line for each run of a project, its id first, and has <code class="docutils literal notranslate"><span class="pre">{project}</span></code> where LAB/PROJECT goes.
@@ -961,8 +1107,34 @@ time is in seconds since 1970 or in RFC 3339.</p>
 project without runs <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">report</span></code> takes every id and says so.</p>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">room</span></code> needs the folders of the layers. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span></code> needs the folder of each item without a record, and names
 it on standard error when it has no line.</p>
-<p><code class="docutils literal notranslate"><span class="pre">progress_every</span></code> 0 prints no such message, and <code class="docutils literal notranslate"><span class="pre">record_every</span></code> 0 writes the records after each item. A timeout of 0
+<p><code class="docutils literal notranslate"><span class="pre">progress_every</span></code> 0 prints no such line, and <code class="docutils literal notranslate"><span class="pre">record_every</span></code> 0 writes the records after each item. A timeout of 0
 is that of the program.</p>
+</section>
+<section id="name-toml-rclone-flags">
+<h3>NAME.toml, [rclone_flags]<a class="headerlink" href="#name-toml-rclone-flags" title="Link to this heading">¶</a></h3>
+<p>The options of rclone for <strong>sync</strong>, a list for each <code class="docutils literal notranslate"><span class="pre">rclone_mode</span></code>.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bisync</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--max-delete</span> <span class="pre">50</span> <span class="pre">--conflict-resolve</span> <span class="pre">newer</span> <span class="pre">--conflict-suffix</span> <span class="pre">old,new</span> <span class="pre">--recover</span> <span class="pre">--resilient</span></code> and those of <code class="docutils literal notranslate"><span class="pre">copy</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">copy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--create-empty-src-dirs</span> <span class="pre">--transfers</span> <span class="pre">8</span> <span class="pre">--checkers</span> <span class="pre">16</span> <span class="pre">--drive-skip-shortcuts</span> <span class="pre">--drive-skip-gdocs</span> <span class="pre">--links</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sync</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--max-delete</span> <span class="pre">50</span></code> and those of <code class="docutils literal notranslate"><span class="pre">copy</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--max-delete</span></code> stops a run that would delete more than that, in percent of the files for bisync and in files for sync.
+<strong>add</strong> sends with the options of the mode that every command of rclone takes.</p>
 </section>
 <section id="name-toml-layout">
 <h3>NAME.toml, layout<a class="headerlink" href="#name-toml-layout" title="Link to this heading">¶</a></h3>
@@ -1011,9 +1183,9 @@ is that of the program.</p>
 <p><code class="docutils literal notranslate"><span class="pre">lab_pattern</span></code> with a group named <code class="docutils literal notranslate"><span class="pre">item</span></code> makes a matching lab folder an item itself.</p>
 <p><code class="docutils literal notranslate"><span class="pre">repo_root</span></code> holds a clone at <code class="docutils literal notranslate"><span class="pre">LAB/PROJECT/REPO</span></code>. Without the key <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">unpushed</span></code> is refused.</p>
 </section>
-<section id="name-toml-images-and-backups">
-<h3>NAME.toml, images and backups<a class="headerlink" href="#name-toml-images-and-backups" title="Link to this heading">¶</a></h3>
-<p>The way images are made, and the backup by <a class="reference external" href="../../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1).</p>
+<section id="name-toml-images">
+<h3>NAME.toml, images<a class="headerlink" href="#name-toml-images" title="Link to this heading">¶</a></h3>
+<p>The way images are made.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1038,18 +1210,6 @@ is that of the program.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpg_recipient</span></code></p></td>
 <td><p>none</p></td>
 <td><p>Gpg key of a place that names none</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backup_source</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sources/tierctl-{layer}</span></code></p></td>
-<td><p>Source of archivectl for a layer</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backup_partial</span></code></p></td>
-<td><p>none</p></td>
-<td><p>Layers whose backup leaves some files out</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backup_exclude</span></code></p></td>
-<td><p>none</p></td>
-<td><p>Endings of these files, such as npz</p></td>
 </tr>
 </tbody>
 </table>
@@ -1131,20 +1291,12 @@ that tierctl was started with.</p>
 <td><p>Print bytes in units such as 822G there</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">echo</span></code></p></td>
-<td><p>auto</p></td>
+<td><p>never</p></td>
 <td><p>Command lines: always, never, or auto for terminals</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">echo_programs</span></code></p></td>
-<td><p>rclone, rsync, ssh, borg, gh</p></td>
-<td><p>Programs whose command lines are printed</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
 <td><p>auto</p></td>
 <td><p>Colors: always, never, or auto for terminals</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">colors</span></code></p></td>
-<td><p>command=2</p></td>
-<td><p>Style of the command lines</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">watch_debounce</span></code></p></td>
 <td><p>30</p></td>
@@ -1157,7 +1309,65 @@ that tierctl was started with.</p>
 </tbody>
 </table>
 </div>
+<p>With <code class="docutils literal notranslate"><span class="pre">-v</span></code>, which holds before <code class="docutils literal notranslate"><span class="pre">echo</span></code>, a command that writes, moves or removes a file of a layer is printed before it
+runs, and with <code class="docutils literal notranslate"><span class="pre">-n</span></code> too it is printed alone. A heading above it says what it does, such as
+<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">send</span> <span class="pre">2</span> <span class="pre">files</span> <span class="pre">to</span> <span class="pre">drive:reports</span></code>.</p>
+<p>A command that is wider than the terminal goes on in a new line, which begins with
+<code class="docutils literal notranslate"><span class="pre">&amp;&amp;</span></code>, <code class="docutils literal notranslate"><span class="pre">||</span></code> or a pipe, else with a word. All of it can be pasted at once into sh, bash or fish and does the same.</p>
+<p>Where <strong>add</strong> places an object, keeps a version of it and sends it, the commands run in the folder of that object. <code class="docutils literal notranslate"><span class="pre">cd</span></code>
+and the folder stand once before them, and the paths after it begin there.</p>
+<p>A command that deletes names its folder whole.
+Of a copy with several commands each needs those before it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">***</span></code> stands for a password. A hook has its line too, but with <code class="docutils literal notranslate"><span class="pre">-n</span></code> it is only named. No line stands for what tierctl
+reads to check a copy, for its own tables and for what goes to Zotero or comes from there, since that takes the key.</p>
 <p><code class="docutils literal notranslate"><span class="pre">watch_debounce</span></code> 0 prints a line for each change, and <code class="docutils literal notranslate"><span class="pre">completion_wait</span></code> 0s offers no completions.</p>
+</section>
+<section id="name-toml-echo-colors">
+<h3>NAME.toml, [echo_colors]<a class="headerlink" href="#name-toml-echo-colors" title="Link to this heading">¶</a></h3>
+<p>The colors of the command lines, each the number of a terminal color such as <code class="docutils literal notranslate"><span class="pre">1;32</span></code> for bold green. A part with <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>
+stays plain. <code class="docutils literal notranslate"><span class="pre">NO_COLOR</span></code> and <code class="docutils literal notranslate"><span class="pre">TERM=dumb</span></code> turn all of them off where <code class="docutils literal notranslate"><span class="pre">color</span></code> is auto.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">heading</span></code></p></td>
+<td><p>1;32</p></td>
+<td><p>Heading of a command</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">remove</span></code></p></td>
+<td><p>1;31</p></td>
+<td><p>Heading of one that deletes something</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">program</span></code></p></td>
+<td><p>1</p></td>
+<td><p>Name of a program</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">option</span></code></p></td>
+<td><p>34</p></td>
+<td><p>Words that begin with <code class="docutils literal notranslate"><span class="pre">-</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">operator</span></code></p></td>
+<td><p>1;33</p></td>
+<td><p>Operators and braces</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>36</p></td>
+<td><p>Texts in quotes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dim</span></code></p></td>
+<td><p>2</p></td>
+<td><p>Folders and long hashes</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Of a path the name keeps the color of the text, and of a hash its first seven digits. <code class="docutils literal notranslate"><span class="pre">dim</span></code> is for the <code class="docutils literal notranslate"><span class="pre">\</span></code> at the end of a
+line too.</p>
 </section>
 <section id="name-toml-file-names">
 <h3>NAME.toml, file names<a class="headerlink" href="#name-toml-file-names" title="Link to this heading">¶</a></h3>
@@ -1185,29 +1395,33 @@ that tierctl was started with.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reports_dir</span></code></p></td>
 <td><p>reports</p></td>
-<td><p>Runs behind the reports</p></td>
+<td><p>What the reports rest on</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">images_file</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">descriptions_dir</span></code></p></td>
+<td><p>descriptions</p></td>
+<td><p>Descriptions of the objects</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">images_file</span></code></p></td>
 <td><p>bundles.tsv</p></td>
 <td><p>Images of whole projects</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">files_list</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">files_list</span></code></p></td>
 <td><p>.tierctl-files</p></td>
 <td><p>Place of each recorded file in an image</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image_record</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">image_record</span></code></p></td>
 <td><p>.tierctl-record</p></td>
 <td><p>Project that an image was made of</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layers_file</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">layers_file</span></code></p></td>
 <td><p>layers.tsv</p></td>
 <td><p>Revisions that each run uses</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">revisions_file</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">revisions_file</span></code></p></td>
 <td><p>objects.tsv</p></td>
 <td><p>Copies of each revision</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">revision_dir</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">revision_dir</span></code></p></td>
 <td><p>.store</p></td>
 <td><p>Folder of the revisions of a layer</p></td>
 </tr>
@@ -1361,7 +1575,7 @@ that of a closed one as <code class="docutils literal notranslate"><span class="
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">examples/backup.toml</span></code></dt><dd><p>Copies spread over groups of volumes</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">examples/hosts.toml</span></code></dt><dd><p>Volumes and hosts of the other examples</p>
+<dt><code class="docutils literal notranslate"><span class="pre">examples/hosts.toml</span></code></dt><dd><p>Volumes, hosts and stores of the other examples</p>
 </dd>
 </dl>
 </section>
@@ -1462,19 +1676,23 @@ outputs = { copies = { server = 1, local = 1 } }
 <li><a class="reference internal" href="#hosts-toml">hosts.toml</a></li>
 <li><a class="reference internal" href="#hosts-toml-volume-name">hosts.toml, [volume.NAME]</a></li>
 <li><a class="reference internal" href="#hosts-toml-host-name">hosts.toml, [host.NAME]</a></li>
+<li><a class="reference internal" href="#hosts-toml-store-name">hosts.toml, [store.NAME]</a></li>
 <li><a class="reference internal" href="#name-toml-states">NAME.toml, [states]</a></li>
 <li><a class="reference internal" href="#name-toml-root">NAME.toml, [root]</a></li>
 <li><a class="reference internal" href="#name-toml-placement-tier">NAME.toml, [placement.TIER]</a></li>
 <li><a class="reference internal" href="#name-toml-layer-layer">NAME.toml, [layer.LAYER]</a></li>
+<li><a class="reference internal" href="#name-toml-message-refused">NAME.toml, [message_refused]</a></li>
 <li><a class="reference internal" href="#name-toml-remote">NAME.toml, [[remote]]</a></li>
 <li><a class="reference internal" href="#name-toml-hooks">NAME.toml, [hooks]</a></li>
 <li><a class="reference internal" href="#name-toml-several-hosts">NAME.toml, several hosts</a></li>
 <li><a class="reference internal" href="#name-toml-times">NAME.toml, times</a></li>
 <li><a class="reference internal" href="#name-toml-transfers">NAME.toml, transfers</a></li>
+<li><a class="reference internal" href="#name-toml-rclone-flags">NAME.toml, [rclone_flags]</a></li>
 <li><a class="reference internal" href="#name-toml-layout">NAME.toml, layout</a></li>
-<li><a class="reference internal" href="#name-toml-images-and-backups">NAME.toml, images and backups</a></li>
+<li><a class="reference internal" href="#name-toml-images">NAME.toml, images</a></li>
 <li><a class="reference internal" href="#name-toml-reading-and-priority">NAME.toml, reading and priority</a></li>
 <li><a class="reference internal" href="#name-toml-output">NAME.toml, output</a></li>
+<li><a class="reference internal" href="#name-toml-echo-colors">NAME.toml, [echo_colors]</a></li>
 <li><a class="reference internal" href="#name-toml-file-names">NAME.toml, file names</a></li>
 <li><a class="reference internal" href="#name-toml-zotero">NAME.toml, [zotero]</a></li>
 <li><a class="reference internal" href="#machine-toml">machine.toml</a></li>

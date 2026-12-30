@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/library/">Library registries</a></li>
@@ -325,9 +325,10 @@ then on.</p>
 cold. An object that nobody needs goes into the trash and is deleted after a delay.</p>
 <p><strong>promote</strong>, <strong>demote</strong>, <strong>archive</strong>, <strong>unarchive</strong> and <strong>drop</strong> say where an object stands, and move no file.
 <strong>add</strong>, <strong>push</strong>, <strong>pull</strong> and <strong>free</strong> make and delete copies, and add finds out by itself which a new file lacks.
-<strong>list plan</strong> compares the copies that exist with those that are wanted, and prints what push and free have to do.</p>
-<p>The volumes and hosts stand in <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code>, the rules of a registry in <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code>. One file per host holds the
-tier and state of the objects. The record files hold the size, the sha256 and the copies of the passive and archived
+<strong>list plan</strong> compares the copies that exist with those that are wanted, and prints what push and free have to do.
+<strong>log</strong>, <strong>diff</strong>, <strong>restore</strong> and <strong>backup</strong> are for the older versions of an object, which add keeps.</p>
+<p>The volumes, hosts and stores stand in <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code>, the rules of a registry in <code class="docutils literal notranslate"><span class="pre">NAME.toml</span></code>. One file per host holds
+the tier and state of the objects. The record files hold the size, the sha256 and the copies of the passive and archived
 items.</p>
 <section id="arguments">
 <h3>Arguments<a class="headerlink" href="#arguments" title="Link to this heading">¶</a></h3>
@@ -450,17 +451,17 @@ names to choose from.</p>
 </dl>
 </div>
 </section>
-<section id="backup-commands">
-<h3>Backup Commands<a class="headerlink" href="#backup-commands" title="Link to this heading">¶</a></h3>
+<section id="version-commands">
+<h3>Version Commands<a class="headerlink" href="#version-commands" title="Link to this heading">¶</a></h3>
 <div class="commands docutils container">
 <dl class="simple">
-<dt><strong>backup</strong> [ID...]</dt><dd><p>Add items to the borg archives, each version once</p>
+<dt><strong>log</strong> [ADDRESS]</dt><dd><p>Versions of an object, with the stores that have each</p>
 </dd>
-<dt><strong>restore</strong> [ID...]</dt><dd><p>Bring items back from the borg archives, also from an older day</p>
+<dt><strong>diff</strong> [VERSION...]</dt><dd><p>Files added, altered or removed since a version</p>
 </dd>
-<dt><strong>log</strong> [ADDRESS]</dt><dd><p>Archives that hold an address, with the day of each</p>
+<dt><strong>restore</strong> [VERSION...]</dt><dd><p>Bring back a version of an object, or one file of it</p>
 </dd>
-<dt><strong>diff</strong> ADDRESS [DATE...]</dt><dd><p>Files added, altered or removed between two archives</p>
+<dt><strong>backup</strong> [VERSION...]</dt><dd><p>Put versions into the stores that lack them</p>
 </dd>
 </dl>
 </div>
@@ -469,9 +470,9 @@ names to choose from.</p>
 <h3>Deliverable Commands<a class="headerlink" href="#deliverable-commands" title="Link to this heading">¶</a></h3>
 <div class="commands docutils container">
 <dl class="simple">
-<dt><strong>add report</strong> PDF [ID...]</dt><dd><p>Tie a report to the runs behind its numbers, and make its copies</p>
+<dt><strong>add report</strong> PDF [ID...]</dt><dd><p>Tie a report to what it rests on, and make its copies</p>
 </dd>
-<dt><strong>list reports</strong> [PREFIX...]</dt><dd><p>Runs behind the numbers of each report, and its sha256 when tied</p>
+<dt><strong>list reports</strong> [PREFIX...]</dt><dd><p>Runs, certificates and papers that each report rests on</p>
 </dd>
 <dt><strong>list owed</strong></dt><dd><p>Numbers of a paper whose run is not passive yet</p>
 </dd>
@@ -513,6 +514,8 @@ names to choose from.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-n,</span> <span class="pre">--dry-run</span></code></dt><dd><p>Print what would change, and change nothing</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">-v,</span> <span class="pre">--verbose</span></code></dt><dd><p>Print the lines that run, on standard error</p>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">--human-readable</span></code></dt><dd><p>Print bytes in units such as 822G, in a pipe too</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-h,</span> <span class="pre">--help</span></code></dt><dd><p>Print this help, or that of the command before it</p>
@@ -529,8 +532,8 @@ nothing.</p>
 field a backslash, tab, newline and carriage return are written <code class="docutils literal notranslate"><span class="pre">\\</span></code>, <code class="docutils literal notranslate"><span class="pre">\t</span></code>, <code class="docutils literal notranslate"><span class="pre">\n</span></code> and <code class="docutils literal notranslate"><span class="pre">\r</span></code>, any other control byte
 <code class="docutils literal notranslate"><span class="pre">\xNN</span></code>. On a terminal the records stand in columns under their field names. Messages go to standard error, and an empty
 answer prints nothing.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">-n</span></code> nothing is read out of an image, and standard error names what was not looked at. On a terminal the command
-line of each rsync, rclone or ssh that tierctl starts stands there before it, as a shell takes it.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">-n</span></code> nothing is read out of an image, and standard error names what was not looked at. The lines of <code class="docutils literal notranslate"><span class="pre">-v</span></code> can
+be pasted into a shell.</p>
 <p>Several hosts share the tiers. When the one with the common copy does not answer, a command goes on with the tiers it
 last saw, and names their time. A change is then sent by the next command that reaches that host.</p>
 </section>
@@ -595,7 +598,7 @@ last saw, and names their time. A change is then sent by the next command that r
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">~/.config/tierctl/hosts.toml</span></code></dt><dd><p>Volumes and hosts, see <strong>tierctl</strong>(5)</p>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.config/tierctl/hosts.toml</span></code></dt><dd><p>Volumes, hosts and stores, see <strong>tierctl</strong>(5)</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">~/.config/tierctl/NAME.toml</span></code></dt><dd><p>Rules of the registry NAME, such as research</p>
 </dd>
@@ -603,11 +606,13 @@ last saw, and names their time. A change is then sent by the next command that r
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/machine.toml</span></code></dt><dd><p>Name of this host in hosts.toml</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/NAME/tiers/HOST.tsv</span></code></dt><dd><p>Tier and state of the objects, as set on HOST</p>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/NAME/tiers/HOST.tsv</span></code></dt><dd><p>Tier and state of objects, set on HOST</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/NAME/reports/HOST.tsv</span></code></dt><dd><p>Runs behind the reports, as tied on HOST</p>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/NAME/reports/HOST.tsv</span></code></dt><dd><p>What each report rests on, as tied on HOST</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/moves.tsv</span></code></dt><dd><p>Folders that were moved, with the old and the new path</p>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/NAME/descriptions/HOST.tsv</span></code></dt><dd><p>Descriptions of the objects, as given on HOST</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/moves.tsv</span></code></dt><dd><p>Old and new path of each moved folder</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">~/.local/state/tierctl/log.jsonl</span></code></dt><dd><p>Every transfer and deletion</p>
 </dd>
@@ -737,7 +742,7 @@ tierctl list plan | tierctl push -n
 <li><a class="reference internal" href="#tier-commands">Tier Commands</a></li>
 <li><a class="reference internal" href="#copy-commands">Copy Commands</a></li>
 <li><a class="reference internal" href="#record-commands">Record Commands</a></li>
-<li><a class="reference internal" href="#backup-commands">Backup Commands</a></li>
+<li><a class="reference internal" href="#version-commands">Version Commands</a></li>
 <li><a class="reference internal" href="#deliverable-commands">Deliverable Commands</a></li>
 <li><a class="reference internal" href="#setup-commands">Setup Commands</a></li>
 </ul>

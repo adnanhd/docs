@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -289,18 +289,28 @@ sequenceDiagram
   C-&gt;&gt;C: the run gets the value as a result
   C-&gt;&gt;C: the value gets its tex file and line
     </pre><ol class="arabic">
-<li><p>Check that the records name the output folders of the rows. The <code class="docutils literal notranslate"><span class="pre">source</span></code> field of an item or deliverable must be
-<code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code> of a row's output:</p>
+<li><p>reconcile writes an empty field as <code class="docutils literal notranslate"><span class="pre">-</span></code>. Say so in <code class="docutils literal notranslate"><span class="pre">~/.config/cratectl/cratectl.toml</span></code>, or a number without a commit gives
+its program the version <code class="docutils literal notranslate"><span class="pre">-</span></code>:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[empty]</span>
+<span class="n">deliverables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"-"</span>
+</pre></div>
+</div>
+</li>
+<li><p>Write the numbers of the paper into a file. <code class="docutils literal notranslate"><span class="pre">D</span></code> is the session folder with their list (<a class="reference external" href="../../../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>).
+<code class="docutils literal notranslate"><span class="pre">cut</span></code> and <code class="docutils literal notranslate"><span class="pre">sed</span></code> leave the values of the records and drop the names of the fields:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>deliverables.numbers<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f3-<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-E<span class="w"> </span><span class="s1">'s/(^|\t)[a-z]+=/\1/g'</span><span class="w"> </span>&gt;<span class="w"> </span>deliverables.tsv
+</pre></div>
+</div>
+<p>The sixth field, the source, must be <code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code> of a row's output:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f6,10
 <span class="go">host1     /scratch/user/runs/my-project/3c81f0a9d2e4</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6
+<span class="gp">$ </span>cut<span class="w"> </span>-f1,6<span class="w"> </span>deliverables.tsv
 <span class="go">results/table-1/acc       host1:/scratch/user/runs/my-project/3c81f0a9d2e4</span>
 </pre></div>
 </div>
 </li>
 <li><p>Make the crate with both streams:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span>outputs/my-lab/my-project<span class="w"> </span>&gt;<span class="w"> </span>items.tsv
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span>&gt;<span class="w"> </span>deliverables.tsv
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>-i<span class="w"> </span>items.tsv<span class="w"> </span>-d<span class="w"> </span>deliverables.tsv<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>ro-crate-metadata.json
 </pre></div>
 </div>

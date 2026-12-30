@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -257,8 +257,8 @@
         <article role="main" id="furo-main-content">
           <section id="restore-rows-from-a-crate">
 <span id="cratectl-howto-restore"></span><h1>Restore rows from a crate<a class="headerlink" href="#restore-rows-from-a-crate" title="Link to this heading">¶</a></h1>
-<p>A crate holds the rows it was made from, byte for byte. Read them back to restore a ledger, or to compare a crate with
-the ledger now.</p>
+<p>A crate holds the rows it was made from, byte for byte. Read them back to restore a ledger, to repeat the runs in another
+project, or to compare a crate with the ledger now.</p>
 <p>The rows of a crate go back to the ledger in this order:</p>
 <pre  class="mermaid">
         ---
@@ -286,8 +286,8 @@ sequenceDiagram
   S--&gt;&gt;U: the rows of the ledger now
   U-&gt;&gt;U: diff of the two
   U-&gt;&gt;C: list rows
-  C-&gt;&gt;S: the rows, into&lt;br/&gt;add row
-  S--&gt;&gt;U: one record for each row added
+  C-&gt;&gt;S: the rows, into&lt;br/&gt;update rows
+  S--&gt;&gt;U: one record for each row restored
     </pre><ol class="arabic">
 <li><p>Check that the crate reads, with the settings that made it:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
@@ -302,14 +302,22 @@ sequenceDiagram
 </pre></div>
 </div>
 </li>
-<li><p>Add the rows to the project's ledger (<a class="reference external" href="../../../../sdmr/schlenk/commands/add-row/#schlenk-cmd-add-row" title="(in schlenk)"><span>Row writes</span></a>):</p>
+<li><p>Put the rows back into a ledger that lost them. <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">rows</span></code> keeps the state, the times and the output folder of each,
+and passes over a run that the ledger has already (<a class="reference external" href="../../../../sdmr/schlenk/commands/add-row/#schlenk-cmd-add-row" title="(in schlenk)"><span>Row writes</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>update<span class="w"> </span>rows
+</pre></div>
+</div>
+</li>
+<li><p>To repeat the runs in another project, plan them there instead. Each row is added as <code class="docutils literal notranslate"><span class="pre">planned</span></code>, and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> starts
+it:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>run
 </pre></div>
 </div>
 </li>
 </ol>
 <p>The cells come back the same way, through <code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">list</span> <span class="pre">items</span></code> and <code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">list</span> <span class="pre">deliverables</span></code>, which print the
-records <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code> and <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code> gave.</p>
+records that <code class="docutils literal notranslate"><span class="pre">create</span></code> read with <code class="docutils literal notranslate"><span class="pre">-i</span></code> and <code class="docutils literal notranslate"><span class="pre">-d</span></code>.</p>
 </section>
 
         </article>

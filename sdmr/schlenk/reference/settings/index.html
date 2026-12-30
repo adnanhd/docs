@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -297,7 +297,7 @@ them for one call.</p>
 <p>The files are TOML 1.0. A value is a string, a number, true or false, and an empty string turns its feature off. An unknown
 key or a wrong value is an error that names the file and the closest right one, with exit status 2.</p>
 <p>A key can have another value on one host: KEY.HOST for runs, logs, ssh, queue.options, queue.free, queue.ours, queue.cap,
-queue.gpus, output.form and log.form. queue.cap and queue.gpus also take KEY.HOST.PARTITION, the value for one partition of a host without Slurm,
+queue.gpus, output.form, log.form and profile.every. queue.cap and queue.gpus also take KEY.HOST.PARTITION, the value for one partition of a host without Slurm,
 which comes before KEY.HOST. Beside KEY in the same file it stands in quotes, as in &quot;queue.cap.server1&quot; = 2.</p>
 <p><strong>schlenk list config</strong> prints every key with its value and the file that sets it.</p>
 </section>
@@ -352,24 +352,48 @@ which comes before KEY.HOST. Beside KEY in the same file it stands in quotes, as
 <td><p>Sizes with units on a terminal</p></td>
 </tr>
 <tr class="row-odd"><td><p>echo</p></td>
-<td><p>auto</p></td>
+<td><p>never</p></td>
 <td><p>Command lines: always, never, or auto for terminals</p></td>
 </tr>
-<tr class="row-even"><td><p>echo_programs</p></td>
-<td><p>8 programs</p></td>
-<td><p>Programs whose command lines are printed</p></td>
-</tr>
-<tr class="row-odd"><td><p>color</p></td>
+<tr class="row-even"><td><p>color</p></td>
 <td><p>auto</p></td>
 <td><p>Colors: always, never, or auto for terminals</p></td>
 </tr>
-<tr class="row-even"><td><p>colors</p></td>
-<td><p>command=2</p></td>
-<td><p>Style of the command lines</p></td>
+<tr class="row-odd"><td><p>echo_colors.heading</p></td>
+<td><p>1;32</p></td>
+<td><p>Heading of a step</p></td>
 </tr>
-<tr class="row-odd"><td><p>record_env</p></td>
+<tr class="row-even"><td><p>echo_colors.remove</p></td>
+<td><p>1;31</p></td>
+<td><p>Heading of a step that removes something</p></td>
+</tr>
+<tr class="row-odd"><td><p>echo_colors.program</p></td>
+<td><p>1</p></td>
+<td><p>Program of a command</p></td>
+</tr>
+<tr class="row-even"><td><p>echo_colors.option</p></td>
+<td><p>34</p></td>
+<td><p>Options of a command</p></td>
+</tr>
+<tr class="row-odd"><td><p>echo_colors.operator</p></td>
+<td><p>1;33</p></td>
+<td><p>Pipes, <code class="docutils literal notranslate"><span class="pre">&amp;&amp;</span></code> and the other operators</p></td>
+</tr>
+<tr class="row-even"><td><p>echo_colors.string</p></td>
+<td><p>36</p></td>
+<td><p>Texts in quotes</p></td>
+</tr>
+<tr class="row-odd"><td><p>echo_colors.dim</p></td>
+<td><p>2</p></td>
+<td><p>Folder of a path, end of a long hash</p></td>
+</tr>
+<tr class="row-even"><td><p>record_env</p></td>
 <td></td>
 <td><p>Variables recorded with a run, as &quot;OMP_NUM_THREADS LANG&quot;</p></td>
+</tr>
+<tr class="row-odd"><td><p>profile.every</p></td>
+<td></td>
+<td><p>Seconds between two samples of a run's CPU, memory and GPUs</p></td>
 </tr>
 <tr class="row-even"><td><p>env.root</p></td>
 <td><p>in the cache</p></td>
@@ -382,8 +406,17 @@ which comes before KEY.HOST. Beside KEY in the same file it stands in quotes, as
 </tbody>
 </table>
 </div>
-<p>echo_programs is a text such as &quot;git apptainer&quot;, and by default git, apptainer, podman, docker, squashfuse, mksquashfs,
-rsync and ssh. The number in colors is an SGR code, and 2 is dim. $NO_COLOR and a TERM of dumb turn auto off.</p>
+<p>A step that makes, copies, sends, mounts or removes something is one line of shell under a heading that names it. echo says
+when these lines stand on standard error, and <code class="docutils literal notranslate"><span class="pre">-v</span></code> prints them whatever it says. The printed text is the one that runs,
+and pasted into sh, bash or fish it does the same. Each line needs those before it.</p>
+<p>A line that is wider than the terminal is broken before <code class="docutils literal notranslate"><span class="pre">&amp;&amp;</span></code> and <code class="docutils literal notranslate"><span class="pre">||</span></code> first, then before <code class="docutils literal notranslate"><span class="pre">|</span></code> and last between words,
+and each row but the last one ends with a <code class="docutils literal notranslate"><span class="pre">\</span></code>. <code class="docutils literal notranslate"><span class="pre">cd</span></code> stands before a command that runs in another folder. <code class="docutils literal notranslate"><span class="pre">***</span></code> stands
+for a password, and with <code class="docutils literal notranslate"><span class="pre">-n</span></code> a word such as REV or SHA256 for what an earlier line gives.</p>
+<p>What schlenk writes for itself has no line: the ledger, its state folder, and its records in the output folder of a run.</p>
+<p>The keys of echo_colors hold SGR codes with semicolons between them, and an empty one leaves the text plain. $NO_COLOR and a
+TERM of dumb turn auto off.</p>
+<p>profile.every is 1 or more, and the samples go into the file profile.jsonl, see PROFILE in <strong>schlenk-rows</strong>(5). An empty
+profile.every.HOST turns it off on HOST alone.</p>
 <p>An empty rows turns the ledger off. env.root holds the environments of files that lie in a folder which cannot be written.</p>
 </section>
 <section id="new-rows">

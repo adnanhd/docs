@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -304,23 +304,22 @@ sequenceDiagram
   D-&gt;&gt;D: growth since the base, quota left
   D--&gt;&gt;U: hung, missing, growth&lt;br/&gt;and quota alerts
     </pre><ol class="arabic">
-<li><p>Print the output folders as <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">host</span> <span class="pre">path</span></code> records. From a session's runs table, <code class="docutils literal notranslate"><span class="pre">D</span></code> being the session folder
-(<a class="reference external" href="../../../../sdmr/reconcile/concepts/#reconcile-concepts" title="(in reconcile)"><span>Concepts</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8 == "RUNNING"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,12<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>:<span class="w"> </span><span class="s1">'\t'</span>
-<span class="go">run-rate0.01      host1   /scratch/user/my-project/run-rate0.01</span>
+<li><p>Print the output folders as <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">host</span> <span class="pre">path</span></code> records. <a class="reference external" href="../../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a> gives them for the running rows of
+the project in the current folder; its fields 1, 6 and 10 are the id, the host and the output:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>running<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6,10
+<span class="go">220235a382ec      host1   /scratch/user/my-project/220235a382ec</span>
 </pre></div>
 </div>
-<p>Or write them yourself: <code class="docutils literal notranslate"><span class="pre">printf</span> <span class="pre">'run-rate0.01\thost1\t/scratch/user/my-project/run-rate0.01\n'</span></code>.</p>
+<p>Or write them yourself: <code class="docutils literal notranslate"><span class="pre">printf</span> <span class="pre">'run-1\thost1\t/scratch/user/my-project/run-1\n'</span></code>.</p>
 </li>
 <li><p>Pipe them to <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8 == "RUNNING"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,12<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>:<span class="w"> </span><span class="s1">'\t'</span><span class="w"> </span><span class="p">|</span>
-<span class="go">    duwatch list outputs</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>running<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6,10<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>list<span class="w"> </span>outputs
 </pre></div>
 </div>
 <p>No output means every folder answered and is within its limits.</p>
 </li>
 <li><p>Act on each alert (<a class="reference internal" href="../act-on-alert/#duwatch-howto-act-on-alert"><span class="std std-ref">Act on an alert</span></a>). A <code class="docutils literal notranslate"><span class="pre">missing</span></code> folder names its run:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>missing:host1:/scratch/user/my-project/run-rate0.01       host1:/scratch/user/my-project/run-rate0.01, the folder of run run-rate0.01, does not exist; correct the record that gives it
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>missing:host1:/scratch/user/my-project/220235a382ec       host1:/scratch/user/my-project/220235a382ec, the folder of run 220235a382ec, does not exist; correct the record that gives it
 </pre></div>
 </div>
 </li>

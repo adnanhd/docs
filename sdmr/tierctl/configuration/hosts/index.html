@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -670,6 +670,61 @@ path that is not there either.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tpslimit</span></code> and <code class="docutils literal notranslate"><span class="pre">stop_on_upload_limit</span></code> are refused on any other kind of host. Google Drive wants both.</p></li>
 </ul>
 </section>
+<section id="store-name">
+<h2>[store.NAME]<a class="headerlink" href="#store-name" title="Link to this heading">¶</a></h2>
+<p>A store keeps the versions of objects (<a class="reference internal" href="../../howto/backup-layer/#tierctl-howto-backup-layer"><span class="std std-ref">Keep versions of a layer</span></a>).</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">at</span></code><span class="classifier">string, required</span></dt><dd><p>Path of the store on this host</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">put</span></code><span class="classifier">string, required</span></dt><dd><p>Lines that make a version and print its name</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">get</span></code><span class="classifier">string, default unset</span></dt><dd><p>Lines that write a version into a folder</p>
+</dd>
+</dl>
+<p>Each word in double braces stands for a value, quoted for a shell:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Word</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{{at}}</span></code></p></td>
+<td><p>path of the store</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{{root}}</span></code></p></td>
+<td><p>folder of the layer, in <code class="docutils literal notranslate"><span class="pre">put</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{{item}}</span></code></p></td>
+<td><p>path of the object below it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{{here}}</span></code></p></td>
+<td><p>the object from its own folder</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{{name}}</span></code></p></td>
+<td><p>path of the object, dots for slashes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{{time}}</span></code></p></td>
+<td><p>time of the version, in <code class="docutils literal notranslate"><span class="pre">put</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{{message}}</span></code></p></td>
+<td><p>message of the version, in <code class="docutils literal notranslate"><span class="pre">put</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">{{id}}</span></code></p></td>
+<td><p>name that <code class="docutils literal notranslate"><span class="pre">put</span></code> printed, in <code class="docutils literal notranslate"><span class="pre">get</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">{{to}}</span></code></p></td>
+<td><p>folder that <code class="docutils literal notranslate"><span class="pre">get</span></code> writes into</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>The name of a version is the first field of the last line that <code class="docutils literal notranslate"><span class="pre">put</span></code> prints.</p></li>
+<li><p>A store without <code class="docutils literal notranslate"><span class="pre">get</span></code> takes all the other stores at once. Its <code class="docutils literal notranslate"><span class="pre">put</span></code> has only <code class="docutils literal notranslate"><span class="pre">{{at}}</span></code> and <code class="docutils literal notranslate"><span class="pre">{{message}}</span></code>.</p></li>
+</ul>
+</section>
 <section id="limits">
 <h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">room</span></code>, <code class="docutils literal notranslate"><span class="pre">caps</span></code> and <code class="docutils literal notranslate"><span class="pre">send</span></code> take a limit, <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">space</span> <span class="pre">=</span> <span class="pre">&quot;SIZE&quot;,</span> <span class="pre">files</span> <span class="pre">=</span> <span class="pre">NUMBER</span> <span class="pre">}</span></code>. A part that is left out sets none.</p>
@@ -751,6 +806,7 @@ error. Under an ssh host they are a stand-in that <code class="docutils literal 
 <li><a class="reference internal" href="#top-level">Top level</a></li>
 <li><a class="reference internal" href="#volume-name">[volume.NAME]</a></li>
 <li><a class="reference internal" href="#host-name">[host.NAME]</a></li>
+<li><a class="reference internal" href="#store-name">[store.NAME]</a></li>
 <li><a class="reference internal" href="#limits">Limits</a></li>
 </ul>
 </li>

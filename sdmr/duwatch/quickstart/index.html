@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -273,80 +273,175 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="duwatch-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial checks this host, adds one host to scan, finds the largest folders on it, and sends the alerts to
-the desktop. It assumes <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> has put the shipped settings in place and <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints a
-record for <code class="docutils literal notranslate"><span class="pre">host1</span></code>.</p>
-<section id="look-at-the-settings">
-<h2>1. Look at the settings<a class="headerlink" href="#look-at-the-settings" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(live_limit|growth_limit|fs_use|scratch|process_name)\b'</span>
-<span class="go">fs_use       80      default</span>
-<span class="go">growth_limit "2GiB"  default</span>
-<span class="go">live_limit   "200MiB"        default</span>
-<span class="go">process_name "agent" /home/&lt;user&gt;/.local/share/duwatch/machine.d/agent.toml</span>
-<span class="go">scratch      "/tmp/agent-{uid}"      /home/&lt;user&gt;/.local/share/duwatch/machine.d/agent.toml</span>
+<p>This tutorial starts on an empty Debian 13. It scans a folder, finds what takes the space in it, gets an alert for a run that
+writes too much, and checks the output folder of another run. The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>, the settings to
+<code class="docutils literal notranslate"><span class="pre">~/.config/duwatch</span></code> and <code class="docutils literal notranslate"><span class="pre">~/.config/tierctl</span></code>.</p>
+<section id="install-duwatch">
+<h2>1. Install duwatch<a class="headerlink" href="#install-duwatch" title="Link to this heading">¶</a></h2>
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">-V</span></code> and <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">-V</span></code> print a version. The repositories are private, so the clones need a
+GitHub key that may read them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>gcc<span class="w"> </span>python3<span class="w"> </span>rustup
+<span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-musl
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/tierctl.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/duwatch.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>tierctl<span class="w"> </span>install
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>duwatch<span class="w"> </span>build
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>duwatch<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>Each record is <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">TAB</span> <span class="pre">value</span> <span class="pre">TAB</span> <span class="pre">source</span></code>; <code class="docutils literal notranslate"><span class="pre">default</span></code> marks a compiled or shipped value
-(<a class="reference internal" href="../configuration/#duwatch-configuration"><span class="std std-ref">Configuration</span></a>). The shipped file names no kind of session, so here a drop-in <code class="docutils literal notranslate"><span class="pre">machine.d/agent.toml</span></code>
-sets the process name and the scratch folder of the sessions to watch.</p>
-</section>
-<section id="check-this-host">
-<h2>2. Check this host<a class="headerlink" href="#check-this-host" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>live<span class="w"> </span>dead<span class="w"> </span>io<span class="w"> </span>memory<span class="w"> </span>cpu
-<span class="go">live:host3:/tmp/agent-1000/-home-user-src-my-project/0f6e...:2       live session my-session (pid 7760) keeps 437 MiB in /tmp/agent-1000 (limit 200 MiB per session folder)</span>
-</pre></div>
-</div>
-<p>No output means nothing is over its limit. Only the io, memory and cpu alerts of the tree that holds this shell:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>io<span class="w"> </span>memory<span class="w"> </span>cpu<span class="w"> </span>--process<span class="w"> </span><span class="nv">$$</span>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>-V
+<span class="go">duwatch 0.1.0 (b66ce19 2026-12-29)</span>
 </pre></div>
 </div>
 </section>
-<section id="add-a-host-to-scan">
-<h2>3. Add a host to scan<a class="headerlink" href="#add-a-host-to-scan" title="Link to this heading">¶</a></h2>
-<p>Add a table for the host to <code class="docutils literal notranslate"><span class="pre">~/.config/duwatch/places.toml</span></code>:</p>
+<section id="write-the-settings">
+<h2>2. Write the settings<a class="headerlink" href="#write-the-settings" title="Link to this heading">¶</a></h2>
+<p>The example watches one folder, into which two runs write:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/data/run-1<span class="w"> </span>/tmp/sdmr-tutorial/data/run-2
+<span class="gp">$ </span>head<span class="w"> </span>-c<span class="w"> </span>3M<span class="w"> </span>/dev/zero<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/data/run-1/output.bin
+<span class="gp">$ </span>head<span class="w"> </span>-c<span class="w"> </span>1M<span class="w"> </span>/dev/zero<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/data/run-2/output.bin
+</pre></div>
+</div>
+<p>Write each file of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste its lines and press Ctrl-D.</p>
+<p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> belongs to tierctl and names your computers. The kind <code class="docutils literal notranslate"><span class="pre">posix</span></code> is the one at which you sit:</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">~/.config/tierctl/hosts.toml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[host.host1]</span>
+<span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"posix"</span>
+</pre></div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">places.toml</span></code> names the folders that duwatch reads on each of them:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">~/.config/duwatch/places.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[place.host1]</span>
-<span class="n">roots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"/scratch/user"</span><span class="p">]</span>
-<span class="n">budget</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">300</span>
+<span class="n">roots</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"/tmp/sdmr-tutorial/data"</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>See what a step would do, then run one:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan<span class="w"> </span>-n
-<span class="go">host1        1               0</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">limits.toml</span></code> holds the limits. Each has a default, such as 2 GiB for the growth of a folder. The example lowers two of them:</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">~/.config/duwatch/limits.toml</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">growth_limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"10MiB"</span>
+<span class="n">grown_floor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1MiB"</span>
 </pre></div>
 </div>
-<p>The record is <code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">pass</span> <span class="pre">added</span> <span class="pre">entries</span> <span class="pre">cursor</span></code>. A step walks for <code class="docutils literal notranslate"><span class="pre">budget</span></code> seconds and goes on where the last one
-stopped; repeat <code class="docutils literal notranslate"><span class="pre">scan</span></code> (or let a timer run it, <a class="reference internal" href="../howto/timer/#duwatch-howto-timer"><span class="std std-ref">Run duwatch from a timer</span></a>) until the cursor is empty, which ends
-the pass.</p>
+</div>
+<p>A folder that grows by <code class="docutils literal notranslate"><span class="pre">growth_limit</span></code> gives an alert. Growth below <code class="docutils literal notranslate"><span class="pre">grown_floor</span></code> is not kept.</p>
+<p><code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">config</span></code> prints every key, its value and the file that sets it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>^growth
+<span class="go">growth_base_age      "1h"    default</span>
+<span class="go">growth_limit "10MiB" /home/&lt;user&gt;/.config/duwatch/limits.toml</span>
+<span class="go">growth_window        "24h"   default</span>
+</pre></div>
+</div>
+</section>
+<section id="scan-the-folder">
+<h2>3. Scan the folder<a class="headerlink" href="#scan-the-folder" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints a record for each host. <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">scan</span></code> takes these records and reads the disks and folders of
+each host that <code class="docutils literal notranslate"><span class="pre">places.toml</span></code> names:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
+<span class="go">duwatch: host1: pass 1, 5 records added, complete</span>
+<span class="go">host1        1       5       5</span>
+<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>sizes<span class="w"> </span>--host<span class="w"> </span>host1
+<span class="go">path                           bytes  files  newest</span>
+<span class="go">/tmp/sdmr-tutorial/data        4.0M   2      2026-12-30T15:43:42+00:00</span>
+<span class="go">/tmp/sdmr-tutorial/data/run-1  3.0M   1      2026-12-30T15:43:40+00:00</span>
+<span class="go">/tmp/sdmr-tutorial/data/run-2  1.0M   1      2026-12-30T15:43:42+00:00</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">sizes</span></code> prints the size of each folder with all below it, the number of its files and the time of the newest one. It
+reads the last scan and not the disk, so it answers at once.</p>
 </section>
 <section id="find-the-largest-folders">
 <h2>4. Find the largest folders<a class="headerlink" href="#find-the-largest-folders" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>sizes<span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-t<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'\t'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>-k2,2nr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-3
-<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>sizes<span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span>--human-readable<span class="w"> </span>/scratch/user/my-project
+<p>In a pipe a list prints plain records with a tab between the fields, so other programs can sort and cut them:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>sizes<span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span>--human-readable<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-t<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'\t'</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>-k2,2hr<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-2
+<span class="go">/tmp/sdmr-tutorial/data      4.0M    2       2026-12-30T15:43:42+00:00</span>
+<span class="go">/tmp/sdmr-tutorial/data/run-1        3.0M    1       2026-12-30T15:43:40+00:00</span>
 </pre></div>
 </div>
-<p>Each record is <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">bytes</span> <span class="pre">files</span> <span class="pre">newest</span></code>, the totals of the folder and all below it, read from the last scan
-without a walk. To browse the scan in ncdu:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span>/scratch/user<span class="w"> </span>&gt;<span class="w"> </span>host1.json
+<p>A path after <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">sizes</span></code> keeps to that folder and those below it. <code class="docutils literal notranslate"><span class="pre">export</span></code> writes the scan in the format of ncdu, a
+program that browses folders by size:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>ncdu
+<span class="gp">$ </span>duwatch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--host<span class="w"> </span>host1<span class="w"> </span>&gt;<span class="w"> </span>host1.json
 <span class="gp">$ </span>ncdu<span class="w"> </span>-f<span class="w"> </span>host1.json
 </pre></div>
 </div>
 </section>
-<section id="send-the-alerts-to-the-desktop">
-<h2>5. Send the alerts to the desktop<a class="headerlink" href="#send-the-alerts-to-the-desktop" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify<span class="w"> </span>-n
-<span class="go">fs:host1:/scratch/user:80    host1:/scratch/user is 84% full, 922.5 GiB free (limit 80%)</span>
-<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>alerts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify
+<section id="get-an-alert">
+<h2>5. Get an alert<a class="headerlink" href="#get-an-alert" title="Link to this heading">¶</a></h2>
+<p>Then <code class="docutils literal notranslate"><span class="pre">run-2</span></code> writes 20 MiB, and the next scan sees it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>head<span class="w"> </span>-c<span class="w"> </span>20M<span class="w"> </span>/dev/zero<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/data/run-2/output.bin
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
+<span class="go">duwatch: host1: pass 2, 5 records added, complete</span>
+<span class="go">host1        2       5       5</span>
+<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>growth
+<span class="go">id                                                     message</span>
+<span class="go">growth:host1:/tmp/sdmr-tutorial/data/run-2:2026-12-30  host1:/tmp/sdmr-tutorial/data/run-2 grew 19 MiB between the passes of 2026-12-30 and 2026-12-30, now 20 MiB</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">-n</span></code> prints what would be sent. Without it, each alert is sent once, and again only after its id was absent for
-<code class="docutils literal notranslate"><span class="pre">same_crossing</span></code> (24 hours).</p>
+<p><code class="docutils literal notranslate"><span class="pre">notify</span></code> takes alerts and sends each to the desktop, once. With <code class="docutils literal notranslate"><span class="pre">-n</span></code> it only prints what it would send:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>growth<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify<span class="w"> </span>-n
+<span class="go">growth:host1:/tmp/sdmr-tutorial/data/run-2:2026-12-30        host1:/tmp/sdmr-tutorial/data/run-2 grew 19 MiB between the passes of 2026-12-30 and 2026-12-30, now 20 MiB</span>
+</pre></div>
+</div>
+<p>The message is sent by <code class="docutils literal notranslate"><span class="pre">notify-send</span></code>, which Debian has in the package <code class="docutils literal notranslate"><span class="pre">libnotify-bin</span></code>.</p>
+</section>
+<section id="give-a-folder-a-limit-of-its-own">
+<h2>6. Give a folder a limit of its own<a class="headerlink" href="#give-a-folder-a-limit-of-its-own" title="Link to this heading">¶</a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">[[limit]]</span></code> entry at the end of the file changes a limit for one folder and all below it:</p>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">~/.config/duwatch/limits.toml</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">growth_limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"10MiB"</span>
+<span class="n">grown_floor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1MiB"</span>
+
+<span class="k">[[limit]]</span>
+<span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/data"</span>
+<span class="n">growth_limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1GiB"</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>growth
+</pre></div>
+</div>
+<p>The growth of <code class="docutils literal notranslate"><span class="pre">run-2</span></code> is within the new limit, so the list is empty.</p>
+</section>
+<section id="check-the-output-folder-of-a-run">
+<h2>7. Check the output folder of a run<a class="headerlink" href="#check-the-output-folder-of-a-run" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> reads records with a run, its host and its folder. A folder that does not exist gives an alert, and so does
+one that does not answer or grows past the limit:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'run-3\thost1\t/tmp/sdmr-tutorial/data/run-3\n'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>list<span class="w"> </span>outputs
+<span class="go">sh -c 'du -sk /tmp/sdmr-tutorial/data/run-3; df -Pk /tmp/sdmr-tutorial/data/run-3; df -Pi /tmp/sdmr-tutorial/data/run-3; command -v lfs &gt;/dev/null &amp;&amp; lfs quota -q -g "$(id -gn)" /tmp/sdmr-tutorial/data/run-3'</span>
+<span class="go">id                                           message</span>
+<span class="go">missing:host1:/tmp/sdmr-tutorial/data/run-3  host1:/tmp/sdmr-tutorial/data/run-3, the folder of run run-3, does not exist; correct the record that gives it</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a> records the runs of a project and prints these records
+(<a class="reference internal" href="../howto/check-run-folders/#duwatch-howto-check-run-folders"><span class="std std-ref">Check the folders of runs</span></a>).</p>
+<p>Steps 2 to 7 in one terminal, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="../_static/player/asciinema-player.css">
+<script src="../_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("../_static/casts/duwatch-quickstart.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="remove-the-example">
+<h2>8. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>~/.cache/duwatch<span class="w"> </span>~/.local/state/duwatch
+<span class="gp">$ </span>rm<span class="w"> </span>~/.config/duwatch/limits.toml<span class="w"> </span>~/.config/duwatch/places.toml<span class="w"> </span>~/.config/tierctl/hosts.toml
+</pre></div>
+</div>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
+<li><p><a class="reference internal" href="../howto/timer/#duwatch-howto-timer"><span class="std std-ref">Run duwatch from a timer</span></a> runs the scan and sends its alerts each hour.</p></li>
+<li><p><a class="reference internal" href="../howto/add-host/#duwatch-howto-add-host"><span class="std std-ref">Add a host to scan</span></a> adds a server or a Slurm cluster.</p></li>
 <li><p><a class="reference internal" href="../concepts/#duwatch-concepts"><span class="std std-ref">Concepts</span></a> explains sources, alerts and scans.</p></li>
-<li><p><a class="reference internal" href="../#duwatch-index"><span class="std std-ref">duwatch</span></a> lists the how-tos, one page per task.</p></li>
 <li><p><a class="reference internal" href="../commands/#duwatch-cmd-index"><span class="std std-ref">Commands</span></a> describes every command.</p></li>
 </ul>
 </section>
@@ -404,11 +499,14 @@ without a walk. To browse the scan in ncdu:</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#look-at-the-settings">1. Look at the settings</a></li>
-<li><a class="reference internal" href="#check-this-host">2. Check this host</a></li>
-<li><a class="reference internal" href="#add-a-host-to-scan">3. Add a host to scan</a></li>
+<li><a class="reference internal" href="#install-duwatch">1. Install duwatch</a></li>
+<li><a class="reference internal" href="#write-the-settings">2. Write the settings</a></li>
+<li><a class="reference internal" href="#scan-the-folder">3. Scan the folder</a></li>
 <li><a class="reference internal" href="#find-the-largest-folders">4. Find the largest folders</a></li>
-<li><a class="reference internal" href="#send-the-alerts-to-the-desktop">5. Send the alerts to the desktop</a></li>
+<li><a class="reference internal" href="#get-an-alert">5. Get an alert</a></li>
+<li><a class="reference internal" href="#give-a-folder-a-limit-of-its-own">6. Give a folder a limit of its own</a></li>
+<li><a class="reference internal" href="#check-the-output-folder-of-a-run">7. Check the output folder of a run</a></li>
+<li><a class="reference internal" href="#remove-the-example">8. Remove the example</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>

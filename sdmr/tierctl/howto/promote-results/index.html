@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -338,15 +338,17 @@ sequenceDiagram
   U-&gt;&gt;T: the numbers, into list owed
   T--&gt;&gt;U: nothing
     </pre><ol class="arabic">
-<li><p>List the runs of the document that are not passive yet. <a class="reference external" href="../../../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a> prints the deliverables:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed
+<li><p>List the runs of the document that are not passive yet. The first line writes the numbers of the document into a file
+(<a class="reference internal" href="../../commands/list-deliverables/#tierctl-cmd-list-deliverables"><span class="std std-ref">Deliverable lists</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>deliverables.numbers<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f3-<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-E<span class="w"> </span><span class="s1">'s/(^|\t)[a-z]+=/\1/g'</span><span class="w"> </span>&gt;<span class="w"> </span>numbers.tsv
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv
 <span class="go">tab-main/rate0.01 cell    check   0.231   paper/results.tex:42    host1:~/research/outputs/my-lab/my-project/run-rate0.01/values.json     a1b2c3d host2:123456    -</span>
 </pre></div>
 </div>
 <p>Without reconcile, name the runs as addresses, ids or paths, or pipe <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">outputs</span></code>.</p>
 </li>
 <li><p>Promote them, first with <code class="docutils literal notranslate"><span class="pre">-n</span></code>. No file moves:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--to</span></code> takes one of the passive states. Leave it out while the result is not settled.</p>
@@ -360,7 +362,7 @@ sequenceDiagram
 </div>
 </li>
 <li><p>Check that nothing is owed:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv
 </pre></div>
 </div>
 <p>No output means that every run of the document is promoted.</p>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -305,55 +305,59 @@
         <article role="main" id="furo-main-content">
           <section id="tierctl-log">
 <span id="tierctl-log-reference"></span><h1>tierctl log<a class="headerlink" href="#tierctl-log" title="Link to this heading">¶</a></h1>
-<p class="lead">Archives that hold an address, with the day of each</p>
+<p class="lead">Versions of an object, with the stores that have each</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
-<div class="line"><strong>tierctl log</strong> [ADDRESS]</div>
+<div class="line"><strong>tierctl log</strong> [--due] [ADDRESS]</div>
 </div>
 </div>
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>log prints each version of the files at an address that the borg archives hold. A layer without a backup is left out.</p>
+<p>log prints the versions of objects, which <strong>tierctl-add</strong>(1) keeps in the stores that <code class="docutils literal notranslate"><span class="pre">versions</span></code> in <strong>tierctl</strong>(5)
+names. Without an address it prints those of every layer. For a file or folder in an object it prints the versions of
+the object.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--due</span></code> it prints the versions that one of the stores lacks. After them comes each object whose files here are in
+no version, as one that changed without add. Its id is its address alone.</p>
 </section>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">ADDRESS</span></code></dt><dd><p>A file or folder, LAYER/LAB/PROJECT/ID, by default every layer</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--due</span></code></dt><dd><p>Only what a store lacks, objects without a version too</p>
+</dd>
 </dl>
 </section>
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt>address</dt><dd><p>File of an item</p>
+<dt>id</dt><dd><p>Address of the object, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> and the time of the version</p>
 </dd>
-<dt>archive</dt><dd><p>Borg archive with this version</p>
+<dt>bytes</dt><dd><p>Length of its files together</p>
 </dd>
-<dt>host</dt><dd><p>Host that stored it</p>
+<dt>stores</dt><dd><p>Stores that have the version, apart by commas</p>
 </dd>
-<dt>mtime</dt><dd><p>Last change of the file</p>
-</dd>
-<dt>size</dt><dd><p>Length in bytes</p>
-</dd>
-<dt>sha256</dt><dd><p>Sum of the file</p>
-</dd>
-<dt>comment</dt><dd><p>Text of <code class="docutils literal notranslate"><span class="pre">backup</span> <span class="pre">-m</span></code></p>
+<dt>message</dt><dd><p>Parts that changed, and the text of <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">-m</span></code></p>
 </dd>
 </dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<p>List the versions of a run's outputs:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl log outputs/my-lab/demo/d069c1fd417d
+<p>List the versions of a week of reports:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl log reports/my-lab/demo/26w53
+</pre></div>
+</div>
+<p>List the versions that are not in the backup yet:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl log --due
 </pre></div>
 </div>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><strong>tierctl</strong>(1), <strong>tierctl-backup</strong>(1), <strong>tierctl-restore</strong>(1), <strong>tierctl-diff</strong>(1), <a class="reference external" href="../../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1)</p>
+<p><strong>tierctl</strong>(1), <strong>tierctl-diff</strong>(1), <strong>tierctl-restore</strong>(1), <strong>tierctl-backup</strong>(1), <strong>tierctl-add</strong>(1)</p>
 </section>
 </section>
 

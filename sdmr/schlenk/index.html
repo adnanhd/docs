@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="_static/manweb.css?v=2406580b" />
     
     
 
@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -281,15 +281,15 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="schlenk">
 <span id="schlenk-index"></span><h1>schlenk<a class="headerlink" href="#schlenk" title="Link to this heading">¶</a></h1>
-<p>schlenk keeps the code, data and results of runs as revisioned squashfs images and mounts them where a
-run needs them.</p>
+<p>schlenk runs commands on pinned code, data and environments, and records each run. A pin is one revision, packed into one
+read-only squashfs image.</p>
 <ul class="simple">
 <li><p>It pulls a tree from git, Mercurial, Subversion, Hugging Face, borg, a container registry, a plain folder or a URL,
 packs each revision into one squashfs image, and pins that revision in the project's <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>.</p></li>
@@ -315,14 +315,97 @@ and output folder. A row can be planned first and run later, here or on a cluste
 </ul>
 </dd>
 </dl>
-<p>Related tools in SDM&amp;R (scientific data management and reproducibility):</p>
-<ul class="simple">
-<li><p><a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a> moves the output folders that <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">outputs</span></code> prints between tiers and hosts.</p></li>
-<li><p><a class="reference external" href="../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span>reconcile</span></a> can compare the rows with a runs table.</p></li>
-<li><p><a class="reference external" href="../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span>archivectl</span></a> keeps the archives of a <code class="docutils literal notranslate"><span class="pre">borg</span></code> store.</p></li>
-<li><p><a class="reference external" href="../../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span>slurmctl</span></a> submits the array jobs of <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> and reports the jobs <code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> reads.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">schlenk-tui</span></code> and <code class="docutils literal notranslate"><span class="pre">schlenk-gui</span></code> show the stores and rows on <a class="reference external" href="../../sdmr/recordview/#recordview-index" title="(in recordview)"><span>recordview</span></a>.</p></li>
-</ul>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<p>The commands are for Debian 13 on x86-64. The repository is private, so the clone needs a GitHub key that may read it.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>squashfs-tools<span class="w"> </span>squashfuse<span class="w"> </span>fuse3<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-V
+<span class="go">schlenk 0.1.0 (5895b57 2026-12-30)</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="howto/install/#schlenk-howto-install"><span class="std std-ref">The install page</span></a> names what other stores and a host without packages need.</p>
+</section>
+<section id="first-settings">
+<h2>First settings<a class="headerlink" href="#first-settings" title="Link to this heading">¶</a></h2>
+<p>The example has a folder for a program and one for the project that runs it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/my-app<span class="w"> </span>/tmp/sdmr-tutorial/my-project
+</pre></div>
+</div>
+<p>The program prints the word that it is given. Write each file of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste
+its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-app/run.py</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rate"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<p>schlenk takes a program from git, so it needs a commit. The two <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">config</span></code> lines are for a host where git does not
+know your name yet:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-app
+<span class="gp">$ </span>git<span class="w"> </span>init<span class="w"> </span>-q
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>user.name<span class="w"> </span>alice
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>user.email<span class="w"> </span>alice@example.org
+<span class="gp">$ </span>git<span class="w"> </span>add<span class="w"> </span>run.py
+<span class="gp">$ </span>git<span class="w"> </span>commit<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s1">'add run.py'</span>
+</pre></div>
+</div>
+<p>A store is a place that schlenk takes files from. <code class="docutils literal notranslate"><span class="pre">src</span></code> is the folder that holds the repository <code class="docutils literal notranslate"><span class="pre">my-app</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>git+file:///tmp/sdmr-tutorial
+<span class="go">src  git     git+file:///tmp/sdmr-tutorial   rw</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">init</span></code> starts the project. <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> will hold the pinned commits, and <code class="docutils literal notranslate"><span class="pre">rows</span></code> the record of each run:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="gp">$ </span>schlenk<span class="w"> </span>init
+<span class="go">/tmp/sdmr-tutorial/my-project/Schlenk.lock</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/.schlenk/rows</span>
+</pre></div>
+</div>
+<p>The settings of the project need one line, the folder for what the runs write. A run gets a folder of its own in it:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-project/.schlenk/config.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"runs"</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="first-run">
+<h2>First run<a class="headerlink" href="#first-run" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pull</span></code> pins the newest commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code> under the name <code class="docutils literal notranslate"><span class="pre">code</span></code>, a slot, and packs its files into one image:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>src:my-app:code
+<span class="go">code /home/&lt;user&gt;/.cache/schlenk/scratch/code/src/my-app@3d512591844f0eb63b9fd48736750dd8a1f90f0f.sqfs</span>
+</pre></div>
+</div>
+<p>The line has the slot and its image. <code class="docutils literal notranslate"><span class="pre">run</span></code> shows the image as the folder <code class="docutils literal notranslate"><span class="pre">code</span></code>, runs the command and takes the folder away again:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>first<span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>code/run.py<span class="w"> </span><span class="m">0</span>.01
+<span class="go">rate 0.01</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">0.01</span></code> is the answer of the program. With <code class="docutils literal notranslate"><span class="pre">-v</span></code> before <code class="docutils literal notranslate"><span class="pre">run</span></code>, schlenk also shows each step under a heading, with
+the command below it. The record of the run has its id, its name,
+its state, the commit and the command:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3,5,11
+<span class="go">30cefdc03211 first   done    code=3d512591844f0eb63b9fd48736750dd8a1f90f0f   python3 code/run.py 0.01</span>
+</pre></div>
+</div>
+<p>A later commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code> changes nothing here until a <code class="docutils literal notranslate"><span class="pre">pull</span></code> names it. The output is kept too, in <code class="docutils literal notranslate"><span class="pre">runs/ID/stdout</span></code>.</p>
+<p>The commands of this page on an empty Debian 13, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
+<script src="_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("_static/casts/schlenk.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="from-a-commit-to-a-recorded-run">
+<h2>From a commit to a recorded run<a class="headerlink" href="#from-a-commit-to-a-recorded-run" title="Link to this heading">¶</a></h2>
 <p>One <code class="docutils literal notranslate"><span class="pre">pull</span></code> and one <code class="docutils literal notranslate"><span class="pre">run</span></code> go in this order:</p>
 <pre  class="mermaid">
         ---
@@ -339,23 +422,26 @@ config:
 ---
 sequenceDiagram
   autonumber
+  participant C as config.toml
   participant U as user
   participant S as schlenk
   participant O as store
-  participant P as Schlenk.lock&lt;br/&gt;and ledger
+  participant P as Schlenk.lock&lt;br/&gt;and rows
+  U-&gt;&gt;C: folder of the runs
   U-&gt;&gt;S: pull src:my-app:code
-  S-&gt;&gt;O: pull the revision
-  O--&gt;&gt;S: the tree
-  S-&gt;&gt;S: pack it into a squashfs image
-  S-&gt;&gt;P: pin of the slot code:&lt;br/&gt;revision and sha256
-  U-&gt;&gt;S: run code -- CMD
-  S-&gt;&gt;S: mount the pinned images, read-only
+  S-&gt;&gt;O: ask for the&lt;br/&gt;newest commit
+  O--&gt;&gt;S: its files
+  S-&gt;&gt;S: pack them into&lt;br/&gt;one image
+  S-&gt;&gt;P: pin of the slot code
+  U-&gt;&gt;S: run -- CMD
+  S-&gt;&gt;S: mount the image,&lt;br/&gt;read-only
   S-&gt;&gt;P: record: running
-  S-&gt;&gt;S: CMD, in an output folder of its own
+  S-&gt;&gt;S: CMD, in an output&lt;br/&gt;folder of its own
   S-&gt;&gt;P: record: done or failed
   S-&gt;&gt;S: unmount
   S--&gt;&gt;U: exit status of CMD
     </pre><ol class="arabic simple">
+<li><p>You write <code class="docutils literal notranslate"><span class="pre">.schlenk/config.toml</span></code>. It names the folder in which the runs write.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">pull</span> <span class="pre">src:my-app:code</span></code> names a store, a path in it and a slot.</p></li>
 <li><p>The store is asked for the newest commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code>.</p></li>
 <li><p>It gives the files of that commit, without the history.</p></li>
@@ -364,18 +450,27 @@ sequenceDiagram
 <li><p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span> <span class="pre">--</span> <span class="pre">CMD</span></code> starts a run at the pins of <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>.</p></li>
 <li><p>The image is mounted at <code class="docutils literal notranslate"><span class="pre">my-project/code</span></code>. The command finds it as <code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS/code</span></code> and cannot change it.</p></li>
 <li><p>The ledger, <code class="docutils literal notranslate"><span class="pre">.schlenk/rows/HOST.tsv</span></code>, gets a line for the run: its id, its pins, its command and the state <code class="docutils literal notranslate"><span class="pre">running</span></code>.</p></li>
-<li><p>CMD runs. What it prints and what it writes into <code class="docutils literal notranslate"><span class="pre">$SCHLENK_OUT</span></code> stands in <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>.</p></li>
+<li><p>CMD runs. What it prints and what it writes into <code class="docutils literal notranslate"><span class="pre">$SCHLENK_OUT</span></code> stands in <code class="docutils literal notranslate"><span class="pre">runs/ID</span></code>.</p></li>
 <li><p>A second ledger line ends the run as <code class="docutils literal notranslate"><span class="pre">done</span></code>, or as <code class="docutils literal notranslate"><span class="pre">failed</span></code> when CMD ends with another status than 0.</p></li>
 <li><p>The image is unmounted, and <code class="docutils literal notranslate"><span class="pre">my-project/code</span></code> is empty again.</p></li>
 <li><p>schlenk ends with the exit status of CMD, so a script can go on it.</p></li>
 </ol>
-<p>The same as a session:</p>
-<div id="cast" style="margin:1rem 0"></div>
-<link rel="stylesheet" type="text/css" href="_static/player/asciinema-player.css">
-<script src="_static/player/asciinema-player.min.js"></script>
-<script>AsciinemaPlayer.create("_static/casts/schlenk.cast", document.getElementById("cast"),
-  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:8", theme: "asciinema"});</script><p>Install it as <a class="reference internal" href="howto/install/#schlenk-howto-install"><span class="std std-ref">Install</span></a> says. <a class="reference internal" href="quickstart/#schlenk-quickstart"><span class="std std-ref">Quickstart</span></a> is a first session and
-<a class="reference internal" href="concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a> explains how it works.</p>
+</section>
+<section id="next-pages">
+<h2>Next pages<a class="headerlink" href="#next-pages" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="quickstart/#schlenk-quickstart"><span class="std std-ref">Quickstart</span></a> changes the program, adds data and plans runs for later.</p></li>
+<li><p><a class="reference internal" href="concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a> explains stores, slots, the lock, rows and their states.</p></li>
+<li><p><a class="reference internal" href="howto/start-project/#schlenk-howto-start-project"><span class="std std-ref">Start a project</span></a> sets up a project of yours.</p></li>
+</ul>
+<p>Related tools in SDM&amp;R (scientific data management and reproducibility):</p>
+<ul class="simple">
+<li><p><a class="reference external" href="../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span>tierctl</span></a> moves the output folders that <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">outputs</span></code> prints between tiers and hosts.</p></li>
+<li><p><a class="reference external" href="../../sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span>reconcile</span></a> can compare the rows with a runs table.</p></li>
+<li><p><a class="reference external" href="../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span>archivectl</span></a> keeps the archives of a <code class="docutils literal notranslate"><span class="pre">borg</span></code> store.</p></li>
+<li><p><a class="reference external" href="../../hpc/slurmctl/#slurmctl-index" title="(in slurmctl)"><span>slurmctl</span></a> submits the array jobs of <code class="docutils literal notranslate"><span class="pre">scripts/queue</span></code> and reports the jobs <code class="docutils literal notranslate"><span class="pre">scripts/track</span></code> reads.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">schlenk-tui</span></code> and <code class="docutils literal notranslate"><span class="pre">schlenk-gui</span></code> show the stores and rows on <a class="reference external" href="../../sdmr/recordview/#recordview-index" title="(in recordview)"><span>recordview</span></a>.</p></li>
+</ul>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="quickstart/">Quickstart</a></li>
@@ -389,7 +484,12 @@ sequenceDiagram
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">How-tos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/install/">Install</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="howto/install/#programs-for-other-stores">Programs for other stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/install/#a-host-without-packages">A host without packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="howto/install/#terminal-and-window-views">Terminal and window views</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="howto/change-a-setting/">Change a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/start-project/">Start a project</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="howto/start-project/#share-slots-between-projects">Share slots between projects</a></li>
@@ -520,6 +620,7 @@ sequenceDiagram
 </ul>
 </div>
 </section>
+</section>
 
         </article>
       </div>
@@ -550,8 +651,33 @@ sequenceDiagram
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">schlenk</a><ul>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#first-settings">First settings</a></li>
+<li><a class="reference internal" href="#first-run">First run</a></li>
+<li><a class="reference internal" href="#from-a-commit-to-a-recorded-run">From a commit to a recorded run</a></li>
+<li><a class="reference internal" href="#next-pages">Next pages</a><ul>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

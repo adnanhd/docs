@@ -6,11 +6,11 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="init, deinit" href="../roots/"><link rel="prev" title="sync, watch" href="../sync/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>backup, restore, log, diff - tierctl</title>
+        <title>log, diff, restore, backup - tierctl</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sync/">sync, watch</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">backup, restore, log, diff</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../library/">Library registries</a></li>
@@ -303,88 +303,81 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="backup-restore-log-diff">
-<span id="tierctl-cmd-backup"></span><h1>backup, restore, log, diff<a class="headerlink" href="#backup-restore-log-diff" title="Link to this heading">¶</a></h1>
-<p>These verbs keep versions of the layers in borg archives through <a class="reference external" href="../../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span>archivectl</span></a>, apart from hot and cold.
-<code class="docutils literal notranslate"><span class="pre">backup</span></code> adds items, each version once, and <code class="docutils literal notranslate"><span class="pre">restore</span></code> brings them back, also from an older day. <code class="docutils literal notranslate"><span class="pre">log</span></code> and <code class="docutils literal notranslate"><span class="pre">diff</span></code>
-read the archives.</p>
+          <section id="log-diff-restore-backup">
+<span id="tierctl-cmd-backup"></span><h1>log, diff, restore, backup<a class="headerlink" href="#log-diff-restore-backup" title="Link to this heading">¶</a></h1>
+<p>These verbs read and keep the versions of objects, which are apart from the tiers and the copies. <code class="docutils literal notranslate"><span class="pre">add</span></code> keeps a version
+of each object that it takes, in the stores that <code class="docutils literal notranslate"><span class="pre">versions</span></code> of the layer names (<a class="reference internal" href="../../howto/backup-layer/#tierctl-howto-backup-layer"><span class="std std-ref">Keep versions of a layer</span></a>).</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tierctl backup [-n] [-m TEXT] [ID...]
-tierctl restore [-n] [--at DATE] [ID...]
-tierctl log [ADDRESS]
-tierctl diff ADDRESS [DATE...]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tierctl log [--due] [ADDRESS]
+tierctl diff [VERSION...]
+tierctl restore [-n] [VERSION...]
+tierctl backup [-n] [VERSION...]
 </pre></div>
 </div>
 </section>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">ID</span></code></dt><dd><p>Id of an item, the first field of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">items</span></code>. Without one the ids are read from the records on stdin, such as
-those of <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">items</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">damaged</span></code> or <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">live</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">ADDRESS</span></code></dt><dd><p>A file or folder, <code class="docutils literal notranslate"><span class="pre">LAYER/LAB/PROJECT/ID</span></code>, by default every layer</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">-m</span></code>, <code class="docutils literal notranslate"><span class="pre">--message</span> <span class="pre">TEXT</span></code></dt><dd><p>Comment that the new archive of <code class="docutils literal notranslate"><span class="pre">backup</span></code> gets</p>
+<dt><code class="docutils literal notranslate"><span class="pre">VERSION</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">ADDRESS&#64;TIME</span></code> as <code class="docutils literal notranslate"><span class="pre">log</span></code> prints it, <code class="docutils literal notranslate"><span class="pre">ADDRESS&#64;DAY</span></code> for the last one of a day, or <code class="docutils literal notranslate"><span class="pre">ADDRESS</span></code> for the newest.
+Without one the versions are read from the records on stdin.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">--at</span> <span class="pre">DATE</span></code></dt><dd><p>Day that <code class="docutils literal notranslate"><span class="pre">restore</span></code> goes back to, <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>, by default that of the record</p>
+<dt><code class="docutils literal notranslate"><span class="pre">--due</span></code></dt><dd><p>Only what a store lacks, objects without a version too</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-n</span></code>, <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code></dt><dd><p>Print what would change, and change nothing</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">-v</span></code>, <code class="docutils literal notranslate"><span class="pre">--verbose</span></code></dt><dd><p>Print the lines that run, on standard error</p>
+</dd>
 </dl>
 </section>
-<section id="the-archivectl-source-of-a-layer">
-<h2>The archivectl source of a layer<a class="headerlink" href="#the-archivectl-source-of-a-layer" title="Link to this heading">¶</a></h2>
-<p>Each layer is stored by its own archivectl source folder:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">backup_source</span></code> of the registry, with <code class="docutils literal notranslate"><span class="pre">{layer}</span></code> put in and <code class="docutils literal notranslate"><span class="pre">~/</span></code> expanded;</p></li>
-<li><p>unset, <code class="docutils literal notranslate"><span class="pre">sources/tierctl-LAYER</span></code> in archivectl's config folder, such as
-<code class="docutils literal notranslate"><span class="pre">~/.config/archivectl/sources/tierctl-outputs</span></code>.</p></li>
-</ul>
-<p>A layer with no source folder is refused: <code class="docutils literal notranslate"><span class="pre">LAYER:</span> <span class="pre">no</span> <span class="pre">archivectl</span> <span class="pre">source</span> <span class="pre">PATH</span></code>. For a layer in <code class="docutils literal notranslate"><span class="pre">backup_partial</span></code>, the
-source's <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> must hold <code class="docutils literal notranslate"><span class="pre">*.EXT</span></code> for each extension of <code class="docutils literal notranslate"><span class="pre">backup_exclude</span></code>.</p>
-</section>
-<section id="backup">
-<h2>backup<a class="headerlink" href="#backup" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span>--here<span class="w"> </span>outputs<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>backup<span class="w"> </span>-n<span class="w"> </span>-m<span class="w"> </span><span class="s1">'before the cleanup'</span>
+<section id="log">
+<h2>log<a class="headerlink" href="#log" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>outputs/my-lab/my-project/run-1
+<span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>--due
 </pre></div>
 </div>
-<ul class="simple">
-<li><p>The copy here must have the digest its record holds.</p></li>
-<li><p>The layer's backup manifest, <code class="docutils literal notranslate"><span class="pre">backup/LAYER.manifest</span></code> in the data folder, records each item stored; an item it
-holds at its digest is left out, and a layer with nothing left is not stored.</p></li>
-<li><p>It prints id, address, sha256 and the archivectl command, one record per item stored.</p></li>
-<li><p>A layer where one item holds a symlink that leaves it stores nothing, since <code class="docutils literal notranslate"><span class="pre">archivectl</span> <span class="pre">store</span></code> takes the whole
-layer.</p></li>
-</ul>
-<p><code class="docutils literal notranslate"><span class="pre">archivectl</span></code> may ask for a passphrase; run <code class="docutils literal notranslate"><span class="pre">backup</span></code> without <code class="docutils literal notranslate"><span class="pre">-n</span></code> on a terminal.</p>
+<p>It prints the id of each version, the length of its files, the stores that have it and its message. The message names the
+parts that changed and holds the text of <code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">-m</span></code>.</p>
+</section>
+<section id="diff">
+<h2>diff<a class="headerlink" href="#diff" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>diff<span class="w"> </span>outputs/my-lab/my-project/run-1
+</pre></div>
+</div>
+<p>It prints the files that differ by their sha256, with <code class="docutils literal notranslate"><span class="pre">added</span></code>, <code class="docutils literal notranslate"><span class="pre">removed</span></code> or <code class="docutils literal notranslate"><span class="pre">modified</span></code>: between two versions, or
+between one version and the files here.</p>
 </section>
 <section id="restore">
 <h2>restore<a class="headerlink" href="#restore" title="Link to this heading">¶</a></h2>
-<p>It puts back each item of the ids whose copy here is not its recorded one, from the newest backup that holds the
-recorded version. With <code class="docutils literal notranslate"><span class="pre">--at</span> <span class="pre">DATE</span></code> it puts back every item of the ids as that backup holds it.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>damaged<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>restore<span class="w"> </span>-n
-</pre></div>
-</div>
-<p>It prints id, address, archive, the fingerprint of the files and the archivectl command.</p>
-</section>
-<section id="log-diff">
-<h2>log, diff<a class="headerlink" href="#log-diff" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>outputs/my-lab/my-project/run-rate0.01/values.json
-<span class="gp">$ </span>tierctl<span class="w"> </span>diff<span class="w"> </span>outputs/my-lab/my-project<span class="w"> </span><span class="m">2026</span>-11-01<span class="w"> </span><span class="m">2026</span>-12-01
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>restore<span class="w"> </span>-n<span class="w"> </span>outputs/my-lab/my-project/run-1@2026-12-30T14:05:09
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">log</span></code> prints the versions of an address in the archives; without one, those of every layer.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">diff</span></code> compares the files at an address, a file or a folder, by their sha256: between two backup dates, or one and
-now. It prints each that differs with <code class="docutils literal notranslate"><span class="pre">added</span></code>, <code class="docutils literal notranslate"><span class="pre">removed</span></code> or <code class="docutils literal notranslate"><span class="pre">modified</span></code>.</p></li>
+<li><p>The version is read first and compared with the sums of its files. What lies here goes into the store too, when it is in
+no version yet. If one of the two fails, nothing is replaced.</p></li>
+<li><p>A file that the version lacks stays where it is, and stderr names it.</p></li>
+<li><p>The object then has a new version, whose message names the one that came back. <code class="docutils literal notranslate"><span class="pre">add</span></code> brings its other copies up to
+date.</p></li>
 </ul>
-<p>See <a class="reference internal" href="../../howto/backup-layer/#tierctl-howto-backup-layer"><span class="std std-ref">Back up and restore a layer</span></a>.</p>
+</section>
+<section id="backup">
+<h2>backup<a class="headerlink" href="#backup" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>--due<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>backup<span class="w"> </span>-n
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The first store gets the files that lie here, unless its last version has the same ones.</p></li>
+<li><p>A later store takes all that the first ones have. It may ask for a passphrase, so run <code class="docutils literal notranslate"><span class="pre">backup</span></code> without <code class="docutils literal notranslate"><span class="pre">-n</span></code> on a
+terminal.</p></li>
+<li><p>It prints id, store and message, one record per version stored.</p></li>
+</ul>
 </section>
 <section id="exit-status">
 <h2>Exit status<a class="headerlink" href="#exit-status" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">backup</span></code> and <code class="docutils literal notranslate"><span class="pre">restore</span></code> exit 0 when every id was handled, and 1 when an id or item is refused, archivectl fails
-or a layer has no archivectl source; a batch ends with <code class="docutils literal notranslate"><span class="pre">tierctl:</span> <span class="pre">N</span> <span class="pre">of</span> <span class="pre">M</span> <span class="pre">refused</span></code> on stderr. <code class="docutils literal notranslate"><span class="pre">log</span></code> and <code class="docutils literal notranslate"><span class="pre">diff</span></code>
-exit 0 when they print their records, also when there are none; <code class="docutils literal notranslate"><span class="pre">diff</span></code> exits 1 when neither side holds the address. A
-usage or settings error exits 2; every exit status is in <a class="reference internal" href="../#tierctl-cmd-index"><span class="std std-ref">Commands</span></a>.</p>
+<p>The verbs exit 0 when all went well and 1 when an id is refused or a store fails. A usage or settings error exits 2; every
+exit status is in <a class="reference internal" href="../#tierctl-cmd-index"><span class="std std-ref">Commands</span></a>.</p>
 </section>
 </section>
 
@@ -439,13 +432,13 @@ usage or settings error exits 2; every exit status is in <a class="reference int
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">backup, restore, log, diff</a><ul>
+<li><a class="reference internal" href="#">log, diff, restore, backup</a><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#options">Options</a></li>
-<li><a class="reference internal" href="#the-archivectl-source-of-a-layer">The archivectl source of a layer</a></li>
-<li><a class="reference internal" href="#backup">backup</a></li>
+<li><a class="reference internal" href="#log">log</a></li>
+<li><a class="reference internal" href="#diff">diff</a></li>
 <li><a class="reference internal" href="#restore">restore</a></li>
-<li><a class="reference internal" href="#log-diff">log, diff</a></li>
+<li><a class="reference internal" href="#backup">backup</a></li>
 <li><a class="reference internal" href="#exit-status">Exit status</a></li>
 </ul>
 </li>

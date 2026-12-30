@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -257,82 +257,163 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="cratectl-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial makes the crate of a project's finished runs, looks at one run in it, and reads the rows back. It
-assumes a project whose schlenk ledger holds rows (<a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span>schlenk</span></a>).</p>
-<section id="take-the-rows">
-<h2>1. Take the rows<a class="headerlink" href="#take-the-rows" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/src/my-project
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&gt;<span class="w"> </span>rows.tsv
-<span class="gp">$ </span>cut<span class="w"> </span>-f1-3<span class="w"> </span>rows.tsv
-<span class="go">3c81f0a9d2e4 rate-0.01       done</span>
-<span class="go">7a2e5c9b1d40 rate-0.1        failed</span>
-<span class="go">1c9e4b7a20d3 rate-1.0        planned</span>
+<p>This tutorial starts on an empty Debian 13. It makes the crate of a run, reads it back, and repeats the run from the crate in
+an empty project. The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>, the settings to <code class="docutils literal notranslate"><span class="pre">~/.config/cratectl</span></code>.</p>
+<section id="install-cratectl">
+<h2>1. Install cratectl<a class="headerlink" href="#install-cratectl" title="Link to this heading">¶</a></h2>
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">-V</span></code> and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">-V</span></code> print a version. The repositories are private, so the clones need
+a GitHub key that may read them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>pipx<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/cratectl.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>cratectl<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>Each row is a record of 12 fields: id, name, state, slots, pins, host, job, start, end, output, command, params
-(<a class="reference internal" href="../concepts/#cratectl-concepts"><span class="std std-ref">Concepts</span></a>).</p>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>-V
+<span class="go">cratectl 0.1.0 652dfee547a6</span>
+</pre></div>
+</div>
+</section>
+<section id="record-a-run">
+<h2>2. Record a run<a class="headerlink" href="#record-a-run" title="Link to this heading">¶</a></h2>
+<p>cratectl describes runs that another program recorded, and here this program is <a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>.
+<code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">init</span></code> starts the record of a project:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="gp">$ </span>schlenk<span class="w"> </span>init
+<span class="go">/tmp/sdmr-tutorial/my-project/Schlenk.lock</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/.schlenk/rows</span>
+</pre></div>
+</div>
+<p>Its settings name the folder for what the runs write. Write each file of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>,
+paste its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-project/.schlenk/config.toml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"runs"</span>
+</pre></div>
+</div>
+</div>
+<p>A run is any command. This one prints a line, and <code class="docutils literal notranslate"><span class="pre">--param</span></code> keeps its rate in the record:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>first<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.01<span class="w"> </span>--<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>rate<span class="w"> </span><span class="m">0</span>.01
+<span class="go">rate 0.01</span>
+</pre></div>
+</div>
+</section>
+<section id="write-the-settings">
+<h2>3. Write the settings<a class="headerlink" href="#write-the-settings" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cratectl.toml</span></code> says who ran the commands and under which license others may use the crate:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/cratectl
+</pre></div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">~/.config/cratectl/cratectl.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[crate]</span>
+<span class="n">license</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://creativecommons.org/licenses/by/4.0/"</span>
+
+<span class="k">[agent]</span>
+<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://orcid.org/0000-0000-0000-0000"</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A. Researcher"</span>
+</pre></div>
+</div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">id</span></code> is any address that stands for you, such as your ORCID. Without this file a crate names nobody, and its license is
+the text &quot;All rights reserved&quot;.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">list</span> <span class="pre">config</span></code> prints each key with its value and the file that sets it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>^agent
+<span class="go">agent.id     https://orcid.org/0000-0000-0000-0000   /home/&lt;user&gt;/.config/cratectl/cratectl.toml</span>
+<span class="go">agent.name   A. Researcher   /home/&lt;user&gt;/.config/cratectl/cratectl.toml</span>
+<span class="go">agent.type   Person  /home/&lt;user&gt;/cratectl/defaults/cratectl.toml</span>
+</pre></div>
+</div>
 </section>
 <section id="make-the-crate">
-<h2>2. Make the crate<a class="headerlink" href="#make-the-crate" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&lt;<span class="w"> </span>rows.tsv<span class="w"> </span>&gt;<span class="w"> </span>ro-crate-metadata.json
-<span class="go">cratectl: row 1c9e4b7a20d3 is planned; a crate takes only done and failed rows</span>
-<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
-<span class="go">1</span>
+<h2>4. Make the crate<a class="headerlink" href="#make-the-crate" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">add</span> <span class="pre">row</span></code> plans a second run and does not start it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>second<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span>--<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>rate<span class="w"> </span><span class="m">0</span>.1
+<span class="go">477604d0f9f2 second  planned -       -       -       -       -       -       -       echo rate 0.1   rate=0.1</span>
 </pre></div>
 </div>
-<p>Only done and failed rows go into a crate. The planned row was refused with a line on stderr; the crate of the other
-two was printed all the same. Leave such rows out first to get exit 0:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$3 == "done" || $3 == "failed"'</span><span class="w"> </span>rows.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>ro-crate-metadata.json
-<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
-<span class="go">0</span>
+<p>A crate takes the runs that have ended, so <code class="docutils literal notranslate"><span class="pre">create</span></code> names the planned one and leaves it out. The crate of the other run is
+written all the same, and the exit status is 1:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>ro-crate-metadata.json
+<span class="go">cratectl: row 477604d0f9f2 is planned; a crate takes only done and failed rows</span>
+</pre></div>
+</div>
+<p>A list of the done runs alone keeps the planned run out from the start:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cratectl<span class="w"> </span>create<span class="w"> </span>my-project<span class="w"> </span>&gt;<span class="w"> </span>ro-crate-metadata.json
 </pre></div>
 </div>
 </section>
-<section id="look-at-a-run">
-<h2>3. Look at a run<a class="headerlink" href="#look-at-a-run" title="Link to this heading">¶</a></h2>
-<p>Each row is a <code class="docutils literal notranslate"><span class="pre">CreateAction</span></code> named <code class="docutils literal notranslate"><span class="pre">#&lt;row</span> <span class="pre">id&gt;</span></code>:</p>
-<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">  </span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"@type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CreateAction"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rate-0.01"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python run.py --rate 0.01 --out \"$SCHLENK_OUT\""</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"startTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-18T19:45:00"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"endTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-18T21:02:00"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"actionStatus"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://schema.org/CompletedActionStatus"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"instrument"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"urn:cratectl:run.py:unknown"</span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/host/host1"</span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"additionalProperty"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4/job"</span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"object"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4/slot/code"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4/slot/data"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4/param/rate"</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4/param/seed"</span><span class="p">}</span>
-<span class="w">  </span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"result"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"@id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#3c81f0a9d2e4/output"</span><span class="p">}</span>
-<span class="p">}</span>
+<section id="look-into-the-crate">
+<h2>5. Look into the crate<a class="headerlink" href="#look-into-the-crate" title="Link to this heading">¶</a></h2>
+<p>Every entry of the crate has an <code class="docutils literal notranslate"><span class="pre">&#64;id</span></code>, by which the others name it. This lists them:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>grep<span class="w"> </span><span class="s1">'^      "@id"'</span><span class="w"> </span>ro-crate-metadata.json
+<span class="go">      "@id": "ro-crate-metadata.json",</span>
+<span class="go">      "@id": "./",</span>
+<span class="go">      "@id": "https://w3id.org/ro/wfrun/process/0.6",</span>
+<span class="go">      "@id": "https://orcid.org/0000-0000-0000-0000",</span>
+<span class="go">      "@id": "urn:cratectl:echo:unknown",</span>
+<span class="go">      "@id": "#/host/host1",</span>
+<span class="go">      "@id": "#4c49c989821e/param/rate",</span>
+<span class="go">      "@id": "#4c49c989821e/output",</span>
+<span class="go">      "@id": "#4c49c989821e",</span>
+<span class="go">      "@id": "https://creativecommons.org/licenses/by/4.0/",</span>
 </pre></div>
 </div>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">instrument</span></code> is the program the command runs, <code class="docutils literal notranslate"><span class="pre">run.py</span></code>, which is the first word that is no launcher, option
-or <code class="docutils literal notranslate"><span class="pre">VAR=value</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">object</span></code> holds a <code class="docutils literal notranslate"><span class="pre">PropertyValue</span></code> per slot, valued with its pinned revision, and one per parameter.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">result</span></code> is the run's output folder, a <code class="docutils literal notranslate"><span class="pre">Dataset</span></code> whose <code class="docutils literal notranslate"><span class="pre">alternateName</span></code> is <code class="docutils literal notranslate"><span class="pre">host1:/scratch/user/...</span></code>.</p></li>
-</ul>
+<p><code class="docutils literal notranslate"><span class="pre">./</span></code> is the crate itself, with its license. The entry of the run has the id of its row, and the param and the output folder
+have ids below it. <a class="reference internal" href="../concepts/#cratectl-concepts"><span class="std std-ref">Concepts</span></a> shows what each field of a row becomes.</p>
 </section>
-<section id="read-the-rows-back">
-<h2>4. Read the rows back<a class="headerlink" href="#read-the-rows-back" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$3 == "done" || $3 == "failed"'</span><span class="w"> </span>rows.tsv<span class="w"> </span>&gt;<span class="w"> </span>ended.tsv
-<span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>cmp<span class="w"> </span>-<span class="w"> </span>ended.tsv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>same
-<span class="go">same</span>
+<section id="repeat-the-run-from-the-crate">
+<h2>6. Repeat the run from the crate<a class="headerlink" href="#repeat-the-run-from-the-crate" title="Link to this heading">¶</a></h2>
+<p>An empty project stands for another person, who has nothing but the crate:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>/tmp/sdmr-tutorial/copy
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/copy
+<span class="gp">$ </span>schlenk<span class="w"> </span>init
+<span class="go">/tmp/sdmr-tutorial/copy/Schlenk.lock</span>
+<span class="go">/tmp/sdmr-tutorial/copy/.schlenk/rows</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rows</span></code> prints the rows <code class="docutils literal notranslate"><span class="pre">create</span></code> took, byte for byte and in their order, so
-<code class="docutils literal notranslate"><span class="pre">cratectl</span> <span class="pre">list</span> <span class="pre">rows</span> <span class="pre">&lt;</span> <span class="pre">ro-crate-metadata.json</span> <span class="pre">|</span> <span class="pre">schlenk</span> <span class="pre">add</span> <span class="pre">row</span></code> can restore them into a ledger.</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/copy/.schlenk/config.toml</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"runs"</span>
+</pre></div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">add</span> <span class="pre">row</span></code> plans the runs of the crate anew, and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> starts one:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cratectl<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>&lt;<span class="w"> </span>../my-project/ro-crate-metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>add<span class="w"> </span>row
+<span class="go">4c49c989821e first   planned -       -       -       -       -       -       -       echo rate 0.01  rate=0.01</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>first
+<span class="go">/tmp/sdmr-tutorial/copy/runs/4c49c989821e    4c49c989821e</span>
+<span class="go">rate 0.01</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows
+<span class="go">4c49c989821e  first  done  -  -  host1  -  2026-12-30T15:23:31+00:00  2026-12-30T15:23:32+00:00  /tmp/sdmr-tutorial/copy/runs/4c49c989821e  echo rate 0.01  rate=0.01</span>
+</pre></div>
+</div>
+<p>The id is the same as in the first project, because it is made from the command, the params and the pins. A run that pins
+code or data needs the same slots in the new project (<a class="reference external" href="../../../sdmr/schlenk/concepts/#schlenk-concepts" title="(in schlenk)"><span>Concepts</span></a>).</p>
+<p>Steps 2 to 6 in one terminal, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="../_static/player/asciinema-player.css">
+<script src="../_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("../_static/casts/cratectl-quickstart.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="remove-the-example">
+<h2>7. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span>
+<span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>/tmp/sdmr-tutorial
+<span class="gp">$ </span>rm<span class="w"> </span>~/.config/cratectl/cratectl.toml
+</pre></div>
+</div>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="../howto/add-cells/#cratectl-howto-add-cells"><span class="std std-ref">Add deliverables and archived folders</span></a> adds the deliverables and the archived output folders.</p></li>
+<li><p><a class="reference internal" href="../howto/add-cells/#cratectl-howto-add-cells"><span class="std std-ref">Add deliverables and archived folders</span></a> adds the numbers of a paper and the archived output folders.</p></li>
+<li><p><a class="reference internal" href="../howto/validate/#cratectl-howto-validate"><span class="std std-ref">Validate a crate</span></a> checks a crate against its standard.</p></li>
 <li><p><a class="reference internal" href="../concepts/#cratectl-concepts"><span class="std std-ref">Concepts</span></a> shows what each field becomes in the crate.</p></li>
 <li><p><a class="reference internal" href="../commands/#cratectl-cmd-index"><span class="std std-ref">Commands</span></a> describes every command.</p></li>
 </ul>
@@ -391,10 +472,13 @@ or <code class="docutils literal notranslate"><span class="pre">VAR=value</span>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#take-the-rows">1. Take the rows</a></li>
-<li><a class="reference internal" href="#make-the-crate">2. Make the crate</a></li>
-<li><a class="reference internal" href="#look-at-a-run">3. Look at a run</a></li>
-<li><a class="reference internal" href="#read-the-rows-back">4. Read the rows back</a></li>
+<li><a class="reference internal" href="#install-cratectl">1. Install cratectl</a></li>
+<li><a class="reference internal" href="#record-a-run">2. Record a run</a></li>
+<li><a class="reference internal" href="#write-the-settings">3. Write the settings</a></li>
+<li><a class="reference internal" href="#make-the-crate">4. Make the crate</a></li>
+<li><a class="reference internal" href="#look-into-the-crate">5. Look into the crate</a></li>
+<li><a class="reference internal" href="#repeat-the-run-from-the-crate">6. Repeat the run from the crate</a></li>
+<li><a class="reference internal" href="#remove-the-example">7. Remove the example</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>

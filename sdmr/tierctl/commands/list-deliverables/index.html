@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../library/">Library registries</a></li>
@@ -305,17 +305,21 @@
         <article role="main" id="furo-main-content">
           <section id="deliverable-lists">
 <span id="tierctl-cmd-list-deliverables"></span><h1>Deliverable lists<a class="headerlink" href="#deliverable-lists" title="Link to this heading">¶</a></h1>
-<p>These lists read the numbers of a paper on stdin, as <a class="reference external" href="../../../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a> prints them. They tell which runs
-of the paper are not passive yet, which copies nothing needs, and which commits lie on one host alone. They only read.</p>
+<p>These lists read the numbers of a paper on stdin. They tell which runs of the paper are not passive yet, which copies
+nothing needs, and which commits lie on one host alone. They only read.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>reconcile list deliverables DIR | tierctl list owed
-reconcile list deliverables DIR | tierctl list unowed
-reconcile list deliverables DIR | tierctl list unpushed
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tierctl list owed &lt; NUMBERS
+tierctl list unowed &lt; NUMBERS
+tierctl list unpushed &lt; NUMBERS
 </pre></div>
 </div>
 <p>A deliverable record has 8 fields: id, kind, role, value, tex, source, commit, job
-(<a class="reference internal" href="../../concepts/records/#tierctl-concepts-records"><span class="std std-ref">Records and digests</span></a>).</p>
+(<a class="reference internal" href="../../concepts/records/#tierctl-concepts-records"><span class="std std-ref">Records and digests</span></a>). reconcile prints them for a session folder <code class="docutils literal notranslate"><span class="pre">D</span></code> (<a class="reference external" href="../../../../sdmr/reconcile/commands/list-paper/#reconcile-cmd-list-paper" title="(in reconcile)"><span>Paper lists</span></a>).
+<code class="docutils literal notranslate"><span class="pre">cut</span></code> and <code class="docutils literal notranslate"><span class="pre">sed</span></code> leave the values of its records and drop the names of the fields:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>records<span class="w"> </span>deliverables.numbers<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f3-<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-E<span class="w"> </span><span class="s1">'s/(^|\t)[a-z]+=/\1/g'</span><span class="w"> </span>&gt;<span class="w"> </span>numbers.tsv
+</pre></div>
+</div>
 </section>
 <section id="lists">
 <h2>Lists<a class="headerlink" href="#lists" title="Link to this heading">¶</a></h2>
@@ -336,9 +340,9 @@ reconcile list deliverables DIR | tierctl list unpushed
 <h2>list owed<a class="headerlink" href="#list-owed" title="Link to this heading">¶</a></h2>
 <p>A deliverable is owed while the object of its source is active, so nothing keeps the run that the paper prints. One with
 no source, or with a source below no layer folder, is not owed. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">unpushed</span></code> checks a source in a git repo.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv
 <span class="go">tab-main/rate0.1     cell    check   0.540   paper/results.tex:43    host1:~/research/outputs/my-lab/my-project/run-rate0.1/values.json      a1b2c3d host2:123457    -</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n
 </pre></div>
 </div>
 <ul class="simple">
@@ -351,7 +355,7 @@ otherwise.</p></li>
 <h2>list unowed<a class="headerlink" href="#list-unowed" title="Link to this heading">¶</a></h2>
 <p>A deliverable owns the items of its id and the items its source names, by address or recorded source. The item of an
 output folder is owned while an owned item lies in the folder.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>unowed<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>free<span class="w"> </span>-n
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>unowed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>free<span class="w"> </span>-n
 </pre></div>
 </div>
 <p>With the records of <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">live</span></code> on stdin it prints instead each copy that no live row and no deliverable
@@ -390,7 +394,7 @@ fails. stderr names the repos tried.</p></li>
 <li><p>A record without a hash is only noted. A path below no layer folder is looked up in the git repo that holds it.</p></li>
 <li><p>With a bare hash the <code class="docutils literal notranslate"><span class="pre">repo_root</span></code> setting must be set. A repo on a host of <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> is not fetched.</p></li>
 </ul>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>deliverables<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>unpushed
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>unpushed<span class="w"> </span>&lt;<span class="w"> </span>numbers.tsv
 </pre></div>
 </div>
 <p>Before runs are dropped, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code> and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">unpushed</span></code> both have to print nothing

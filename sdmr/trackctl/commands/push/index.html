@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-wandb/">Send the runs to wandb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/use-tensorboard/">Send the runs to TensorBoard</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-runs/">Check what the tracker holds</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -258,20 +259,21 @@
 <span id="trackctl-cmd-push"></span><h1>push<a class="headerlink" href="#push" title="Link to this heading">¶</a></h1>
 <p>Creates or updates on the tracker the run of each key in the run events, and prints each run as it is then. Use it
 after runs start or end. Sending the same events again finds the same runs and makes no new one.</p>
+<p>Values of metrics may stand beside the events.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>trackctl push [-n] [EVENTS...]
 </pre></div>
 </div>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">EVENTS</span></code></dt><dd><p>Files of run events, one JSON object a line, read in their order; <code class="docutils literal notranslate"><span class="pre">-</span></code> is stdin. With none, stdin.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">EVENTS</span></code></dt><dd><p>Files of run events and metrics, one a line, read in their order; <code class="docutils literal notranslate"><span class="pre">-</span></code> is stdin. With none, stdin.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-n</span></code></dt><dd><p>Print the files it would send; reach no tracker, write no file.</p>
 </dd>
 </dl>
 <p>On a terminal with no file given, push refuses to wait for stdin:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n
-<span class="go">trackctl: push reads run events from files or on stdin, one JSON object a line</span>
+<span class="go">trackctl: push reads run events and metrics from files or on stdin, one a line</span>
 <span class="go">usage: trackctl push [-n] [EVENTS...]</span>
 </pre></div>
 </div>
@@ -280,6 +282,8 @@ after runs start or end. Sending the same events again finds the same runs and m
 <h2>Input<a class="headerlink" href="#input" title="Link to this heading">¶</a></h2>
 <p>OpenLineage run events, as <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">events</span></code> prints them (<a class="reference internal" href="../../concepts/#trackctl-concepts"><span class="std std-ref">Concepts</span></a>). Empty lines are skipped.
 The events are grouped by experiment (job namespace) and key, in the order they come.</p>
+<p>A line that does not begin with <code class="docutils literal notranslate"><span class="pre">{</span></code> is a value of a metric, <code class="docutils literal notranslate"><span class="pre">KEY</span> <span class="pre">NAME</span> <span class="pre">VALUE</span> <span class="pre">[STEP</span> <span class="pre">or</span> <span class="pre">TIME]</span></code> with tabs between the fields
+(<a class="reference internal" href="../../concepts/#trackctl-concepts"><span class="std std-ref">Concepts</span></a>).</p>
 </section>
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
@@ -302,7 +306,7 @@ The events are grouped by experiment (job namespace) and key, in the order they 
 <dl class="simple">
 <dt>key</dt><dd><p>the run's key</p>
 </dd>
-<dt>tracker</dt><dd><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code> or <code class="docutils literal notranslate"><span class="pre">wandb</span></code></p>
+<dt>tracker</dt><dd><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code>, <code class="docutils literal notranslate"><span class="pre">wandb</span></code> or <code class="docutils literal notranslate"><span class="pre">tensorboard</span></code></p>
 </dd>
 <dt>file</dt><dd><p><code class="docutils literal notranslate"><span class="pre">PATH</span></code> on this host, else <code class="docutils literal notranslate"><span class="pre">HOST:PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">-</span></code> for a run with no file</p>
 </dd>
@@ -330,6 +334,12 @@ The events are grouped by experiment (job namespace) and key, in the order they 
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="s1">'rate-*'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push
 </pre></div>
 </div>
+<p>Add three values of a metric at the steps 1 to 3:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'3c81f0a9d2e4\tsum\t%s\t%s\n'</span><span class="w"> </span><span class="m">0</span>.9<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">0</span>.7<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">0</span>.6<span class="w"> </span><span class="m">3</span><span class="w"> </span>&gt;<span class="w"> </span>sums.tsv
+<span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>events.jsonl<span class="w"> </span>sums.tsv
+<span class="go">3c81f0a9d2e4 d68a4f7d91d0425e9643240561203e5c        my-project      FINISHED        2026-12-18 16:45        2026-12-18 18:02        3c81f0a9d2e4</span>
+</pre></div>
+</div>
 <p>A bad line, and a file that cannot be read, are named; the other events are still read, and the exit status is 1.</p>
 <p>A bad line and a missing file:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n<span class="w"> </span>bad.jsonl<span class="w"> </span>events.jsonl<span class="w"> </span>missing.jsonl
@@ -351,7 +361,9 @@ The events are grouped by experiment (job namespace) and key, in the order they 
 <ul class="simple">
 <li><p>A run not yet on the tracker needs a <code class="docutils literal notranslate"><span class="pre">START</span></code> event; else <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">KEY:</span> <span class="pre">no</span> <span class="pre">START</span> <span class="pre">event,</span> <span class="pre">and</span> <span class="pre">the</span> <span class="pre">server</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">run</span>
 <span class="pre">of</span> <span class="pre">it</span></code>.</p></li>
-<li><p>The MLflow server must serve artifacts (<code class="docutils literal notranslate"><span class="pre">mlflow</span> <span class="pre">server</span> <span class="pre">--serve-artifacts</span></code>) for files to be sent.</p></li>
+<li><p>The MLflow server must serve artifacts for files to be sent. <code class="docutils literal notranslate"><span class="pre">mlflow</span> <span class="pre">server</span></code> does so unless serving them is switched off at its
+start.</p></li>
+<li><p>TensorBoard shows no files, so none are sent there. An open TensorBoard shows what a push adds at its next reload.</p></li>
 <li><p>Files of other hosts are fetched into a temporary folder and removed after the run.</p></li>
 </ul>
 </section>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -190,7 +190,10 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  <ul class="current">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../status-pdf/">Make a status PDF of a project</a></li>
@@ -242,33 +245,83 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="install">
 <span id="sdmr-howto-install"></span><h1>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h1>
-<p>sdmr is a bash script and a file of commands. It needs bash 4.4 or later, awk and the GNU tools, with schlenk,
-reconcile and tierctl on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. The repository is private; the steps run in a checkout of it.</p>
-<ol class="arabic">
-<li><p>Install the checkout, as pass is installed:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>sdmr
-<span class="gp">$ </span>make<span class="w"> </span>install
+<p>sdmr is a bash script and a file of commands. The repository is private, and so is that of schlenk, so the clones need a
+GitHub key that may read both. The commands are for Debian 13 on x86-64.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/sdmr-cli.git<span class="w"> </span>sdmr
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>sdmr<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>, <code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code> and <code class="docutils literal notranslate"><span class="pre">config.toml</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/share/sdmr</span></code>,
-and the man pages and the bash, fish and zsh completions in <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>. <code class="docutils literal notranslate"><span class="pre">PREFIX=DIR</span></code> installs below
-another folder.</p>
-</li>
-<li><p>Check the install. <code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the line of a command without running it:</p>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>-V
+<span class="go">sdmr 0.1.0 (74e37fd 2026-12-30)</span>
+</pre></div>
+</div>
+<p>The parenthesis holds the commit of the installed script and its date. Another host needs bash 4.4 or later, awk and the GNU
+tools.</p>
+<section id="programs-by-command">
+<h2>Programs by command<a class="headerlink" href="#programs-by-command" title="Link to this heading">¶</a></h2>
+<p>Each command runs the programs that keep the records. With schlenk alone the first line of the table works:</p>
+<div class="table-wrapper docutils container" id="id1">
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Programs that a command runs</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Program</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">log</span></code>, <code class="docutils literal notranslate"><span class="pre">show</span></code>, <code class="docutils literal notranslate"><span class="pre">cat</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schlenk</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">unreported</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schlenk</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">submit</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schlenk</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span></code>, <code class="docutils literal notranslate"><span class="pre">ssh</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">status</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schlenk</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span></code>, <code class="docutils literal notranslate"><span class="pre">reconcile</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code>, <code class="docutils literal notranslate"><span class="pre">promote</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">quotas</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reconcile</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">show</span></code> and <code class="docutils literal notranslate"><span class="pre">cat</span></code> ask <code class="docutils literal notranslate"><span class="pre">tierctl</span></code> and <code class="docutils literal notranslate"><span class="pre">ssh</span></code> too when the output of a run lies on another host. <a class="reference external" href="../../../../sdmr/tierctl/howto/install/#tierctl-howto-install" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a> and <a class="reference external" href="../../../../sdmr/reconcile/howto/install/#reconcile-howto-install" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a> have install pages of their own.</p>
+</section>
+<section id="installed-files">
+<h2>Installed files<a class="headerlink" href="#installed-files" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place, and <code class="docutils literal notranslate"><span class="pre">PREFIX=DIR</span></code> puts them below another folder than <code class="docutils literal notranslate"><span class="pre">~/.local</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sdmr</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code> with the commands and <code class="docutils literal notranslate"><span class="pre">config.toml</span></code> with the default settings in <code class="docutils literal notranslate"><span class="pre">~/.local/share/sdmr</span></code>;</p></li>
+<li><p>its man pages below <code class="docutils literal notranslate"><span class="pre">~/.local/share/man</span></code>;</p></li>
+<li><p>the completions of bash, fish and zsh below <code class="docutils literal notranslate"><span class="pre">~/.local/share</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">-n</span></code> prints the lines of a command without running them, so it shows that sdmr finds these files:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>-n<span class="w"> </span>list<span class="w"> </span>config
-<span class="go">grep -H '^[a-z]' ~/.local/share/sdmr/config.toml</span>
+<span class="gp"># </span>list<span class="w"> </span>the<span class="w"> </span>settings
+<span class="go">  grep -H '^[a-z]' ~/.local/share/sdmr/config.toml</span>
 </pre></div>
 </div>
-</li>
-</ol>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check</span></code> runs its tests, which need none of the three tools.</p>
+<p><a class="reference internal" href="../../quickstart/#sdmr-quickstart"><span class="std std-ref">Quickstart</span></a> records a first run and reads it.</p>
+</section>
 </section>
 
         </article>
@@ -310,8 +363,28 @@ another folder.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Install</a><ul>
+<li><a class="reference internal" href="#programs-by-command">Programs by command</a></li>
+<li><a class="reference internal" href="#installed-files">Installed files</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

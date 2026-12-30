@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -334,13 +334,15 @@ changed. With <code class="docutils literal notranslate"><span class="pre">--dee
 </div>
 <blockquote>
 <div><p>Tier and state of each run, book or course, since when and for what reason.</p>
-<p>Fields: address, tier, state, set_at, reason</p>
+<p>Fields: address, tier, state, set_at, reason, description</p>
 <dl class="simple">
 <dt>tier</dt><dd><p><code class="docutils literal notranslate"><span class="pre">active</span></code>, <code class="docutils literal notranslate"><span class="pre">passive</span></code>, <code class="docutils literal notranslate"><span class="pre">hot</span></code>, <code class="docutils literal notranslate"><span class="pre">cold</span></code> or <code class="docutils literal notranslate"><span class="pre">trash</span></code></p>
 </dd>
 <dt>set_at</dt><dd><p>Time of the last change</p>
 </dd>
 <dt>reason</dt><dd><p>Text that was given with <code class="docutils literal notranslate"><span class="pre">-m</span></code></p>
+</dd>
+<dt>description</dt><dd><p>Text that was given with <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span> <span class="pre">--description</span></code></p>
 </dd>
 </dl>
 <p>An object that no command has touched is active and has no line. A project that was given as a whole has one line.</p>
@@ -420,7 +422,7 @@ changed. With <code class="docutils literal notranslate"><span class="pre">--dee
 </dd>
 <dt>kind denied</dt><dd><p>A copy on a host that denies the layer of <code class="docutils literal notranslate"><span class="pre">rule</span></code></p>
 </dd>
-<dt>kind purge</dt><dd><p>Sites will delete every copy, the first on the day of <code class="docutils literal notranslate"><span class="pre">rule</span></code></p>
+<dt>kind purge</dt><dd><p>Sites delete every copy, the first on the day of <code class="docutils literal notranslate"><span class="pre">rule</span></code></p>
 </dd>
 <dt>kind over-space</dt><dd><p>More bytes in the layer or folder of <code class="docutils literal notranslate"><span class="pre">rule</span></code> than allowed</p>
 </dd>
@@ -528,8 +530,8 @@ comes from its record or from <code class="docutils literal notranslate"><span c
 <dt>place <code class="docutils literal notranslate"><span class="pre">ID&#64;VOLUME</span></code></dt><dd><p>In another image</p>
 </dd>
 </dl>
-<p>PROJECT is a project that was packed as a whole, or one archived object by its id or address. Without it the first
-field of each line on standard input names them.</p>
+<p>PROJECT is a project that was packed as a whole, one archived object by its id or address, or a zip in an item by its
+address. Without it the first field of each line on standard input names them.</p>
 <p>The files of an image that holds one object alone, or that was made without a list of its files, have <code class="docutils literal notranslate"><span class="pre">-</span></code> as id.</p>
 </div></blockquote>
 </div>
@@ -601,16 +603,20 @@ last one, so give it its old name back.</p>
 <div class="line"><strong>reports</strong> [PREFIX...]</div>
 </div>
 <blockquote>
-<div><p>Runs behind the numbers of each report, and its sha256 when tied.</p>
-<p>Fields: address, run, sha256, time</p>
+<div><p>Runs, certificates and papers that each report rests on.</p>
+<p>Fields: address, id, sha256, time, kind, state</p>
 <dl class="simple">
-<dt>run</dt><dd><p>Id of a run behind its numbers, a line for each</p>
+<dt>id</dt><dd><p>Run, certificate or object of another registry that it rests on, a line for each</p>
 </dd>
-<dt>sha256</dt><dd><p>Sum of the file when it was tied</p>
+<dt>sha256, time</dt><dd><p>Sum of the report when it was tied, and when</p>
 </dd>
-<dt>time</dt><dd><p>Time of the tie</p>
+<dt>kind</dt><dd><p><code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">certificate</span></code> or the name of the registry</p>
+</dd>
+<dt>state</dt><dd><p><code class="docutils literal notranslate"><span class="pre">same</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code>, <code class="docutils literal notranslate"><span class="pre">demoted</span></code> or <code class="docutils literal notranslate"><span class="pre">missing</span></code> since the tie</p>
 </dd>
 </dl>
+<p>PREFIX may also be an id, for the reports in any registry that rest on it. Without one, objects of other registries
+have the state <code class="docutils literal notranslate"><span class="pre">-</span></code>.</p>
 </div></blockquote>
 </div>
 <div class="kind docutils container">
@@ -741,7 +747,7 @@ path in no item is named on standard error.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">PREFIX</span></code></dt><dd><p>Only projects below this LAB, or one LAB/PROJECT (projects)</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">PREFIX</span></code></dt><dd><p>A run, or a report, project or lab by its address (reports)</p>
+<dt><code class="docutils literal notranslate"><span class="pre">PREFIX</span></code></dt><dd><p>A report, project or lab, or what reports rest on (reports)</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">LAYER|TIER|STATE</span></code></dt><dd><p>Only this layer, tier or state, such as cold (copies, violations, plan)</p>
 </dd>
@@ -788,8 +794,9 @@ path in no item is named on standard error.</p>
     sed -E 's/(^|\t)[a-z]+=/\1/g' | tierctl list owed
 </pre></div>
 </div>
-<p>Name the runs behind a report:</p>
+<p>Name the ties of a report and of a paper:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl list reports my-lab/demo/durum/week.pdf
+tierctl list reports zotero/75I3T6MK
 </pre></div>
 </div>
 <p>Send the damaged copies of a server again:</p>

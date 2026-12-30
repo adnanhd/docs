@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -462,6 +462,8 @@ The message has the <strong>update rows</strong> call that adds that attempt.</p
 </dd>
 <dt>usage</dt><dd><p>Time, memory and bytes that CMD took</p>
 </dd>
+<dt>profile.jsonl</dt><dd><p>Samples of its CPU, memory and GPUs, see PROFILE</p>
+</dd>
 <dt>Schlenk.lock</dt><dd><p>Pins of a row that was run by name</p>
 </dd>
 <dt>.schlenk/rows</dt><dd><p>Records of its attempts, in the form of the ledger</p>
@@ -475,6 +477,94 @@ The message has the <strong>update rows</strong> call that adds that attempt.</p
 record_env, env for the folder of the environment, and package for each package in it. For a container image they are
 image, image_sif, container and container_gpu in place of python3.</p>
 <p>The file usage has the fields id, wall seconds, user seconds, system seconds, max RSS, bytes read and bytes written.</p>
+</section>
+<section id="profile">
+<h2>Profile<a class="headerlink" href="#profile" title="Link to this heading">¶</a></h2>
+<p>With the setting profile.every, <strong>run</strong> adds a line to profile.jsonl every so many seconds while CMD runs. A line is a JSON
+object with the names and the units that wandb gives its samples of the system, as its file wandb-events.jsonl has them.</p>
+<dl class="simple">
+<dt>_timestamp</dt><dd><p>Time of the sample, in seconds since 1970</p>
+</dd>
+<dt>_runtime</dt><dd><p>Seconds since the start of CMD</p>
+</dd>
+<dt>system.cpu</dt><dd><p>CPU time of the run since the last sample, in percent of the cores that it may use</p>
+</dd>
+<dt>system.proc.cpu.threads</dt><dd><p>Threads of the run</p>
+</dd>
+<dt>system.proc.memory.rssMB</dt><dd><p>Resident memory of the run, in MiB</p>
+</dd>
+<dt>system.proc.memory.percent</dt><dd><p>The same in percent of the memory limit, or of the host's memory</p>
+</dd>
+<dt>system.proc.memory.availableMB</dt><dd><p>Memory still free below that limit or on the host, in MiB</p>
+</dd>
+<dt>system.memory_percent</dt><dd><p>Memory in use below that limit or on the host, in percent</p>
+</dd>
+<dt>system.gpu.N.READING</dt><dd><p>Reading of GPU N, as nvidia-smi numbers it</p>
+</dd>
+<dt>system.gpu.process.N.READING</dt><dd><p>The same, while a process of the run uses GPU N</p>
+</dd>
+</dl>
+<p>The run is CMD with every process below it. These are the readings, and one that a GPU does not have is left out:</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Reading</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Unit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>gpu</p></td>
+<td><p>Time in which the GPU was busy</p></td>
+<td><p>percent</p></td>
+</tr>
+<tr class="row-odd"><td><p>memory</p></td>
+<td><p>Time in which its memory was read or written</p></td>
+<td><p>percent</p></td>
+</tr>
+<tr class="row-even"><td><p>memoryAllocated</p></td>
+<td><p>Memory in use</p></td>
+<td><p>percent</p></td>
+</tr>
+<tr class="row-odd"><td><p>memoryAllocatedBytes</p></td>
+<td><p>Memory in use</p></td>
+<td><p>bytes</p></td>
+</tr>
+<tr class="row-even"><td><p>temp</p></td>
+<td><p>Temperature</p></td>
+<td><p>Celsius</p></td>
+</tr>
+<tr class="row-odd"><td><p>powerWatts</p></td>
+<td><p>Power</p></td>
+<td><p>W</p></td>
+</tr>
+<tr class="row-even"><td><p>powerPercent</p></td>
+<td><p>Power, of its limit</p></td>
+<td><p>percent</p></td>
+</tr>
+<tr class="row-odd"><td><p>enforcedPowerLimitWatts</p></td>
+<td><p>Limit of the power</p></td>
+<td><p>W</p></td>
+</tr>
+<tr class="row-even"><td><p>smClock, memoryClock</p></td>
+<td><p>Clocks of the processors and the memory</p></td>
+<td><p>MHz</p></td>
+</tr>
+<tr class="row-odd"><td><p>fanSpeed</p></td>
+<td><p>Speed of the fan</p></td>
+<td><p>percent</p></td>
+</tr>
+<tr class="row-even"><td><p>correctedMemoryErrors, uncorrectedMemoryErrors</p></td>
+<td><p>ECC errors since the driver was loaded</p></td>
+<td><p>count</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The GPUs are those of $CUDA_VISIBLE_DEVICES, else all that nvidia-smi shows. On a host with GPUs of several kinds, CUDA
+numbers them as nvidia-smi does with CUDA_DEVICE_ORDER=PCI_BUS_ID. Without a GPU or nvidia-smi a line has the CPU and the
+memory alone.</p>
+<p>One nvidia-smi serves the whole run. When the sampling fails, the run goes on, and schlenk.log has the reason.</p>
 </section>
 <section id="tags">
 <h2>Tags<a class="headerlink" href="#tags" title="Link to this heading">¶</a></h2>
@@ -592,7 +682,8 @@ the sha256, and facets.schlenk has slot and location.</p>
 its folder, its log archive or its image. run.facets.environmentVariables holds each NAME and VALUE of the environment file.
 run.facets.processing_engine names apptainer and its version when CMD ran in apptainer, else schlenk, and has the schlenk
 version as openlineageAdapterVersion. run.facets.schlenk_usage has wall, user, system, maxrss, read and written of the usage
-file. A FAIL event has run.facets.errorMessage: the last line of stderr as message, its last 20 lines as stackTrace and
+file, and run.facets.schlenk_profile has samples, the number of lines of profile.jsonl.</p>
+<p>A FAIL event has run.facets.errorMessage: the last line of stderr as message, its last 20 lines as stackTrace and
 programmingLanguage unknown. The output has outputFacets.outputStatistics with the size and the fileCount of the files
 CMD wrote, its logs left out.</p>
 </section>
@@ -658,6 +749,7 @@ CMD wrote, its logs left out.</p>
 <li><a class="reference internal" href="#rows">Rows</a></li>
 <li><a class="reference internal" href="#states">States</a></li>
 <li><a class="reference internal" href="#output-folder">Output folder</a></li>
+<li><a class="reference internal" href="#profile">Profile</a></li>
 <li><a class="reference internal" href="#tags">Tags</a></li>
 <li><a class="reference internal" href="#pins">Pins</a></li>
 <li><a class="reference internal" href="#used-files">Used files</a></li>

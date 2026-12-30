@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -288,118 +288,186 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="schlenk-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial pins the code and data of a project, runs one command as a recorded row, and plans a second
-row that runs later. It assumes a git repository <code class="docutils literal notranslate"><span class="pre">~/src/my-app</span></code> with <code class="docutils literal notranslate"><span class="pre">run.py</span></code>, a dataset folder
-<code class="docutils literal notranslate"><span class="pre">/srv/data/images</span></code>, and a project folder <code class="docutils literal notranslate"><span class="pre">~/src/my-project</span></code> on host <code class="docutils literal notranslate"><span class="pre">host1</span></code>.</p>
-<section id="add-the-stores">
-<h2>1. Add the stores<a class="headerlink" href="#add-the-stores" title="Link to this heading">¶</a></h2>
-<p>A store is where trees come from (<a class="reference internal" href="../concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a>), made once on each host; schlenk has no built-in store,
-and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">stores</span></code> prints the ones this host has. Each path of a <code class="docutils literal notranslate"><span class="pre">git</span></code> store is a repository below its
-folder; each path of a <code class="docutils literal notranslate"><span class="pre">tree</span></code> store is a folder below it.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>stores
-<span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>git+file://<span class="nv">$HOME</span>/src
-<span class="go">src  git     git+file:///home/&lt;user&gt;/src     rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>/srv/data
-<span class="go">data tree    /srv/data       rw</span>
+<p>This tutorial starts on an empty Debian 13. It runs a program at a pinned commit, moves the pin to a newer one, adds a data
+folder, and plans two runs that start later. The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code> and the images to <code class="docutils literal notranslate"><span class="pre">~/.cache/schlenk</span></code>.</p>
+<section id="install-schlenk">
+<h2>1. Install schlenk<a class="headerlink" href="#install-schlenk" title="Link to this heading">¶</a></h2>
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">-V</span></code> prints a version. The repository is private, so the clone needs a GitHub key that
+may read it.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>squashfs-tools<span class="w"> </span>squashfuse<span class="w"> </span>fuse3<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>The repos of a GitHub account are a <code class="docutils literal notranslate"><span class="pre">git</span></code> store too: the public ones over https, the private ones over ssh with the
-key that reaches them (<code class="docutils literal notranslate"><span class="pre">OWNER</span></code> is the account; <a class="reference internal" href="../commands/store/#schlenk-cmd-store"><span class="std std-ref">Stores</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>gh<span class="w"> </span>git+https://github.com/OWNER
-<span class="go">gh   git     git+https://github.com/OWNER    rw</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>ghs<span class="w"> </span>git+ssh://git@github.com/OWNER
-<span class="go">ghs  git     git+ssh://git@github.com/OWNER  rw</span>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-V
+<span class="go">schlenk 0.1.0 (5895b57 2026-12-30)</span>
 </pre></div>
 </div>
 </section>
-<section id="make-the-lock-and-the-ledger">
-<h2>2. Make the lock and the ledger<a class="headerlink" href="#make-the-lock-and-the-ledger" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/src/my-project
+<section id="start-the-project">
+<h2>2. Start the project<a class="headerlink" href="#start-the-project" title="Link to this heading">¶</a></h2>
+<p>The example has a folder for a program and one for the project that runs it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/my-app<span class="w"> </span>/tmp/sdmr-tutorial/my-project
+</pre></div>
+</div>
+<p>The program prints the word that it is given. Write each file of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste
+its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-app/run.py</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rate"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<p>schlenk takes a program from git, so it needs a commit. The two <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">config</span></code> lines are for a host where git does not
+know your name yet:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-app
+<span class="gp">$ </span>git<span class="w"> </span>init<span class="w"> </span>-q
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>user.name<span class="w"> </span>alice
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>user.email<span class="w"> </span>alice@example.org
+<span class="gp">$ </span>git<span class="w"> </span>add<span class="w"> </span>run.py
+<span class="gp">$ </span>git<span class="w"> </span>commit<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s1">'add run.py'</span>
+</pre></div>
+</div>
+<p>A store is a place that schlenk takes files from. <code class="docutils literal notranslate"><span class="pre">src</span></code> is the folder that holds the repository <code class="docutils literal notranslate"><span class="pre">my-app</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>git+file:///tmp/sdmr-tutorial
+<span class="go">src  git     git+file:///tmp/sdmr-tutorial   rw</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">init</span></code> starts the project. <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> will hold the pinned commits, and <code class="docutils literal notranslate"><span class="pre">rows</span></code> the record of each run:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
 <span class="gp">$ </span>schlenk<span class="w"> </span>init
-<span class="go">~/src/my-project/Schlenk.lock</span>
-<span class="go">~/src/my-project/.schlenk/rows</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/Schlenk.lock</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/.schlenk/rows</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code> holds one line per slot. <code class="docutils literal notranslate"><span class="pre">.schlenk/rows</span></code> is the ledger, where runs are recorded.</p>
-</section>
-<section id="add-two-slots-and-pin-them">
-<h2>3. Add two slots and pin them<a class="headerlink" href="#add-two-slots-and-pin-them" title="Link to this heading">¶</a></h2>
-<p>A lock line needs only the slot name and its <code class="docutils literal notranslate"><span class="pre">STORE:PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">pull</span></code> fills in the rest.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'code\tsrc:my-app\ndata\tdata:images\n'</span><span class="w"> </span>&gt;&gt;Schlenk.lock
-<span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>code<span class="w"> </span>data
-<span class="go">added cache store cache at ~/.cache/schlenk (schlenk add store NAME PATH --type cache for another)</span>
-<span class="go">code ~/.cache/schlenk/scratch/code/src/my-app@3f2a9c0d5e7b1a4c8d6e2f0b9a7c5e3d1f8b6a4c.sqfs</span>
-<span class="go">data ~/.cache/schlenk/data/images@9b1e07c4a2d8f6e3b5c1a9d7e4f2b0c8a6d3e1f5.sqfs</span>
+<p>The settings of the project need one line, the folder for what the runs write. A run gets a folder of its own in it:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-project/.schlenk/config.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"runs"</span>
 </pre></div>
 </div>
-<p>Each slot now pins the newest revision: the commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code>, and a digest of the dataset folder. The first
-pull adds a cache store, where the images are kept.</p>
-</section>
-<section id="read-the-pins">
-<h2>4. Read the pins<a class="headerlink" href="#read-the-pins" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3,7
-<span class="go">code src:my-app      3f2a9c0d5e7b1a4c8d6e2f0b9a7c5e3d1f8b6a4c        ~/src/my-app</span>
-<span class="go">data data:images     9b1e07c4a2d8f6e3b5c1a9d7e4f2b0c8a6d3e1f5        /srv/data/images</span>
-</pre></div>
-</div>
-<p>The fields are listed in <a class="reference internal" href="../commands/fetch/#schlenk-cmd-fetch"><span class="std std-ref">Pins and images</span></a>. Commit the lock with the project; it names the exact inputs.</p>
-<p>A pinned slot keeps its revision, so <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">pull</span> <span class="pre">code</span></code> again, after a new commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code>, leaves the pin
-where it was. A slot word <code class="docutils literal notranslate"><span class="pre">STORE:PATH&#64;REV:SLOT</span></code> moves it, <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> for the newest commit; the same word pins a slot
-from another store, such as <code class="docutils literal notranslate"><span class="pre">gh:my-app:code</span></code> or <code class="docutils literal notranslate"><span class="pre">ghs:my-app&#64;6196d1f:code</span></code>:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>src:my-app@HEAD:code
-</pre></div>
 </div>
 </section>
-<section id="set-the-run-root">
-<h2>5. Set the run root<a class="headerlink" href="#set-the-run-root" title="Link to this heading">¶</a></h2>
-<p>A recorded run writes into <code class="docutils literal notranslate"><span class="pre">RUNS/ID</span></code>, <code class="docutils literal notranslate"><span class="pre">ID</span></code> the row's id. Set <code class="docutils literal notranslate"><span class="pre">RUNS</span></code> for this host in the project's settings,
-under the key <code class="docutils literal notranslate"><span class="pre">runs.</span></code> and the host's name, the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting (its <code class="docutils literal notranslate"><span class="pre">hostname</span></code> unless the user's config sets
-another):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-w<span class="w"> </span>host
-<span class="go">host host1   default</span>
-<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'runs.host1 = "/scratch/user/runs/my-project"'</span><span class="w"> </span>&gt;&gt;.schlenk/config.toml
+<section id="run-at-a-pinned-commit">
+<h2>3. Run at a pinned commit<a class="headerlink" href="#run-at-a-pinned-commit" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pull</span></code> pins the newest commit of <code class="docutils literal notranslate"><span class="pre">my-app</span></code> in the slot <code class="docutils literal notranslate"><span class="pre">code</span></code> and packs its files into an image. <code class="docutils literal notranslate"><span class="pre">run</span></code> mounts the
+image as the folder <code class="docutils literal notranslate"><span class="pre">code</span></code>, runs the command and unmounts it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>src:my-app:code
+<span class="go">code /home/&lt;user&gt;/.cache/schlenk/scratch/code/src/my-app@2d90a942d9084eebfbe6337eb6b714c8eb616bde.sqfs</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>first<span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>code/run.py<span class="w"> </span><span class="m">0</span>.01
+<span class="go">rate 0.01</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">0.01</span></code> is the answer of <code class="docutils literal notranslate"><span class="pre">run.py</span></code>. With <code class="docutils literal notranslate"><span class="pre">-v</span></code> before <code class="docutils literal notranslate"><span class="pre">run</span></code>, schlenk also shows each step under a heading,
+with the program that it starts, such as <code class="docutils literal notranslate"><span class="pre">squashfuse</span></code>, below it.</p>
 </section>
-<section id="run-and-record">
-<h2>6. Run and record<a class="headerlink" href="#run-and-record" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>rate-0.01<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'python "$SCHLENK_SLOTS/code/run.py" --data "$SCHLENK_SLOTS/data" --rate 0.01 --out "$SCHLENK_OUT"'</span>
+<section id="change-the-program-and-add-data">
+<h2>4. Change the program and add data<a class="headerlink" href="#change-the-program-and-add-data" title="Link to this heading">¶</a></h2>
+<p>The next version reads its numbers from a file:</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-app/run.py</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">rate</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">,</span> <span class="n">rate</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)))</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">run</span></code> mounts <code class="docutils literal notranslate"><span class="pre">code</span></code> and <code class="docutils literal notranslate"><span class="pre">data</span></code> read-only beside the lock, runs the command, records the row and unmounts. The
-command reads its inputs through <code class="docutils literal notranslate"><span class="pre">$SCHLENK_SLOTS</span></code> and writes into <code class="docutils literal notranslate"><span class="pre">$SCHLENK_OUT</span></code>
-(<a class="reference internal" href="../environment/#schlenk-environment"><span class="std std-ref">Environment</span></a>).</p>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>-C<span class="w"> </span>../my-app<span class="w"> </span>commit<span class="w"> </span>-q<span class="w"> </span>-a<span class="w"> </span>-m<span class="w"> </span><span class="s1">'read the numbers from a file'</span>
+<span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/data/numbers
+</pre></div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/data/numbers/a.txt</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>10
+20
+30
+</pre></div>
+</div>
+</div>
+<p>The new commit moves no pin. A <code class="docutils literal notranslate"><span class="pre">pull</span></code> with <code class="docutils literal notranslate"><span class="pre">&#64;HEAD</span></code> does, and a second store gives the data. Its path is a plain folder:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">code src:my-app      2d90a942d9084eebfbe6337eb6b714c8eb616bde</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>store<span class="w"> </span>data<span class="w"> </span>/tmp/sdmr-tutorial/data
+<span class="go">data tree    /tmp/sdmr-tutorial/data rw</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>pull<span class="w"> </span>src:my-app@HEAD:code<span class="w"> </span>data:numbers:data
+<span class="go">code /home/&lt;user&gt;/.cache/schlenk/scratch/code/src/my-app@0ed8d96d4dbc3575fab8cd8f6b42568173fc23cf.sqfs</span>
+<span class="go">data /home/&lt;user&gt;/.cache/schlenk/data/numbers@04120d6941a1659f3aac05e71bdecf55aa08678b.sqfs</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>pins<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="go">code src:my-app      0ed8d96d4dbc3575fab8cd8f6b42568173fc23cf</span>
+<span class="go">data data:numbers    04120d6941a1659f3aac05e71bdecf55aa08678b</span>
+</pre></div>
+</div>
+<p>The revision of a folder is a digest of the names, sizes and times of its files.</p>
 </section>
-<section id="read-the-row">
-<h2>7. Read the row<a class="headerlink" href="#read-the-row" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>rate-0.01<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-5,10
-<span class="go">5b27d9e04c1a rate-0.01       done    code,data       code=3f2a9c...,data=9b1e07...   /scratch/user/runs/my-project/5b27d9e04c1a</span>
-<span class="gp">$ </span>ls<span class="w"> </span>/scratch/user/runs/my-project/5b27d9e04c1a
+<section id="run-again">
+<h2>5. Run again<a class="headerlink" href="#run-again" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>second<span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>code/run.py<span class="w"> </span><span class="m">0</span>.01<span class="w"> </span>data/a.txt
+<span class="go">sum 0.6</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3,5,11
+<span class="go">320dc7e032c9 first   done    code=2d90a942d9084eebfbe6337eb6b714c8eb616bde   python3 code/run.py 0.01</span>
+<span class="go">5dd526b5ebc2 second  done    code=0ed8d96d4dbc3575fab8cd8f6b42568173fc23cf,data=04120d6941a1659f3aac05e71bdecf55aa08678b     python3 code/run.py 0.01 data/a.txt</span>
+</pre></div>
+</div>
+<p>Each record has the id, name and state of a run, its pins and its command. The first run still names the old commit.</p>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">outputs</span></code> names the folder that a run wrote:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>second
+<span class="go">/tmp/sdmr-tutorial/my-project/runs/5dd526b5ebc2  5dd526b5ebc2</span>
+<span class="gp">$ </span>ls<span class="w"> </span>runs/*
+<span class="go">runs/320dc7e032c9:</span>
+<span class="go">command  environment  stderr  stdout  usage</span>
+
+<span class="go">runs/5dd526b5ebc2:</span>
 <span class="go">command  environment  stderr  stdout  usage</span>
 </pre></div>
 </div>
-<p>The output folder keeps what the command printed, what it used, the command as it ran, the interpreter and GPU
-versions, and the row's own records in <code class="docutils literal notranslate"><span class="pre">.schlenk/rows/</span></code>.</p>
 </section>
-<section id="plan-a-row-and-run-it-later">
-<h2>8. Plan a row and run it later<a class="headerlink" href="#plan-a-row-and-run-it-later" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> records a call without running it. <code class="docutils literal notranslate"><span class="pre">--param</span></code> keeps a hyperparameter as a field of the row, and <code class="docutils literal notranslate"><span class="pre">{rate}</span></code>
-takes its value when the row runs.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>rate-0.1<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'python "$SCHLENK_SLOTS/code/run.py" --data "$SCHLENK_SLOTS/data" --rate {rate} --out "$SCHLENK_OUT"'</span>
-<span class="go">1c9e4b7a20d3 rate-0.1        planned code,data       code=3f2a9c...,data=9b1e07...   -       -       -       -       -       sh -c ...       rate=0.1</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>rate-0.1
-<span class="go">/scratch/user/runs/my-project/1c9e4b7a20d3   1c9e4b7a20d3</span>
+<section id="plan-runs-for-later">
+<h2>6. Plan runs for later<a class="headerlink" href="#plan-runs-for-later" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">row</span></code> records a run and starts nothing. <code class="docutils literal notranslate"><span class="pre">--param</span></code> keeps a value as a field of the record, and <code class="docutils literal notranslate"><span class="pre">{rate}</span></code> takes it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>sweep<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>code/run.py<span class="w"> </span><span class="s1">'{rate}'</span><span class="w"> </span>data/a.txt
+<span class="go">1f39c3051360 sweep   planned code,data       code=0ed8d96d4dbc3575fab8cd8f6b42568173fc23cf,data=04120d6941a1659f3aac05e71bdecf55aa08678b     -       -       -       -       -       python3 code/run.py \\{rate\\} data/a.txt       rate=0.1</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>add<span class="w"> </span>row<span class="w"> </span>--name<span class="w"> </span>sweep<span class="w"> </span>--param<span class="w"> </span><span class="nv">rate</span><span class="o">=</span><span class="m">0</span>.2<span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>code/run.py<span class="w"> </span><span class="s1">'{rate}'</span><span class="w"> </span>data/a.txt
+<span class="go">6bb24afd760d sweep   planned code,data       code=0ed8d96d4dbc3575fab8cd8f6b42568173fc23cf,data=04120d6941a1659f3aac05e71bdecf55aa08678b     -       -       -       -       -       python3 code/run.py \\{rate\\} data/a.txt       rate=0.2</span>
 </pre></div>
 </div>
-<p>The row runs at the pins it was added with, whatever the lock holds by then.</p>
+<p>A list prints one record per line, and <code class="docutils literal notranslate"><span class="pre">run</span></code> takes the ids from it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>planned<span class="w"> </span><span class="p">|</span><span class="w"> </span>schlenk<span class="w"> </span>run
+<span class="go">/tmp/sdmr-tutorial/my-project/runs/1f39c3051360      1f39c3051360</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/runs/6bb24afd760d      6bb24afd760d</span>
+<span class="go">sum 6.0</span>
+<span class="go">sum 12.0</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>sweep<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3,12
+<span class="go">1f39c3051360 sweep   done    rate=0.1</span>
+<span class="go">6bb24afd760d sweep   done    rate=0.2</span>
+</pre></div>
+</div>
+<p>Steps 2 to 6 in one terminal, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="../_static/player/asciinema-player.css">
+<script src="../_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("../_static/casts/schlenk-quickstart.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="remove-the-example">
+<h2>7. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span>
+<span class="gp">$ </span>rm<span class="w"> </span>-rf<span class="w"> </span>/tmp/sdmr-tutorial
+<span class="gp">$ </span>schlenk<span class="w"> </span>remove<span class="w"> </span>store<span class="w"> </span>src<span class="w"> </span>data
+<span class="go">src</span>
+<span class="go">data</span>
+</pre></div>
+</div>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="../concepts/#schlenk-concepts"><span class="std std-ref">Concepts</span></a> explains stores, slots, the lock, rows and their states.</p></li>
-<li><p><a class="reference internal" href="../#schlenk-index"><span class="std std-ref">schlenk</span></a> lists the how-tos, one page per task.</p></li>
+<li><p><a class="reference internal" href="../howto/start-project/#schlenk-howto-start-project"><span class="std std-ref">Start a project</span></a> sets up a project of yours.</p></li>
 <li><p><a class="reference internal" href="../commands/#schlenk-cmd-index"><span class="std std-ref">Commands</span></a> describes every command.</p></li>
 </ul>
 </section>
@@ -457,14 +525,13 @@ takes its value when the row runs.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#add-the-stores">1. Add the stores</a></li>
-<li><a class="reference internal" href="#make-the-lock-and-the-ledger">2. Make the lock and the ledger</a></li>
-<li><a class="reference internal" href="#add-two-slots-and-pin-them">3. Add two slots and pin them</a></li>
-<li><a class="reference internal" href="#read-the-pins">4. Read the pins</a></li>
-<li><a class="reference internal" href="#set-the-run-root">5. Set the run root</a></li>
-<li><a class="reference internal" href="#run-and-record">6. Run and record</a></li>
-<li><a class="reference internal" href="#read-the-row">7. Read the row</a></li>
-<li><a class="reference internal" href="#plan-a-row-and-run-it-later">8. Plan a row and run it later</a></li>
+<li><a class="reference internal" href="#install-schlenk">1. Install schlenk</a></li>
+<li><a class="reference internal" href="#start-the-project">2. Start the project</a></li>
+<li><a class="reference internal" href="#run-at-a-pinned-commit">3. Run at a pinned commit</a></li>
+<li><a class="reference internal" href="#change-the-program-and-add-data">4. Change the program and add data</a></li>
+<li><a class="reference internal" href="#run-again">5. Run again</a></li>
+<li><a class="reference internal" href="#plan-runs-for-later">6. Plan runs for later</a></li>
+<li><a class="reference internal" href="#remove-the-example">7. Remove the example</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>

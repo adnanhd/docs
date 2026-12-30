@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-wandb/">Send the runs to wandb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/use-tensorboard/">Send the runs to TensorBoard</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-runs/">Check what the tracker holds</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -256,99 +257,148 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="trackctl-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial sends one finished schlenk run to an MLflow tracking server, with its log files and a checkpoint, and
-lists it back. It assumes trackctl is installed with its shipped settings, an MLflow server that serves artifacts
-listens on <code class="docutils literal notranslate"><span class="pre">127.0.0.1:5000</span></code>, and a schlenk row <code class="docutils literal notranslate"><span class="pre">3c81f0a9d2e4</span></code> that ran on this host.</p>
+<p>This tutorial starts on an empty Debian 13. It records a run, starts an MLflow tracking server on the same computer, and
+sends the run there with its files and a curve. The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>, the settings to
+<code class="docutils literal notranslate"><span class="pre">~/.config/trackctl</span></code>.</p>
+<section id="install-trackctl">
+<h2>1. Install trackctl<a class="headerlink" href="#install-trackctl" title="Link to this heading">¶</a></h2>
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">trackctl</span> <span class="pre">-V</span></code> and <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">-V</span></code> print a version. The repositories are private, so the clones need
+a GitHub key that may read them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>pipx<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/trackctl.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>trackctl<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>-V
+<span class="go">trackctl 0.1.0 28b54adb0e4d</span>
+</pre></div>
+</div>
+</section>
+<section id="record-a-run">
+<h2>2. Record a run<a class="headerlink" href="#record-a-run" title="Link to this heading">¶</a></h2>
+<p>trackctl sends runs that another program recorded, and here this program is <a class="reference external" href="../../../sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a>. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">init</span></code>
+starts the record of a project:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
+<span class="gp">$ </span>schlenk<span class="w"> </span>init
+<span class="go">/tmp/sdmr-tutorial/my-project/Schlenk.lock</span>
+<span class="go">/tmp/sdmr-tutorial/my-project/.schlenk/rows</span>
+</pre></div>
+</div>
+<p>Its settings name the folder for what the runs write, and the experiment that they belong to on the tracker. Write each file
+of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/my-project/.schlenk/config.toml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">runs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"runs"</span>
+<span class="n">events</span><span class="p">.</span><span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my-project"</span>
+</pre></div>
+</div>
+</div>
+<p>A run is any command. This one prints a line and writes a file into its output folder:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>first<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'echo rate 0.01; echo 0.6 &gt; $SCHLENK_OUT/sum.txt'</span>
+<span class="go">rate 0.01</span>
+</pre></div>
+</div>
+</section>
+<section id="start-a-tracking-server">
+<h2>3. Start a tracking server<a class="headerlink" href="#start-a-tracking-server" title="Link to this heading">¶</a></h2>
+<p>MLflow is about 840 MB with the packages that it needs. The server keeps its runs in one file and their files in a folder:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>curl
+<span class="gp">$ </span>pipx<span class="w"> </span>install<span class="w"> </span>mlflow
+<span class="gp">$ </span>mlflow<span class="w"> </span>server<span class="w"> </span>--port<span class="w"> </span><span class="m">5000</span><span class="w"> </span>--backend-store-uri<span class="w"> </span>sqlite:////tmp/sdmr-tutorial/mlflow.db<span class="w"> </span>--artifacts-destination<span class="w"> </span>/tmp/sdmr-tutorial/artifacts<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/mlflow.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</pre></div>
+</div>
+<p>It runs in the background and needs some seconds before it answers:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>curl<span class="w"> </span>-s<span class="w"> </span>--retry<span class="w"> </span><span class="m">60</span><span class="w"> </span>--retry-delay<span class="w"> </span><span class="m">1</span><span class="w"> </span>--retry-connrefused<span class="w"> </span>http://127.0.0.1:5000/health
+<span class="go">OK</span>
+</pre></div>
+</div>
+</section>
 <section id="point-trackctl-at-the-server">
-<h2>1. Point trackctl at the server<a class="headerlink" href="#point-trackctl-at-the-server" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">~/.config/trackctl/config.toml</span></code>:</p>
+<h2>4. Point trackctl at the server<a class="headerlink" href="#point-trackctl-at-the-server" title="Link to this heading">¶</a></h2>
+<p>MLflow is the tracker that trackctl uses unless you name another, so the address is enough. <code class="docutils literal notranslate"><span class="pre">files</span></code> names the files of an
+output folder that are sent. It replaces the shipped list, and this one adds the file of the run:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">~/.config/trackctl/config.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"http://127.0.0.1:5000"</span>
-<span class="n">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"host1"</span>
-<span class="n">zone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"UTC"</span>
-<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stderr"</span><span class="p">,</span><span class="w"> </span><span class="s2">"usage"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Schlenk.lock"</span><span class="p">,</span><span class="w"> </span><span class="s2">"checkpoints/*.pt"</span><span class="p">]</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stderr"</span><span class="p">,</span><span class="w"> </span><span class="s2">"usage"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sum.txt"</span><span class="p">]</span>
 </pre></div>
 </div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">-n</span></code> prints each file that would be sent, with its size in bytes, and reaches no tracker:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n
+<span class="go">7f00b0d2217f mlflow  /tmp/sdmr-tutorial/my-project/runs/7f00b0d2217f/stderr  0</span>
+<span class="go">7f00b0d2217f mlflow  /tmp/sdmr-tutorial/my-project/runs/7f00b0d2217f/stdout  10</span>
+<span class="go">7f00b0d2217f mlflow  /tmp/sdmr-tutorial/my-project/runs/7f00b0d2217f/sum.txt 4</span>
+<span class="go">7f00b0d2217f mlflow  /tmp/sdmr-tutorial/my-project/runs/7f00b0d2217f/usage   84</span>
+</pre></div>
+</div>
+</section>
+<section id="send-the-run">
+<h2>5. Send the run<a class="headerlink" href="#send-the-run" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push
+<span class="go">7f00b0d2217f 41512a43b3b74f16b1fa572814230c1f        my-project      FINISHED        2026-12-30 15:59        2026-12-30 15:59        7f00b0d2217f</span>
+</pre></div>
+</div>
+<p>The record is the key, the run id of MLflow, the experiment, the status, the start, the end and the name. The run has these
+parts on the server:</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">url</span></code></dt><dd><p>the tracking server; unset, push refuses</p>
+<dt>experiment</dt><dd><p><code class="docutils literal notranslate"><span class="pre">my-project</span></code>, created when it was missing</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">host</span></code></dt><dd><p>this host as the events name it; its files are read in place</p>
+<dt>tags</dt><dd><p>the fields of the event, such as <code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk.host</span></code> and <code class="docutils literal notranslate"><span class="pre">schlenk.command</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">zone</span></code></dt><dd><p>the zone of the times trackctl prints</p>
+<dt>metrics</dt><dd><p><code class="docutils literal notranslate"><span class="pre">usage.wall</span></code>, <code class="docutils literal notranslate"><span class="pre">usage.maxrss</span></code> and the others of the file <code class="docutils literal notranslate"><span class="pre">usage</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">files</span></code></dt><dd><p>the files of an output folder to send; this adds the <code class="docutils literal notranslate"><span class="pre">.pt</span></code> files of <code class="docutils literal notranslate"><span class="pre">checkpoints/</span></code> to the shipped list</p>
+<dt>artifacts</dt><dd><p>the four files</p>
 </dd>
 </dl>
-<p>Check what is set and where:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(url|host|files|key|param)\b'</span>
-<span class="go">files        stdout stderr usage Schlenk.lock checkpoints/*.pt       /home/&lt;user&gt;/.config/trackctl/config.toml</span>
-<span class="go">host host1   /home/&lt;user&gt;/.config/trackctl/config.toml</span>
-<span class="go">key  schlenk.row_id  /home/&lt;user&gt;/.config/trackctl/defaults/schlenk.toml</span>
-<span class="go">param        schlenk.slot    /home/&lt;user&gt;/.config/trackctl/defaults/schlenk.toml</span>
-<span class="go">url  http://127.0.0.1:5000   /home/&lt;user&gt;/.config/trackctl/config.toml</span>
-</pre></div>
-</div>
+<p><code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:5000</span></code> shows them in a browser. A run at pinned code or data has a param for each pin too.</p>
 </section>
-<section id="get-the-events">
-<h2>2. Get the events<a class="headerlink" href="#get-the-events" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span>3c81f0a9d2e4<span class="w"> </span>&gt;<span class="w"> </span>events.jsonl
-<span class="gp">$ </span>wc<span class="w"> </span>-l<span class="w"> </span>events.jsonl
-<span class="go">2 events.jsonl</span>
+<section id="add-a-curve">
+<h2>6. Add a curve<a class="headerlink" href="#add-a-curve" title="Link to this heading">¶</a></h2>
+<p>A line that is no event gives a value of a metric: the key of the run, a name, the value and a step, with tabs between them.
+Here are three values of <code class="docutils literal notranslate"><span class="pre">sum</span></code>:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nv">ID</span><span class="o">=</span><span class="k">$(</span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>first<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1<span class="k">)</span>
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\tsum\t%s\t%s\n'</span><span class="w"> </span><span class="nv">$ID</span><span class="w"> </span><span class="m">0</span>.9<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="nv">$ID</span><span class="w"> </span><span class="m">0</span>.7<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="nv">$ID</span><span class="w"> </span><span class="m">0</span>.6<span class="w"> </span><span class="m">3</span><span class="w"> </span>&gt;<span class="w"> </span>sums.tsv
+<span class="gp">$ </span>cat<span class="w"> </span>sums.tsv
+<span class="go">7f00b0d2217f sum     0.9     1</span>
+<span class="go">7f00b0d2217f sum     0.7     2</span>
+<span class="go">7f00b0d2217f sum     0.6     3</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push<span class="w"> </span>-<span class="w"> </span>sums.tsv
+<span class="go">7f00b0d2217f 41512a43b3b74f16b1fa572814230c1f        my-project      FINISHED        2026-12-30 15:59        2026-12-30 15:59        7f00b0d2217f</span>
 </pre></div>
 </div>
-<p>One <code class="docutils literal notranslate"><span class="pre">START</span></code> event and one <code class="docutils literal notranslate"><span class="pre">COMPLETE</span></code> event of the row. Their output dataset is the row's output folder on
-<code class="docutils literal notranslate"><span class="pre">host1</span></code>.</p>
-</section>
-<section id="see-what-would-be-sent">
-<h2>3. See what would be sent<a class="headerlink" href="#see-what-would-be-sent" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n<span class="w"> </span>events.jsonl
-<span class="go">3c81f0a9d2e4 mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/Schlenk.lock 300</span>
-<span class="go">3c81f0a9d2e4 mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/checkpoints/state.pt 1200</span>
-<span class="go">3c81f0a9d2e4 mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/stderr       0</span>
-<span class="go">3c81f0a9d2e4 mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/stdout       38</span>
-<span class="go">3c81f0a9d2e4 mlflow  /scratch/user/runs/my-project/3c81f0a9d2e4/usage        96</span>
-</pre></div>
-</div>
-<p>Each record is the run's key, the tracker, a file and its size in bytes. <code class="docutils literal notranslate"><span class="pre">-n</span></code> reaches no tracker.</p>
-</section>
-<section id="send-it">
-<h2>4. Send it<a class="headerlink" href="#send-it" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>events.jsonl
-<span class="go">3c81f0a9d2e4 d68a4f7d91d0425e9643240561203e5c        my-project      FINISHED        2026-12-18 16:45        2026-12-18 18:02        3c81f0a9d2e4</span>
-</pre></div>
-</div>
-<p>The record is the key, the MLflow run id, the experiment, the status, the start, the end and the run name. On the
-server the run now has:</p>
-<dl class="simple">
-<dt>experiment</dt><dd><p><code class="docutils literal notranslate"><span class="pre">my-project</span></code>, the job namespace, created when it was missing</p>
-</dd>
-<dt>tags</dt><dd><p><code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk.name</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk.host</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk.job</span></code>, <code class="docutils literal notranslate"><span class="pre">schlenk.command</span></code>,
-<code class="docutils literal notranslate"><span class="pre">schlenk.output</span></code>, <code class="docutils literal notranslate"><span class="pre">openlineage.runId</span></code>, <code class="docutils literal notranslate"><span class="pre">mlflow.source.git.commit</span></code>, <code class="docutils literal notranslate"><span class="pre">mlflow.source.git.repoURL</span></code></p>
-</dd>
-<dt>params</dt><dd><p><code class="docutils literal notranslate"><span class="pre">code</span></code> and <code class="docutils literal notranslate"><span class="pre">data</span></code>, the slots of the inputs, each with its revision</p>
-</dd>
-<dt>inputs</dt><dd><p>one dataset per input, such as <code class="docutils literal notranslate"><span class="pre">data:images</span></code></p>
-</dd>
-<dt>metrics</dt><dd><p><code class="docutils literal notranslate"><span class="pre">usage.wall</span></code>, <code class="docutils literal notranslate"><span class="pre">usage.user</span></code>, <code class="docutils literal notranslate"><span class="pre">usage.system</span></code>, <code class="docutils literal notranslate"><span class="pre">usage.maxrss</span></code>, <code class="docutils literal notranslate"><span class="pre">usage.read</span></code>, <code class="docutils literal notranslate"><span class="pre">usage.written</span></code>, from
-the last record of the <code class="docutils literal notranslate"><span class="pre">usage</span></code> file</p>
-</dd>
-<dt>artifacts</dt><dd><p><code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">checkpoints/state.pt</span></code>, <code class="docutils literal notranslate"><span class="pre">stderr</span></code>, <code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">usage</span></code></p>
-</dd>
-</dl>
-</section>
-<section id="send-it-again">
-<h2>5. Send it again<a class="headerlink" href="#send-it-again" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>push<span class="w"> </span>events.jsonl
-<span class="go">3c81f0a9d2e4 d68a4f7d91d0425e9643240561203e5c        my-project      FINISHED        2026-12-18 16:45        2026-12-18 18:02        3c81f0a9d2e4</span>
-</pre></div>
-</div>
-<p>The run is found by its key, the <code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code> tag, so the same run id comes back and no second run is made.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-</span></code> stands for the events on stdin. The run is found by its key, so the id is the same and no second run is made.</p>
 </section>
 <section id="list-the-runs">
-<h2>6. List the runs<a class="headerlink" href="#list-the-runs" title="Link to this heading">¶</a></h2>
+<h2>7. List the runs<a class="headerlink" href="#list-the-runs" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>my-project
-<span class="go">3c81f0a9d2e4 d68a4f7d91d0425e9643240561203e5c        my-project      FINISHED        2026-12-18 16:45        2026-12-18 18:02        3c81f0a9d2e4</span>
-<span class="gp">$ </span>trackctl<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>my-projct
+<span class="go">7f00b0d2217f 41512a43b3b74f16b1fa572814230c1f        my-project      FINISHED        2026-12-30 15:59        2026-12-30 15:59        7f00b0d2217f</span>
+</pre></div>
+</div>
+<p>An experiment that is not there is named with the closest one:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span>my-projct
 <span class="go">trackctl: no experiment my-projct; the closest is my-project</span>
+</pre></div>
+</div>
+<p>Steps 2 to 7 in one terminal, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="../_static/player/asciinema-player.css">
+<script src="../_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("../_static/casts/trackctl-quickstart.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="remove-the-example">
+<h2>8. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
+<p>This stops the server and deletes its files and the settings of this page:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">kill</span><span class="w"> </span>%1<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">wait</span>
+<span class="go">[1]+  Done                    mlflow server --port 5000 --backend-store-uri sqlite:////tmp/sdmr-tutorial/mlflow.db --artifacts-destination /tmp/sdmr-tutorial/artifacts &gt; /tmp/sdmr-tutorial/mlflow.log 2&gt;&amp;1</span>
+<span class="gp">$ </span><span class="nb">cd</span>
+<span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>~/.config/trackctl/config.toml
 </pre></div>
 </div>
 </section>
@@ -356,7 +406,8 @@ the last record of the <code class="docutils literal notranslate"><span class="p
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="../concepts/#trackctl-concepts"><span class="std std-ref">Concepts</span></a> explains keys, runs and files.</p></li>
-<li><p><a class="reference internal" href="../#trackctl-index"><span class="std std-ref">trackctl</span></a> lists the how-tos, one page per task.</p></li>
+<li><p><a class="reference internal" href="../howto/send-schlenk-runs/#trackctl-howto-send-schlenk-runs"><span class="std std-ref">Send the runs of a schlenk project</span></a> sends the runs of a project of yours.</p></li>
+<li><p><a class="reference internal" href="../howto/send-checkpoints/#trackctl-howto-send-checkpoints"><span class="std std-ref">Send checkpoints and other output files</span></a> sends the weights of a run.</p></li>
 <li><p><a class="reference internal" href="../commands/#trackctl-cmd-index"><span class="std std-ref">Commands</span></a> describes every command.</p></li>
 </ul>
 </section>
@@ -414,12 +465,14 @@ the last record of the <code class="docutils literal notranslate"><span class="p
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#point-trackctl-at-the-server">1. Point trackctl at the server</a></li>
-<li><a class="reference internal" href="#get-the-events">2. Get the events</a></li>
-<li><a class="reference internal" href="#see-what-would-be-sent">3. See what would be sent</a></li>
-<li><a class="reference internal" href="#send-it">4. Send it</a></li>
-<li><a class="reference internal" href="#send-it-again">5. Send it again</a></li>
-<li><a class="reference internal" href="#list-the-runs">6. List the runs</a></li>
+<li><a class="reference internal" href="#install-trackctl">1. Install trackctl</a></li>
+<li><a class="reference internal" href="#record-a-run">2. Record a run</a></li>
+<li><a class="reference internal" href="#start-a-tracking-server">3. Start a tracking server</a></li>
+<li><a class="reference internal" href="#point-trackctl-at-the-server">4. Point trackctl at the server</a></li>
+<li><a class="reference internal" href="#send-the-run">5. Send the run</a></li>
+<li><a class="reference internal" href="#add-a-curve">6. Add a curve</a></li>
+<li><a class="reference internal" href="#list-the-runs">7. List the runs</a></li>
+<li><a class="reference internal" href="#remove-the-example">8. Remove the example</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>

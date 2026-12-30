@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -305,31 +305,29 @@
         <article role="main" id="furo-main-content">
           <section id="tierctl-restore">
 <span id="tierctl-restore-reference"></span><h1>tierctl restore<a class="headerlink" href="#tierctl-restore" title="Link to this heading">¶</a></h1>
-<p class="lead">Bring items back from the borg archives, also from an older day</p>
+<p class="lead">Bring back a version of an object, or one file of it</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">¶</a></h2>
 <div class="synopsis docutils container">
 <div class="line-block">
-<div class="line"><strong>tierctl restore</strong> [-n] [--at DATE] [ID...]</div>
+<div class="line"><strong>tierctl restore</strong> [-n] [VERSION...]</div>
 </div>
 </div>
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>restore brings items back from the borg archives. An item whose files here are gone or differ from the record comes
-from the newest archive with the recorded version.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">--at</span></code> every item comes back as it was on that day, also one whose files here are whole.</p>
-<p>A file that the archive does not hold stays where it is. The item then differs from its record, and it is named on
-standard error.</p>
-<p>In a library registry restore makes a paper of a Zotero library again, and prints its old and its new key. <code class="docutils literal notranslate"><span class="pre">--at</span></code> is
-refused there.</p>
+<p>restore puts the files of a version over those that lie here. A version is named as in <strong>tierctl-diff</strong>(1), and the
+address of a file or folder in the object brings that back alone.</p>
+<p>The version is read first and compared with the sums of its files. What lies here goes into the store too, when it is in
+no version yet. If one of the two fails, nothing is replaced.</p>
+<p>A file that the version lacks stays where it is, and standard error names it. The object then has a new version, whose
+message names the one that came back. Its copies on other volumes get the files by <strong>tierctl-add</strong>(1).</p>
+<p>In a library registry restore makes a paper of a Zotero library again, and prints its old and its new key.</p>
 </section>
 <section id="options">
 <h2>Options<a class="headerlink" href="#options" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">ID</span></code></dt><dd><p>Id of an item, the first field of list items</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">--at</span> <span class="pre">DATE</span></code></dt><dd><p>Day to go back to, YYYY-MM-DD, by default that of the record</p>
+<dt><code class="docutils literal notranslate"><span class="pre">VERSION</span></code></dt><dd><p>ADDRESS&#64;TIME as log prints it, or ADDRESS for the newest</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">-n,</span> <span class="pre">--dry-run</span></code></dt><dd><p>Print what would change, and change nothing</p>
 </dd>
@@ -338,32 +336,26 @@ refused there.</p>
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt>id</dt><dd><p>Name of the item in its project</p>
+<dt>id</dt><dd><p>Version that came back</p>
 </dd>
-<dt>address</dt><dd><p>Name of the item on every volume</p>
-</dd>
-<dt>archive</dt><dd><p>Borg archive that it comes from</p>
-</dd>
-<dt>fingerprint</dt><dd><p>Sum of the archived files</p>
-</dd>
-<dt>command</dt><dd><p>Call of archivectl with all its options</p>
+<dt>message</dt><dd><p>Message of the new version</p>
 </dd>
 </dl>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<p>Bring back damaged outputs:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl list damaged outputs/my-lab/demo | tierctl restore -n
+<p>Bring back a week of reports at a logged time:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl restore -n reports/my-lab/demo/26w53@2026-11-30T14:05:09
 </pre></div>
 </div>
-<p>Bring back an earlier day:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl restore -n --at 2026-11-30 d069c1fd417d
+<p>Bring back damaged reports:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl list damaged reports/my-lab/demo | tierctl restore -n
 </pre></div>
 </div>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><strong>tierctl</strong>(1), <strong>tierctl-backup</strong>(1), <strong>tierctl-log</strong>(1), <strong>tierctl-list</strong>(1), <a class="reference external" href="../../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a>(1)</p>
+<p><strong>tierctl</strong>(1), <strong>tierctl-log</strong>(1), <strong>tierctl-diff</strong>(1), <strong>tierctl-backup</strong>(1), <strong>tierctl-list</strong>(1)</p>
 </section>
 </section>
 

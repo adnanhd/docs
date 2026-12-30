@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/library/">Library registries</a></li>
@@ -305,47 +305,110 @@
         <article role="main" id="furo-main-content">
           <section id="quickstart">
 <span id="tierctl-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
-<p>This tutorial sets up two hosts, promotes a run, gives it a second copy on the other host, and later deletes a failed
-run. Every writing command is run with <code class="docutils literal notranslate"><span class="pre">-n</span></code> first; the same command without <code class="docutils literal notranslate"><span class="pre">-n</span></code> does it.</p>
-<p>It assumes <code class="docutils literal notranslate"><span class="pre">tierctl</span></code> is installed on host1 (<a class="reference internal" href="../#tierctl-index"><span class="std std-ref">tierctl</span></a>), ssh reaches <code class="docutils literal notranslate"><span class="pre">host2</span></code> without a password,
-and a run wrote its outputs to <code class="docutils literal notranslate"><span class="pre">~/research/outputs/my-lab/my-project/run-rate0.01</span></code>.</p>
-<section id="describe-the-volumes-and-the-hosts">
-<h2>1. Describe the volumes and the hosts<a class="headerlink" href="#describe-the-volumes-and-the-hosts" title="Link to this heading">¶</a></h2>
-<p>A volume is known by the id of its filesystem:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>findmnt<span class="w"> </span>-n<span class="w"> </span>-o<span class="w"> </span>UUID,TARGET<span class="w"> </span>-T<span class="w"> </span>~/research
-<span class="go">0a1b2c3d-0000-4000-8000-000000000001 /home</span>
-<span class="gp">$ </span>ssh<span class="w"> </span>host2.example.org<span class="w"> </span>findmnt<span class="w"> </span>-n<span class="w"> </span>-o<span class="w"> </span>UUID,TARGET<span class="w"> </span>-T<span class="w"> </span>/srv
-<span class="go">0a1b2c3d-0000-4000-8000-000000000002 /srv</span>
+<p>This tutorial starts on an empty Debian 13. It copies one run to a cloud account, asks for more copies of the runs that
+are of use than of the others, brings a lost run back and drops a failed one. A folder plays the cloud account, so no
+account is needed.</p>
+<p>The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>, the settings to <code class="docutils literal notranslate"><span class="pre">~/.config/tierctl</span></code> and <code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl</span></code>.</p>
+<section id="install-tierctl">
+<h2>1. Install tierctl<a class="headerlink" href="#install-tierctl" title="Link to this heading">¶</a></h2>
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">-V</span></code> prints a version. The repositories are private, so the clones need a GitHub key that
+may read them.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>gcc<span class="w"> </span>python3<span class="w"> </span>rustup<span class="w"> </span>rclone<span class="w"> </span>rsync<span class="w"> </span>zip<span class="w"> </span>unzip
+<span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-musl
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/tierctl.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>tierctl<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">~/.config/tierctl/hosts.toml</span></code> names each volume with its groups. Each host names the volumes it reaches:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[volume.disk1]</span>
-<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0a1b2c3d-0000-4000-8000-000000000001"</span>
-<span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"local"</span><span class="p">]</span>
-
-<span class="k">[volume.server-disk]</span>
-<span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0a1b2c3d-0000-4000-8000-000000000002"</span>
-<span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"server"</span><span class="p">]</span>
-
-<span class="k">[host.host1]</span>
-<span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"posix"</span>
-<span class="n">volumes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"disk1"</span><span class="p">]</span>
-
-<span class="k">[host.host2]</span>
-<span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ssh"</span>
-<span class="n">ssh</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"host2.example.org"</span>
-<span class="n">volumes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"server-disk"</span><span class="p">]</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">~/.local/share/tierctl/machine.toml</span></code> says which host this one is:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"host1"</span>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>-V
+<span class="go">tierctl 0.1.0 (473ed85 2026-12-30)</span>
 </pre></div>
 </div>
 </section>
-<section id="write-the-registry">
-<h2>2. Write the registry<a class="headerlink" href="#write-the-registry" title="Link to this heading">¶</a></h2>
-<p>The registry is <code class="docutils literal notranslate"><span class="pre">~/.config/tierctl/research.toml</span></code>. It names the states, the folder on each volume and the copies of
-each tier:</p>
+<section id="write-the-settings">
+<h2>2. Write the settings<a class="headerlink" href="#write-the-settings" title="Link to this heading">¶</a></h2>
+<p>The example has the output of one run, and a second folder that plays a cloud account:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/cloud<span class="w"> </span>/tmp/sdmr-tutorial/research/outputs/my-lab/my-project/run-1
+<span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.local/share/tierctl
+</pre></div>
+</div>
+<p>Write each file of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste its lines and press Ctrl-D.</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">/tmp/sdmr-tutorial/research/outputs/my-lab/my-project/run-1/result.txt</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>rate 0.01 sum 0.6
+</pre></div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> names the places that hold copies. Each belongs to a group, a word of your own:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">~/.config/tierctl/hosts.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"outputs"</span><span class="p">]</span>
+
+<span class="k">[host.host1]</span>
+<span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"posix"</span>
+<span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"local"</span><span class="p">]</span>
+
+<span class="k">[host.cloud1]</span>
+<span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"rclone"</span>
+<span class="n">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"cloud"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">machine.toml</span></code> says which of them this computer is:</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">~/.local/share/tierctl/machine.toml</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"host1"</span>
+</pre></div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">research.toml</span></code> is a registry, one kind of thing that you keep. It says where its folder lies in each place, and how many
+copies are wanted in each group:</p>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">~/.config/tierctl/research.toml</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">item_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span>
+
+<span class="k">[root]</span>
+<span class="n">host1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/research"</span>
+<span class="n">cloud1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"research"</span>
+
+<span class="k">[placement.</span><span class="s2">"*"</span><span class="k">]</span>
+<span class="n">outputs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">copies</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">cloud</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">form</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cloud</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"zip"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">outputs</span></code> is a layer, a folder below the root of the registry.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">item_depth</span> <span class="pre">=</span> <span class="pre">3</span></code> says that a run lies three folders below it, as <code class="docutils literal notranslate"><span class="pre">my-lab/my-project/run-1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">form</span></code> makes one zip of a run in the cloud. A cloud account keeps no file modes, and a zip does.</p></li>
+</ul>
+<p>tierctl reaches a cloud account through rclone. An rclone remote of the type <code class="docutils literal notranslate"><span class="pre">alias</span></code> leads to a folder, so the example needs
+no account:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rclone<span class="w"> </span>config<span class="w"> </span>create<span class="w"> </span>cloud1<span class="w"> </span><span class="nb">alias</span><span class="w"> </span>remote<span class="w"> </span>/tmp/sdmr-tutorial/cloud
+</pre></div>
+</div>
+</section>
+<section id="make-the-missing-copy">
+<h2>3. Make the missing copy<a class="headerlink" href="#make-the-missing-copy" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">violations</span></code> names the run and the group that lacks a copy. <code class="docutils literal notranslate"><span class="pre">add</span></code> takes these records and makes the copy:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations
+<span class="go">subject                          kind   rule   have  want  holders</span>
+<span class="go">outputs/my-lab/my-project/run-1  short  cloud  0     1     -</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>add
+<span class="go">outputs/my-lab/my-project/run-1      host1   -       pack zip to cloud1:research/outputs/my-lab/my-project/run-1.zip</span>
+</pre></div>
+</div>
+<p>The record says what became of the run: one zip on <code class="docutils literal notranslate"><span class="pre">cloud1</span></code>. With <code class="docutils literal notranslate"><span class="pre">-v</span></code> before <code class="docutils literal notranslate"><span class="pre">add</span></code>, tierctl also shows each
+step under a heading, with the <code class="docutils literal notranslate"><span class="pre">rclone</span></code> command that runs below it, so that you can run it yourself.</p>
+</section>
+<section id="ask-for-copies-by-tier">
+<h2>4. Ask for copies by tier<a class="headerlink" href="#ask-for-copies-by-tier" title="Link to this heading">¶</a></h2>
+<p>A run is active until you promote it, and passive runs are those of use. This registry wants a copy in the cloud for the
+passive ones alone. It replaces the first one:</p>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-text">~/.config/tierctl/research.toml</span><a class="headerlink" href="#id5" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">item_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span>
 <span class="n">records_layer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"outputs"</span>
 
@@ -355,84 +418,109 @@ each tier:</p>
 <span class="n">trash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"DROPPED"</span>
 
 <span class="k">[root]</span>
-<span class="n">disk1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"alice/research"</span>
-<span class="n">server-disk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"research"</span>
+<span class="n">host1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/research"</span>
+<span class="n">cloud1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"research"</span>
 
 <span class="k">[placement.active]</span>
-<span class="n">outputs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">copies</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">outputs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">copies</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">form</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cloud</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"zip"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 
 <span class="k">[placement.passive]</span>
-<span class="n">outputs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">copies</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">outputs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">copies</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">local</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">cloud</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">form</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cloud</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"zip"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </pre></div>
+</div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">item_depth</span></code> says that a run lies three folders below its layer, <code class="docutils literal notranslate"><span class="pre">LAB/PROJECT/ID</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">records_layer</span></code> names the layer whose folders hold the records.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">[root]</span></code> is below the mount point of each volume, so the outputs lie in <code class="docutils literal notranslate"><span class="pre">~/research/outputs</span></code> here and in
-<code class="docutils literal notranslate"><span class="pre">/srv/research/outputs</span></code> on host2.</p></li>
-<li><p>A passive run wants one copy in the group <code class="docutils literal notranslate"><span class="pre">local</span></code> and one in the group <code class="docutils literal notranslate"><span class="pre">server</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[states]</span></code> lists the words for the result of a run. <code class="docutils literal notranslate"><span class="pre">promote</span></code> and <code class="docutils literal notranslate"><span class="pre">demote</span></code> write one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">records_layer</span></code> names the layer whose folders keep the size and the sha256 of each passive run.</p></li>
 </ul>
-<p>Check that it loads; a misspelt key fails here with the closest valid one:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>config<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^research.placement'</span>
-<span class="go">research.placement.active.outputs    { copies = { local = 1 } }      ~/.config/tierctl/research.toml</span>
-<span class="go">research.placement.passive.outputs   { copies = { local = 1, server = 1 } }  ~/.config/tierctl/research.toml</span>
+<p>A second run has a result that you want to keep:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/research/outputs/my-lab/my-project
+<span class="gp">$ </span>mkdir<span class="w"> </span>run-2
+<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"rate 0.02 sum 1.2"</span><span class="w"> </span>&gt;<span class="w"> </span>run-2/result.txt
+<span class="gp">$ </span>tierctl<span class="w"> </span>promote<span class="w"> </span>--to<span class="w"> </span>POSITIVE<span class="w"> </span>my-lab/my-project/run-2
+<span class="go">outputs/my-lab/my-project/run-2      passive POSITIVE        set, was active</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations
+<span class="go">subject                          kind   rule   have  want  holders</span>
+<span class="go">outputs/my-lab/my-project/run-2  short  cloud  0     1     -</span>
 </pre></div>
 </div>
-</section>
-<section id="list-the-copies">
-<h2>3. List the copies<a class="headerlink" href="#list-the-copies" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">volumes</span></code> asks each host where its volumes are mounted, and the other commands use the answers:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>volumes
-<span class="go">disk1        local   host1   /home   SA      mounted 2026-12-23T07:51:01Z</span>
-<span class="go">server-disk  server  host2   /srv    SC      mounted 2026-12-23T07:51:02Z</span>
+<p><code class="docutils literal notranslate"><span class="pre">promote</span></code> changed the tier and moved no file. The new tier asks for a copy more, which <code class="docutils literal notranslate"><span class="pre">add</span></code> makes:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>add
+<span class="go">outputs/my-lab/my-project/run-2      host1   -       pack zip to cloud1:research/outputs/my-lab/my-project/run-2.zip</span>
+<span class="go">tierctl: 1 object had no record: its sha256 is recorded, from before the copy</span>
 <span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>copies
-<span class="go">outputs/my-lab/my-project/run-rate0.01       -       disk1   active  -</span>
+<span class="go">address                          bytes  copies        tier     state</span>
+<span class="go">outputs/my-lab/my-project/run-1  -      host1,cloud1  active   -</span>
+<span class="go">outputs/my-lab/my-project/run-2  -      host1,cloud1  passive  POSITIVE</span>
 </pre></div>
 </div>
-<p>Every run is active until it is promoted, and has no state. The second field is the size, which no record holds yet.</p>
 </section>
-<section id="promote-the-run">
-<h2>4. Promote the run<a class="headerlink" href="#promote-the-run" title="Link to this heading">¶</a></h2>
-<p>The paper prints its numbers, so promote it with its result:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE<span class="w"> </span>my-lab/my-project/run-rate0.01
+<section id="bring-a-lost-run-back">
+<h2>5. Bring a lost run back<a class="headerlink" href="#bring-a-lost-run-back" title="Link to this heading">¶</a></h2>
+<p>The list names a run whose folder is gone, and <code class="docutils literal notranslate"><span class="pre">pull</span></code> brings it back from the cloud:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>run-2
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations
+<span class="go">subject                          kind   rule   have  want  holders</span>
+<span class="go">outputs/my-lab/my-project/run-2  short  local  0     1     -</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>pull<span class="w"> </span>outputs/my-lab/my-project/run-2
+<span class="go">/tmp/sdmr-tutorial/research/outputs/my-lab/my-project/run-2  outputs/my-lab/my-project/run-2 -       host1   unpack zip to host1:/tmp/sdmr-tutorial/research/outputs/my-lab/my-project/run-2</span>
+<span class="gp">$ </span>cat<span class="w"> </span>run-2/result.txt
+<span class="go">rate 0.02 sum 1.2</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">promote</span></code> changes the tier and moves no file. Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pull</span></code> unpacks the zip and compares the files with the recorded sha256 before the folder gets its name.</p>
 </section>
-<section id="make-the-copies">
-<h2>5. Make the copies<a class="headerlink" href="#make-the-copies" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations<span class="w"> </span>passive
-<span class="go">outputs/my-lab/my-project/run-rate0.01       short   server  0       1       -</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>push<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>server-disk<span class="w"> </span>outputs/my-lab/my-project/run-rate0.01
+<section id="free-a-copy">
+<h2>6. Free a copy<a class="headerlink" href="#free-a-copy" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">run-1</span></code> is active, so its copy in the cloud is one more than it needs. <code class="docutils literal notranslate"><span class="pre">free</span></code> deletes it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>free<span class="w"> </span>--from<span class="w"> </span>cloud1<span class="w"> </span>outputs/my-lab/my-project/run-1
+<span class="go">outputs/my-lab/my-project/run-1      cloud1  research/outputs/my-lab/my-project/run-1.zip    host1</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">violations</span></code> prints one line for each group an item is short of. Here it has 0 of the 1 copy that the group
-<code class="docutils literal notranslate"><span class="pre">server</span></code> wants. Run the <code class="docutils literal notranslate"><span class="pre">push</span></code> without <code class="docutils literal notranslate"><span class="pre">-n</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">violations</span> <span class="pre">passive</span></code> then prints nothing.</p>
-<p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">plan</span> <span class="pre">|</span> <span class="pre">tierctl</span> <span class="pre">push</span></code> makes every missing copy at once. The plan needs the size of each item, which
-<code class="docutils literal notranslate"><span class="pre">sizes_command</span></code> prints (<a class="reference internal" href="../configuration/registry/#tierctl-configuration-registry"><span class="std std-ref">Keys of a registry</span></a>).</p>
+<p>The same for <code class="docutils literal notranslate"><span class="pre">run-2</span></code> is refused, since a passive run has to keep it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>free<span class="w"> </span>--from<span class="w"> </span>cloud1<span class="w"> </span>outputs/my-lab/my-project/run-2
+<span class="go">outputs/my-lab/my-project/run-2      cloud1  research/outputs/my-lab/my-project/run-2.zip    refused: freeing cloud1:research/outputs/my-lab/my-project/run-2.zip leaves 0 cloud copies, passive wants 1</span>
+<span class="go">tierctl: outputs/my-lab/my-project/run-2: freeing cloud1:research/outputs/my-lab/my-project/run-2.zip leaves 0 cloud copies, passive wants 1</span>
+<span class="go">tierctl: 1 of 1 refused</span>
+</pre></div>
+</div>
 </section>
-<section id="check-the-copies">
-<h2>6. Check the copies<a class="headerlink" href="#check-the-copies" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>damaged<span class="w"> </span>outputs/my-lab/my-project
+<section id="drop-a-failed-run">
+<h2>7. Drop a failed run<a class="headerlink" href="#drop-a-failed-run" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">drop</span></code> puts a run into the trash and writes down the reason:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>drop<span class="w"> </span>-m<span class="w"> </span><span class="s2">"wrong rate"</span><span class="w"> </span>my-lab/my-project/run-1
+<span class="go">outputs/my-lab/my-project/run-1      trash   DROPPED set, was active</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>copies
+<span class="go">address                          bytes  copies        tier     state</span>
+<span class="go">outputs/my-lab/my-project/run-1  -      host1         trash    DROPPED</span>
+<span class="go">outputs/my-lab/my-project/run-2  -      host1,cloud1  passive  POSITIVE</span>
+<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span>trash
 </pre></div>
 </div>
-<p>No output means every copy has its recorded digest. A line names the copy and a reason such as <code class="docutils literal notranslate"><span class="pre">missing</span></code> or
-<code class="docutils literal notranslate"><span class="pre">edited</span></code>; see <a class="reference internal" href="../howto/repair-damaged/#tierctl-howto-repair-damaged"><span class="std std-ref">Repair damaged copies</span></a>.</p>
-</section>
-<section id="delete-a-failed-run">
-<h2>7. Delete a failed run<a class="headerlink" href="#delete-a-failed-run" title="Link to this heading">¶</a></h2>
-<p>A run that failed goes to the trash. Its files stay for 62 days, and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span></code> names them afterwards:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>drop<span class="w"> </span>-n<span class="w"> </span>-m<span class="w"> </span><span class="s2">"wrong data split"</span><span class="w"> </span>my-lab/my-project/run-broken
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span>trash<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>free<span class="w"> </span>-n
+<p>The files stay for 62 days, so <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span></code> names none yet. Later its lines go into <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">free</span></code>. A passive run
+cannot be dropped, which keeps a result that is of use out of the trash.</p>
+<p>Steps 2 to 7 in one terminal, with the waits cut:</p>
+<div id="cast" style="margin:1rem 0"></div>
+<link rel="stylesheet" type="text/css" href="../_static/player/asciinema-player.css">
+<script src="../_static/player/asciinema-player.min.js"></script>
+<script>AsciinemaPlayer.create("../_static/casts/tierctl-quickstart.cast", document.getElementById("cast"),
+  {cols: 100, rows: 22, fit: "width", idleTimeLimit: 1.5, poster: "npt:999", theme: "asciinema"});</script></section>
+<section id="remove-the-example">
+<h2>8. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
+<p>This deletes the settings of this page with the files:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span>
+<span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>~/.local/share/tierctl/research
+<span class="gp">$ </span>rm<span class="w"> </span>~/.local/share/tierctl/machine.toml<span class="w"> </span>~/.config/tierctl/hosts.toml<span class="w"> </span>~/.config/tierctl/research.toml
+<span class="gp">$ </span>rclone<span class="w"> </span>config<span class="w"> </span>delete<span class="w"> </span>cloud1
 </pre></div>
 </div>
-<p>A passive run is refused, so what a paper needs cannot go this way (<a class="reference internal" href="../howto/drop-runs/#tierctl-howto-drop-runs"><span class="std std-ref">Delete runs that nobody needs</span></a>).</p>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="../concepts/#tierctl-concepts"><span class="std std-ref">Objects, tiers and volumes</span></a> explains objects, tiers, states, volumes and copies.</p></li>
-<li><p><a class="reference internal" href="../#tierctl-index"><span class="std std-ref">tierctl</span></a> lists the how-tos, one page per task.</p></li>
+<li><p><a class="reference internal" href="../concepts/#tierctl-concepts"><span class="std std-ref">Objects, tiers and volumes</span></a> explains objects, tiers, states, volumes and groups.</p></li>
+<li><p><a class="reference internal" href="../howto/add-host/#tierctl-howto-add-host"><span class="std std-ref">Add a server</span></a> adds a server that ssh reaches.</p></li>
+<li><p><a class="reference internal" href="../howto/check-copies/#tierctl-howto-check-copies"><span class="std std-ref">Check copies on a schedule</span></a> reads the copies again, and <a class="reference internal" href="../howto/repair-damaged/#tierctl-howto-repair-damaged"><span class="std std-ref">Repair damaged copies</span></a> mends them.</p></li>
 <li><p><a class="reference internal" href="../commands/#tierctl-cmd-index"><span class="std std-ref">Commands</span></a> describes every command.</p></li>
 </ul>
 </section>
@@ -490,13 +578,14 @@ each tier:</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Quickstart</a><ul>
-<li><a class="reference internal" href="#describe-the-volumes-and-the-hosts">1. Describe the volumes and the hosts</a></li>
-<li><a class="reference internal" href="#write-the-registry">2. Write the registry</a></li>
-<li><a class="reference internal" href="#list-the-copies">3. List the copies</a></li>
-<li><a class="reference internal" href="#promote-the-run">4. Promote the run</a></li>
-<li><a class="reference internal" href="#make-the-copies">5. Make the copies</a></li>
-<li><a class="reference internal" href="#check-the-copies">6. Check the copies</a></li>
-<li><a class="reference internal" href="#delete-a-failed-run">7. Delete a failed run</a></li>
+<li><a class="reference internal" href="#install-tierctl">1. Install tierctl</a></li>
+<li><a class="reference internal" href="#write-the-settings">2. Write the settings</a></li>
+<li><a class="reference internal" href="#make-the-missing-copy">3. Make the missing copy</a></li>
+<li><a class="reference internal" href="#ask-for-copies-by-tier">4. Ask for copies by tier</a></li>
+<li><a class="reference internal" href="#bring-a-lost-run-back">5. Bring a lost run back</a></li>
+<li><a class="reference internal" href="#free-a-copy">6. Free a copy</a></li>
+<li><a class="reference internal" href="#drop-a-failed-run">7. Drop a failed run</a></li>
+<li><a class="reference internal" href="#remove-the-example">8. Remove the example</a></li>
 <li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>

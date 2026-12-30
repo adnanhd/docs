@@ -6,11 +6,11 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Commands" href="../../commands/"><link rel="prev" title="Send a layer to a cloud remote" href="../sync-cloud/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Back up and restore a layer - tierctl</title>
+        <title>Keep versions of a layer - tierctl</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Back up and restore a layer</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul>
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../commands/library/">Library registries</a></li>
@@ -303,11 +303,10 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="back-up-and-restore-a-layer">
-<span id="tierctl-howto-backup-layer"></span><h1>Back up and restore a layer<a class="headerlink" href="#back-up-and-restore-a-layer" title="Link to this heading">¶</a></h1>
-<p>Keep versions of a layer's items in backups made by <a class="reference external" href="../../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span>archivectl</span></a>, and put a damaged item back from
-them.</p>
-<p>A layer is stored, and a damaged item put back, in this order:</p>
+          <section id="keep-versions-of-a-layer">
+<span id="tierctl-howto-backup-layer"></span><h1>Keep versions of a layer<a class="headerlink" href="#keep-versions-of-a-layer" title="Link to this heading">¶</a></h1>
+<p>Keep each state of the objects of a layer in a git repository, and bring an earlier one back.</p>
+<p>A version is made and brought back in this order:</p>
 <pre  class="mermaid">
         ---
 config:
@@ -325,57 +324,77 @@ sequenceDiagram
   autonumber
   participant U as user
   participant T as tierctl
-  participant A as archivectl
-  participant B as Borg repository
-  U-&gt;&gt;T: items, into backup
-  T-&gt;&gt;T: leave out those stored already
-  T-&gt;&gt;A: create
-  A-&gt;&gt;B: borg create
-  T-&gt;&gt;T: keep sha256 and archive of each
-  U-&gt;&gt;T: list damaged,&lt;br/&gt;into restore
-  T-&gt;&gt;A: restore, to a&lt;br/&gt;work folder
-  A-&gt;&gt;B: borg extract
-  B--&gt;&gt;T: newest version of the item
-  T-&gt;&gt;T: compare its sha256, put it back
-  T--&gt;&gt;U: address, archive
-    </pre><section id="back-up">
-<h2>Back up<a class="headerlink" href="#back-up" title="Link to this heading">¶</a></h2>
+  participant S as git store
+  U-&gt;&gt;T: objects, into add
+  T-&gt;&gt;S: commit of the files
+  T-&gt;&gt;S: read back, compare sha256
+  U-&gt;&gt;T: version, into restore
+  T-&gt;&gt;S: read the version
+  T-&gt;&gt;T: compare, put back
+  T--&gt;&gt;U: version, message
+    </pre><section id="name-the-store">
+<h2>Name the store<a class="headerlink" href="#name-the-store" title="Link to this heading">¶</a></h2>
+<p>A store is a few lines of shell in <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code>. <code class="docutils literal notranslate"><span class="pre">put</span></code> makes a version and prints its name, <code class="docutils literal notranslate"><span class="pre">get</span></code> writes a version
+into a folder. For git the repository is made once by hand:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/sdmr-tutorial/versions
+<span class="gp">$ </span>git<span class="w"> </span>init<span class="w"> </span>-q<span class="w"> </span>--bare<span class="w"> </span>/tmp/sdmr-tutorial/versions/git
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span>reader
+<span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.email<span class="w"> </span>reader@example.org
+</pre></div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">Add to ~/.config/tierctl/hosts.toml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[store.git]</span>
+<span class="n">at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/tmp/sdmr-tutorial/versions/git"</span>
+<span class="n">put</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'''</span>
+<span class="s1">git --git-dir={{at}} --work-tree={{root}} --literal-pathspecs \</span>
+<span class="s1">  add -A -f -- {{here}} &amp;&amp;</span>
+<span class="s1">git --git-dir={{at}} --work-tree={{root}} --literal-pathspecs \</span>
+<span class="s1">  commit -q --allow-empty -m {{message}} -- {{here}} &amp;&amp;</span>
+<span class="s1">git --git-dir={{at}} rev-parse HEAD'''</span>
+<span class="n">get</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'''</span>
+<span class="s1">git --literal-pathspecs -C {{at}} archive {{id}} {{item}} |</span>
+<span class="s1">tar -xf - -C {{to}}'''</span>
+</pre></div>
+</div>
+</div>
+<p>The registry names the stores of each layer:</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">Add to ~/.config/tierctl/research.toml</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[layer.outputs]</span>
+<span class="n">versions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"git"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<p>The words in double braces are filled in by tierctl; <a class="reference internal" href="../../configuration/hosts/#tierctl-configuration-hosts"><span class="std std-ref">hosts.toml keys</span></a> lists them.</p>
+</section>
+<section id="keep-and-read-versions">
+<h2>Keep and read versions<a class="headerlink" href="#keep-and-read-versions" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p>Make the layer's archivectl source folder, <code class="docutils literal notranslate"><span class="pre">~/.config/archivectl/sources/tierctl-outputs</span></code> for <code class="docutils literal notranslate"><span class="pre">outputs</span></code>, or
-set <code class="docutils literal notranslate"><span class="pre">backup_source</span></code> in the registry. See archivectl for what the folder holds.</p></li>
-<li><p>Leave out large files, where the backup does not need them. Name their endings in the registry file, and add them to
-the <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code> of the source:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">backup_partial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"outputs"</span><span class="p">]</span>
-<span class="n">backup_exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"npz"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ckpt"</span><span class="p">]</span>
+<li><p>See what has no version yet, and store it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>--due
+<span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>--due<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>backup
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>*.npz
-*.ckpt
+<p>From now on <code class="docutils literal notranslate"><span class="pre">add</span></code> keeps a version of each object that it takes.</p>
+</li>
+<li><p>List the versions of an object, and the files that differ from the newest:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>log<span class="w"> </span>outputs/my-lab/my-project/run-1
+<span class="gp">$ </span>tierctl<span class="w"> </span>diff<span class="w"> </span>outputs/my-lab/my-project/run-1
 </pre></div>
 </div>
 </li>
-<li><p>Preview what would be stored:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>items<span class="w"> </span>--here<span class="w"> </span>outputs<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>backup<span class="w"> </span>-n<span class="w"> </span>-m<span class="w"> </span><span class="s1">'before the cleanup'</span>
-</pre></div>
-</div>
-<p>Each record is id, address, sha256 and the archivectl command. An item that the layer's backup manifest holds at its
-digest is left out.</p>
-</li>
-<li><p>Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code> on a terminal; archivectl may ask for its passphrase.</p></li>
 </ol>
 </section>
-<section id="restore">
-<h2>Restore<a class="headerlink" href="#restore" title="Link to this heading">¶</a></h2>
+<section id="bring-a-version-back">
+<h2>Bring a version back<a class="headerlink" href="#bring-a-version-back" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p>Find the damaged items and preview the restore:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>damaged<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>restore<span class="w"> </span>-n
+<li><p>Preview it:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>restore<span class="w"> </span>-n<span class="w"> </span>outputs/my-lab/my-project/run-1
 </pre></div>
 </div>
 </li>
-<li><p>Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code>. Each item comes back from the newest backup that holds its recorded version;
-<code class="docutils literal notranslate"><span class="pre">--at</span> <span class="pre">DATE</span></code> takes the backup of that date.</p></li>
-<li><p>Read the versions of an address with <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">log</span> <span class="pre">ADDRESS</span></code>, and the changes between two with
-<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">diff</span> <span class="pre">ADDRESS</span> <span class="pre">DATE</span> <span class="pre">DATE</span></code>.</p></li>
+<li><p>Run it without <code class="docutils literal notranslate"><span class="pre">-n</span></code>. The files of the version lie over those here, and what lay here is kept as a version first.</p></li>
 </ol>
 </section>
 </section>
@@ -431,9 +450,10 @@ digest is left out.</p>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Back up and restore a layer</a><ul>
-<li><a class="reference internal" href="#back-up">Back up</a></li>
-<li><a class="reference internal" href="#restore">Restore</a></li>
+<li><a class="reference internal" href="#">Keep versions of a layer</a><ul>
+<li><a class="reference internal" href="#name-the-store">Name the store</a></li>
+<li><a class="reference internal" href="#keep-and-read-versions">Keep and read versions</a></li>
+<li><a class="reference internal" href="#bring-a-version-back">Bring a version back</a></li>
 </ul>
 </li>
 </ul>

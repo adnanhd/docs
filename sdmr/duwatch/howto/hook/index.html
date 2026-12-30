@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -307,15 +307,14 @@ sequenceDiagram
     </pre><ol class="arabic">
 <li><p>Make the lines: the alerts of the session's processes and of its output folders.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>io<span class="w"> </span>memory<span class="w"> </span>cpu<span class="w"> </span>--process<span class="w"> </span><span class="nv">$PID</span>
-<span class="gp">$ </span>reconcile<span class="w"> </span>list<span class="w"> </span>runs<span class="w"> </span><span class="nv">$D</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-F<span class="s1">'\t'</span><span class="w"> </span><span class="s1">'$8 == "RUNNING"'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,12<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>:<span class="w"> </span><span class="s1">'\t'</span><span class="w"> </span><span class="p">|</span>
-<span class="go">    duwatch list outputs</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--state<span class="w"> </span>running<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,6,10<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>list<span class="w"> </span>outputs
 </pre></div>
 </div>
 </li>
 <li><p>Pipe them to <code class="docutils literal notranslate"><span class="pre">show</span></code> with the session's id:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="o">{</span><span class="w"> </span>duwatch<span class="w"> </span>list<span class="w"> </span>io<span class="w"> </span>memory<span class="w"> </span>cpu<span class="w"> </span>--process<span class="w"> </span><span class="nv">$PID</span>
-<span class="go">    reconcile list runs $D | awk -F'\t' '$8 == "RUNNING"' | cut -f1,12 | tr : '\t' |</span>
-<span class="go">    duwatch list outputs; } | duwatch show -n --cooldown 600 $SESSION_ID</span>
+<span class="go">    schlenk list rows --state running | cut -f1,6,10 | duwatch list outputs; } |</span>
+<span class="go">    duwatch show -n --cooldown 600 $SESSION_ID</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">show</span></code> prints the lines the session was not shown in the last 600 seconds, at most <code class="docutils literal notranslate"><span class="pre">lines_per_stop</span></code> (40).</p>

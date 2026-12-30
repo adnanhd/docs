@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../howto/send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/use-wandb/">Send the runs to wandb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howto/use-tensorboard/">Send the runs to TensorBoard</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/check-runs/">Check what the tracker holds</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -264,8 +265,9 @@ its <code class="docutils literal notranslate"><span class="pre">defaults</span>
 <p>A later file wins key by key.</p>
 <p>A misspelt key or a value of the wrong type stops every command with exit status 2. So do
 an unknown tracker or zone and a wrong files pattern. The message names the file.</p>
-<p>The shipped <code class="docutils literal notranslate"><span class="pre">schlenk.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">wandb.toml</span></code> in <code class="docutils literal notranslate"><span class="pre">defaults</span></code> set key, param, files, image, logs, usage and
-wandb.type. Without them these are empty, which turns each off.</p>
+<p>The shipped <code class="docutils literal notranslate"><span class="pre">schlenk.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">mlflow.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">wandb.toml</span></code> in <code class="docutils literal notranslate"><span class="pre">defaults</span></code> set key, param, params, files, image,
+logs, usage, profile, console, wandb.type and the names of <code class="docutils literal notranslate"><span class="pre">[mlflow]</span></code>. Without them these are empty, which turns each
+off.</p>
 </section>
 <section id="settings">
 <h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">¶</a></h2>
@@ -283,7 +285,7 @@ wandb.type. Without them these are empty, which turns each off.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tracker</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code> or <code class="docutils literal notranslate"><span class="pre">wandb</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code>, <code class="docutils literal notranslate"><span class="pre">wandb</span></code> or <code class="docutils literal notranslate"><span class="pre">tensorboard</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">url</span></code></p></td>
 <td><p>empty</p></td>
@@ -305,23 +307,35 @@ wandb.type. Without them these are empty, which turns each off.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">schlenk.slot</span></code></p></td>
 <td><p>Dataset facet field that names a param</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">files</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">params</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">schlenk.params</span></code></p></td>
+<td><p>Run facet field with the params by name, for wandb, TensorBoard</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">files</span></code></p></td>
 <td><p>see below</p></td>
 <td><p>Patterns of the files to send</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">image</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">.sqfs</span></code></p></td>
 <td><p>Ending of the squashfs image that an output folder may have become</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logs</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">logs</span></code></p></td>
 <td><p>see below</p></td>
 <td><p>Place of the log archive of an output folder</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">usage</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">usage</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">usage</span></code></p></td>
 <td><p>Sent file whose last record gives metrics</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">profile.jsonl</span></code></p></td>
+<td><p>File below an output folder whose lines are samples of system metrics</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">console</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">stderr</span></code></p></td>
+<td><p>Files below an output folder whose lines wandb and TensorBoard show</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">300</span></code></p></td>
 <td><p>Seconds a request may take</p></td>
 </tr>
@@ -329,14 +343,41 @@ wandb.type. Without them these are empty, which turns each off.</p>
 </table>
 </div>
 <p>files is <code class="docutils literal notranslate"><span class="pre">stdout</span></code>, <code class="docutils literal notranslate"><span class="pre">stderr</span></code>, <code class="docutils literal notranslate"><span class="pre">usage</span></code> and <code class="docutils literal notranslate"><span class="pre">Schlenk.lock</span></code>.</p>
-<p>A pattern is a path below an output folder. <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">?</span></code> and <code class="docutils literal notranslate"><span class="pre">[]</span></code> match within one name. No part may be empty, <code class="docutils literal notranslate"><span class="pre">.</span></code> or
-<code class="docutils literal notranslate"><span class="pre">..</span></code>.</p>
-<p>logs is a regular expression for the path of an output folder and the path of its log archive, a tar file, with <code class="docutils literal notranslate"><span class="pre">\1</span></code> for
-the first group. The shipped <code class="docutils literal notranslate"><span class="pre">['(.*)/(?:outputs|scratch)/(.+)',</span> <span class="pre">'\1/logs/\2.tar.xz']</span></code> finds that of
+<p>A pattern is a path below an output folder. <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">?</span></code> and <code class="docutils literal notranslate"><span class="pre">[]</span></code> match within one name. No part may be empty, <code class="docutils literal notranslate"><span class="pre">.</span></code>
+or <code class="docutils literal notranslate"><span class="pre">..</span></code>.</p>
+<p>logs is a regular expression for the path of an output folder and the path of its log archive, a tar file, with <code class="docutils literal notranslate"><span class="pre">\1</span></code>
+for the first group. The shipped <code class="docutils literal notranslate"><span class="pre">['(.*)/(?:outputs|scratch)/(.+)',</span> <span class="pre">'\1/logs/\2.tar.xz']</span></code> finds that of
 <code class="docutils literal notranslate"><span class="pre">/srv/outputs/RUN</span></code>, and of <code class="docutils literal notranslate"><span class="pre">/srv/scratch/RUN</span></code>, at <code class="docutils literal notranslate"><span class="pre">/srv/logs/RUN.tar.xz</span></code>.</p>
 <p>usage has a header line that starts with <code class="docutils literal notranslate"><span class="pre">#</span></code>. The first field of each record is its id and gives no metric.</p>
-<p>key and param name a field as <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code>. An event without the key field is keyed by its run id. An input without
-the param field is named <code class="docutils literal notranslate"><span class="pre">NAMESPACE:NAME</span></code>.</p>
+<p>profile has a JSON object a line in the form of wandb's own <code class="docutils literal notranslate"><span class="pre">wandb-events.jsonl</span></code>: <code class="docutils literal notranslate"><span class="pre">_timestamp</span></code> and <code class="docutils literal notranslate"><span class="pre">_runtime</span></code> in
+seconds, and readings such as <code class="docutils literal notranslate"><span class="pre">system.cpu</span></code> and <code class="docutils literal notranslate"><span class="pre">system.gpu.0.memoryAllocated</span></code>.</p>
+<p>key, param and params name a field as <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code>. An event without the key field is keyed by its run id. An input
+without the param field is named <code class="docutils literal notranslate"><span class="pre">NAMESPACE:NAME</span></code>.</p>
+</section>
+<section id="mlflow">
+<h3>[mlflow]<a class="headerlink" href="#mlflow" title="Link to this heading">¶</a></h3>
+<p>Names in MLflow for the readings of a profile.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">READING</span></code></p></td>
+<td><p>see below</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code>, or <code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">*</span> <span class="pre">FACTOR</span></code> where the units differ</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">{N}</span></code> stands for the number of a GPU in READING and in NAME, as in
+<code class="docutils literal notranslate"><span class="pre">&quot;system.gpu.{N}.gpu&quot;</span> <span class="pre">=</span> <span class="pre">&quot;system/gpu_{N}_utilization_percentage&quot;</span></code>. FACTOR leads to the unit of MLflow. MLflow gets no
+reading without a name here.</p>
+<p>The shipped names are those of MLflow's own system metrics. Two more have their form,
+<code class="docutils literal notranslate"><span class="pre">system/gpu_{N}_temperature_celsius</span></code> and <code class="docutils literal notranslate"><span class="pre">system/process_memory_usage_megabytes</span></code>.</p>
 </section>
 <section id="wandb">
 <h3>[wandb]<a class="headerlink" href="#wandb" title="Link to this heading">¶</a></h3>
@@ -362,10 +403,41 @@ the param field is named <code class="docutils literal notranslate"><span class=
 <td><p><code class="docutils literal notranslate"><span class="pre">output</span></code></p></td>
 <td><p>Artifact type of the files; wandb needs it</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lines</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">100000</span></code></p></td>
+<td><p>Lines of the console that a run gets</p></td>
+</tr>
 </tbody>
 </table>
 </div>
 <p>The wandb run id is the key when it has only letters, digits, <code class="docutils literal notranslate"><span class="pre">-</span></code> and <code class="docutils literal notranslate"><span class="pre">_</span></code>, else a UUID made from it.</p>
+<p>wandb itself stores no more than 100000 lines for a run. The files of the console have equal shares of lines, and each
+gives its last ones.</p>
+</section>
+<section id="tensorboard">
+<h3>[tensorboard]<a class="headerlink" href="#tensorboard" title="Link to this heading">¶</a></h3>
+<p>The TensorBoard tracker.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">folder</span></code></p></td>
+<td><p>empty</p></td>
+<td><p>Folder that <code class="docutils literal notranslate"><span class="pre">tensorboard</span> <span class="pre">--logdir</span></code> reads; it has to be there</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lines</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1000</span></code></p></td>
+<td><p>Last lines of each file of the console that a run gets</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A run is the folder <code class="docutils literal notranslate"><span class="pre">EXPERIMENT/KEY</span></code> below folder, with _ for each character that MLflow refuses in a name.</p>
 </section>
 <section id="ssh">
 <h3>[ssh]<a class="headerlink" href="#ssh" title="Link to this heading">¶</a></h3>
@@ -541,7 +613,9 @@ the param field is named <code class="docutils literal notranslate"><span class=
 <li><a class="reference internal" href="#description">Description</a></li>
 <li><a class="reference internal" href="#settings">Settings</a><ul>
 <li><a class="reference internal" href="#top-level">Top level</a></li>
+<li><a class="reference internal" href="#mlflow">[mlflow]</a></li>
 <li><a class="reference internal" href="#wandb">[wandb]</a></li>
+<li><a class="reference internal" href="#tensorboard">[tensorboard]</a></li>
 <li><a class="reference internal" href="#ssh">[ssh]</a></li>
 <li><a class="reference internal" href="#batch">[batch]</a></li>
 <li><a class="reference internal" href="#limit">[limit]</a></li>

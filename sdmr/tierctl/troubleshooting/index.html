@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -218,7 +218,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-copies/">Check copies on a schedule</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/repair-damaged/">Repair damaged copies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/sync-cloud/">Send a layer to a cloud remote</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/backup-layer/">Back up and restore a layer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/backup-layer/">Keep versions of a layer</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
 <ul class="current">
@@ -231,7 +231,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../commands/list-setup/">Setup lists</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/check/">check</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/sync/">sync, watch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../commands/backup/">backup, restore, log, diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../commands/backup/">log, diff, restore, backup</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/roots/">init, deinit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/serve/">serve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../commands/library/">Library registries</a></li>
@@ -451,13 +451,38 @@ layers: not set; it names the layers of a host record
 FILE: layers: not an array of names
 </pre></div>
 </div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">store.&lt;name&gt;.&lt;key&gt;:</span> <span class="pre">no</span> <span class="pre">word</span> <span class="pre">&quot;&lt;word&gt;&quot;</span></code></dt><dd><p>A line of a store uses a word that the store does not have. Exit status is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">{{...</span></code></dt><dd><p>A line of a store uses a word that has no value at this step; the word follows.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">layer.&lt;layer&gt;.versions:</span> <span class="pre">&lt;layer&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">folder</span></code></dt><dd><p>Only a layer with a folder keeps versions. Exit status is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;key&gt;:</span> <span class="pre">no</span> <span class="pre">group</span> <span class="pre">(?&lt;part&gt;...)</span> <span class="pre">in</span> <span class="pre">it</span></code></dt><dd><p>The pattern of <code class="docutils literal notranslate"><span class="pre">layer.&lt;layer&gt;.part</span></code> needs the named group. Exit status is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">layer.&lt;layer&gt;.zip:</span> <span class="pre">&lt;reason&gt;</span></code></dt><dd><p>An entry of <code class="docutils literal notranslate"><span class="pre">[[layer.&lt;layer&gt;.zip]]</span></code> is wrong; the reason follows.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;pattern&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">parts</span></code></dt><dd><p>An entry of <code class="docutils literal notranslate"><span class="pre">zip</span></code> has an empty <code class="docutils literal notranslate"><span class="pre">parts</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;part&gt;:</span> <span class="pre">&lt;pattern&gt;</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">group</span> <span class="pre">&lt;name&gt;</span></code></dt><dd><p>A part takes a group that <code class="docutils literal notranslate"><span class="pre">document</span></code> does not have.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;part&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">path</span> <span class="pre">below</span> <span class="pre">an</span> <span class="pre">item</span></code></dt><dd><p>A part begins with <code class="docutils literal notranslate"><span class="pre">/</span></code> or has <code class="docutils literal notranslate"><span class="pre">..</span></code> in it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">message_refused.&lt;rule&gt;:</span> <span class="pre">&lt;error&gt;</span></code></dt><dd><p>The pattern of this rule is no regular expression. Exit status is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;table&gt;.&lt;key&gt;</span> <span class="pre">takes</span> <span class="pre">the</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">terminal</span> <span class="pre">colour,</span> <span class="pre">such</span> <span class="pre">as</span> <span class="pre">1;32,</span> <span class="pre">or</span> <span class="pre">&quot;&quot;</span> <span class="pre">for</span> <span class="pre">none,</span> <span class="pre">not</span> <span class="pre">&quot;&lt;value&gt;&quot;</span></code></dt><dd><p>A colour of the settings file is a word such as <code class="docutils literal notranslate"><span class="pre">red</span></code>. Write the number of the colour, or <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>. Exit status
+is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">colors</span> <span class="pre">takes</span> <span class="pre">command=NUMBER,</span> <span class="pre">such</span> <span class="pre">as</span> <span class="pre">command=2,</span> <span class="pre">not</span> <span class="pre">&quot;&lt;value&gt;&quot;</span></code></dt><dd><p>A part of <code class="docutils literal notranslate"><span class="pre">colors</span></code> is no pair of a command and a number. Exit status is 2.</p>
+</dd>
+</dl>
 </section>
 <section id="names-on-the-command-line">
 <h2>Names on the command line<a class="headerlink" href="#names-on-the-command-line" title="Link to this heading">¶</a></h2>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">echo</span> <span class="pre">takes</span> <span class="pre">auto,</span> <span class="pre">always</span> <span class="pre">or</span> <span class="pre">never,</span> <span class="pre">not</span> <span class="pre">VALUE;</span> <span class="pre">the</span> <span class="pre">closest</span> <span class="pre">is</span> <span class="pre">`VALUE`</span></code></dt><dd><p>The keys <code class="docutils literal notranslate"><span class="pre">echo</span></code> and <code class="docutils literal notranslate"><span class="pre">color</span></code> take these three words</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">colors</span> <span class="pre">takes</span> <span class="pre">command=NUMBER,</span> <span class="pre">such</span> <span class="pre">as</span> <span class="pre">command=2,</span> <span class="pre">not</span> <span class="pre">VALUE</span></code></dt><dd><p>The number is that of a terminal color</p>
+<dt><code class="docutils literal notranslate"><span class="pre">echo_colors.PART</span> <span class="pre">takes</span> <span class="pre">the</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">terminal</span> <span class="pre">colour,</span> <span class="pre">such</span> <span class="pre">as</span> <span class="pre">1;32,</span> <span class="pre">or</span> <span class="pre">&quot;&quot;</span> <span class="pre">for</span> <span class="pre">none,</span> <span class="pre">not</span> <span class="pre">&quot;VALUE&quot;</span></code></dt><dd><p>Give the part the number of a colour, or <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> to leave it plain</p>
 </dd>
 </dl>
 <p>The message names the closest spelling where there is one.</p>
@@ -588,6 +613,20 @@ TEXT: no object of NAME
 TEXT: in no layer of NAME
 </pre></div>
 </div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;report&gt;</span> <span class="pre">rests</span> <span class="pre">on</span> <span class="pre">&lt;thing&gt;</span></code></dt><dd><p>A report keeps the object that <code class="docutils literal notranslate"><span class="pre">drop</span></code> named.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;object&gt;:</span> <span class="pre">a</span> <span class="pre">certificate</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">deleted</span> <span class="pre">while</span> <span class="pre">another</span> <span class="pre">PDF</span> <span class="pre">rests</span> <span class="pre">on</span> <span class="pre">it;</span> <span class="pre">--certificates</span> <span class="pre">drops</span> <span class="pre">it</span> <span class="pre">too</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">drop</span></code> refused the object. Drop the report first, or give <code class="docutils literal notranslate"><span class="pre">--certificates</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;report&gt;</span> <span class="pre">rests</span> <span class="pre">on</span> <span class="pre">&lt;thing&gt;</span> <span class="pre">and</span> <span class="pre">&lt;n&gt;</span> <span class="pre">more</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">demote</span></code> moves an object that reports rest on.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;report&gt;</span> <span class="pre">loses</span> <span class="pre">&lt;thing&gt;</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">drop</span> <span class="pre">--certificates</span></code> takes away what a report rests on.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;thing&gt;</span> <span class="pre">stays:</span> <span class="pre">&lt;report&gt;</span> <span class="pre">rests</span> <span class="pre">on</span> <span class="pre">it</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">--foreign</span></code> leaves what another report rests on.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;reason&gt;;</span> <span class="pre">its</span> <span class="pre">reports</span> <span class="pre">are</span> <span class="pre">not</span> <span class="pre">known,</span> <span class="pre">so</span> <span class="pre">nothing</span> <span class="pre">is</span> <span class="pre">dropped</span></code></dt><dd><p>The reports of a registry could not be read. Mend the reason and run <code class="docutils literal notranslate"><span class="pre">drop</span></code> again.</p>
+</dd>
+</dl>
 </section>
 <section id="add">
 <h2>add<a class="headerlink" href="#add" title="Link to this heading">¶</a></h2>
@@ -628,6 +667,18 @@ TEXT: in no layer of NAME
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">not</span> <span class="pre">added</span></code></dt><dd><p>The last line, with the number of errors above it. The other items got their copies.</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">its</span> <span class="pre">place</span> <span class="pre">has</span> <span class="pre">it</span> <span class="pre">open</span> <span class="pre">too,</span> <span class="pre">beside</span> <span class="pre">its</span> <span class="pre">zip</span></code></dt><dd><p>A part of a zip also lies open in the item. Remove the open copy once the zip holds it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;item&gt;:</span> <span class="pre">it</span> <span class="pre">goes</span> <span class="pre">in</span> <span class="pre">a</span> <span class="pre">zip</span> <span class="pre">alone;</span> <span class="pre">add</span> <span class="pre">its</span> <span class="pre">item</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">zip</span></code> holds this file. Name the item to <code class="docutils literal notranslate"><span class="pre">add</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;:</span> <span class="pre">it</span> <span class="pre">goes</span> <span class="pre">in</span> <span class="pre">&lt;zip&gt;</span> <span class="pre">alone;</span> <span class="pre">tie</span> <span class="pre">the</span> <span class="pre">document</span> <span class="pre">beside</span> <span class="pre">that</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">report</span></code> was given a file that lives in a zip. Name the document beside the zip.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;zip&gt;:</span> <span class="pre">&lt;file&gt;</span> <span class="pre">has</span> <span class="pre">a</span> <span class="pre">control</span> <span class="pre">character</span></code></dt><dd><p>A file name in the parts cannot stand in a zip. Rename the file.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">--description</span> <span class="pre">is</span> <span class="pre">for</span> <span class="pre">one</span> <span class="pre">object,</span> <span class="pre">not</span> <span class="pre">for</span> <span class="pre">&lt;n&gt;</span></code></dt><dd><p>Give <code class="docutils literal notranslate"><span class="pre">--description</span></code> with one object. Exit status is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;option&gt;:</span> <span class="pre">&quot;&lt;text&gt;&quot;</span> <span class="pre">is</span> <span class="pre">refused</span> <span class="pre">by</span> <span class="pre">message_refused.&lt;rule&gt;</span></code></dt><dd><p>The text of <code class="docutils literal notranslate"><span class="pre">-m</span></code> or <code class="docutils literal notranslate"><span class="pre">--description</span></code> matches a rule of the settings. Write it in another way.</p>
+</dd>
 </dl>
 </section>
 <section id="add-report-and-list-reports">
@@ -652,6 +703,12 @@ TEXT: in no layer of NAME
 <dt><code class="docutils literal notranslate"><span class="pre">REPORT:</span> <span class="pre">its</span> <span class="pre">run</span> <span class="pre">RUN</span> <span class="pre">is</span> <span class="pre">in</span> <span class="pre">no</span> <span class="pre">record;</span> <span class="pre">tie</span> <span class="pre">the</span> <span class="pre">report</span> <span class="pre">again</span></code></dt><dd><p>A run of an earlier tie is gone from the ledger</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">runs</span> <span class="pre">of</span> <span class="pre">reports</span> <span class="pre">unknown;</span> <span class="pre">nothing</span> <span class="pre">is</span> <span class="pre">listed</span></code></dt><dd><p>The last line after such reports</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;registry&gt;/&lt;id&gt;:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">paper</span></code></dt><dd><p>The library registry has no paper with this key.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;&lt;name&gt;&quot;:</span> <span class="pre">not</span> <span class="pre">the</span> <span class="pre">id</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">run,</span> <span class="pre">and</span> <span class="pre">&lt;word&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">layer</span> <span class="pre">or</span> <span class="pre">other</span> <span class="pre">registry</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">add</span> <span class="pre">report</span></code> got a word that is no run, no file and no address. Exit status is 2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;thing&gt;:</span> <span class="pre">no</span> <span class="pre">such</span> <span class="pre">registry</span></code></dt><dd><p>The report rests on an object of a registry that has no settings file.</p>
 </dd>
 </dl>
 </section>
@@ -953,7 +1010,7 @@ tab as <code class="docutils literal notranslate"><span class="pre">\t</span></c
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">deliverable</span> <span class="pre">record</span> <span class="pre">has</span> <span class="pre">8</span> <span class="pre">fields,</span> <span class="pre">this</span> <span class="pre">has</span> <span class="pre">N:</span> <span class="pre">&quot;LINE&quot;</span></code></dt><dd><p>Give all eight, also those that are empty</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">an</span> <span class="pre">item</span> <span class="pre">record</span> <span class="pre">has</span> <span class="pre">13</span> <span class="pre">fields,</span> <span class="pre">this</span> <span class="pre">has</span> <span class="pre">N</span></code></dt><dd><p>The line comes from another list</p>
+<dt><code class="docutils literal notranslate"><span class="pre">an</span> <span class="pre">item</span> <span class="pre">record</span> <span class="pre">has</span> <span class="pre">11</span> <span class="pre">fields,</span> <span class="pre">this</span> <span class="pre">has</span> <span class="pre">N</span></code></dt><dd><p>The line comes from another list</p>
 </dd>
 </dl>
 <p>More messages, which say themselves what is wrong:</p>
@@ -1165,49 +1222,65 @@ inotify: the reader stopped
 </pre></div>
 </div>
 </section>
-<section id="backups">
-<h2>Backups<a class="headerlink" href="#backups" title="Link to this heading">¶</a></h2>
+<section id="versions">
+<h2>Versions<a class="headerlink" href="#versions" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">LAYER:</span> <span class="pre">N</span> <span class="pre">items</span> <span class="pre">hold</span> <span class="pre">symlinks</span> <span class="pre">that</span> <span class="pre">leave</span> <span class="pre">them</span> <span class="pre">or</span> <span class="pre">are</span> <span class="pre">absolute;</span> <span class="pre">archivectl</span> <span class="pre">create</span> <span class="pre">takes</span> <span class="pre">the</span> <span class="pre">whole</span> <span class="pre">layer,</span> <span class="pre">so</span> <span class="pre">nothing</span> <span class="pre">is</span> <span class="pre">stored</span></code></dt><dd><p>Make the links relative and inside their items, or remove them</p>
+<dt><code class="docutils literal notranslate"><span class="pre">store.NAME.at:</span> <span class="pre">PATH</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">absolute</span> <span class="pre">path</span></code></dt><dd><p>Write the whole path, from <code class="docutils literal notranslate"><span class="pre">/</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">LAYER:</span> <span class="pre">no</span> <span class="pre">archivectl</span> <span class="pre">source</span> <span class="pre">PATH</span></code></dt><dd><p>Make the source folder, or set <code class="docutils literal notranslate"><span class="pre">backup_source</span></code> (<a class="reference internal" href="../howto/backup-layer/#tierctl-howto-backup-layer"><span class="std std-ref">Back up and restore a layer</span></a>)</p>
+<dt><code class="docutils literal notranslate"><span class="pre">store.NAME.put:</span> <span class="pre">no</span> <span class="pre">word</span> <span class="pre">&quot;WORD&quot;</span></code></dt><dd><p>The line has a word in double braces that tierctl does not know. The closest one is named.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">PATH:</span> <span class="pre">lacks</span> <span class="pre">PATTERNS,</span> <span class="pre">which</span> <span class="pre">backup_exclude</span> <span class="pre">leaves</span> <span class="pre">out</span></code></dt><dd><p>The layer is in <code class="docutils literal notranslate"><span class="pre">backup_partial</span></code>. Add the patterns to the <code class="docutils literal notranslate"><span class="pre">.archivectlignore</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">layer.LAYER.versions:</span> <span class="pre">NAME:</span> <span class="pre">no</span> <span class="pre">store</span> <span class="pre">of</span> <span class="pre">hosts.toml</span></code></dt><dd><p>Add <code class="docutils literal notranslate"><span class="pre">[store.NAME]</span></code> to <code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code>, or mend the name</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">LAYER:</span> <span class="pre">N</span> <span class="pre">items</span> <span class="pre">hold</span> <span class="pre">symlinks</span> <span class="pre">that</span> <span class="pre">leave</span> <span class="pre">them</span> <span class="pre">or</span> <span class="pre">are</span> <span class="pre">absolute;</span> <span class="pre">archivectl</span> <span class="pre">store</span> <span class="pre">takes</span> <span class="pre">the</span> <span class="pre">whole</span> <span class="pre">layer,</span> <span class="pre">so</span> <span class="pre">nothing</span> <span class="pre">is</span> <span class="pre">stored</span></code></dt><dd><p>Mend each link, or replace it with its file</p>
+<dt><code class="docutils literal notranslate"><span class="pre">layer.LAYER.versions:</span> <span class="pre">NAME:</span> <span class="pre">the</span> <span class="pre">first</span> <span class="pre">store</span> <span class="pre">has</span> <span class="pre">`get`,</span> <span class="pre">the</span> <span class="pre">others</span> <span class="pre">take</span> <span class="pre">it</span> <span class="pre">whole</span> <span class="pre">and</span> <span class="pre">have</span> <span class="pre">none</span></code></dt><dd><p>Name a store with <code class="docutils literal notranslate"><span class="pre">get</span></code> first</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">copy</span> <span class="pre">here,</span> <span class="pre">and</span> <span class="pre">backup</span> <span class="pre">stores</span> <span class="pre">this</span> <span class="pre">host's</span> <span class="pre">copy</span></code></dt><dd><p>Run <code class="docutils literal notranslate"><span class="pre">backup</span></code> on a host that has the copy</p>
+<dt><code class="docutils literal notranslate"><span class="pre">layer.LAYER.part:</span> <span class="pre">no</span> <span class="pre">group</span> <span class="pre">(?&lt;part&gt;...)</span> <span class="pre">in</span> <span class="pre">it</span></code></dt><dd><p>Put the group into the expression</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">copy</span> <span class="pre">here</span> <span class="pre">has</span> <span class="pre">sha256</span> <span class="pre">GOT,</span> <span class="pre">its</span> <span class="pre">record</span> <span class="pre">WANT</span></code></dt><dd><p>The copy differs from its record. <code class="docutils literal notranslate"><span class="pre">restore</span></code> brings the recorded version back, <code class="docutils literal notranslate"><span class="pre">check</span></code> records an edited
-one.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">NAME:</span> <span class="pre">the</span> <span class="pre">folder</span> <span class="pre">that</span> <span class="pre">holds</span> <span class="pre">PATH</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">there</span></code></dt><dd><p>Make the folder of the store, or mount its disk</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">LAYER:</span> <span class="pre">no</span> <span class="pre">archive</span> <span class="pre">on</span> <span class="pre">or</span> <span class="pre">before</span> <span class="pre">DATE</span></code></dt><dd><p>The oldest archive is newer than the day</p>
+<dt><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">gives</span> <span class="pre">back</span> <span class="pre">other</span> <span class="pre">files</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">get</span></code> did not give each file back as it was, so the version does not count</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">archive</span> <span class="pre">holds</span> <span class="pre">it</span></code></dt><dd><p>The address was never stored</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">archive</span> <span class="pre">NAME</span> <span class="pre">restored</span> <span class="pre">digest</span> <span class="pre">GOT,</span> <span class="pre">the</span> <span class="pre">record</span> <span class="pre">holds</span> <span class="pre">WANT;</span> <span class="pre">name</span> <span class="pre">an</span> <span class="pre">older</span> <span class="pre">one</span> <span class="pre">with</span> <span class="pre">--at</span></code></dt><dd><p>The archive has another version than the record</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">sha256</span> <span class="pre">GOT</span> <span class="pre">after</span> <span class="pre">the</span> <span class="pre">restore,</span> <span class="pre">WANT</span> <span class="pre">restored:</span> <span class="pre">files</span> <span class="pre">not</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">archive</span> <span class="pre">are</span> <span class="pre">left</span> <span class="pre">in</span> <span class="pre">place</span></code></dt><dd><p>The folder has files that the archive does not. Delete them if they are not wanted.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">ADDRESS:</span> <span class="pre">neither</span> <span class="pre">side</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">diff</span> <span class="pre">holds</span> <span class="pre">it</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">log</span></code> prints the addresses that the archives have</p>
+<dt><code class="docutils literal notranslate"><span class="pre">store.NAME.put:</span> <span class="pre">exit</span> <span class="pre">N:</span> <span class="pre">CAUSE</span></code></dt><dd><p>The line of the store failed; run it again with <code class="docutils literal notranslate"><span class="pre">-v</span></code> to read it</p>
 </dd>
 </dl>
 <p>More messages, which say themselves what is wrong:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>archivectl list entries: CAUSE
-archivectl list entries: N fields: LINE
-DATE is not YYYY-MM-DD
--m takes one line of text
-ID: no item has this id
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>-m takes one line of text
 PATH: header HEADER, expected NAMES
-TIER: nothing stored
-TIER: no archive
-FILE: no BORG_REPO
-archive NAME holds no file of it
-archivectl restored nothing
-archivectl restored files SHA256, archive NAME holds SHA256; it restores the newest version
-gone after the restore
 </pre></div>
 </div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;layer&gt;</span> <span class="pre">keeps</span> <span class="pre">no</span> <span class="pre">versions,</span> <span class="pre">only</span> <span class="pre">&lt;layers&gt;</span> <span class="pre">of</span> <span class="pre">&lt;registry&gt;</span> <span class="pre">does</span></code></dt><dd><p>A version command named a layer without <code class="docutils literal notranslate"><span class="pre">versions</span></code>. Name a layer of the list.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;reason&gt;;</span> <span class="pre">nothing</span> <span class="pre">of</span> <span class="pre">&lt;object&gt;</span> <span class="pre">is</span> <span class="pre">replaced</span> <span class="pre">or</span> <span class="pre">sent</span></code></dt><dd><p>The version that <code class="docutils literal notranslate"><span class="pre">add</span></code> keeps first could not be made. Mend the reason and run <code class="docutils literal notranslate"><span class="pre">add</span></code> again.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;item&gt;:</span> <span class="pre">no</span> <span class="pre">new</span> <span class="pre">version,</span> <span class="pre">so</span> <span class="pre">&quot;&lt;reason&gt;&quot;</span> <span class="pre">stands</span> <span class="pre">nowhere</span></code></dt><dd><p>Nothing changed since the last version, so the text of <code class="docutils literal notranslate"><span class="pre">-m</span></code> is not kept.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;text&gt;:</span> <span class="pre">no</span> <span class="pre">version</span></code></dt><dd><p>No version has this name. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">log</span></code> prints the names.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">diff</span> <span class="pre">takes</span> <span class="pre">one</span> <span class="pre">version</span> <span class="pre">or</span> <span class="pre">two,</span> <span class="pre">not</span> <span class="pre">&lt;n&gt;</span></code></dt><dd><p>Give <code class="docutils literal notranslate"><span class="pre">diff</span></code> one or two versions.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;version&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">version</span> <span class="pre">of</span> <span class="pre">&lt;item&gt;</span></code></dt><dd><p>The two versions of <code class="docutils literal notranslate"><span class="pre">diff</span></code> belong to two objects.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;version&gt;:</span> <span class="pre">&lt;command&gt;</span> <span class="pre">gives</span> <span class="pre">the</span> <span class="pre">whole</span> <span class="pre">object</span> <span class="pre">alone</span></code></dt><dd><p>The store of this version cannot give one file. Restore the whole object.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;file&gt;:</span> <span class="pre">not</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">version,</span> <span class="pre">it</span> <span class="pre">stays</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">restore</span></code> keeps a file that the version does not have.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;version&gt;:</span> <span class="pre">other</span> <span class="pre">files</span> <span class="pre">lie</span> <span class="pre">here</span> <span class="pre">after</span> <span class="pre">it</span></code></dt><dd><p>After <code class="docutils literal notranslate"><span class="pre">restore</span></code> the files differ from the version. Compare them with <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">diff</span> <span class="pre">&lt;version&gt;</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;text&gt;:</span> <span class="pre">in</span> <span class="pre">no</span> <span class="pre">item</span> <span class="pre">of</span> <span class="pre">&lt;layer&gt;</span></code></dt><dd><p>The path lies above the items of its layer, so no version holds it.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;store&gt;</span> <span class="pre">has</span> <span class="pre">nothing</span> <span class="pre">new</span></code></dt><dd><p>The later store could not be filled; the line above names the cause.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;item&gt;:</span> <span class="pre">&lt;store&gt;</span> <span class="pre">gives</span> <span class="pre">back</span> <span class="pre">other</span> <span class="pre">files,</span> <span class="pre">&lt;n&gt;</span> <span class="pre">in</span> <span class="pre">all,</span> <span class="pre">&lt;path&gt;</span> <span class="pre">&lt;change&gt;</span></code></dt><dd><p>The files of a new version differ from the files here. The version is not to be used; check the store.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">store</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> has no <code class="docutils literal notranslate"><span class="pre">[store.&lt;name&gt;]</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;path&gt;.tsv:</span> <span class="pre">&lt;line&gt;</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">version</span></code></dt><dd><p>A line of the table of versions is damaged. Mend or remove that line.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;path&gt;:</span> <span class="pre">its</span> <span class="pre">columns</span> <span class="pre">are</span> <span class="pre">not</span> <span class="pre">&lt;columns&gt;</span></code></dt><dd><p>The table of versions has another header. Put the named columns back.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;item&gt;:</span> <span class="pre">in</span> <span class="pre">no</span> <span class="pre">layer,</span> <span class="pre">so</span> <span class="pre">&quot;&lt;text&gt;&quot;</span> <span class="pre">stands</span> <span class="pre">nowhere</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">-m</span></code> or <code class="docutils literal notranslate"><span class="pre">--description</span></code> was given for a path that no layer holds.</p>
+</dd>
+</dl>
 </section>
 <section id="library-registries">
 <h2>Library registries<a class="headerlink" href="#library-registries" title="Link to this heading">¶</a></h2>
@@ -1382,7 +1455,7 @@ layer.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">hook</span> <span class="pre">failed:</span> <span class="pre">COMMAND:</span> <span class="pre">exit</span> <span class="pre">N</span></code></dt><dd><p>A <code class="docutils literal notranslate"><span class="pre">pre-</span></code> hook that fails stops the command before it acts</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">would</span> <span class="pre">run</span> <span class="pre">NAME:</span> <span class="pre">COMMAND</span></code></dt><dd><p>A hook that <code class="docutils literal notranslate"><span class="pre">-n</span></code> only names</p>
+<dt><code class="docutils literal notranslate"><span class="pre">would</span> <span class="pre">run</span> <span class="pre">NAME:</span> <span class="pre">COMMAND</span></code></dt><dd><p>A hook that <code class="docutils literal notranslate"><span class="pre">-n</span></code> only names, printed with <code class="docutils literal notranslate"><span class="pre">-v</span></code></p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">ID:</span> <span class="pre">not</span> <span class="pre">checked</span> <span class="pre">by</span> <span class="pre">-n:</span> <span class="pre">WHAT,</span> <span class="pre">known</span> <span class="pre">only</span> <span class="pre">after</span> <span class="pre">STEP</span></code></dt><dd><p>The real run may still refuse the item</p>
 </dd>
@@ -1517,7 +1590,7 @@ zotero-metadata: FILE: CAUSE
 <li><a class="reference internal" href="#revisions">Revisions</a></li>
 <li><a class="reference internal" href="#archived-projects">Archived projects</a></li>
 <li><a class="reference internal" href="#sync-and-watch">sync and watch</a></li>
-<li><a class="reference internal" href="#backups">Backups</a></li>
+<li><a class="reference internal" href="#versions">Versions</a></li>
 <li><a class="reference internal" href="#library-registries">Library registries</a></li>
 <li><a class="reference internal" href="#answers-of-tierctl-serve">Answers of tierctl serve</a></li>
 <li><a class="reference internal" href="#programs-locks-and-signals">Programs, locks and signals</a></li>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../use-wandb/">Send the runs to wandb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../use-tensorboard/">Send the runs to TensorBoard</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../check-runs/">Check what the tracker holds</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -249,42 +250,54 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="install">
 <span id="trackctl-howto-install"></span><h1>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h1>
-<p>trackctl needs Python 3.11 and pipx. For MLflow it needs nothing else, as it speaks the server's REST API. The
-repository is private; the steps run in a checkout of it.</p>
-<ol class="arabic">
-<li><p>Install the checkout:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>trackctl
-<span class="gp">$ </span>make<span class="w"> </span>install
+<p>trackctl needs Python 3.11 or later and pipx. The repository is private, and so is that of schlenk, so the clones need a
+GitHub key that may read both. The commands are for Debian 13 on x86-64.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>pipx<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/trackctl.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>trackctl<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">trackctl</span></code> as an editable pipx install of the checkout;</p></li>
-<li><p>the man page <code class="docutils literal notranslate"><span class="pre">trackctl(1)</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/share/man/man1</span></code>;</p></li>
-<li><p>the completions for fish and bash;</p></li>
-<li><p>the shipped settings, <code class="docutils literal notranslate"><span class="pre">schlenk.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">wandb.toml</span></code>, in <code class="docutils literal notranslate"><span class="pre">~/.config/trackctl/defaults</span></code>.</p></li>
-</ul>
-</li>
-<li><p>For wandb, add its client to the same environment:</p>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>-V
+<span class="go">trackctl 0.1.0 28b54adb0e4d</span>
+</pre></div>
+</div>
+<p>The number behind the version is the commit of the checkout. schlenk is here because it records the runs of the examples.
+Another program that prints OpenLineage run events can take its place (<a class="reference internal" href="../../concepts/#trackctl-concepts"><span class="std std-ref">Concepts</span></a>).</p>
+<section id="packages-of-the-trackers">
+<h2>Packages of the trackers<a class="headerlink" href="#packages-of-the-trackers" title="Link to this heading">¶</a></h2>
+<p>trackctl speaks the REST API of an MLflow server and writes the event files of TensorBoard itself, so it needs no package for
+these two. wandb needs its client in the environment of trackctl:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pipx<span class="w"> </span>inject<span class="w"> </span>trackctl<span class="w"> </span>wandb
 </pre></div>
 </div>
-</li>
-<li><p>Check the install:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>trackctl<span class="w"> </span>-V
-<span class="go">trackctl 0.1.0 50b9effe10e3</span>
-</pre></div>
-</div>
-</li>
-</ol>
-<p>Files of other hosts are read with ssh, find and tar.</p>
+<p>The files of other hosts are read with <code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">find</span></code> and <code class="docutils literal notranslate"><span class="pre">tar</span></code>. A log archive needs <code class="docutils literal notranslate"><span class="pre">xz</span></code> on its host, and an output
+that became a squashfs image <code class="docutils literal notranslate"><span class="pre">unsquashfs</span></code>.</p>
+</section>
+<section id="installed-files">
+<h2>Installed files<a class="headerlink" href="#installed-files" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">trackctl</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>, an editable pipx install of the checkout;</p></li>
+<li><p>its man pages below <code class="docutils literal notranslate"><span class="pre">~/.local/share/man</span></code>;</p></li>
+<li><p>the completions of bash and fish;</p></li>
+<li><p>the shipped settings <code class="docutils literal notranslate"><span class="pre">schlenk.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">mlflow.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">wandb.toml</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.config/trackctl/defaults</span></code>.</p></li>
+</ul>
+<p>The install is editable, so the program is that of the checkout. A <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> there changes it at once, and the shipped
+settings with the next <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">push</span></code> needs a tracker to send to. <a class="reference internal" href="../../quickstart/#trackctl-quickstart"><span class="std std-ref">Quickstart</span></a> starts one on this computer.</p>
+</section>
 </section>
 
         </article>
@@ -326,8 +339,28 @@ repository is private; the steps run in a checkout of it.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Install</a><ul>
+<li><a class="reference internal" href="#packages-of-the-trackers">Packages of the trackers</a></li>
+<li><a class="reference internal" href="#installed-files">Installed files</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

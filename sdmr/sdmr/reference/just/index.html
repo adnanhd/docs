@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -191,6 +191,9 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a></li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts/">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/install/">Install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../howto/status-pdf/">Make a status PDF of a project</a></li>
@@ -254,8 +257,13 @@
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
 <p>The program sdmr reads its commands from the file sdmr.just and knows none by itself. Called by another name, it reads
 the file of that name. So a tool that is a set of shell pipes needs one text file and a link.</p>
-<p>For each line of a recipe the program puts the values into the line, prints it in grey on standard error and gives the
-same string to <strong>bash -o pipefail -c</strong>. The next line follows when this one has succeeded.</p>
+<p>For each line of a recipe the program puts the values into the line, prints it on standard error and gives the printed text
+to <strong>bash -o pipefail -c</strong>. The next line follows when this one has succeeded.</p>
+<p>A line that is wider than the terminal is broken before <code class="docutils literal notranslate"><span class="pre">&amp;&amp;</span></code> and <code class="docutils literal notranslate"><span class="pre">||</span></code> first, then before <code class="docutils literal notranslate"><span class="pre">|</span></code> and last between words,
+and each row but the last one ends with a <code class="docutils literal notranslate"><span class="pre">\</span></code>.</p>
+<p>With <strong>-n</strong> the lines go to standard output and none runs. Written to a pipe or a file, those of one recipe are one
+command that ends at the first line that fails, so <strong>disk top -n | sh</strong> does what <strong>disk top</strong> does.
+In <strong>sh</strong> a pipe fails with its last command alone; <strong>bash -o pipefail</strong> takes the lines just as the program does.</p>
 </section>
 <section id="a-new-tool">
 <h2>A new tool<a class="headerlink" href="#a-new-tool" title="Link to this heading">¶</a></h2>
@@ -269,12 +277,14 @@ lines := '10'
 [group('Disk Commands')]
 [arg('folder', help='The folder to look into')]
 top folder='.':
+    # list the largest folders
     du -d 1 {{quote(folder)}} | sort -rn | head -n {{lines}}
 
 # The size of each folder
 [group('Disk Commands')]
 [arg('folder', help='A folder, else those on stdin')]
 size folder:
+    # print the size of {{folder}}
     du -sh {{quote(folder)}}
 </pre></div>
 </div>
@@ -294,7 +304,12 @@ anything runs.</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">TEXT</span></code></dt><dd><p>Help of the recipe below it; on the first line of the file, that of the tool</p>
 </dd>
+<dt><code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">TEXT</span></code>, indented in a recipe</dt><dd><p>Heading of the lines below it, with values in it as in a line. It is green, and red where it begins with remove or delete</p>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">:=</span> <span class="pre">VALUE</span></code></dt><dd><p>A name for a value, worked out when it is first used</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">echo_colors</span> <span class="pre">:=</span> <span class="pre">VALUE</span></code></dt><dd><p>Colours of the printed lines, as words <em>PART</em>=<em>CODE</em>: heading, remove, program, option, operator, string and
+dim with SGR codes</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">:=</span> <span class="pre">'''</span></code></dt><dd><p>A text of several lines, up to a line with ''' alone</p>
 </dd>
@@ -336,7 +351,8 @@ line, where it can be seen and copied.</p>
 <ul class="simple">
 <li><p>A recipe whose first param has no default runs once for each id on standard input, when the argument is missing or
 is -. An id is the first field of a line. A parameter +NAME takes all ids at once</p></li>
-<li><p>The lines are grey, or plain where standard error is no terminal</p></li>
+<li><p>The lines are broken to the width of the terminal and in colour. With <strong>-n</strong> they go to standard output</p></li>
+<li><p>A heading is printed and not run, and only with a line below it</p></li>
 <li><p><strong>quote</strong> leaves a word without special characters as it is</p></li>
 <li><p>A list as a value of <strong>shell</strong> gives one argument for each element</p></li>
 <li><p>With <strong>-n</strong> the look-ups run, so that the lines are complete. <strong>-n</strong> may also follow the command</p></li>

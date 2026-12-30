@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -252,7 +252,7 @@
           <section id="quickstart-one-view-of-a-project">
 <span id="sdmr-one-view-of-a-project"></span><h1>Quickstart: one view of a project<a class="headerlink" href="#quickstart-one-view-of-a-project" title="Link to this heading">¶</a></h1>
 <p>This quickstart reads the project of <a class="reference internal" href="../start-a-project/#sdmr-start-a-project"><span class="std std-ref">Quickstart: start a project</span></a> through <code class="docutils literal notranslate"><span class="pre">sdmr</span></code>. Each command of <code class="docutils literal notranslate"><span class="pre">sdmr</span></code> is a line
-that is printed in grey and then run. The lines stand in <code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code>, and they call schlenk, reconcile and tierctl.</p>
+of shell that is printed under a heading and then run. The lines stand in <code class="docutils literal notranslate"><span class="pre">sdmr.just</span></code>, and they call schlenk, reconcile and tierctl.</p>
 <p>The commands run as they are, after those of <a class="reference internal" href="../audit-a-project/#sdmr-audit-a-project"><span class="std std-ref">Quickstart: audit a project</span></a>, under bash and fish.</p>
 <section id="status">
 <h2>1. Status<a class="headerlink" href="#status" title="Link to this heading">¶</a></h2>
@@ -274,25 +274,31 @@ that name:</p>
 <p>The rows are counted by state, by code revision and by param, <code class="docutils literal notranslate"><span class="pre">objects-passive</span></code> counts the project's objects in
 that tier of tierctl, and <code class="docutils literal notranslate"><span class="pre">failures</span></code> counts the runs that disagree with the
 scheduler. The lines <code class="docutils literal notranslate"><span class="pre">deliverables</span></code>, <code class="docutils literal notranslate"><span class="pre">owed</span></code>, <code class="docutils literal notranslate"><span class="pre">problems</span></code> and <code class="docutils literal notranslate"><span class="pre">row-problems</span></code> follow once reconcile has these
-domains; a fresh host has none, so <code class="docutils literal notranslate"><span class="pre">status</span></code> ends there. The grey lines go to stderr, which <code class="docutils literal notranslate"><span class="pre">2&gt;</span> <span class="pre">/dev/null</span></code> leaves
-out.</p>
+domains; a fresh host has none, so <code class="docutils literal notranslate"><span class="pre">status</span></code> ends there. The headings and the commands go to stderr, which
+<code class="docutils literal notranslate"><span class="pre">2&gt;</span> <span class="pre">/dev/null</span></code> leaves out.</p>
 </section>
 <section id="runs-and-one-row">
 <h2>2. Runs and one row<a class="headerlink" href="#runs-and-one-row" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>log
-<span class="go">schlenk list attempts | sort -k6,6r</span>
+<span class="gp"># </span>list<span class="w"> </span>the<span class="w"> </span>attempts,<span class="w"> </span>the<span class="w"> </span>newest<span class="w"> </span>first
+<span class="go">  schlenk list attempts | sort -k6,6r</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="go">UUID ID      host1   -       done    TIME    TIME</span>
 <span class="gp">$ </span>sdmr<span class="w"> </span>cat<span class="w"> </span>n-10<span class="w"> </span>result.txt
-<span class="go">cat /tmp/sdmr-tutorial/outputs/my-lab/my-project/ID/result.txt</span>
+<span class="gp"># </span>print<span class="w"> </span>a<span class="w"> </span>file<span class="w"> </span>of<span class="w"> </span>row<span class="w"> </span>n-10
+<span class="go">  cat /tmp/sdmr-tutorial/outputs/my-lab/my-project/ID/result.txt</span>
 <span class="go">commit SHA1 score 10</span>
 </pre></div>
 </div>
+<p>The line that begins with <code class="docutils literal notranslate"><span class="pre">#</span></code> is the heading of a step, and the indented one below it is the command that runs. The braces give the step an empty stdin.</p>
 <p><code class="docutils literal notranslate"><span class="pre">log</span></code> prints every attempt of the project's rows, the newest first. <code class="docutils literal notranslate"><span class="pre">cat</span></code> prints a file of a row's output. With
 <code class="docutils literal notranslate"><span class="pre">-n</span></code> a command prints its lines and runs none:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sdmr<span class="w"> </span>-n<span class="w"> </span>log
-<span class="go">schlenk list attempts | sort -k6,6r</span>
+<span class="go">{</span>
+<span class="gp"># </span>list<span class="w"> </span>the<span class="w"> </span>attempts,<span class="w"> </span>the<span class="w"> </span>newest<span class="w"> </span>first
+<span class="go">  schlenk list attempts | sort -k6,6r</span>
+<span class="go">} &lt; /dev/null</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">sdmr</span> <span class="pre">show</span> <span class="pre">n-10</span></code> prints the row, its attempts, its outputs, the end of its stdout and stderr and its deliverables
@@ -327,6 +333,13 @@ second one is wrong:</p>
 <span class="go">ledgers = ""</span>
 <span class="go">param_filter = "tables/{key}.py"</span>
 <span class="go">sprint_pattern = "-sprint[.]"</span>
+<span class="go">echo_colors.heading = "1;32"</span>
+<span class="go">echo_colors.remove = "1;31"</span>
+<span class="go">echo_colors.program = "1"</span>
+<span class="go">echo_colors.option = "34"</span>
+<span class="go">echo_colors.operator = "1;33"</span>
+<span class="go">echo_colors.string = "36"</span>
+<span class="go">echo_colors.dim = "2"</span>
 <span class="go">submit_folder = "~/{path}"</span>
 <span class="go">submit_queue = ""</span>
 <span class="gp">$ </span>sdmr<span class="w"> </span>stauts

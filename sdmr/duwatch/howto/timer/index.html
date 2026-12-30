@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -301,13 +301,13 @@ sequenceDiagram
   end
   loop on the hour
     T-&gt;&gt;D: duwatch.timer
-    D-&gt;&gt;D: list live dead loose growth ...
+    D-&gt;&gt;D: list live dead growth quota ...
     D-&gt;&gt;N: notify, the alerts&lt;br/&gt;that are new
   end
     </pre><ol class="arabic">
 <li><p>Try both pipes with <code class="docutils literal notranslate"><span class="pre">-n</span></code>:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan<span class="w"> </span>-n
-<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>live<span class="w"> </span>dead<span class="w"> </span>loose<span class="w"> </span>growth<span class="w"> </span>quota<span class="w"> </span>hung<span class="w"> </span>missing<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify<span class="w"> </span>-n
+<span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>live<span class="w"> </span>dead<span class="w"> </span>growth<span class="w"> </span>quota<span class="w"> </span>hung<span class="w"> </span>missing<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>notify<span class="w"> </span>-n
 </pre></div>
 </div>
 </li>
@@ -342,7 +342,7 @@ sequenceDiagram
 
 <span class="k">[Service]</span>
 <span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
-<span class="na">ExecStart</span><span class="o">=</span><span class="s">/bin/bash -o pipefail -c '%h/.local/bin/duwatch list live dead loose growth quota hung missing | %h/.local/bin/duwatch notify'</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/bin/bash -o pipefail -c '%h/.local/bin/duwatch list live dead growth quota hung missing | %h/.local/bin/duwatch notify'</span>
 </pre></div>
 </div>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="c1"># duwatch.timer</span>
@@ -371,7 +371,8 @@ sequenceDiagram
 hour and the walk goes on only when a pass is due.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">notify</span></code> sends an alert once, and again only after it was absent for <code class="docutils literal notranslate"><span class="pre">same_crossing</span></code> (24 h), so an hourly run
 does not repeat itself.</p></li>
-<li><p>Add <code class="docutils literal notranslate"><span class="pre">io</span></code>, <code class="docutils literal notranslate"><span class="pre">memory</span></code>, <code class="docutils literal notranslate"><span class="pre">cpu</span></code> or <code class="docutils literal notranslate"><span class="pre">usage</span></code> to the list to send those alerts too.</p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">io</span></code>, <code class="docutils literal notranslate"><span class="pre">memory</span></code> or <code class="docutils literal notranslate"><span class="pre">cpu</span></code> to the list to send those alerts too. <code class="docutils literal notranslate"><span class="pre">loose</span></code>, and <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">list</span> <span class="pre">alerts</span></code> with every
+kind, need a list of what may stand in a folder (<a class="reference internal" href="../allow-entries/#duwatch-howto-allow-entries"><span class="std std-ref">Keep a folder tidy</span></a>).</p></li>
 </ul>
 </section>
 

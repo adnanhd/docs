@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -315,8 +315,8 @@ attempt that the ledger lacks is skipped, and the message has the command that a
 uv.lock beside the lock or in a slot, see <strong>schlenk-lock</strong>(5). Else CMD runs in the environment of the shell.</p>
 <p>-t works in a new folder and removes it at the end. --force keeps the earlier output folder of a row beside the new
 one, as ID.prev-TIME, and an earlier ID.sqfs as ID.prev-TIME.sqfs.</p>
-<p>The output folder of a row has stdout and stderr, which hold what CMD prints and nothing else, and usage. When schlenk
-runs CMD in apptainer, apptainer.log holds the lines apptainer says itself, each starting with its level word padded as
+<p>The output folder of a row has stdout and stderr, which hold what CMD prints and nothing else, and usage. With the setting
+profile.every it also has profile.jsonl, samples of the CPU, memory and GPUs of the run. When schlenk runs CMD in apptainer, apptainer.log holds the lines apptainer says itself, each starting with its level word padded as
 apptainer pads it (<code class="docutils literal notranslate"><span class="pre">INFO:</span></code>, <code class="docutils literal notranslate"><span class="pre">WARNING:</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR:</span></code>, <code class="docutils literal notranslate"><span class="pre">FATAL:</span></code>).</p>
 <p>schlenk.log holds what schlenk says from the start of the row to its end. Each of the two is there only when it has a
 line. The terminal shows all of it.</p>
@@ -339,6 +339,7 @@ mounted at another revision for 20 seconds. The row keeps its state. A $SCHLENK_
 too.</p>
 <section id="variables-of-cmd">
 <h3>Variables of CMD<a class="headerlink" href="#variables-of-cmd" title="Link to this heading">¶</a></h3>
+<p>CMD has the variables of the calling shell as they are, and these:</p>
 <dl class="simple">
 <dt>SCHLENK_OUT</dt><dd><p>Output folder of the row, RUNROOT/ID</p>
 </dd>
@@ -353,6 +354,10 @@ too.</p>
 <dt>SCHLENK_DOCKER</dt><dd><p>Slots as arguments for docker</p>
 </dd>
 </dl>
+<p>The printed line of CMD sets them, and those of its env. What a run adds to learn what CMD read is not in the line. It is a
+folder at the start of PYTHONPATH, the .venv/bin of schlenk at the end of PATH, and variables of schlenk's own.</p>
+<p>The lines
+that pack the logs and the output folder need the records that the run wrote there.</p>
 </section>
 </section>
 <section id="options">
@@ -378,7 +383,7 @@ too.</p>
 </section>
 <section id="output">
 <h2>Output<a class="headerlink" href="#output" title="Link to this heading">¶</a></h2>
-<p>With <code class="docutils literal notranslate"><span class="pre">--</span> <span class="pre">CMD</span></code>, standard output is that of CMD. With NAME|ID, each row has a line:</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--</span> <span class="pre">CMD</span></code>, standard output is that of CMD. With NAME|ID, and with <code class="docutils literal notranslate"><span class="pre">-n</span></code>, each row has a line:</p>
 <dl class="simple">
 <dt>output</dt><dd><p>Output folder, HOST:/PATH when it lies on another host</p>
 </dd>

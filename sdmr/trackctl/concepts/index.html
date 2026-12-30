@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../_static/manweb.css?v=2406580b" />
     
     
 
@@ -204,6 +204,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/send-checkpoints/">Send checkpoints and other output files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/remote-files/">Send runs whose output is on another host</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/use-wandb/">Send the runs to wandb</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/use-tensorboard/">Send the runs to TensorBoard</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/check-runs/">Check what the tracker holds</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Look up</span></p>
@@ -268,7 +269,7 @@ tracker, by key.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">run.runId</span></code></dt><dd><p>the run id, kept as the tag <code class="docutils literal notranslate"><span class="pre">openlineage.runId</span></code></p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">run.facets</span></code></dt><dd><p>every scalar field, as <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code>, such as <code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code></p>
+<dt><code class="docutils literal notranslate"><span class="pre">run.facets</span></code></dt><dd><p>every scalar field, as <code class="docutils literal notranslate"><span class="pre">FACET.FIELD</span></code>, such as <code class="docutils literal notranslate"><span class="pre">schlenk.row_id</span></code>, and the members of the field <code class="docutils literal notranslate"><span class="pre">params</span></code></p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">job.namespace</span></code></dt><dd><p>the experiment</p>
 </dd>
@@ -295,6 +296,29 @@ and the other lines are still sent. <code class="docutils literal notranslate"><
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">push</span></code> groups the events by experiment and key, in the order they come.</p>
 </section>
+<section id="metrics">
+<h2>Metrics<a class="headerlink" href="#metrics" title="Link to this heading">¶</a></h2>
+<p>A line that does not begin with <code class="docutils literal notranslate"><span class="pre">{</span></code> is a value of a metric, in fields apart by tabs:</p>
+<dl class="simple">
+<dt>key</dt><dd><p>the key of a run that has an event in the same input</p>
+</dd>
+<dt>name</dt><dd><p>the name of the metric</p>
+</dd>
+<dt>value</dt><dd><p>a finite number</p>
+</dd>
+<dt>at</dt><dd><p>the step, a whole number, or a time with its offset; left out for the final value</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p>Values with a time get the steps 0, 1 and so on in the order of their times.</p></li>
+<li><p>Of two values of a metric at one step, the later line counts.</p></li>
+<li><p>wandb only adds to a curve. A push sends it the steps after the last one that the run holds, and names other values at the
+steps before on stderr. For TensorBoard the values of a push replace those of the push before.</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'3c81f0a9d2e4\tsum\t%s\t%s\n'</span><span class="w"> </span><span class="m">0</span>.9<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">0</span>.7<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cat<span class="w"> </span>events.jsonl<span class="w"> </span>-<span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push
+</pre></div>
+</div>
+</section>
 <section id="push-mapping">
 <h2>Push mapping<a class="headerlink" href="#push-mapping" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
@@ -320,6 +344,9 @@ flowchart TD
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>the group of the run</p>
 </dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a folder below <code class="docutils literal notranslate"><span class="pre">tensorboard.folder</span></code>, with a folder for each run</p>
+</dd>
 </dl>
 </dd>
 <dt>job name</dt><dd><dl class="field-list simple">
@@ -328,6 +355,9 @@ flowchart TD
 </dd>
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>the run name</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none; <code class="docutils literal notranslate"><span class="pre">trackctl.json</span></code> in the folder of the run holds it for <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">runs</span></code></p>
 </dd>
 </dl>
 </dd>
@@ -338,6 +368,9 @@ flowchart TD
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">trackctl.start</span></code>, never changed</p>
 </dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the start of the session in HPARAMS, never changed</p>
+</dd>
 </dl>
 </dd>
 <dt>COMPLETE, FAIL or ABORT time</dt><dd><dl class="field-list simple">
@@ -346,6 +379,9 @@ flowchart TD
 </dd>
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">trackctl.end</span></code> and <code class="docutils literal notranslate"><span class="pre">trackctl.status</span></code>; the run finished or failed</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the end and the status of the session, success or failure</p>
 </dd>
 </dl>
 </dd>
@@ -356,6 +392,9 @@ flowchart TD
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>config fields of the same names</p>
 </dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>lines of the text <code class="docutils literal notranslate"><span class="pre">run</span></code></p>
+</dd>
 </dl>
 </dd>
 <dt>sourceCodeLocation</dt><dd><dl class="field-list simple">
@@ -364,6 +403,9 @@ flowchart TD
 </dd>
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">sourceCodeLocation.version</span></code> and <code class="docutils literal notranslate"><span class="pre">sourceCodeLocation.repoUrl</span></code></p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>lines of the text <code class="docutils literal notranslate"><span class="pre">run</span></code></p>
 </dd>
 </dl>
 </dd>
@@ -374,6 +416,9 @@ flowchart TD
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>config <code class="docutils literal notranslate"><span class="pre">output.version</span></code></p>
 </dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a line of the text <code class="docutils literal notranslate"><span class="pre">run</span></code></p>
+</dd>
 </dl>
 </dd>
 <dt>inputs</dt><dd><dl class="field-list simple">
@@ -382,6 +427,21 @@ flowchart TD
 </dd>
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>config fields named by the <code class="docutils literal notranslate"><span class="pre">param</span></code> setting</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>hyperparameters named by the <code class="docutils literal notranslate"><span class="pre">param</span></code> setting</p>
+</dd>
+</dl>
+</dd>
+<dt>members of <code class="docutils literal notranslate"><span class="pre">params</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>config fields of their names</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>hyperparameters of their names</p>
 </dd>
 </dl>
 </dd>
@@ -392,6 +452,9 @@ flowchart TD
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>one artifact of the type <code class="docutils literal notranslate"><span class="pre">wandb.type</span></code>, named by the run id</p>
 </dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>none</p>
+</dd>
 </dl>
 </dd>
 <dt>last record of <code class="docutils literal notranslate"><span class="pre">usage</span></code></dt><dd><dl class="field-list simple">
@@ -400,6 +463,45 @@ flowchart TD
 </dd>
 <dt class="field-even">wandb<span class="colon">:</span></dt>
 <dd class="field-even"><p>summary fields <code class="docutils literal notranslate"><span class="pre">usage.COLUMN</span></code></p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>scalars <code class="docutils literal notranslate"><span class="pre">usage/COLUMN</span></code> at the run's end</p>
+</dd>
+</dl>
+</dd>
+<dt>metrics beside the events</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>metrics</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>the history for values with a step, the summary for final ones</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>scalars</p>
+</dd>
+</dl>
+</dd>
+<dt>lines of <code class="docutils literal notranslate"><span class="pre">console</span></code>, at the run's end</dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the files alone, as artifacts</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>the Logs section</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the texts <code class="docutils literal notranslate"><span class="pre">console/FILE</span></code>, the last <code class="docutils literal notranslate"><span class="pre">tensorboard.lines</span></code> lines of each</p>
+</dd>
+</dl>
+</dd>
+<dt>samples of <code class="docutils literal notranslate"><span class="pre">profile</span></code></dt><dd><dl class="field-list simple">
+<dt class="field-odd">MLflow<span class="colon">:</span></dt>
+<dd class="field-odd"><p>system metrics at their times, named by the <code class="docutils literal notranslate"><span class="pre">mlflow.</span></code> settings</p>
+</dd>
+<dt class="field-even">wandb<span class="colon">:</span></dt>
+<dd class="field-even"><p>the System section at their times</p>
+</dd>
+<dt class="field-odd">TensorBoard<span class="colon">:</span></dt>
+<dd class="field-odd"><p>scalars of the group <code class="docutils literal notranslate"><span class="pre">system</span></code> at their times</p>
 </dd>
 </dl>
 </dd>
@@ -417,7 +519,8 @@ the key.</p></li>
 <section id="sequence-pushing-runs-to-a-tracker">
 <h2>Sequence: pushing runs to a tracker<a class="headerlink" href="#sequence-pushing-runs-to-a-tracker" title="Link to this heading">¶</a></h2>
 <p>The diagram follows <code class="docutils literal notranslate"><span class="pre">push</span></code> from the run events to the runs on an MLflow server, with the files of an output host read
-over ssh. A wandb tracker takes the same steps through its own client, which the diagram leaves out.</p>
+over ssh. wandb takes the same steps through its own client, and TensorBoard gets event files in a folder. The diagram leaves
+these two out.</p>
 <pre  class="mermaid">
         ---
 config:
@@ -467,11 +570,14 @@ sequenceDiagram
 <ul class="simple">
 <li><p>A pattern is a path below the folder. <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">?</span></code> and <code class="docutils literal notranslate"><span class="pre">[]</span></code> match within one name, never across <code class="docutils literal notranslate"><span class="pre">/</span></code>, so
 <code class="docutils literal notranslate"><span class="pre">checkpoints/*.pt</span></code> names the <code class="docutils literal notranslate"><span class="pre">.pt</span></code> files of the folder <code class="docutils literal notranslate"><span class="pre">checkpoints</span></code>.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">files</span></code> empty, no file is sent and no host is read.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">files</span></code> empty, no file is sent. With <code class="docutils literal notranslate"><span class="pre">profile</span></code> and <code class="docutils literal notranslate"><span class="pre">console</span></code> empty too, no host is read.</p></li>
 <li><p>A file of the <code class="docutils literal notranslate"><span class="pre">host</span></code> setting is read in place. A file of another host is read over ssh, with one listing and one tar
 stream per host, at the name <code class="docutils literal notranslate"><span class="pre">ssh.HOST</span></code> gives.</p></li>
 <li><p>A link is sent as the file it points to. Of two files with one name, the first is sent and the other is named on
 stderr.</p></li>
+<li><p>The files in the log archive of an output, which <code class="docutils literal notranslate"><span class="pre">logs</span></code> names, are sent as if they lay in the folder.</p></li>
+<li><p>A folder that is gone is read out of its image, the file beside it with the ending that <code class="docutils literal notranslate"><span class="pre">image</span></code> names.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">profile</span></code> and the <code class="docutils literal notranslate"><span class="pre">console</span></code> are read and not sent as files, unless a pattern of <code class="docutils literal notranslate"><span class="pre">files</span></code> names them.</p></li>
 </ul>
 <p>The <code class="docutils literal notranslate"><span class="pre">usage</span></code> setting names the file whose last record gives the metrics. Its header line starts with <code class="docutils literal notranslate"><span class="pre">#</span></code>; the
 first field of each record is the record's id and is left out. <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">run</span></code> writes such a file:</p>
@@ -542,6 +648,7 @@ for a missing key; a missing login is an error.</p>
 <li><a class="reference internal" href="#">Concepts</a><ul>
 <li><a class="reference internal" href="#run-events">Run events</a></li>
 <li><a class="reference internal" href="#keys">Keys</a></li>
+<li><a class="reference internal" href="#metrics">Metrics</a></li>
 <li><a class="reference internal" href="#push-mapping">Push mapping</a></li>
 <li><a class="reference internal" href="#sequence-pushing-runs-to-a-tracker">Sequence: pushing runs to a tracker</a></li>
 <li><a class="reference internal" href="#files">Files</a></li>

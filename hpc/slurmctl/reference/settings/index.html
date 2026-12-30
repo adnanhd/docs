@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -293,26 +293,70 @@ that names the closest spelling. <code class="docutils literal notranslate"><spa
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">echo</span></code></p></td>
-<td><p>auto</p></td>
+<td><p>never</p></td>
 <td><p>Command lines: always, never, or auto for terminals</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">echo_programs</span></code></p></td>
-<td><p>10 programs</p></td>
-<td><p>Programs whose command lines are printed</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
 <td><p>auto</p></td>
 <td><p>Colors: always, never, or auto for terminals</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">colors</span></code></p></td>
-<td><p>command=2</p></td>
-<td><p>Style of the command lines</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>echo_programs holds sbatch, squeue, sacct, scontrol, scancel, sinfo, sstat, srun, sacctmgr and lfs.</p>
-<p>colors holds the numbers of terminal colors with semicolons between them; 2 is dim.</p>
+<p>A step that makes a folder, or sends, changes or cancels a job is one line of shell, and so is each call of <code class="docutils literal notranslate"><span class="pre">list</span></code>,
+<code class="docutils literal notranslate"><span class="pre">watch</span></code> and <code class="docutils literal notranslate"><span class="pre">cat</span></code>: the whole pipeline that makes the records or the table. echo says when these lines stand on standard
+error, and <code class="docutils literal notranslate"><span class="pre">-v</span></code> prints them whatever it says. What the other commands ask Slurm has no line, and neither has the cache.</p>
+<p>The printed text is the one that runs, and pasted into sh, bash or fish it does the same. A heading above it names the
+step. A line that is wider than the terminal is broken before <code class="docutils literal notranslate"><span class="pre">&amp;&amp;</span></code> and <code class="docutils literal notranslate"><span class="pre">||</span></code> first, then before <code class="docutils literal notranslate"><span class="pre">|</span></code> and last between
+words, and each row but the last one ends with a <code class="docutils literal notranslate"><span class="pre">\</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cd</span></code> stands before a step that runs in another folder. <code class="docutils literal notranslate"><span class="pre">***</span></code>
+stands for a password.</p>
+<p>A line has the variables of the calling shell, and so has the job. A list has one more, <code class="docutils literal notranslate"><span class="pre">SLURMCTL_KEEP</span></code>, the file in the
+cache that takes a copy of its records.</p>
+</section>
+<section id="echo-colors">
+<h3>[echo_colors]<a class="headerlink" href="#echo-colors" title="Link to this heading">¶</a></h3>
+<p>The colors of the printed command lines, as numbers of terminal colors with semicolons between them.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">heading</span></code></p></td>
+<td><p>1;32</p></td>
+<td><p>Heading of a step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">remove</span></code></p></td>
+<td><p>1;31</p></td>
+<td><p>Heading of a step that cancels jobs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">program</span></code></p></td>
+<td><p>1</p></td>
+<td><p>Program of a command</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">option</span></code></p></td>
+<td><p>34</p></td>
+<td><p>Options of a command</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">operator</span></code></p></td>
+<td><p>1;33</p></td>
+<td><p>Pipes, <code class="docutils literal notranslate"><span class="pre">&amp;&amp;</span></code> and the other operators</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>36</p></td>
+<td><p>Texts in quotes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dim</span></code></p></td>
+<td><p>2</p></td>
+<td><p>Folder of a path, end of a long hash</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 <section id="jobs">
 <h3>[jobs]<a class="headerlink" href="#jobs" title="Link to this heading">¶</a></h3>
@@ -657,6 +701,7 @@ gpu_seconds = 10
 <li><a class="reference internal" href="#description">Description</a></li>
 <li><a class="reference internal" href="#settings">Settings</a><ul>
 <li><a class="reference internal" href="#general">General</a></li>
+<li><a class="reference internal" href="#echo-colors">[echo_colors]</a></li>
 <li><a class="reference internal" href="#jobs">[jobs]</a></li>
 <li><a class="reference internal" href="#logs">[logs]</a></li>
 <li><a class="reference internal" href="#watch">[watch]</a></li>

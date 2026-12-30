@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=1da0736a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/manweb.css?v=2406580b" />
     
     
 
@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -281,69 +281,155 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section id="install">
 <span id="schlenk-howto-install"></span><h1>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h1>
-<p>The repository is private; the steps run in a checkout of it.</p>
-<ol class="arabic">
-<li><p>Create the environment of the programs schlenk calls and install the script:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>schlenk
-<span class="gp">$ </span>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>environment.yml
-<span class="gp">$ </span>make<span class="w"> </span>install
+<p>schlenk is one shell script. The repository is private, so the clone needs a GitHub key that may read it. The commands are
+for Debian 13 on x86-64.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>python3<span class="w"> </span>squashfs-tools<span class="w"> </span>squashfuse<span class="w"> </span>fuse3<span class="w"> </span>bsdextrautils
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/schlenk.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install
+<span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </pre></div>
 </div>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">environment.yml</span></code> holds <code class="docutils literal notranslate"><span class="pre">hf</span></code>, squashfs-tools, squashfuse, fuse-overlayfs, rsync, git, openssh and
-apptainer.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts the script as <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> has it into <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>, with its man page and the bash and
-fish completions.</p></li>
-</ul>
-</li>
-<li><p>Install what the environment does not hold. borg, sshfs, fusermount, oras and rclone come from the system's
-packages; a <code class="docutils literal notranslate"><span class="pre">borg</span></code> store also needs archivectl.</p></li>
-<li><p>Build the terminal and window views, if you want them. They need cargo and a recordview checkout beside this one:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>tui<span class="w"> </span>install
-<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>gui<span class="w"> </span>install
-</pre></div>
-</div>
-</li>
-<li><p>Check it:</p>
+<p>The last line is for the open shell; the next login finds <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> by itself. This shows that it worked:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>-V
-<span class="go">schlenk 0.1.0 (d6eff57 2026-12-18)</span>
+<span class="go">schlenk 0.1.0 (5895b57 2026-12-30)</span>
 </pre></div>
 </div>
-</li>
-</ol>
-<p>On a host where you cannot install packages, the static x86_64 builds in <code class="docutils literal notranslate"><span class="pre">resources/</span></code> go under your home:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>install<span class="w"> </span>install-squashfuse<span class="w"> </span>install-squashfs-tools<span class="w"> </span><span class="nv">PREFIX</span><span class="o">=</span><span class="nv">$HOME</span>/.local
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span></code> writes the commit into <code class="docutils literal notranslate"><span class="pre">.commit</span></code> of an export, so <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">-V</span></code> names it on the host the export
-went to:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>archive<span class="w"> </span>--prefix<span class="o">=</span>schlenk/<span class="w"> </span>HEAD<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>host1<span class="w"> </span><span class="s1">'mkdir -p src &amp;&amp; tar -xf - -C src'</span>
-<span class="gp">$ </span>ssh<span class="w"> </span>host1<span class="w"> </span><span class="s1">'make -C src/schlenk install install-squashfuse install-squashfs-tools PREFIX=$HOME/.local'</span>
-</pre></div>
-</div>
+<p>The parenthesis holds the commit of the installed script and its date. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">install</span></code> puts these in place:</p>
 <ul class="simple">
-<li><p>The two targets install static x86_64 Linux builds of squashfuse 0.6.5 and squashfs-tools 4.6.1 from <code class="docutils literal notranslate"><span class="pre">resources/</span></code>
-once <code class="docutils literal notranslate"><span class="pre">resources/SHA256SUMS</span></code> checks them, and mksquashfs a second time as <code class="docutils literal notranslate"><span class="pre">sqfstar</span></code>, which git pins need.</p></li>
-<li><p>Each keeps a tool already on the PATH or in <code class="docutils literal notranslate"><span class="pre">PREFIX/bin</span></code> unless <code class="docutils literal notranslate"><span class="pre">FORCE=1</span></code>.</p></li>
-<li><p>The builds are linked with musl against zlib, xz, zstd and lz4, squashfuse also against libfuse3.
-<code class="docutils literal notranslate"><span class="pre">scripts/build-resources</span></code> rebuilds them with docker from pinned releases in a pinned Alpine image;
-<code class="docutils literal notranslate"><span class="pre">resources/NOTICE</span></code> names the sources and <code class="docutils literal notranslate"><span class="pre">resources/*.LICENSE</span></code> hold their licences.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">$HOME/.local/bin</span></code> has to be on the PATH of the shells that ssh commands and batch jobs start, too. Where only
-login shells add it, run them with <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">-lc</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">schlenk</span></code> in <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code>;</p></li>
+<li><p>its man pages below <code class="docutils literal notranslate"><span class="pre">~/.local/share/man</span></code>;</p></li>
+<li><p>the completions of bash and fish.</p></li>
 </ul>
-<p>A mount and unmount in a scratch folder shows that FUSE works for you:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>t/tree<span class="w"> </span>t/mnt<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>ok<span class="w"> </span>&gt;t/tree/f<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mksquashfs<span class="w"> </span>t/tree<span class="w"> </span>t/img.sqfs<span class="w"> </span>&gt;/dev/null
-<span class="gp">$ </span>squashfuse<span class="w"> </span>t/img.sqfs<span class="w"> </span>t/mnt<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cat<span class="w"> </span>t/mnt/f<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>fusermount<span class="w"> </span>-u<span class="w"> </span>t/mnt<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-r<span class="w"> </span>t
+<p>They come from the last commit of the checkout. <code class="docutils literal notranslate"><span class="pre">make</span></code> says so when the files there differ from it.</p>
+<p>This mounts a small image and shows that FUSE works for you:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>t/tree<span class="w"> </span>t/mnt
+<span class="gp">$ </span><span class="nb">echo</span><span class="w"> </span>ok<span class="w"> </span>&gt;<span class="w"> </span>t/tree/f
+<span class="gp">$ </span>mksquashfs<span class="w"> </span>t/tree<span class="w"> </span>t/img.sqfs<span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+<span class="gp">$ </span>squashfuse<span class="w"> </span>t/img.sqfs<span class="w"> </span>t/mnt
+<span class="gp">$ </span>cat<span class="w"> </span>t/mnt/f
 <span class="go">ok</span>
+<span class="gp">$ </span>fusermount<span class="w"> </span>-u<span class="w"> </span>t/mnt
+<span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>t
 </pre></div>
 </div>
+<section id="programs-for-other-stores">
+<h2>Programs for other stores<a class="headerlink" href="#programs-for-other-stores" title="Link to this heading">¶</a></h2>
+<p>Git repositories, plain folders and read-only slots need nothing more. The rest is asked for when it is used:</p>
+<div class="table-wrapper docutils container" id="id1">
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Programs by use</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Use</p></th>
+<th class="head"><p>Program</p></th>
+<th class="head"><p>Debian package</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Store or cache on another host</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ssh</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">openssh-client</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Image left on another host</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sshfs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sshfs</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Writable slot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fuse-overlayfs</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fuse-overlayfs</span></code>, <code class="docutils literal notranslate"><span class="pre">rsync</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Container registry, URL</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">curl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">curl</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Push to a container registry</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">oras</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">oras</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Command in a container</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">apptainer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Hugging Face store</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Mercurial store</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mercurial</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Subversion store</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">svn</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">subversion</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>rclone store</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rclone</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rclone</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>borg store</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">borg</span></code>, <code class="docutils literal notranslate"><span class="pre">archivectl</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">borgbackup</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Debian 13 has no package of <code class="docutils literal notranslate"><span class="pre">apptainer</span></code> and <code class="docutils literal notranslate"><span class="pre">hf</span></code>. The conda environment of the repository has both, with squashfs-tools,
+squashfuse, fuse-overlayfs, rsync, git, openssh and oras:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>schlenk/environment.yml
+</pre></div>
+</div>
+<p><a class="reference external" href="../../../../backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a> has an install page of its own.</p>
+</section>
+<section id="a-host-without-packages">
+<h2>A host without packages<a class="headerlink" href="#a-host-without-packages" title="Link to this heading">¶</a></h2>
+<p>The repository holds static x86-64 builds of squashfuse 0.6.5 and squashfs-tools 4.6.1. Two targets put them into
+<code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> once their checksums are right:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>install-squashfuse<span class="w"> </span>install-squashfs-tools<span class="w"> </span><span class="nv">FORCE</span><span class="o">=</span><span class="m">1</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ls<span class="w"> </span>~/.local/bin
+<span class="go">mksquashfs  schlenk  sqfstar  squashfuse  unsquashfs</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">FORCE=1</span></code> installs them beside a program that the host has already, and without it that program is kept.
+<code class="docutils literal notranslate"><span class="pre">scripts/build-resources</span></code> builds the files again with docker, and <code class="docutils literal notranslate"><span class="pre">resources/NOTICE</span></code> names their sources and licences.</p>
+<p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span></code> carries the script to a host that has no clone. It writes the commit into the export, so <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">-V</span></code>
+names it there too:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>-C<span class="w"> </span>schlenk<span class="w"> </span>archive<span class="w"> </span>--prefix<span class="o">=</span>schlenk/<span class="w"> </span>HEAD<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>host1<span class="w"> </span><span class="s1">'mkdir -p src &amp;&amp; tar -xf - -C src'</span>
+<span class="gp">$ </span>ssh<span class="w"> </span>host1<span class="w"> </span><span class="s1">'make -C src/schlenk install install-squashfuse install-squashfs-tools'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> has to be on the PATH of the shells that ssh commands and batch jobs start, too. Where only login shells
+add it, run them with <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">-lc</span></code>.</p>
+</section>
+<section id="terminal-and-window-views">
+<h2>Terminal and window views<a class="headerlink" href="#terminal-and-window-views" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk-tui</span></code> shows the stores and rows in a terminal. It needs a C compiler, Rust and two more private repositories
+beside this one:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>gcc<span class="w"> </span>rustup
+<span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordview.git
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk/tui<span class="w"> </span>install
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk-tui<span class="w"> </span>-V
+<span class="go">schlenk-tui 0.1.0 (5895b57 2026-12-30)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">schlenk-gui</span></code> shows the same in a window. It needs GTK 4 too, about 690 MB of packages:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>libgtk-4-dev
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>schlenk/gui<span class="w"> </span>install
+</pre></div>
+</div>
+</section>
 </section>
 
         </article>
@@ -385,8 +471,29 @@ login shells add it, run them with <code class="docutils literal notranslate"><s
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Install</a><ul>
+<li><a class="reference internal" href="#programs-for-other-stores">Programs for other stores</a></li>
+<li><a class="reference internal" href="#a-host-without-packages">A host without packages</a></li>
+<li><a class="reference internal" href="#terminal-and-window-views">Terminal and window views</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>
