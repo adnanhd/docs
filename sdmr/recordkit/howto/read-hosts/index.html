@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex/"><link rel="search" title="Search" href="../../search/"><link rel="next" title="Hash files through the shared cache" href="../hash-files/"><link rel="prev" title="Read records on stdin" href="../read-records/">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
-        <title>Read the host records of tierctl - recordkit</title>
+        <title>Read the host records of artifactctl - recordkit</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -202,7 +202,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../add-settings/">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../read-records/">Read records on stdin</a></li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Read the host records of tierctl</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Read the host records of artifactctl</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../hash-files/">Hash files through the shared cache</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../print-version/">Print the version with -V</a></li>
@@ -255,11 +255,11 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="read-the-host-records-of-tierctl">
-<span id="recordkit-howto-read-hosts"></span><h1>Read the host records of tierctl<a class="headerlink" href="#read-the-host-records-of-tierctl" title="Link to this heading">¶</a></h1>
+          <section id="read-the-host-records-of-artifactctl">
+<span id="recordkit-howto-read-hosts"></span><h1>Read the host records of artifactctl<a class="headerlink" href="#read-the-host-records-of-artifactctl" title="Link to this heading">¶</a></h1>
 <p>A tool that works on several hosts can take their names, aliases, ssh names and roots from
-<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> (<a class="reference external" href="../../../../sdmr/tierctl/commands/list-setup/#tierctl-cmd-list-setup" title="(in tierctl)"><span>Setup lists</span></a>).</p>
-<p>The host records of tierctl reach the tool in this order:</p>
+<code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> (<a class="reference external" href="../../../../sdmr/artifactctl/commands/list-setup/#artifactctl-cmd-list-setup" title="(in artifactctl)"><span>Setup lists</span></a>).</p>
+<p>The host records of artifactctl reach the tool in this order:</p>
 <pre  class="mermaid">
         ---
 config:
@@ -276,7 +276,7 @@ config:
 sequenceDiagram
   autonumber
   participant T as your tool
-  participant R as tierctl
+  participant R as artifactctl
   participant K as recordkit
   T-&gt;&gt;R: list config
   R--&gt;&gt;T: names in hosts.layers
@@ -291,19 +291,19 @@ sequenceDiagram
   T-&gt;&gt;T: root of host2 for outputs
     </pre><ol class="arabic">
 <li><p>Read the names of the layers first, since a record has a root field for each. The line <code class="docutils literal notranslate"><span class="pre">hosts.layers</span></code> of
-<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">config</span></code> holds them:</p>
+<code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">config</span></code> holds them:</p>
 <div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">process</span><span class="p">::</span><span class="n">Command</span><span class="p">;</span>
 <span class="k">use</span><span class="w"> </span><span class="n">recordkit</span><span class="p">::</span><span class="n">hosts</span><span class="p">::{</span><span class="n">read_tiers</span><span class="p">,</span><span class="w"> </span><span class="n">read_with</span><span class="p">};</span>
 
-<span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">r#"tierctl list config | sed -n 's/^hosts\.layers\t\[\(.*\)\]\t.*/\1/p' | tr -d '" ' | tr , '\n'"#</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">r#"artifactctl list config | sed -n 's/^hosts\.layers\t\[\(.*\)\]\t.*/\1/p' | tr -d '" ' | tr , '\n'"#</span><span class="p">;</span>
 <span class="kd">let</span><span class="w"> </span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Command</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"sh"</span><span class="p">).</span><span class="n">args</span><span class="p">([</span><span class="s">"-c"</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">]).</span><span class="n">output</span><span class="p">().</span><span class="n">map_err</span><span class="p">(</span><span class="o">|</span><span class="n">e</span><span class="o">|</span><span class="w"> </span><span class="n">Error</span><span class="p">::</span><span class="n">failure</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">to_string</span><span class="p">()))</span><span class="o">?</span><span class="p">;</span>
-<span class="kd">let</span><span class="w"> </span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_tiers</span><span class="p">(</span><span class="n">layers</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="s">"tierctl list config"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">layers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_tiers</span><span class="p">(</span><span class="n">layers</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="s">"artifactctl list config"</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 </pre></div>
 </div>
 </li>
 <li><p>Read the host records with those layers:</p>
-<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Command</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"tierctl"</span><span class="p">).</span><span class="n">args</span><span class="p">([</span><span class="s">"list"</span><span class="p">,</span><span class="w"> </span><span class="s">"hosts"</span><span class="p">]).</span><span class="n">output</span><span class="p">().</span><span class="n">map_err</span><span class="p">(</span><span class="o">|</span><span class="n">e</span><span class="o">|</span><span class="w"> </span><span class="n">Error</span><span class="p">::</span><span class="n">failure</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">to_string</span><span class="p">()))</span><span class="o">?</span><span class="p">;</span>
-<span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_with</span><span class="p">(</span><span class="n">hosts</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="s">"tierctl list hosts"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">layers</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Command</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"artifactctl"</span><span class="p">).</span><span class="n">args</span><span class="p">([</span><span class="s">"list"</span><span class="p">,</span><span class="w"> </span><span class="s">"hosts"</span><span class="p">]).</span><span class="n">output</span><span class="p">().</span><span class="n">map_err</span><span class="p">(</span><span class="o">|</span><span class="n">e</span><span class="o">|</span><span class="w"> </span><span class="n">Error</span><span class="p">::</span><span class="n">failure</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">to_string</span><span class="p">()))</span><span class="o">?</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">hosts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_with</span><span class="p">(</span><span class="n">hosts</span><span class="p">.</span><span class="n">stdout</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="s">"artifactctl list hosts"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">layers</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 </pre></div>
 </div>
 </li>

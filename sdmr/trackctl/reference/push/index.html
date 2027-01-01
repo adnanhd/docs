@@ -296,12 +296,10 @@ sent. With <strong>files</strong>, <strong>profile</strong> and <strong>console<
 keeps them as one artifact named by the run id. A run that wandb already holds with all of this is left as it is.</p>
 <p>TensorBoard reads a run in the folder <code class="docutils literal notranslate"><span class="pre">EXPERIMENT/KEY</span></code> below <strong>tensorboard.folder</strong>. The HPARAMS tab shows its params,
 start, end and status. The Text tab shows its tags and, once it has ended, its console.</p>
-<p>The samples are scalars in the group <code class="docutils literal notranslate"><span class="pre">system</span></code>, the usage in the group <code class="docutils literal notranslate"><span class="pre">usage</span></code>. A scalar has 32 bits.</p>
-<p>TensorBoard
+<p>The samples are scalars in the group <code class="docutils literal notranslate"><span class="pre">system</span></code>, the usage in the group <code class="docutils literal notranslate"><span class="pre">usage</span></code>. A scalar has 32 bits. TensorBoard
 shows no files, so none are sent. An open TensorBoard shows what a push adds at its next reload.</p>
 <p>trackctl asks for no secret and sends none to MLflow. The wandb client finds its own login and never asks under
-trackctl.</p>
-<p>The wandb tracker needs the wandb package where trackctl is installed. A wandb run gets no name,
+trackctl. The wandb tracker needs the wandb package where trackctl is installed. A wandb run gets no name,
 hardware, load or packages of the host that pushes.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">WANDB_MODE=offline</span></code> each push writes whole runs below <code class="docutils literal notranslate"><span class="pre">$WANDB_DIR</span></code>, else <code class="docutils literal notranslate"><span class="pre">./wandb</span></code>, and reaches no server.
 <strong>wandb sync</strong> sends them later.</p>
@@ -320,8 +318,7 @@ hardware, load or packages of the host that pushes.</p>
 curves. In MLflow all of them are metrics, for TensorBoard scalars.</p>
 <p>Values with a time get the steps 0, 1 and so on in the order of their times. A value without one has the time of the
 last event of its run. Of two values of a metric at one step, the later line counts.</p>
-<p>wandb only adds to a curve. A push sends it the steps after the last one that the run holds.</p>
-<p>Other values at the steps
+<p>wandb only adds to a curve. A push sends it the steps after the last one that the run holds. Other values at the steps
 before are named on stderr and not sent, so a push gives a curve from its first step on. For TensorBoard other
 metrics replace those of the push before.</p>
 <p><strong>-n</strong> reaches no tracker and writes no file. It still lists the output folders, and it needs the same settings as push.</p>
@@ -374,7 +371,7 @@ status 1.</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>trackctl push first.jsonl second.jsonl
 </pre></div>
 </div>
-<p>Add a final value of a run and two steps of another:</p>
+<p>Add the final accuracy of a run and two steps of its loss:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>{ schlenk list events 3f9c2a7d1e04
   printf '3f9c2a7d1e04\taccuracy\t0.914\n'
   printf '3f9c2a7d1e04\tloss\t%s\t%s\n' 2.31 0 1.87 1
@@ -382,7 +379,7 @@ status 1.</p>
 </pre></div>
 </div>
 <p>Add the sizes and digests of the files:</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tierctl list items | cut -f6,9 |
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>artifactctl list items | cut -f6,9 |
     schlenk list events --digests - | trackctl push
 </pre></div>
 </div>

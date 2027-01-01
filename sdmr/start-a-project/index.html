@@ -208,7 +208,7 @@
 <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
-<li class="toctree-l1"><a class="reference external" href="../../sdmr/tierctl/">tierctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/artifactctl/">artifactctl</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/reconcile/">reconcile</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/sdmr/">sdmr</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/trainctl/">trainctl</a></li>
@@ -273,7 +273,7 @@ sequenceDiagram
   participant U as user
   participant S as schlenk
   participant P as project:&lt;br/&gt;lock, ledger
-  participant T as tierctl
+  participant T as artifactctl
   U-&gt;&gt;S: init
   S-&gt;&gt;P: Schlenk.lock and&lt;br/&gt;.schlenk/rows
   U-&gt;&gt;S: add store, pull code
@@ -293,7 +293,7 @@ host without one;</p></li>
 <li><p>every reported result, such as a number of a paper, is tied to a done schlenk row, and its deliverable line names
 the row id.</p></li>
 </ul>
-<p>The commands run as they are, top to bottom, under bash and fish on a host that has schlenk, reconcile and tierctl
+<p>The commands run as they are, top to bottom, under bash and fish on a host that has schlenk, reconcile and artifactctl
 installed and nothing else set up. They work in <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code> and <code class="docutils literal notranslate"><span class="pre">~/sessions/my-project</span></code>.</p>
 <p>Each step has a list command before it and after it, to show what the step changed. In an output, <code class="docutils literal notranslate"><span class="pre">ID</span></code>, <code class="docutils literal notranslate"><span class="pre">SHA1</span></code> and
 <code class="docutils literal notranslate"><span class="pre">TIME</span></code> stand for an id, a commit id and a time, which differ on each run, and <code class="docutils literal notranslate"><span class="pre">host1</span></code> for the name of your host.</p>
@@ -465,20 +465,20 @@ numbers again.</p>
 </section>
 <section id="results">
 <h2>10. Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<p>tierctl says where each run stands and keeps its copies (<a class="reference external" href="../../sdmr/tierctl/concepts/#tierctl-concepts" title="(in tierctl)"><span>Objects, tiers and volumes</span></a>). A run is active until a result uses
+<p>artifactctl says where each run stands and keeps its copies (<a class="reference external" href="../../sdmr/artifactctl/concepts/#artifactctl-concepts" title="(in artifactctl)"><span>Objects, tiers and volumes</span></a>). A run is active until a result uses
 it, and passive from then on. A copy lies at <code class="docutils literal notranslate"><span class="pre">ROOT/LAYER/LAB/PROJECT/ID</span></code>, so the run root above ends in
 <code class="docutils literal notranslate"><span class="pre">outputs/my-lab/my-project</span></code>.</p>
-<p>tierctl reads three files, one with the name of this host, one with the hosts, and one with the rules of the registry.
+<p>artifactctl reads three files, one with the name of this host, one with the hosts, and one with the rules of the registry.
 Write them:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/tierctl<span class="w"> </span>~/.local/share/tierctl
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'host = "host1"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.local/share/tierctl/machine.toml
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[host.host1]'</span><span class="w"> </span><span class="s1">'kind = "posix"'</span><span class="w"> </span><span class="s2">"aliases = [\"</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">\"]"</span><span class="w"> </span><span class="s1">'groups = ["local"]'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/tierctl/hosts.toml
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'item_depth = 3'</span><span class="w"> </span><span class="s1">'records_layer = "outputs"'</span><span class="w"> </span><span class="s1">'[root]'</span><span class="w"> </span><span class="s1">'host1 = "/tmp/sdmr-tutorial"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/tierctl/research.toml
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[states]'</span><span class="w"> </span><span class="s1">'active = ["EXPLORATORY", "CONFIRMATORY", "INCONCLUSIVE"]'</span><span class="w"> </span><span class="s1">'passive = ["POSITIVE", "NEGATIVE", "NULL", "BASELINE"]'</span><span class="w"> </span><span class="s1">'trash = "DROPPED"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/tierctl/research.toml
-<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[placement."*"]'</span><span class="w"> </span><span class="s1">'outputs = { copies = { local = 1 } }'</span><span class="w"> </span><span class="s1">'[layer.code]'</span><span class="w"> </span><span class="s1">'slots = ["code"]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/tierctl/research.toml
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,4
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/artifactctl<span class="w"> </span>~/.local/share/artifactctl
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'host = "host1"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.local/share/artifactctl/machine.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[host.host1]'</span><span class="w"> </span><span class="s1">'kind = "posix"'</span><span class="w"> </span><span class="s2">"aliases = [\"</span><span class="k">$(</span>hostname<span class="k">)</span><span class="s2">\"]"</span><span class="w"> </span><span class="s1">'groups = ["local"]'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/artifactctl/hosts.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'item_depth = 3'</span><span class="w"> </span><span class="s1">'records_layer = "outputs"'</span><span class="w"> </span><span class="s1">'[root]'</span><span class="w"> </span><span class="s1">'host1 = "/tmp/sdmr-tutorial"'</span><span class="w"> </span>&gt;<span class="w"> </span>~/.config/artifactctl/research.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[states]'</span><span class="w"> </span><span class="s1">'active = ["EXPLORATORY", "CONFIRMATORY", "INCONCLUSIVE"]'</span><span class="w"> </span><span class="s1">'passive = ["POSITIVE", "NEGATIVE", "NULL", "BASELINE"]'</span><span class="w"> </span><span class="s1">'trash = "DROPPED"'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/artifactctl/research.toml
+<span class="gp">$ </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s1">'[placement."*"]'</span><span class="w"> </span><span class="s1">'outputs = { copies = { local = 1 } }'</span><span class="w"> </span><span class="s1">'[layer.code]'</span><span class="w"> </span><span class="s1">'slots = ["code"]'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/artifactctl/research.toml
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,4
 <span class="go">host1        posix</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>tiers
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>tiers
 <span class="go">active       EXPLORATORY,CONFIRMATORY,INCONCLUSIVE</span>
 <span class="go">passive      POSITIVE,NEGATIVE,NULL,BASELINE</span>
 <span class="go">hot  EXPLORATORY,CONFIRMATORY,INCONCLUSIVE</span>
@@ -488,19 +488,19 @@ Write them:</p>
 </div>
 <p>A row records the hostname as its host, which <code class="docutils literal notranslate"><span class="pre">aliases</span></code> gives to <code class="docutils literal notranslate"><span class="pre">host1</span></code>. <code class="docutils literal notranslate"><span class="pre">[root]</span></code> is the folder of the registry
 on this host, and <code class="docutils literal notranslate"><span class="pre">[placement]</span></code> asks for one copy of each output in the group <code class="docutils literal notranslate"><span class="pre">local</span></code>. <code class="docutils literal notranslate"><span class="pre">[layer.code]</span></code> says that
-the <code class="docutils literal notranslate"><span class="pre">code</span></code> slot of a row is a layer, and with it tierctl reads a row's record.</p>
+the <code class="docutils literal notranslate"><span class="pre">code</span></code> slot of a row is a layer, and with it artifactctl reads a row's record.</p>
 <p>When a number is final, promote its row and say what the run showed. <code class="docutils literal notranslate"><span class="pre">promote</span></code> changes one line of a table and moves
-no file. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">copies</span></code> prints where each run stands and lies (<a class="reference external" href="../../sdmr/tierctl/howto/promote-results/#tierctl-howto-promote-results" title="(in tierctl)"><span>Promote the runs of a paper</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>copies<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,3-5
+no file. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">copies</span></code> prints where each run stands and lies (<a class="reference external" href="../../sdmr/artifactctl/howto/promote-results/#artifactctl-howto-promote-results" title="(in artifactctl)"><span>Promote the runs of a paper</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>copies<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,3-5
 <span class="go">outputs/my-lab/my-project/ID host1   active  -</span>
 <span class="go">outputs/my-lab/my-project/ID host1   active  -</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE
 <span class="go">outputs/my-lab/my-project/ID passive POSITIVE        would be set, was active</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>--to<span class="w"> </span>POSITIVE
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>promote<span class="w"> </span>--to<span class="w"> </span>POSITIVE
 <span class="go">outputs/my-lab/my-project/ID passive POSITIVE        set, was active</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>copies<span class="w"> </span>passive<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,3-5
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>copies<span class="w"> </span>passive<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1,3-5
 <span class="go">outputs/my-lab/my-project/ID host1   passive POSITIVE</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>violations
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>violations
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">violations</span></code> prints nothing, as the run has the one copy that the registry asks for.

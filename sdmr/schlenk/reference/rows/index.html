@@ -364,9 +364,11 @@ and <code class="docutils literal notranslate"><span class="pre">-</span></code>
 <dt>dropped</dt><dd><p>Given up; the ledger keeps it</p>
 </dd>
 </dl>
-<p>The state of a row is that of its latest record, the one with the latest start or end. Of two records with the same time
-it is the one further along planned, queued, dropped, running, done, failed. <strong>add row</strong> and <strong>move rows</strong> make a planned
-row. These are all the moves:</p>
+<p>The state of a row is that of its latest record, the one with the latest start or end. A failed run counts from its start:
+a row that was done on one host stays done when a run of it that had begun before is stopped on another one. A queued
+record keeps the times of the run it follows and stands over it until its own job starts. Of two other records with the
+same time it is the one further along planned, queued, dropped, running, done, failed, and of two failed ones the one
+that ended later. <strong>add row</strong> and <strong>move rows</strong> make a planned row. These are all the moves:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -481,7 +483,7 @@ image, image_sif, container and container_gpu in place of python3.</p>
 <section id="profile">
 <h2>Profile<a class="headerlink" href="#profile" title="Link to this heading">¶</a></h2>
 <p>With the setting profile.every, <strong>run</strong> adds a line to profile.jsonl every so many seconds while CMD runs. A line is a JSON
-object with the names and the units that wandb gives its samples of the system, as its file wandb-events.jsonl has them.</p>
+object with the names and the units that wandb gives its system metrics, as its file wandb-events.jsonl has them.</p>
 <dl class="simple">
 <dt>_timestamp</dt><dd><p>Time of the sample, in seconds since 1970</p>
 </dd>
@@ -561,7 +563,7 @@ object with the names and the units that wandb gives its samples of the system, 
 </tbody>
 </table>
 </div>
-<p>The GPUs are those of $CUDA_VISIBLE_DEVICES, else all that nvidia-smi shows. On a host with GPUs of several kinds, CUDA
+<p>The GPUs are those of $CUDA_VISIBLE_DEVICES, else all that nvidia-smi shows. On a host with GPUs of several models, CUDA
 numbers them as nvidia-smi does with CUDA_DEVICE_ORDER=PCI_BUS_ID. Without a GPU or nvidia-smi a line has the CPU and the
 memory alone.</p>
 <p>One nvidia-smi serves the whole run. When the sampling fails, the run goes on, and schlenk.log has the reason.</p>
@@ -598,7 +600,7 @@ record of a pin adds what an earlier one lacks.</p>
 <dt>code</dt><dd><p>Digest of their names and bytes alone, code1:sha256:HEX</p>
 </dd>
 </dl>
-<p><strong>tierctl</strong> computes the same tree. For code the files are those that git tracks, or in a folder without .git those that
+<p><strong>artifactctl</strong> computes the same tree. For code the files are those that git tracks, or in a folder without .git those that
 its .gitignore files let through. So a commit and a copy of its files have the same code.</p>
 </section>
 <section id="used-files">
@@ -682,14 +684,13 @@ the sha256, and facets.schlenk has slot and location.</p>
 its folder, its log archive or its image. run.facets.environmentVariables holds each NAME and VALUE of the environment file.
 run.facets.processing_engine names apptainer and its version when CMD ran in apptainer, else schlenk, and has the schlenk
 version as openlineageAdapterVersion. run.facets.schlenk_usage has wall, user, system, maxrss, read and written of the usage
-file, and run.facets.schlenk_profile has samples, the number of lines of profile.jsonl.</p>
-<p>A FAIL event has run.facets.errorMessage: the last line of stderr as message, its last 20 lines as stackTrace and
+file, and run.facets.schlenk_profile has samples, the number of lines of profile.jsonl. A FAIL event has run.facets.errorMessage: the last line of stderr as message, its last 20 lines as stackTrace and
 programmingLanguage unknown. The output has outputFacets.outputStatistics with the size and the fileCount of the files
 CMD wrote, its logs left out.</p>
 </section>
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
-<p><strong>schlenk</strong>(1), <strong>schlenk-list</strong>(1), <strong>schlenk-update</strong>(1), <strong>schlenk</strong>(5), <strong>schlenk-lock</strong>(5), <a class="reference external" href="../../../../sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a>(1)</p>
+<p><strong>schlenk</strong>(1), <strong>schlenk-list</strong>(1), <strong>schlenk-update</strong>(1), <strong>schlenk</strong>(5), <strong>schlenk-lock</strong>(5), <a class="reference external" href="../../../../sdmr/artifactctl/#artifactctl-index" title="(in artifactctl)"><span class="xref std std-ref">artifactctl</span></a>(1)</p>
 </section>
 </section>
 

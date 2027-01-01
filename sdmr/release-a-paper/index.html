@@ -208,7 +208,7 @@
 <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
-<li class="toctree-l1"><a class="reference external" href="../../sdmr/tierctl/">tierctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/artifactctl/">artifactctl</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/reconcile/">reconcile</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/sdmr/">sdmr</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/trainctl/">trainctl</a></li>
@@ -274,14 +274,14 @@ sequenceDiagram
   participant C as cratectl
   participant F as release&lt;br/&gt;folder
   U-&gt;&gt;S: list rows, into&lt;br/&gt;add tag tab:scores
-  U-&gt;&gt;U: tierctl list owed: none
+  U-&gt;&gt;U: artifactctl list owed: none
   U-&gt;&gt;F: git bundle of the tagged commit
   S-&gt;&gt;C: list rows --tag,&lt;br/&gt;into create
   C-&gt;&gt;F: ro-crate-&lt;br/&gt;metadata.json
   S-&gt;&gt;F: list outputs, the folders copied
   U-&gt;&gt;F: SHA256SUMS of every file
   F--&gt;&gt;U: paper-v1.tar.gz
-  U-&gt;&gt;U: tierctl archive&lt;br/&gt;my-lab/my-project
+  U-&gt;&gt;U: artifactctl archive&lt;br/&gt;my-lab/my-project
     </pre><ol class="arabic">
 <li><p>Tag the rows behind the table (<a class="reference external" href="../../sdmr/schlenk/howto/tag-rows/#schlenk-howto-tag-rows" title="(in schlenk)"><span>Tag the rows behind a table</span></a>). <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">live</span></code> prints what the tags and the unfinished
 rows reach, such as rows and the revisions they pin. The last command counts them by kind:</p>
@@ -299,12 +299,12 @@ rows reach, such as rows and the revisions they pin. The last command counts the
 </div>
 </li>
 <li><p>Check that each number of the paper comes from a promoted run. <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">owed</span></code> prints the others, and nothing here:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>owed
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>list<span class="w"> </span>owed
 </pre></div>
 </div>
-<p>With the commit of each number in its seventh field, <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">unpushed</span></code> names those whose commit is on no
+<p>With the commit of each number in its seventh field, <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">unpushed</span></code> names those whose commit is on no
 origin branch:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>list<span class="w"> </span>unpushed
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cut<span class="w"> </span>-f1-8<span class="w"> </span>~/sessions/my-project/.deliverables.tsv<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>list<span class="w"> </span>unpushed
 </pre></div>
 </div>
 </li>
@@ -339,15 +339,15 @@ origin branch:</p>
 </div>
 </li>
 <li><p>Archive the project. Its passive runs become cold and the others hot, and no file moves:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>archive<span class="w"> </span>-m<span class="w"> </span><span class="s1">'accepted'</span><span class="w"> </span>my-lab/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>artifactctl<span class="w"> </span>archive<span class="w"> </span>-m<span class="w"> </span><span class="s1">'accepted'</span><span class="w"> </span>my-lab/my-project<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c
 <span class="go">      3 cold</span>
 <span class="go">      3 hot</span>
 </pre></div>
 </div>
 <p>The registry says which copies an archived run has, such as an image on a portable disk and one in a cloud account.
-<code class="docutils literal notranslate"><span class="pre">push</span></code> makes the images, and <code class="docutils literal notranslate"><span class="pre">free</span></code> takes the folders that they cover (<a class="reference external" href="../../sdmr/tierctl/howto/archive-project/#tierctl-howto-archive-project" title="(in tierctl)"><span>Archive a finished project</span></a>):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>push
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>free
+<code class="docutils literal notranslate"><span class="pre">push</span></code> makes the images, and <code class="docutils literal notranslate"><span class="pre">free</span></code> takes the folders that they cover (<a class="reference external" href="../../sdmr/artifactctl/howto/archive-project/#artifactctl-howto-archive-project" title="(in artifactctl)"><span>Archive a finished project</span></a>):</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>push
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>free
 </pre></div>
 </div>
 </li>

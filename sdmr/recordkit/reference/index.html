@@ -202,7 +202,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../howto/add-settings/">Add a setting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/print-records/">Print a list as records</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/read-records/">Read records on stdin</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../howto/read-hosts/">Read the host records of tierctl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howto/read-hosts/">Read the host records of artifactctl</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/hash-files/">Hash files through the shared cache</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/set-priority/">Run bulk work at a low priority</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../howto/print-version/">Print the version with -V</a></li>
@@ -273,7 +273,7 @@ recordkit = { path = "../recordkit" }    # for the version that -V prints
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">¶</a></h2>
-<p>tierctl, reconcile, duwatch, repos and recordview build on recordkit, so what one tool prints the next reads back.
+<p>artifactctl, reconcile, duwatch, repos and recordview build on recordkit, so what one tool prints the next reads back.
 It reads no settings file of its own and owns no file but the shared sha256 cache; each tool passes its own name and
 paths.
 recordkit is not on crates.io.</p>
@@ -321,7 +321,7 @@ for fields in read_records(std::io::stdin().lock(), "stdin")? {  // each field a
     let address = String::from_utf8_lossy(&amp;fields[0]);
 }
 
-let hosts = recordkit::hosts::read_with(output.as_slice(), "tierctl list hosts", &amp;layers)?;  // the host records
+let hosts = recordkit::hosts::read_with(output.as_slice(), "artifactctl list hosts", &amp;layers)?;  // the host records
 let name = recordkit::hosts::canonical(&amp;hosts, "srv1");                                      // the host of an alias
 </pre></div>
 </div>
@@ -339,7 +339,7 @@ and the records of <code class="docutils literal notranslate"><span class="pre">
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">dirs</span></code></dt><dd><p>A tool's config, data, state, cache and runtime folders, and where each came from</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">hosts</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Host</span></code>, the record <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints, its reader, <code class="docutils literal notranslate"><span class="pre">canonical</span></code> for an alias, and <code class="docutils literal notranslate"><span class="pre">Tiers</span></code>, the
+<dt><code class="docutils literal notranslate"><span class="pre">hosts</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Host</span></code>, the record <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints, its reader, <code class="docutils literal notranslate"><span class="pre">canonical</span></code> for an alias, and <code class="docutils literal notranslate"><span class="pre">Tiers</span></code>, the
 record's layers from the settings</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">hashes</span></code></dt><dd><p>A file's sha256 through a cache every tool and host shares, one disk at a time, and the same for a host over ssh</p>
@@ -431,8 +431,8 @@ set it. <code class="docutils literal notranslate"><span class="pre">Tiers</span
 <code class="docutils literal notranslate"><span class="pre">read_with(reader,</span> <span class="pre">source,</span> <span class="pre">&amp;layers)</span></code> and <code class="docutils literal notranslate"><span class="pre">Host::from_line_with</span></code> read the records.</p>
 <p><code class="docutils literal notranslate"><span class="pre">host.root(&quot;outputs&quot;)</span></code> is the root of a layer, <code class="docutils literal notranslate"><span class="pre">None</span></code> when it is unset or not a layer of the record.
 A tool that reads the records takes the layer names from the tool that prints them. <code class="docutils literal notranslate"><span class="pre">read_tiers(reader,</span> <span class="pre">source)</span></code> reads
-a record per layer in record order, the name first. tierctl names its layers in the line <code class="docutils literal notranslate"><span class="pre">hosts.layers</span></code> of
-<code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">config</span></code>.</p>
+a record per layer in record order, the name first. artifactctl names its layers in the line <code class="docutils literal notranslate"><span class="pre">hosts.layers</span></code> of
+<code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">config</span></code>.</p>
 </section>
 <section id="hashing">
 <h2>Hashing<a class="headerlink" href="#hashing" title="Link to this heading">¶</a></h2>
@@ -504,8 +504,7 @@ before. <code class="docutils literal notranslate"><span class="pre">Echo::in_co
 a command.</p>
 <p><code class="docutils literal notranslate"><span class="pre">look(line,</span> <span class="pre">width,</span> <span class="pre">colors,</span> <span class="pre">kind)</span></code> breaks a line that is wider than the terminal before its operators, else before a
 word, and colors its parts. Without colors the text does what the line does, in sh, bash and fish, so a tool runs the
-very text that it prints.</p>
-<p><code class="docutils literal notranslate"><span class="pre">tests/look</span></code> has an example of each rule. <code class="docutils literal notranslate"><span class="pre">NAME.in</span></code> is <code class="docutils literal notranslate"><span class="pre">WIDTH</span> <span class="pre">COLOR</span> <span class="pre">KIND</span></code> and the line,
+very text that it prints. <code class="docutils literal notranslate"><span class="pre">tests/look</span></code> has an example of each rule: <code class="docutils literal notranslate"><span class="pre">NAME.in</span></code> is <code class="docutils literal notranslate"><span class="pre">WIDTH</span> <span class="pre">COLOR</span> <span class="pre">KIND</span></code> and the line,
 and <code class="docutils literal notranslate"><span class="pre">NAME.out</span></code> what stands on the terminal.</p>
 </section>
 <section id="configuration">

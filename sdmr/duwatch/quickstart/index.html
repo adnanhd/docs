@@ -275,18 +275,18 @@
 <span id="duwatch-quickstart"></span><h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
 <p>This tutorial starts on an empty Debian 13. It scans a folder, finds what takes the space in it, gets an alert for a run that
 writes too much, and checks the output folder of another run. The files go to <code class="docutils literal notranslate"><span class="pre">/tmp/sdmr-tutorial</span></code>, the settings to
-<code class="docutils literal notranslate"><span class="pre">~/.config/duwatch</span></code> and <code class="docutils literal notranslate"><span class="pre">~/.config/tierctl</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">~/.config/duwatch</span></code> and <code class="docutils literal notranslate"><span class="pre">~/.config/artifactctl</span></code>.</p>
 <section id="install-duwatch">
 <h2>1. Install duwatch<a class="headerlink" href="#install-duwatch" title="Link to this heading">¶</a></h2>
-<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">-V</span></code> and <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">-V</span></code> print a version. The repositories are private, so the clones need a
+<p>Go on with step 2 when <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">-V</span></code> and <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">-V</span></code> print a version. The repositories are private, so the clones need a
 GitHub key that may read them.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
 <span class="gp">$ </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>gcc<span class="w"> </span>python3<span class="w"> </span>rustup
 <span class="gp">$ </span>rustup<span class="w"> </span>toolchain<span class="w"> </span>install<span class="w"> </span>stable<span class="w"> </span>--profile<span class="w"> </span>minimal<span class="w"> </span>--target<span class="w"> </span>x86_64-unknown-linux-musl
 <span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/recordkit.git
-<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/tierctl.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/artifactctl.git
 <span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>ssh://git@github.com/adnanhd/duwatch.git
-<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>tierctl<span class="w"> </span>install
+<span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>artifactctl<span class="w"> </span>install
 <span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>duwatch<span class="w"> </span>build
 <span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>duwatch<span class="w"> </span>install
 <span class="gp">$ </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
@@ -307,9 +307,9 @@ GitHub key that may read them.</p>
 </pre></div>
 </div>
 <p>Write each file of this page with an editor, or type <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">&gt;</span> <span class="pre">FILE</span></code>, paste its lines and press Ctrl-D.</p>
-<p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> belongs to tierctl and names your computers. The kind <code class="docutils literal notranslate"><span class="pre">posix</span></code> is the one at which you sit:</p>
+<p><code class="docutils literal notranslate"><span class="pre">hosts.toml</span></code> belongs to artifactctl and names your computers. The kind <code class="docutils literal notranslate"><span class="pre">posix</span></code> is the one at which you sit:</p>
 <div class="literal-block-wrapper docutils container" id="id1">
-<div class="code-block-caption"><span class="caption-text">~/.config/tierctl/hosts.toml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="code-block-caption"><span class="caption-text">~/.config/artifactctl/hosts.toml</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[host.host1]</span>
 <span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"posix"</span>
 </pre></div>
@@ -342,9 +342,9 @@ GitHub key that may read them.</p>
 </section>
 <section id="scan-the-folder">
 <h2>3. Scan the folder<a class="headerlink" href="#scan-the-folder" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints a record for each host. <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">scan</span></code> takes these records and reads the disks and folders of
+<p><code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">hosts</span></code> prints a record for each host. <code class="docutils literal notranslate"><span class="pre">duwatch</span> <span class="pre">scan</span></code> takes these records and reads the disks and folders of
 each host that <code class="docutils literal notranslate"><span class="pre">places.toml</span></code> names:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
 <span class="go">duwatch: host1: pass 1, 5 records added, complete</span>
 <span class="go">host1        1       5       5</span>
 <span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>sizes<span class="w"> </span>--host<span class="w"> </span>host1
@@ -377,7 +377,7 @@ program that browses folders by size:</p>
 <h2>5. Get an alert<a class="headerlink" href="#get-an-alert" title="Link to this heading">¶</a></h2>
 <p>Then <code class="docutils literal notranslate"><span class="pre">run-2</span></code> writes 20 MiB, and the next scan sees it:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>head<span class="w"> </span>-c<span class="w"> </span>20M<span class="w"> </span>/dev/zero<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sdmr-tutorial/data/run-2/output.bin
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>hosts<span class="w"> </span><span class="p">|</span><span class="w"> </span>duwatch<span class="w"> </span>scan
 <span class="go">duwatch: host1: pass 2, 5 records added, complete</span>
 <span class="go">host1        2       5       5</span>
 <span class="gp">$ </span>duwatch<span class="w"> </span>list<span class="w"> </span>growth
@@ -432,7 +432,7 @@ one that does not answer or grows past the limit:</p>
 <section id="remove-the-example">
 <h2>8. Remove the example<a class="headerlink" href="#remove-the-example" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rm<span class="w"> </span>-r<span class="w"> </span>/tmp/sdmr-tutorial<span class="w"> </span>~/.cache/duwatch<span class="w"> </span>~/.local/state/duwatch
-<span class="gp">$ </span>rm<span class="w"> </span>~/.config/duwatch/limits.toml<span class="w"> </span>~/.config/duwatch/places.toml<span class="w"> </span>~/.config/tierctl/hosts.toml
+<span class="gp">$ </span>rm<span class="w"> </span>~/.config/duwatch/limits.toml<span class="w"> </span>~/.config/duwatch/places.toml<span class="w"> </span>~/.config/artifactctl/hosts.toml
 </pre></div>
 </div>
 </section>

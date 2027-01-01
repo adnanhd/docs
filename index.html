@@ -203,7 +203,7 @@
 <li class="toctree-l2"><a class="reference internal" href="sdmr/check-paper-numbers/">Check the numbers of a paper</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sdmr/release-a-paper/">Release a paper</a></li>
 <li class="toctree-l2"><a class="reference external" href="sdmr/schlenk/">schlenk</a></li>
-<li class="toctree-l2"><a class="reference external" href="sdmr/tierctl/">tierctl</a></li>
+<li class="toctree-l2"><a class="reference external" href="sdmr/artifactctl/">artifactctl</a></li>
 <li class="toctree-l2"><a class="reference external" href="sdmr/reconcile/">reconcile</a></li>
 <li class="toctree-l2"><a class="reference external" href="sdmr/sdmr/">sdmr</a></li>
 <li class="toctree-l2"><a class="reference external" href="sdmr/trainctl/">trainctl</a></li>
@@ -289,7 +289,7 @@
 <p>Every <code class="docutils literal notranslate"><span class="pre">list</span></code> verb prints records, one per line, the fields split by tabs, the id first. Every verb that writes
 reads such records on stdin, or ids as arguments, and with <code class="docutils literal notranslate"><span class="pre">-n</span></code> only prints what it would do. So one tool feeds the
 next through a pipe:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>3f9c2a7d1e04<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>outputs<span class="w"> </span>3f9c2a7d1e04<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>promote<span class="w"> </span>-n
 <span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>events<span class="w"> </span>3f9c2a7d1e04<span class="w"> </span><span class="p">|</span><span class="w"> </span>trackctl<span class="w"> </span>push<span class="w"> </span>-n
 </pre></div>
 </div>
@@ -313,7 +313,7 @@ sequenceDiagram
   autonumber
   participant C as slurmctl
   participant S as schlenk
-  participant T as tierctl
+  participant T as artifactctl
   participant K as trackctl
   participant A as archivectl
   C-&gt;&gt;S: a job calls&lt;br/&gt;schlenk run ID
@@ -328,15 +328,15 @@ sequenceDiagram
 <dl>
 <dt><a class="reference external" href="sdmr/schlenk/#schlenk-index" title="(in schlenk)"><span class="xref std std-ref">schlenk</span></a></dt><dd><p>Records experiment rows, each a pinned revision of every store plus a command and its params, and runs them.</p>
 <p>Reads: its lock file, which names the stores and pins a revision of each.</p>
-<p>Feeds: output folders to tierctl, run events to trackctl, rows to cratectl and reconcile.</p>
+<p>Feeds: output folders to artifactctl, run events to trackctl, rows to cratectl and reconcile.</p>
 </dd>
-<dt><a class="reference external" href="sdmr/tierctl/#tierctl-index" title="(in tierctl)"><span class="xref std std-ref">tierctl</span></a></dt><dd><p>Keeps files in tiers across hosts and remotes, with a record of each copy and its sha256.</p>
+<dt><a class="reference external" href="sdmr/artifactctl/#artifactctl-index" title="(in artifactctl)"><span class="xref std std-ref">artifactctl</span></a></dt><dd><p>Keeps files in tiers across hosts and remotes, with a record of each copy and its sha256.</p>
 <p>Reads: a tree file of tiers, locations and layout; paths on stdin.</p>
 <p>Feeds: host records to reconcile, items to cratectl, archives to archivectl.</p>
 </dd>
 <dt><a class="reference external" href="sdmr/reconcile/#reconcile-index" title="(in reconcile)"><span class="xref std std-ref">reconcile</span></a></dt><dd><p>Keeps the records of a session in agreement with each other and with the sources that hold the same facts, such as
 the cluster, the logs and a tex tree.</p>
-<p>Reads: the session's runs, bugs and plan files, Slurm, schlenk rows, tierctl hosts.</p>
+<p>Reads: the session's runs, bugs and plan files, Slurm, schlenk rows, artifactctl hosts.</p>
 <p>Feeds: deliverables to cratectl; the edits it writes into the files that disagree.</p>
 </dd>
 <dt><a class="reference external" href="sdmr/trainctl/#trainctl-index" title="(in trainctl)"><span class="xref std std-ref">trainctl</span></a></dt><dd><p>Builds a training pipeline from one Torchfile, runs it, and keeps each result as a layer of a hub.</p>
@@ -348,7 +348,7 @@ the cluster, the logs and a tex tree.</p>
 <p>Feeds: the MLflow server.</p>
 </dd>
 <dt><a class="reference external" href="sdmr/cratectl/#cratectl-index" title="(in cratectl)"><span class="xref std std-ref">cratectl</span></a></dt><dd><p>Prints the provenance of runs as an RO-Crate.</p>
-<p>Reads: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">items</span></code>, <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code>.</p>
+<p>Reads: <code class="docutils literal notranslate"><span class="pre">schlenk</span> <span class="pre">list</span> <span class="pre">rows</span></code>, <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">items</span></code>, <code class="docutils literal notranslate"><span class="pre">reconcile</span> <span class="pre">list</span> <span class="pre">deliverables</span></code>.</p>
 <p>Feeds: one <code class="docutils literal notranslate"><span class="pre">ro-crate-metadata.json</span></code>.</p>
 </dd>
 <dt><a class="reference external" href="sdmr/duwatch/#duwatch-index" title="(in duwatch)"><span class="xref std std-ref">duwatch</span></a></dt><dd><p>Watches the disks of a set of hosts and the processes of sessions, and reports each condition over a limit.</p>
@@ -361,11 +361,11 @@ the cluster, the logs and a tex tree.</p>
 </dd>
 <dt><a class="reference external" href="sdmr/recordkit/#recordkit-index" title="(in recordkit)"><span class="xref std std-ref">recordkit</span></a></dt><dd><p>Shared Rust code for records, layered settings, folders, host records and locks.</p>
 <p>Reads: none; it is a library.</p>
-<p>Feeds: tierctl, reconcile, duwatch and recordview.</p>
+<p>Feeds: artifactctl, reconcile, duwatch and recordview.</p>
 </dd>
 <dt><a class="reference external" href="backup/archivectl/#archivectl-index" title="(in archivectl)"><span class="xref std std-ref">archivectl</span></a></dt><dd><p>Keeps one encrypted Borg repository as one logical archive that several hosts store into.</p>
-<p>Reads: the objects <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">backup</span></code> stores through it.</p>
-<p>Feeds: the Borg repository; <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">restore</span></code> reads it back.</p>
+<p>Reads: the objects <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">backup</span></code> stores through it.</p>
+<p>Feeds: the Borg repository; <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">restore</span></code> reads it back.</p>
 </dd>
 <dt><a class="reference external" href="backup/snapshotctl/#snapshotctl-index" title="(in snapshotctl)"><span class="xref std std-ref">snapshotctl</span></a></dt><dd><p>Keeps numbered snapshots of a directory on a local disk, unchanged files hard-linked.</p>
 <p>Reads: the directory, its configuration and its ignore file.</p>

@@ -208,7 +208,7 @@
 <p class="caption" role="heading"><span class="caption-text">Tools</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/schlenk/">schlenk</a></li>
-<li class="toctree-l1"><a class="reference external" href="../../sdmr/tierctl/">tierctl</a></li>
+<li class="toctree-l1"><a class="reference external" href="../../sdmr/artifactctl/">artifactctl</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/reconcile/">reconcile</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/sdmr/">sdmr</a></li>
 <li class="toctree-l1"><a class="reference external" href="../../sdmr/trainctl/">trainctl</a></li>
@@ -272,7 +272,7 @@ sequenceDiagram
   autonumber
   participant U as user
   participant S as schlenk
-  participant T as tierctl
+  participant T as artifactctl
   participant R as registry
   U-&gt;&gt;S: list rows --pin code=NEW
   S-&gt;&gt;T: into promote&lt;br/&gt;--to POSITIVE
@@ -290,13 +290,13 @@ sequenceDiagram
   T-&gt;&gt;R: trash, DROPPED
     </pre><ol class="arabic">
 <li><p>Promote the rows of the new commit, with <code class="docutils literal notranslate"><span class="pre">-n</span></code> first. <code class="docutils literal notranslate"><span class="pre">--to</span></code> says what they showed, a word of the passive states
-that <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints:</p>
+that <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">tiers</span></code> prints:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>/tmp/sdmr-tutorial/my-project
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>promote<span class="w"> </span>-n<span class="w"> </span>--to<span class="w"> </span>POSITIVE
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        would be set, was active</span>
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        would be set, was active</span>
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        would be set, was active</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>promote<span class="w"> </span>--to<span class="w"> </span>POSITIVE
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>--pin<span class="w"> </span><span class="nv">code</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span>/tmp/sdmr-tutorial/my-code<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span>--state<span class="w"> </span><span class="k">done</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>promote<span class="w"> </span>--to<span class="w"> </span>POSITIVE
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        set, was active</span>
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        set, was active</span>
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        set, was active</span>
@@ -305,42 +305,42 @@ that <code class="docutils literal notranslate"><span class="pre">tierctl</span>
 </li>
 <li><p>Demote the run that they replace. It is the row <code class="docutils literal notranslate"><span class="pre">n-10</span></code> of the first commit, promoted in the first quickstart.
 <code class="docutils literal notranslate"><span class="pre">--to</span></code> takes a word of the active states here:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>demote<span class="w"> </span>--to<span class="w"> </span>EXPLORATORY<span class="w"> </span>-m<span class="w"> </span><span class="s1">'replaced by the new commit'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>demote<span class="w"> </span>--to<span class="w"> </span>EXPLORATORY<span class="w"> </span>-m<span class="w"> </span><span class="s1">'replaced by the new commit'</span>
 <span class="go">outputs/my-lab/my-project/ID      active  EXPLORATORY     set, was passive</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>objects<span class="w"> </span>active<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>objects<span class="w"> </span>active<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-f1-3
 <span class="go">outputs/my-lab/my-project/ID      active  EXPLORATORY</span>
 </pre></div>
 </div>
 </li>
 <li><p>Archive a run whose work has ended. A passive one becomes cold and keeps its state. In the archive it answers to
 <code class="docutils literal notranslate"><span class="pre">unarchive</span></code> alone:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>archive
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>archive
 <span class="go">outputs/my-lab/my-project/ID      cold    POSITIVE        set, was passive</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>demote
-<span class="go">tierctl: outputs/my-lab/my-project/ID: is cold: unarchive it first</span>
-<span class="go">tierctl: 1 of 1 refused</span>
-<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>unarchive
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>demote
+<span class="go">artifactctl: outputs/my-lab/my-project/ID: is cold: unarchive it first</span>
+<span class="go">artifactctl: 1 of 1 refused</span>
+<span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-10-again<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>unarchive
 <span class="go">outputs/my-lab/my-project/ID      passive POSITIVE        set, was cold</span>
 </pre></div>
 </div>
 </li>
 <li><p>Drop a run that nobody needs. Only an active one can go to the trash, and its files stay there for 62 days:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>drop<span class="w"> </span>-m<span class="w"> </span><span class="s1">'the first commit'</span>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>drop<span class="w"> </span>-m<span class="w"> </span><span class="s1">'the first commit'</span>
 <span class="go">outputs/my-lab/my-project/ID      trash   DROPPED set, was active</span>
-<span class="gp">$ </span>tierctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span>trash
+<span class="gp">$ </span>artifactctl<span class="w"> </span>list<span class="w"> </span>plan<span class="w"> </span>trash
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span></code> names a run once these days have passed. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span> <span class="pre">|</span> <span class="pre">tierctl</span> <span class="pre">free</span> <span class="pre">-n</span></code> then prints what would
+<p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span></code> names a run once these days have passed. <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">plan</span> <span class="pre">trash</span> <span class="pre">|</span> <span class="pre">artifactctl</span> <span class="pre">free</span> <span class="pre">-n</span></code> then prints what would
 be deleted, and without <code class="docutils literal notranslate"><span class="pre">-n</span></code> deletes it. Until then <code class="docutils literal notranslate"><span class="pre">demote</span></code> takes it back:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>tierctl<span class="w"> </span>demote<span class="w"> </span>--to<span class="w"> </span>EXPLORATORY
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>schlenk<span class="w"> </span>list<span class="w"> </span>rows<span class="w"> </span>n-20<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>artifactctl<span class="w"> </span>demote<span class="w"> </span>--to<span class="w"> </span>EXPLORATORY
 <span class="go">outputs/my-lab/my-project/ID      active  EXPLORATORY     set, was trash</span>
 </pre></div>
 </div>
 </li>
 </ol>
 <p>A project on several hosts asks for copies in several groups, such as one on a server and one here
-(<a class="reference external" href="../../sdmr/tierctl/quickstart/#tierctl-quickstart" title="(in tierctl)"><span>Quickstart</span></a>). <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">list</span> <span class="pre">plan</span></code> then prints the pushes and frees that make the copies what the
-registry asks for. <code class="docutils literal notranslate"><span class="pre">tierctl</span> <span class="pre">add</span></code> makes the missing copies of one file or run at once (<a class="reference external" href="../../sdmr/tierctl/commands/copy/#tierctl-cmd-copy" title="(in tierctl)"><span>add, push, pull, free, cat</span></a>).</p>
+(<a class="reference external" href="../../sdmr/artifactctl/quickstart/#artifactctl-quickstart" title="(in artifactctl)"><span>Quickstart</span></a>). <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">list</span> <span class="pre">plan</span></code> then prints the pushes and frees that make the copies what the
+registry asks for. <code class="docutils literal notranslate"><span class="pre">artifactctl</span> <span class="pre">add</span></code> makes the missing copies of one file or run at once (<a class="reference external" href="../../sdmr/artifactctl/commands/copy/#artifactctl-cmd-copy" title="(in artifactctl)"><span>add, push, pull, free, cat</span></a>).</p>
 </section>
 
         </article>
